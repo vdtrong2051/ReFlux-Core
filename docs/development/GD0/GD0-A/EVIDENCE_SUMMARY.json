@@ -1,0 +1,144 @@
+{
+  "generated_utc": "20261128T062610Z",
+  "repositories": [
+    {
+      "repository": "godotengine/godot-demo-projects",
+      "expected_commit": "281a99f02178db944bcddef39aa694e3bfbe354a",
+      "actual_commit": "281a99f02178db944bcddef39aa694e3bfbe354a",
+      "status": "COLLECTED",
+      "tracked_files": 4098,
+      "source_scanned": 498,
+      "symbol_rows": 2184,
+      "manifest_files": 320,
+      "notes": []
+    },
+    {
+      "repository": "fastapi/full-stack-fastapi-template",
+      "expected_commit": "f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd",
+      "actual_commit": "f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd",
+      "status": "COLLECTED",
+      "tracked_files": 253,
+      "source_scanned": 152,
+      "symbol_rows": 1011,
+      "manifest_files": 13,
+      "notes": []
+    },
+    {
+      "repository": "TheDuckCow/godot-road-generator",
+      "expected_commit": "7cbefde04e57a84499c5d8ba636c9cb4fd7d22c0",
+      "actual_commit": "7cbefde04e57a84499c5d8ba636c9cb4fd7d22c0",
+      "status": "COLLECTED",
+      "tracked_files": 422,
+      "source_scanned": 112,
+      "symbol_rows": 2009,
+      "manifest_files": 17,
+      "notes": []
+    },
+    {
+      "repository": "czoka/traffic-sim",
+      "expected_commit": "f99a90187989627326d4bc39767809f4918b1756",
+      "actual_commit": "f99a90187989627326d4bc39767809f4918b1756",
+      "status": "COLLECTED",
+      "tracked_files": 202,
+      "source_scanned": 107,
+      "symbol_rows": 895,
+      "manifest_files": 8,
+      "notes": []
+    },
+    {
+      "repository": "808baul/godot-osm-city",
+      "expected_commit": "3c8bf4f0713e53f3adf40572875ae8039d25f22c",
+      "actual_commit": "3c8bf4f0713e53f3adf40572875ae8039d25f22c",
+      "status": "COLLECTED",
+      "tracked_files": 90,
+      "source_scanned": 58,
+      "symbol_rows": 717,
+      "manifest_files": 2,
+      "notes": []
+    },
+    {
+      "repository": "webgl-games/opencity",
+      "expected_commit": "ba9514cdd88ecc2d40ecad503a644449fc98e665",
+      "actual_commit": "ba9514cdd88ecc2d40ecad503a644449fc98e665",
+      "status": "COLLECTED",
+      "tracked_files": 62,
+      "source_scanned": 17,
+      "symbol_rows": 72,
+      "manifest_files": 4,
+      "notes": []
+    },
+    {
+      "repository": "TheAndreyZakharov/UrbanFlow-AI",
+      "expected_commit": "98e8edb13d374202e00a436f01f62141c5526397",
+      "actual_commit": "98e8edb13d374202e00a436f01f62141c5526397",
+      "status": "COLLECTED",
+      "tracked_files": 198,
+      "source_scanned": 86,
+      "symbol_rows": 1071,
+      "manifest_files": 5,
+      "notes": []
+    },
+    {
+      "repository": "jeroenvanriel/traffic-viz",
+      "expected_commit": "e45d458d73dcb291f80970850bd954c90c280ee5",
+      "actual_commit": "e45d458d73dcb291f80970850bd954c90c280ee5",
+      "status": "COLLECTED",
+      "tracked_files": 98,
+      "source_scanned": 54,
+      "symbol_rows": 689,
+      "manifest_files": 4,
+      "notes": []
+    },
+    {
+      "repository": "sidewalklabs/sumo-web3d",
+      "expected_commit": "d89fe8014879153d30632996f35b68efb4d8c086",
+      "actual_commit": "d89fe8014879153d30632996f35b68efb4d8c086",
+      "status": "COLLECTED",
+      "tracked_files": 254,
+      "source_scanned": 47,
+      "symbol_rows": 613,
+      "manifest_files": 7,
+      "notes": []
+    },
+    {
+      "repository": "GitCript1c/Traffic-Light-System",
+      "expected_commit": "e4ea3a812d94e514e8093a04e1581901ef532cf1",
+      "actual_commit": "e4ea3a812d94e514e8093a04e1581901ef532cf1",
+      "status": "COLLECTED",
+      "tracked_files": 104,
+      "source_scanned": 81,
+      "symbol_rows": 452,
+      "manifest_files": 5,
+      "notes": []
+    },
+    {
+      "repository": "adityatawde9699/FlowSyncAI",
+      "expected_commit": "1c9d035a0e00090f0789442fcf084ca252fb9749",
+      "actual_commit": "1c9d035a0e00090f0789442fcf084ca252fb9749",
+      "status": "COLLECTED",
+      "tracked_files": 71,
+      "source_scanned": 30,
+      "symbol_rows": 209,
+      "manifest_files": 6,
+      "notes": []
+    },
+    {
+      "repository": "truongNgn/smart-traffic-light-system",
+      "expected_commit": "9e0eb6789f0115099afccf9ce5efa75cb1d49ccf",
+      "actual_commit": "9e0eb6789f0115099afccf9ce5efa75cb1d49ccf",
+      "status": "COLLECTED",
+      "tracked_files": 101,
+      "source_scanned": 72,
+      "symbol_rows": 317,
+      "manifest_files": 6,
+      "notes": []
+    }
+  ],
+  "limitations": [
+    "Collection only, not approval or runtime test.",
+    "Python symbols use AST; other languages use incomplete heuristics.",
+    "Large source/manifest files and lockfile contents omitted; see files.tsv.",
+    "Git submodules and symlinks inventoried, not traversed.",
+    "No project repository or untracked files collected."
+  ]
+}

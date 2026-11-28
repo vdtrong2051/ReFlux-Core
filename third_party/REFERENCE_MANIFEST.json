@@ -1,0 +1,524 @@
+{
+  "schema_version": 1,
+  "evidence_sha256": "e5f73b52406ceed1765895ee1cf448b0166590aecb55db9ef8bd6f5520ac6588",
+  "repositories": [
+    {
+      "repository": "godotengine/godot-demo-projects",
+      "commit": "281a99f02178db944bcddef39aa694e3bfbe354a",
+      "url": "https://github.com/godotengine/godot-demo-projects/tree/281a99f02178db944bcddef39aa694e3bfbe354a",
+      "root_license": "MIT",
+      "license_paths": [
+        "2d/dodge_the_creeps/LICENSE",
+        "2d/dodge_the_creeps/fonts/LICENSE.txt",
+        "3d/squash_the_creeps/fonts/LICENSE.txt",
+        "3d/truck_town/town/lamp/license.txt",
+        "3d/truck_town/town/tree/license.txt",
+        "LICENSE.md",
+        "gui/bidi_and_font_features/LICENSE.LinLibertine.txt",
+        "gui/bidi_and_font_features/LICENSE.Noto.txt",
+        "gui/translation/fonts/LICENSE.DroidSans.txt",
+        "gui/ui_mirroring/LICENSE.Noto.txt",
+        "loading/runtime_save_load/examples/fonts/LICENSE.txt",
+        "mobile/android_iap/assets/kenney_scribble-platformer/License.txt",
+        "mono/dodge_the_creeps/fonts/LICENSE.txt",
+        "mono/squash_the_creeps/fonts/LICENSE.txt"
+      ],
+      "decision": "REFERENCE / ADAPT candidate",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "fastapi/full-stack-fastapi-template",
+      "commit": "f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd",
+      "url": "https://github.com/fastapi/full-stack-fastapi-template/tree/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd",
+      "root_license": "MIT",
+      "license_paths": [
+        "LICENSE"
+      ],
+      "decision": "REFERENCE",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheDuckCow/godot-road-generator",
+      "commit": "7cbefde04e57a84499c5d8ba636c9cb4fd7d22c0",
+      "url": "https://github.com/TheDuckCow/godot-road-generator/tree/7cbefde04e57a84499c5d8ba636c9cb4fd7d22c0",
+      "root_license": "MIT",
+      "license_paths": [
+        "LICENSE",
+        "addons/gut/LICENSE.md",
+        "addons/road-generator/LICENSE"
+      ],
+      "decision": "PLUGIN PoC candidate",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "czoka/traffic-sim",
+      "commit": "f99a90187989627326d4bc39767809f4918b1756",
+      "url": "https://github.com/czoka/traffic-sim/tree/f99a90187989627326d4bc39767809f4918b1756",
+      "root_license": "UNRESOLVED",
+      "license_paths": [
+        "third_party/clipper2/LICENSE",
+        "third_party/doctest/LICENSE.txt",
+        "third_party/nlohmann/LICENSE.MIT"
+      ],
+      "decision": "REFERENCE only",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "808baul/godot-osm-city",
+      "commit": "3c8bf4f0713e53f3adf40572875ae8039d25f22c",
+      "url": "https://github.com/808baul/godot-osm-city/tree/3c8bf4f0713e53f3adf40572875ae8039d25f22c",
+      "root_license": "MIT",
+      "license_paths": [
+        "LICENSE"
+      ],
+      "decision": "ADAPT candidate",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "webgl-games/opencity",
+      "commit": "ba9514cdd88ecc2d40ecad503a644449fc98e665",
+      "url": "https://github.com/webgl-games/opencity/tree/ba9514cdd88ecc2d40ecad503a644449fc98e665",
+      "root_license": "MIT",
+      "license_paths": [
+        "LICENSE",
+        "assets/characters/LICENSE-Quaternius-UAL.txt"
+      ],
+      "decision": "ADAPT candidate",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheAndreyZakharov/UrbanFlow-AI",
+      "commit": "98e8edb13d374202e00a436f01f62141c5526397",
+      "url": "https://github.com/TheAndreyZakharov/UrbanFlow-AI/tree/98e8edb13d374202e00a436f01f62141c5526397",
+      "root_license": "Apache-2.0",
+      "license_paths": [
+        "LICENSE"
+      ],
+      "decision": "ADAPT / REFERENCE candidate",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "jeroenvanriel/traffic-viz",
+      "commit": "e45d458d73dcb291f80970850bd954c90c280ee5",
+      "url": "https://github.com/jeroenvanriel/traffic-viz/tree/e45d458d73dcb291f80970850bd954c90c280ee5",
+      "root_license": "UNRESOLVED",
+      "license_paths": [],
+      "decision": "REFERENCE only",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "sidewalklabs/sumo-web3d",
+      "commit": "d89fe8014879153d30632996f35b68efb4d8c086",
+      "url": "https://github.com/sidewalklabs/sumo-web3d/tree/d89fe8014879153d30632996f35b68efb4d8c086",
+      "root_license": "EPL-2.0",
+      "license_paths": [
+        "LICENSE"
+      ],
+      "decision": "REFERENCE only",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "GitCript1c/Traffic-Light-System",
+      "commit": "e4ea3a812d94e514e8093a04e1581901ef532cf1",
+      "url": "https://github.com/GitCript1c/Traffic-Light-System/tree/e4ea3a812d94e514e8093a04e1581901ef532cf1",
+      "root_license": "MIT",
+      "license_paths": [
+        "LICENSE"
+      ],
+      "decision": "ADAPT candidate",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "adityatawde9699/FlowSyncAI",
+      "commit": "1c9d035a0e00090f0789442fcf084ca252fb9749",
+      "url": "https://github.com/adityatawde9699/FlowSyncAI/tree/1c9d035a0e00090f0789442fcf084ca252fb9749",
+      "root_license": "UNRESOLVED",
+      "license_paths": [],
+      "decision": "REFERENCE only",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "truongNgn/smart-traffic-light-system",
+      "commit": "9e0eb6789f0115099afccf9ce5efa75cb1d49ccf",
+      "url": "https://github.com/truongNgn/smart-traffic-light-system/tree/9e0eb6789f0115099afccf9ce5efa75cb1d49ccf",
+      "root_license": "UNRESOLVED",
+      "license_paths": [],
+      "decision": "REFERENCE only",
+      "production_copy_approved": false
+    }
+  ],
+  "candidates": [
+    {
+      "repository": "godotengine/godot-demo-projects",
+      "commit": "281a99f02178db944bcddef39aa694e3bfbe354a",
+      "source": "networking/websocket_minimal/client.gd",
+      "blob_sha": "e098c22a8ac800141d8720f3fd3496daeb16b184",
+      "symbol": "_process",
+      "line": "19",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/godot/scripts/net/ws_client.gd",
+      "gate": "Viết client riêng, poll, reconnect, không copy demo trước review",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "godotengine/godot-demo-projects",
+      "commit": "281a99f02178db944bcddef39aa694e3bfbe354a",
+      "source": "networking/websocket_chat/websocket/WebSocketClient.gd",
+      "blob_sha": "b8a0d4035a24ca321a64e7744bd02f2c920a88da",
+      "symbol": "WebSocketClient",
+      "line": "1",
+      "strategy": "L3 candidate",
+      "target": "apps/urban-simulator/godot/scripts/net/ws_client.gd",
+      "gate": "Kiểm tra API 4.7.2, license asset; so sánh với client tối giản",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "fastapi/full-stack-fastapi-template",
+      "commit": "f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd",
+      "source": "backend/app/main.py",
+      "blob_sha": "f2352b706cc9eb23e9e331914b8734b461ed2a95",
+      "symbol": "custom_generate_unique_id",
+      "line": "14",
+      "strategy": "L4",
+      "target": "apps/command-center/backend/app/main.py",
+      "gate": "Cấu trúc router/lifespan; không copy toàn backend Python 3.14",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "fastapi/full-stack-fastapi-template",
+      "commit": "f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd",
+      "source": "frontend/src/main.tsx",
+      "blob_sha": "f8275a3472fe565be5460da022bab669ad1681b2",
+      "symbol": "router",
+      "line": "40",
+      "strategy": "L4",
+      "target": "apps/command-center/frontend/src/main.tsx",
+      "gate": "Scaffold Vite mới; không dùng package.json nguyên",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheDuckCow/godot-road-generator",
+      "commit": "7cbefde04e57a84499c5d8ba636c9cb4fd7d22c0",
+      "source": "addons/road-generator/plugin.cfg",
+      "blob_sha": "2917bb1883993a56cff989670de159911e6e3dde",
+      "symbol": null,
+      "line": "",
+      "strategy": "L2 PoC",
+      "target": "apps/urban-simulator/godot/addons/road-generator/",
+      "gate": "Copy toàn addon vào sandbox PoC sau kiểm tra plugin script/asset; giữ license; không lấy GUT nếu chưa cần",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheDuckCow/godot-road-generator",
+      "commit": "7cbefde04e57a84499c5d8ba636c9cb4fd7d22c0",
+      "source": "addons/road-generator/nodes/road_manager.gd",
+      "blob_sha": "d44113865137b37bb14834166a7abbf7bbe55ca1",
+      "symbol": "RoadManager",
+      "line": "3",
+      "strategy": "L2 PoC",
+      "target": "apps/urban-simulator/godot/scripts/world/road_adapter.gd",
+      "gate": "Kiểm thử sinh road mesh, giao cắt, ID mapping; SUMO là nguồn mạng đường",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheDuckCow/godot-road-generator",
+      "commit": "7cbefde04e57a84499c5d8ba636c9cb4fd7d22c0",
+      "source": "addons/road-generator/nodes/road_segment.gd",
+      "blob_sha": "0923fe07984ea91407a6b6b4adfe88dfe082656d",
+      "symbol": "do_roadmesh_creation",
+      "line": "138",
+      "strategy": "L2 PoC",
+      "target": "apps/urban-simulator/godot/scripts/world/road_adapter.gd",
+      "gate": "Đối chiếu mesh với lane shape; không dùng lane agent điều khiển xe",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "czoka/traffic-sim",
+      "commit": "f99a90187989627326d4bc39767809f4918b1756",
+      "source": "game/editor/tools/road_tool.gd",
+      "blob_sha": "1a2e803efc3c46f0be8afd5c0eb14e3bd21bae20",
+      "symbol": "RoadDrawTool",
+      "line": "1",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/godot/scripts/editor/road_tool.gd",
+      "gate": "Chỉ tham khảo thao tác editor, không copy; hoãn editor đầy đủ",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "czoka/traffic-sim",
+      "commit": "f99a90187989627326d4bc39767809f4918b1756",
+      "source": "game/editor/sim_controller.gd",
+      "blob_sha": "44fe64220a6a481e23843e4e8c553196e7420de8",
+      "symbol": "SimController",
+      "line": "1",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/godot/scripts/ui/simulation_controls.gd",
+      "gate": "Play/pause/reset gửi backend, không dùng C++ core",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "808baul/godot-osm-city",
+      "commit": "3c8bf4f0713e53f3adf40572875ae8039d25f22c",
+      "source": "scripts/world/geojson_projector.gd",
+      "blob_sha": "f25a0f4d53f9e836068dff737bcd95bd737cfa8f",
+      "symbol": "GeoJsonProjector",
+      "line": "1",
+      "strategy": "L3 candidate",
+      "target": "apps/urban-simulator/godot/scripts/world/geojson_projector.gd",
+      "gate": "Review imports/res paths; test projection với SUMO offset; hoãn đến Map03",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "808baul/godot-osm-city",
+      "commit": "3c8bf4f0713e53f3adf40572875ae8039d25f22c",
+      "source": "scripts/world/building_kit.gd",
+      "blob_sha": "dc8b0e1057ab1f33b44dda101a48499895335785",
+      "symbol": "BuildingKit",
+      "line": "4",
+      "strategy": "L3 candidate",
+      "target": "apps/urban-simulator/godot/scripts/world/building_kit.gd",
+      "gate": "Review dependency, tách khỏi profile Dhaka; Compatibility test",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "808baul/godot-osm-city",
+      "commit": "3c8bf4f0713e53f3adf40572875ae8039d25f22c",
+      "source": "scripts/world/building_form.gd",
+      "blob_sha": "f7a9a46584072037fa0a437300eb607ec94d89d9",
+      "symbol": "BuildingForm",
+      "line": "21",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/godot/scripts/world/building_generator.gd",
+      "gate": "Chỉ dùng khi Kenney không đáp ứng footprint; không đưa toàn shader stack",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "webgl-games/opencity",
+      "commit": "ba9514cdd88ecc2d40ecad503a644449fc98e665",
+      "source": "scripts/follow_camera.gd",
+      "blob_sha": "e3a5b7b1fe37cfb5bc5e2d3283230506b34cfae9",
+      "symbol": "_target",
+      "line": "77",
+      "strategy": "L3 candidate",
+      "target": "apps/urban-simulator/godot/scripts/camera/follow_camera.gd",
+      "gate": "Review target acquisition, tách game/player/vehicle physics",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "webgl-games/opencity",
+      "commit": "ba9514cdd88ecc2d40ecad503a644449fc98e665",
+      "source": "scripts/city.gd",
+      "blob_sha": "5a918a80e6354459ca458d0e12075fa685da5557",
+      "symbol": "_build_block",
+      "line": "90",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/godot/scripts/world/city_layout.gd",
+      "gate": "Tham khảo bố trí khối nhà; SUMO sở hữu mạng đường",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheAndreyZakharov/UrbanFlow-AI",
+      "commit": "98e8edb13d374202e00a436f01f62141c5526397",
+      "source": "server/app/simulation/sumo_scenario.py",
+      "blob_sha": "eed6a90d998616e9943b503d4938ceda0bc5cdf7",
+      "symbol": "find_sumo_home",
+      "line": "69",
+      "strategy": "L3 candidate",
+      "target": "apps/urban-simulator/backend/app/traffic/sumo_install.py",
+      "gate": "Review function body và imports; path Windows; không mutate global env không cần thiết",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheAndreyZakharov/UrbanFlow-AI",
+      "commit": "98e8edb13d374202e00a436f01f62141c5526397",
+      "source": "server/app/simulation/sumo_scenario.py",
+      "blob_sha": "eed6a90d998616e9943b503d4938ceda0bc5cdf7",
+      "symbol": "build_sumo_scenario",
+      "line": "188",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/backend/app/scenarios/builder.py",
+      "gate": "Tách quy trình netconvert/config; kịch bản synthetic trước, OSM sau",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheAndreyZakharov/UrbanFlow-AI",
+      "commit": "98e8edb13d374202e00a436f01f62141c5526397",
+      "source": "server/app/simulation/sumo_engine.py",
+      "blob_sha": "1d12b030b82833c7f55690c59569a35ad5a94e68",
+      "symbol": "SumoSimulationEngine",
+      "line": "54",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/backend/app/traffic/sumo_adapter.py",
+      "gate": "Class có controller AI/schema riêng; viết adapter nhỏ, một owner TraCI; không copy class",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheAndreyZakharov/UrbanFlow-AI",
+      "commit": "98e8edb13d374202e00a436f01f62141c5526397",
+      "source": "server/app/osm/normalizer.py",
+      "blob_sha": "bcbe142c6f4f03cff404bdeb52f41c15eed47e6e",
+      "symbol": "normalize_osm_to_city_map",
+      "line": "53",
+      "strategy": "L3 candidate",
+      "target": "apps/urban-simulator/backend/app/osm/normalizer.py",
+      "gate": "Review schema closure và OSM attribution; Map03 sau",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "TheAndreyZakharov/UrbanFlow-AI",
+      "commit": "98e8edb13d374202e00a436f01f62141c5526397",
+      "source": "server/app/simulation/metrics.py",
+      "blob_sha": "bd09c244d46651ca3b509a5dff54debd46642a61",
+      "symbol": "build_metrics",
+      "line": "82",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/backend/app/metrics/collector.py",
+      "gate": "Định nghĩa KPI ReFlux, kiểm thử oracle SUMO; không lấy số liệu có sẵn",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "jeroenvanriel/traffic-viz",
+      "commit": "e45d458d73dcb291f80970850bd954c90c280ee5",
+      "source": "backend/app/network/road.py",
+      "blob_sha": "b083c01e61166582bd060019f618ec2506dd7a0a",
+      "symbol": "build_lane_records",
+      "line": "10",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/backend/app/traffic/network_export.py",
+      "gate": "Ý tưởng polygon/lane shape; no copy license unresolved",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "jeroenvanriel/traffic-viz",
+      "commit": "e45d458d73dcb291f80970850bd954c90c280ee5",
+      "source": "backend/app/fcd.py",
+      "blob_sha": "31f02dfd5d0310efdf7984bdbf47e206b0f1a446",
+      "symbol": "get_deltas",
+      "line": "153",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/backend/app/replication/state_replication.py",
+      "gate": "Replay khác live; thiết kế snapshot/delta + seq riêng",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "sidewalklabs/sumo-web3d",
+      "commit": "d89fe8014879153d30632996f35b68efb4d8c086",
+      "source": "sumo_web3d/server/deltas.py",
+      "blob_sha": "d9b2f2edf6c49176c80618db0c2bef745b25742f",
+      "symbol": "diff_dicts",
+      "line": "35",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/backend/app/replication/state_replication.py",
+      "gate": "Không sao chép EPL trong scope hiện tại; test spawn/update/despawn/resync",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "sidewalklabs/sumo-web3d",
+      "commit": "d89fe8014879153d30632996f35b68efb4d8c086",
+      "source": "sumo_web3d/server/server.py",
+      "blob_sha": "4aca17825e9a4c0e19a1fde720dd189f6b812433",
+      "symbol": "vehicle_to_dict",
+      "line": "169",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/backend/app/traffic/sumo_adapter.py",
+      "gate": "Tham khảo serialization; schema ReFlux tự định nghĩa",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "GitCript1c/Traffic-Light-System",
+      "commit": "e4ea3a812d94e514e8093a04e1581901ef532cf1",
+      "source": "backend/events/event_bus.py",
+      "blob_sha": "22e730f0535a3fb0dde26b74558615e868113ce9",
+      "symbol": "EventBus",
+      "line": "33",
+      "strategy": "L3 candidate",
+      "target": "apps/command-center/backend/app/events/telemetry_bus.py",
+      "gate": "Chỉ telemetry lossy; không dùng cho command/ACK; review full source/deps",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "GitCript1c/Traffic-Light-System",
+      "commit": "e4ea3a812d94e514e8093a04e1581901ef532cf1",
+      "source": "backend/events/envelope.py",
+      "blob_sha": "d47363d415923c64aeea7e17ea0bfedac1ddeded",
+      "symbol": "EventEnvelope",
+      "line": "44",
+      "strategy": "L4",
+      "target": "shared/contracts/",
+      "gate": "Thiết kế envelope/version/run_id/seq riêng",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "GitCript1c/Traffic-Light-System",
+      "commit": "e4ea3a812d94e514e8093a04e1581901ef532cf1",
+      "source": "backend/services/dashboard_service.py",
+      "blob_sha": "bcaf81615d96d281b03f6d74bbeb4eba18fc17f8",
+      "symbol": "DashboardService",
+      "line": "18",
+      "strategy": "L3 candidate",
+      "target": "apps/command-center/backend/app/events/dashboard_service.py",
+      "gate": "Review broadcast, slow clients, disconnect; tránh dependencies không cần",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "GitCript1c/Traffic-Light-System",
+      "commit": "e4ea3a812d94e514e8093a04e1581901ef532cf1",
+      "source": "backend/tests/test_idempotent.py",
+      "blob_sha": "da327778179183d4efab80c72243ec9e41f0feb4",
+      "symbol": "test_alert_service_is_idempotent",
+      "line": "17",
+      "strategy": "L4",
+      "target": "tests/integration/test_command_idempotency.py",
+      "gate": "Test command retry khác dedup alert; tự viết test",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "adityatawde9699/FlowSyncAI",
+      "commit": "1c9d035a0e00090f0789442fcf084ca252fb9749",
+      "source": "flowsync/experiments/runner.py",
+      "blob_sha": "99c9579341154bb13a2c279005e780cddf727257",
+      "symbol": "ExperimentRunner",
+      "line": "44",
+      "strategy": "L4",
+      "target": "experiments/runner.py",
+      "gate": "Cùng demand/seed/version và engine SUMO bắt buộc; không copy",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "adityatawde9699/FlowSyncAI",
+      "commit": "1c9d035a0e00090f0789442fcf084ca252fb9749",
+      "source": "flowsync/control/controllers.py",
+      "blob_sha": "a62eee20ea07c0bb077e4229eea1184c7a43fbf9",
+      "symbol": "phase_pressure",
+      "line": "6",
+      "strategy": "L4",
+      "target": "apps/command-center/backend/app/control/",
+      "gate": "Tham khảo sau GD1; không copy, không claim novelty thuật toán phổ thông",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "truongNgn/smart-traffic-light-system",
+      "commit": "9e0eb6789f0115099afccf9ce5efa75cb1d49ccf",
+      "source": "control/fsm.py",
+      "blob_sha": "572f978c8faf93d272b1f00d5fb4ab68fa5ecc09",
+      "symbol": "PhaseFSM",
+      "line": "16",
+      "strategy": "L4",
+      "target": "apps/urban-simulator/backend/app/devices/signal_safety.py",
+      "gate": "Tham khảo FSM; simulator sở hữu interlock; không copy",
+      "production_copy_approved": false
+    },
+    {
+      "repository": "truongNgn/smart-traffic-light-system",
+      "commit": "9e0eb6789f0115099afccf9ce5efa75cb1d49ccf",
+      "source": "benchmark/compare.py",
+      "blob_sha": "d6e931805a5f30326644c31264422b18d95601a5",
+      "symbol": "compare",
+      "line": "43",
+      "strategy": "L4",
+      "target": "experiments/compare.py",
+      "gate": "Tự định nghĩa baseline, paired runs, KPI và scope",
+      "production_copy_approved": false
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+# Godot
+.godot/
+# Node
+node_modules/
+dist/
+coverage/
+# Local configs / credentials
+.env
+.env.*
+!.env.example
+*.local
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+# Local workspace and evidence
+_reference_ReFlux/
+_setup_ReFlux/
+*.code-workspace
+GD0A_source_evidence_*.zip
+.vscode/
+# outputs
+logs/
+outputs/

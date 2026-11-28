@@ -1,0 +1,2 @@
+# Third-party sources — planning only
+No third-party source or assets included in this documentation package. `third_party/REFERENCE_MANIFEST.json` records reference candidates, commits and license review status, not a list of integrated components. Preserve applicable notices at actual integration; confirm file-level license/dependency and asset terms before copying. See LICENSE_AUDIT.md and MODULE_EXTRACTION_PLAN.md in docs/development/GD0/GD0-A.
