@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Geometry-only fixture, not a runnable SUMO scenario. -->
+<net>
+  <location netOffset="100,200" projParameter="!"/>
+  <junction id="A" x="-40" y="0" z="0"/><junction id="B" x="40" y="0" z="0"/>
+  <junction id="C" x="0" y="-40" z="6"/><junction id="D" x="0" y="40" z="6"/>
+  <junction id="E" x="0" y="80" z="0"/>
+  <edge id="ground" from="A" to="B"><lane id="ground_0" index="0" speed="10" width="4" length="80" shape="-40,0,0 40,0,0"/></edge>
+  <edge id="bridge" from="C" to="D"><lane id="bridge_0" index="0" speed="10" width="4" length="80" shape="0,-40,6 0,40,6"/></edge>
+  <edge id="ramp" from="D" to="E"><lane id="ramp_0" index="0" speed="10" width="4" length="40" shape="0,40,6 0,60,3 0,80,0"/></edge>
+  <connection from="bridge" to="ramp" fromLane="0" toLane="0"/>
+</net>

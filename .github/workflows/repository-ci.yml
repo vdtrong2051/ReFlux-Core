@@ -17,3 +17,4 @@ jobs:
 
       - run: python -m unittest discover -s tests/unit -p "test_c2_*.py" -v
       - run: python -m unittest discover -s tests/unit -p "test_c3a_*.py" -v
+      - run: python -m unittest discover -s tests/unit -p "test_c3b_*.py" -v
