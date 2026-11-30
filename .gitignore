@@ -28,3 +28,16 @@ GD0A_source_evidence_*.zip
 # outputs
 logs/
 outputs/
+
+# Local simulation data and credentials
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.key
+GD0B*_evidence_*.zip
+GD0C*_evidence_*.zip
+.reflux-local/
