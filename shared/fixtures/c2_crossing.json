@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "map_id": "dev-crossing",
+  "revision": "r1",
+  "georeference": {
+    "crs": "LOCAL_METRIC",
+    "net_offset": [
+      0,
+      0
+    ],
+    "render_origin_sumo": [
+      0,
+      0,
+      0
+    ]
+  },
+  "junctions": [
+    {
+      "junction_id": "w",
+      "position": [
+        -100,
+        0,
+        0
+      ]
+    },
+    {
+      "junction_id": "e",
+      "position": [
+        100,
+        0,
+        0
+      ]
+    },
+    {
+      "junction_id": "s",
+      "position": [
+        0,
+        -100,
+        6
+      ]
+    },
+    {
+      "junction_id": "n",
+      "position": [
+        0,
+        100,
+        6
+      ]
+    },
+    {
+      "junction_id": "r",
+      "position": [
+        -100,
+        -100,
+        0
+      ]
+    },
+    {
+      "junction_id": "k",
+      "position": [
+        -100,
+        -20,
+        6
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "road_id": "ground",
+      "from_junction": "w",
+      "to_junction": "e",
+      "internal": false
+    },
+    {
+      "road_id": "bridge",
+      "from_junction": "s",
+      "to_junction": "n",
+      "internal": false
+    },
+    {
+      "road_id": "ramp",
+      "from_junction": "r",
+      "to_junction": "k",
+      "internal": false
+    }
+  ],
+  "lanes": [
+    {
+      "lane_id": "ground_0",
+      "road_id": "ground",
+      "width_m": 3.5,
+      "speed_limit_mps": 13.89,
+      "sumo_length_m": 200,
+      "geometry": [
+        [
+          -100,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "lane_id": "bridge_0",
+      "road_id": "bridge",
+      "width_m": 3.5,
+      "speed_limit_mps": 13.89,
+      "sumo_length_m": 200,
+      "geometry": [
+        [
+          0,
+          -100,
+          6
+        ],
+        [
+          0,
+          100,
+          6
+        ]
+      ]
+    },
+    {
+      "lane_id": "ramp_0",
+      "road_id": "ramp",
+      "width_m": 3.5,
+      "speed_limit_mps": 13.89,
+      "sumo_length_m": 80,
+      "geometry": [
+        [
+          -100,
+          -100,
+          0
+        ],
+        [
+          -100,
+          -60,
+          3
+        ],
+        [
+          -100,
+          -20,
+          6
+        ]
+      ]
+    }
+  ],
+  "connections": [],
+  "buildings": [
+    {
+      "building_id": "b1",
+      "footprint": [
+        [
+          10,
+          10
+        ],
+        [
+          20,
+          10
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          10,
+          20
+        ]
+      ],
+      "height_m": 8
+    }
+  ],
+  "devices": [
+    {
+      "device_id": "tls:fixture",
+      "kind": "signal",
+      "position": [
+        90,
+        0,
+        0
+      ],
+      "lane_id": "ground_0"
+    }
+  ]
+}
