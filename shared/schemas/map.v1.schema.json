@@ -1,0 +1,318 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "map_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+      "maxLength": 256
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+      "maxLength": 256
+    },
+    "georeference": {
+      "type": "object",
+      "properties": {
+        "crs": {
+          "type": "string",
+          "minLength": 1
+        },
+        "net_offset": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "render_origin_sumo": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "crs",
+        "net_offset",
+        "render_origin_sumo"
+      ],
+      "additionalProperties": false
+    },
+    "roads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "road_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+            "maxLength": 256
+          },
+          "from_junction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to_junction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "internal": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "road_id",
+          "from_junction",
+          "to_junction",
+          "internal"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "lanes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lane_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+            "maxLength": 256
+          },
+          "road_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+            "maxLength": 256
+          },
+          "width_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "speed_limit_mps": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "sumo_length_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "geometry": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 2
+          }
+        },
+        "required": [
+          "lane_id",
+          "road_id",
+          "width_m",
+          "speed_limit_mps",
+          "sumo_length_m",
+          "geometry"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "junctions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "junction_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+            "maxLength": 256
+          },
+          "position": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "junction_id",
+          "position"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from_lane": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+            "maxLength": 256
+          },
+          "to_lane": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+            "maxLength": 256
+          },
+          "via_lane": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "from_lane",
+          "to_lane",
+          "via_lane"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "buildings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "building_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+            "maxLength": 256
+          },
+          "footprint": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3
+          },
+          "height_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "building_id",
+          "footprint",
+          "height_m"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+            "maxLength": 256
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+            "maxLength": 256
+          },
+          "position": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "lane_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/#@+\\-]+$",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "device_id",
+          "kind",
+          "position",
+          "lane_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "map_id",
+    "revision",
+    "georeference",
+    "roads",
+    "lanes",
+    "junctions",
+    "connections",
+    "buildings",
+    "devices"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReFlux derived map v1"
+}
