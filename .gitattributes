@@ -1,0 +1,4 @@
+locks/gd0-b/requirements.lock.txt -text
+locks/gd0-b/package-lock.json -text
+locks/gd0-b/tech_stack_lock.json -text
+locks/gd0-b/package.json -text

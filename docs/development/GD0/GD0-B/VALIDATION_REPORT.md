@@ -1,0 +1,6 @@
+# GD0-B validation (2026-11-28 evidence)
+Conditional acceptance for proceeding to C1; 54 criteria (53 automated PASS plus B07.4 operator screenshot review). Original report statuses and archive SHA256 are in EVIDENCE_INDEX.json. B4 first failed import classification; Fix01 retained six shutdown warnings and rerun passed automated checks; screenshot accepted in conversation.
+
+B08: 200 simultaneous vehicles, 600 steps at 100 ms, 58.82 median FPS, p95 frame 18 ms, Godot latency p95 29.43 ms, browser p95 16.76 ms, zero skipped snapshots in both clients. Whole-system CPU mean 13.30%, p95 21.08%, RAM peak 16.58 GiB. Synthetic corridor; not a real city benchmark. B09 lock files preserved byte-for-byte; clean installation on Windows passed in B09. Locks are evidence baseline, not yet production dependency closure.
+
+Open: B08 both backend logs include graceful shutdown timeout / CancelledError despite exit 0; B06 six headless editor exit resource diagnostics; B03 single eastbound coordinate sample; B05 mock TLS only; B07 five representative models only; B08 no full addon or Kenney load. B04 browser reconnected after deliberate shutdown. No claim of physical traffic safety or actual corridor demand validation. Original ZIPs remain outside Git to avoid publishing host-specific logs.

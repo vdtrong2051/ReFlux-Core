@@ -1,0 +1,91 @@
+{
+  "GD0-B.1": {
+    "archive": "GD0B1_evidence_20261128T063735600023Z.zip",
+    "sha256": "0137f676a8555a5b35eeff2bb60828b3241e8d90c32ae85164365c512ca61f41",
+    "reported_status": "PASS",
+    "tests": {
+      "B01.1": "PASS",
+      "B01.2": "PASS",
+      "B01.3": "PASS",
+      "B01.4": "PASS",
+      "B02.1": "PASS",
+      "B02.2": "PASS",
+      "B02.3": "PASS",
+      "B02.4": "PASS",
+      "B02.5": "PASS",
+      "B02.6": "PASS"
+    }
+  },
+  "GD0-B.2": {
+    "archive": "GD0B2_evidence_20261128T064356203450Z.zip",
+    "sha256": "fa54c8ca1cf8a58a75a3b29b5d3ffad8775197d695904cb89b90682e2ab56666",
+    "reported_status": "PASS",
+    "tests": {
+      "B03.1": "PASS",
+      "B03.2": "PASS",
+      "B03.3": "PASS",
+      "B03.4": "PASS",
+      "B03.5": "PASS",
+      "B03.6": "PASS",
+      "B03.7": "PASS",
+      "B03.8": "PASS",
+      "B04.1": "PASS",
+      "B04.3": "PASS",
+      "B04.8": "PASS",
+      "B04.2": "PASS",
+      "B04.4": "PASS",
+      "B04.5": "PASS",
+      "B04.6": "PASS",
+      "B04.7": "PASS"
+    }
+  },
+  "GD0-B.3": {
+    "archive": "GD0B3_evidence_20261128T064857251229Z.zip",
+    "sha256": "b27761b48515701fca6f6327c99995f539c921cf141ea5d4bfe8703db64dae3e",
+    "reported_status": "PASS",
+    "tests": {
+      "B05.1": "PASS",
+      "B05.2": "PASS",
+      "B05.3": "PASS",
+      "B05.4": "PASS",
+      "B05.5": "PASS",
+      "B05.6": "PASS",
+      "B05.7": "PASS",
+      "B05.8": "PASS",
+      "B05.9": "PASS",
+      "B05.10": "PASS"
+    }
+  },
+  "GD0-B.4": {
+    "archive": "GD0B4_evidence_20261128T065550256412Z.zip",
+    "sha256": "c174df3121fc5b2e06878fa06c7a05e56376f3ad676fd56aa319f90eb2aa54ce",
+    "reported_status": "AUTOMATED_PASS_VISUAL_PENDING",
+    "tests": {
+      "B06.1": "PASS",
+      "B06.2": "PASS",
+      "B06.3": "PASS",
+      "B06.4": "PASS",
+      "B07.1": "PASS",
+      "B07.2": "PASS",
+      "B07.3": "PASS",
+      "B07.4": "VISUAL_REVIEW_REQUIRED"
+    }
+  },
+  "GD0-B.5": {
+    "archive": "GD0B5_evidence_20261128T070100696033Z.zip",
+    "sha256": "f13e531fc1c290e76c1027c1533365be309f68c927c1782ffcedcdb7560a016a",
+    "reported_status": "PASS",
+    "tests": {
+      "B09.1": "PASS",
+      "B09.2": "PASS",
+      "B09.3": "PASS",
+      "B08.1": "PASS",
+      "B08.2": "PASS",
+      "B08.3": "PASS",
+      "B08.4": "PASS",
+      "B08.5": "PASS",
+      "B08.6": "PASS",
+      "B09.4": "PASS"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+# Handoff
+Before a new session: fetch current repo ref; verify HEAD, working tree and approved stage; read current state, ADRs and issues. Record exact commit, acceptance evidence hash, known defects and next task. C1 operator must verify and push feature; ChatGPT reviews exact remote checkpoint. GitHub issues/PR creation may need owner web access. No Codex required. Do not mark C1 accepted until local evidence is reviewed.
