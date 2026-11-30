@@ -1,2 +1,2 @@
-# Current state — GD0-C3-B candidate
-C1–C3-A merged; PR #3 at aa42c4c0cf41a78608434040ab7f5ca1fd79ada0, CI success. Main unchanged. C3-B candidate reads SUMO network, builds canonical map and Godot-space geometry; live SUMO + Godot headless and visual review pending. Next C3-C rendering. RF-004 real map/elevation still open; RF-001/002 shutdown/reconnect and RF-003 addon diagnostics remain open. No Codex.
+# Current state — C3-C1 candidate
+C1, C2, C3-A, C3-B merged; PR #4 at 8733e949ee0e2c5ba13537581aef626cbf308e7b, CI success. Main unchanged. C3-C1 introduces pinned sedan and read-only render streaming; live smoke test pending. Next C3-C2 scalable renderer and benchmark. RF-001–009 retained.

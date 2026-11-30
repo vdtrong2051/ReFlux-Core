@@ -2,3 +2,6 @@ locks/gd0-b/requirements.lock.txt -text
 locks/gd0-b/package-lock.json -text
 locks/gd0-b/tech_stack_lock.json -text
 locks/gd0-b/package.json -text
+"apps/urban-simulator/godot/rendering/assets/car-kit/License.txt" -text
+*.glb -text
+*.png -text
