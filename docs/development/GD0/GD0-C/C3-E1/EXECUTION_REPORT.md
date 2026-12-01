@@ -1,0 +1,8 @@
+# C3-E1 implementation candidate
+
+Baseline: b49284318e4a18fbff67be176d5ef0f52a6613f4. Target gd0-c/c3-world. Main/integration protected. C3-D Fix02 merged PR #6 with CI success; UI acceptance operator-confirmed.
+
+Candidate adds explicit network fixture, world schema/validation, native geometry decoration, building lot generator, provenance-pinned assets, static MultiMesh/batching and UI layers. Existing vehicle renderer unchanged. 29 new Python tests plus 158 regression tests passed offline with a synthetic lane network and mocked NetConvert, not the real engine. All live results pending. Required Windows gates: exact B07 hashes, C3-D smoke, actual sandbox GUI plus screenshots, and 1800 ticks actual SUMO topology/elevation/traffic acceptance; visual approval before automated run. No benchmark or final C3-E claim at E1. E2 adds live traffic signals, vehicle catalog, LOD/optimization, 200/500/1000 vehicle urban benchmark. No Codex.
+
+## Fix01 — bridge geometry control points
+Observed NetConvert 1.28.0 generated eight fully collapsed internal lanes at BR0–BR3 (logical length 0.10 m, identical XYZ endpoints). The points now live in the BS→BN edge shape; BN→BS reverses the same six points. Route connectivity and the 6 m plateau are retained; source revision e1-v2. Deck/rails exclude the flat approaches. No changes to C2 Polyline, C3-B importer, or generated net.xml. Strict preflight writes network_geometry_report.json with lane IDs, coordinates and bridge elevation bounds before canonical import. The exact failed network is retained as a regression fixture; new runtime must pass independently. Shaped source generation is tested offline, not with actual NetConvert/Godot.

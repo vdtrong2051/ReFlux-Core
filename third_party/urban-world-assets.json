@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "city-kit-roads",
+      "pack": "city-kit-roads",
+      "resource": "res://assets/city-kit-roads/Models/GLB format/road-straight.glb",
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/city-kit-roads",
+      "files": [
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/city-kit-roads/Models/GLB format/road-straight.glb",
+          "sha256": "f8f744fb6fc96dedd5ad1f763b550166f2624a3757bf36b4b39969d2e7cacac5"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/city-kit-roads/Models/GLB format/Textures/colormap.png",
+          "sha256": "a48e2962661ae44368ffddf3054f80ed8491d082b757dcc3011184cd9a98b185"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/city-kit-roads/License.txt",
+          "sha256": "d23f51360ca2cd81711bc5b09ddfb28ac94da96d7ca2dbdef12c50f33f35c353"
+        }
+      ]
+    },
+    {
+      "id": "city-kit-suburban",
+      "pack": "city-kit-suburban",
+      "resource": "res://assets/city-kit-suburban/Models/GLB format/building-type-a.glb",
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/city-kit-suburban",
+      "files": [
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/city-kit-suburban/Models/GLB format/building-type-a.glb",
+          "sha256": "49f32e20b9dcd24b1c8f6d6488807b8c8cb684cbb595bfb0bb36ad903e470faa"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/city-kit-suburban/Models/GLB format/Textures/colormap.png",
+          "sha256": "9b5de86078c25ef02351a80d35ff3c978693a1044565b73eedd9ae9b5b80665d"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/city-kit-suburban/License.txt",
+          "sha256": "d778fa769a89a7d9f167bc337fdf8fc2144e47d9abb0c35eb6ad897c0ee24d0a"
+        }
+      ]
+    },
+    {
+      "id": "city-kit-commercial",
+      "pack": "city-kit-commercial",
+      "resource": "res://assets/city-kit-commercial/Models/GLB format/building-a.glb",
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/city-kit-commercial",
+      "files": [
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/city-kit-commercial/Models/GLB format/building-a.glb",
+          "sha256": "5cf220f90ee3f21e7abe38055ca409a48aa8ef1d5ffab6e2deb99e5a5e1ed5e0"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/city-kit-commercial/Models/GLB format/Textures/colormap.png",
+          "sha256": "191bec3889aaaca5018380038fecc129ebb5c2182879a099b7b538b3fa050b5d"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/city-kit-commercial/License.txt",
+          "sha256": "c38cee408d022e57e44e49f1cd655c2fe0dc881a07b881276b795215cdc0de69"
+        }
+      ]
+    },
+    {
+      "id": "car-kit",
+      "pack": "car-kit",
+      "resource": "res://assets/car-kit/Models/GLB format/sedan.glb",
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/car-kit",
+      "files": [
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/car-kit/Models/GLB format/sedan.glb",
+          "sha256": "b532ea7d2c59f7f6b22b138cf1955218a2c1898f1cea932af4d3fd563c3959b7"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/car-kit/Models/GLB format/Textures/colormap.png",
+          "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/car-kit/License.txt",
+          "sha256": "c33b7f6453d134deae7b1b8493717d9ccfa754c25ab97f6de89b88f8fda19b00"
+        }
+      ]
+    },
+    {
+      "id": "prototype-kit",
+      "pack": "prototype-kit",
+      "resource": "res://assets/prototype-kit/Models/GLB format/shape-cube.glb",
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/prototype-kit",
+      "files": [
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/prototype-kit/Models/GLB format/shape-cube.glb",
+          "sha256": "85478be46c7f84a47663149db0716d803a440f2c6acb54a55876a803b69402bc"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/prototype-kit/Models/GLB format/Textures/colormap.png",
+          "sha256": "0d4947d34ff32acf4a359c7f22ca784e057e7e72f622170a9a77b6fc88fdb70e"
+        },
+        {
+          "path": "apps/urban-simulator/godot/rendering/assets/prototype-kit/License.txt",
+          "sha256": "ec05660e0dca843cc52d9bdd98412bf8a1ce91606ecf23ab38c39af71e629e62"
+        }
+      ]
+    }
+  ]
+}

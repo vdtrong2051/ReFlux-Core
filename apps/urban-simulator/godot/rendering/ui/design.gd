@@ -5,7 +5,7 @@ const TEXT := {
     "STOPPED":"Đã kết thúc", "FAILED":"Lỗi mô phỏng", "DISCONNECTED":"Mất kết nối",
     "CONNECTING":"Đang kết nối", "start":"Bắt đầu", "pause":"Tạm dừng",
     "resume":"Tiếp tục", "reset":"Đặt lại", "stop":"Kết thúc", "cross":"Nút giao thử nghiệm",
-    "200":"Hành lang · 200 xe", "500":"Hành lang · 500 xe", "1000":"Hành lang · 1.000 xe"
+    "sandbox":"Đô thị thử nghiệm 01", "200":"Hành lang · 200 xe", "500":"Hành lang · 500 xe", "1000":"Hành lang · 1.000 xe"
 }
 static func box(fill: String, line: String, radius: int = 8, shadow: bool = false) -> StyleBoxFlat:
     var b := StyleBoxFlat.new()

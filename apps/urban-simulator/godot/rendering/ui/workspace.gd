@@ -1,6 +1,9 @@
 extends Control
 const Design = preload("res://ui/design.gd")
 const Renderer = preload("res://chunked_renderer.gd")
+const StaticWorld = preload("res://urban_world/static_world.gd")
+var urban_world: Variant
+var world_stats: Dictionary = {}
 var peer := WebSocketPeer.new()
 var url := ""
 var mode := "manual"
@@ -161,7 +164,7 @@ func _ready() -> void:
     t.add_child(label("Kịch bản",15,true,false))
     choice=OptionButton.new();choice.custom_minimum_size=Vector2(218,42)
     choice.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-    for k in ["cross","200","500","1000"]:
+    for k in ["cross","200","500","1000","sandbox"]:
         choice.add_item(Design.TEXT[k]);choice.set_item_metadata(choice.item_count-1,k)
     choice.item_selected.connect(select_scenario);t.add_child(choice)
     buttons["start"]=button(t,"Bắt đầu",func(): send_control("start"),true)
@@ -180,6 +183,9 @@ func _ready() -> void:
     sep(lv);lv.add_child(label("Lớp hiển thị",17))
     for k in ["roads","vehicles"]:
         var ch:=CheckBox.new();ch.text="Đường bộ" if k=="roads" else "Phương tiện";ch.button_pressed=true
+        ch.toggled.connect(func(on: bool): change_layer(k,on));lv.add_child(ch);layers[k]=ch
+    for k in ["buildings","greenery","infrastructure"]:
+        var ch:=CheckBox.new();ch.text={"buildings":"Công trình","greenery":"Cây xanh","infrastructure":"Hạ tầng"}[k];ch.button_pressed=true;ch.disabled=true
         ch.toggled.connect(func(on: bool): change_layer(k,on));lv.add_child(ch);layers[k]=ch
     sep(lv);lv.add_child(label("Điều hướng",17));lv.add_child(label("Cuộn: thu phóng\nChuột giữa: di chuyển\nChuột phải: xoay\nNhấp xe: chọn\nHome: toàn cảnh",14,true))
     var center:=VBoxContainer.new();center.size_flags_horizontal=Control.SIZE_EXPAND_FILL;content.add_child(center)
@@ -245,6 +251,7 @@ func refresh_controls() -> void:
     buttons["follow"].text="Ngừng theo dõi" if following else "Theo dõi phương tiện"
 func create_world() -> void:
     if is_instance_valid(world):world.free()
+    urban_world=null;world_stats={}
     world=Node3D.new();viewport.add_child(world)
     roads=Node3D.new();world.add_child(roads)
     var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("adc7d7");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color.WHITE;env.environment.ambient_light_energy=0.8;world.add_child(env)
@@ -254,7 +261,7 @@ func create_world() -> void:
     var highlight:=StandardMaterial3D.new();highlight.albedo_color=Color("06b6d4");highlight.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;selected_marker.material_override=highlight;world.add_child(selected_marker);selected_marker.visible=false
     renderer=null
 func vec(a: Array) -> Vector3:return Vector3(float(a[0]),float(a[1]),float(a[2]))
-func load_map(g: Dictionary) -> void:
+func load_map(g: Dictionary, urban: Variant = null) -> void:
     geometry=g;create_world();clear_state()
     var road_mat:=StandardMaterial3D.new();road_mat.albedo_color=Color("505c69")
     var bounds:=AABB();var first:=true
@@ -264,11 +271,19 @@ func load_map(g: Dictionary) -> void:
         for p: Array in row["normals"]:normals.append(vec(p))
         var arrays:=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals
         var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-        var road:=MeshInstance3D.new();road.mesh=mesh;road.material_override=road_mat;roads.add_child(road)
+        if urban==null:
+            var road:=MeshInstance3D.new();road.mesh=mesh;road.material_override=road_mat;roads.add_child(road)
         bounds=mesh.get_aabb() if first else bounds.merge(mesh.get_aabb());first=false
     if first:fail_test("empty map");return
     var ground:=MeshInstance3D.new();var gm:=BoxMesh.new();gm.size=Vector3(bounds.size.x+30,0.2,bounds.size.z+30);ground.mesh=gm
     var mat:=StandardMaterial3D.new();mat.albedo_color=Color("a6bd91");ground.material_override=mat;world.add_child(ground);ground.position=Vector3(bounds.get_center().x,bounds.position.y-0.15,bounds.get_center().z)
+    if urban!=null:
+        if urban["map_hash"]!=g["map_hash"] or urban["geometry_hash"]!=g["geometry_hash"]:fail_test("world/map identity mismatch");return
+        urban_world=StaticWorld.new();world.add_child(urban_world)
+        if not urban_world.build(urban,g["surfaces"]):fail_test("static world build failed");return
+        world_stats=urban_world.stats
+        for k in ["roads","buildings","greenery","infrastructure"]:urban_world.set_layer(k,layers[k].button_pressed)
+    for k in ["buildings","greenery","infrastructure"]:layers[k].disabled=urban==null
     renderer=Renderer.new();world.add_child(renderer)
     if not renderer.configure("kenney",bounds.position.y,bounds.end.y) or not renderer.self_test():fail_test("renderer self test failed");return
     overview_bounds=bounds;overview_center=bounds.get_center();overview_size=maxf(bounds.size.x,bounds.size.z)*1.05;reset_camera()
@@ -311,7 +326,7 @@ func frame(data: Dictionary) -> void:
 func receive(data: Dictionary) -> void:
     match data.get("kind"):
         "map":
-            scenario=str(data["scenario"]);load_map(data["geometry"])
+            scenario=str(data["scenario"]);load_map(data["geometry"],data.get("urban"))
             for i in range(choice.item_count):
                 if choice.get_item_metadata(i)==scenario:choice.select(i)
         "state":
@@ -400,6 +415,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
             if present:toggle_presentation()
             else:clear_selection()
 func change_layer(key: String,on: bool) -> void:
+    if is_instance_valid(urban_world):urban_world.set_layer(key,on)
     if key=="roads" and is_instance_valid(roads):roads.visible=on
     if key=="vehicles" and renderer!=null:
         renderer.visible=on
@@ -454,6 +470,7 @@ func _process(_dt: float) -> void:
         summary.text="%s\n%d phương tiện\nThời gian: %.1f giây\nĐèn tín hiệu: %d"%[Design.TEXT.get(status,status),targets.size(),float(tick)/10.0,signal_count]
         footer.text="%s  |  SUMO: %s  |  Bước %d  |  FPS %d"%[Design.TEXT.get(status,status),"Đã kết nối" if connected and status in ["RUNNING","PAUSED"] else "Chưa chạy",tick,Engine.get_frames_per_second()]
         performance.text="FPS: %d\nĐối tượng: %d\nLượt vẽ: %d\nThiếu dữ liệu: %d"%[Engine.get_frames_per_second(),last_part_count,int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),missing_data]
+        if not world_stats.is_empty():performance.text+="\nCông trình: %d\nNhóm tĩnh: %d"%[world_stats["buildings"],world_stats["batches"]]
         if metadata.has(selected):
             var row: Dictionary=metadata[selected];inspector.text="%s\nLoại: %s\nTốc độ: %.1f km/h\nLàn: %s"%[selected,row["type_id"],float(row["speed_mps"])*3.6,row["lane_id"]]
         else:inspector.text="Nhấp vào một xe trên bản đồ."
@@ -527,12 +544,31 @@ func write_report(ok: bool) -> void:
     var f:=FileAccess.open(report_path,FileAccess.WRITE)
     if f==null:return
     var win:=get_window().size;var vs:=viewport.size;var screen:=DisplayServer.screen_get_size()
-    f.store_string(JSON.stringify({"status":"PASS" if ok else "FAIL","error":test_error,"checks":checks,"layout_checks":layout_checks,"ticks":received,"lag_ms":lags,"frame_ms":frames,"max_vehicles":max_vehicles,"min_steady":min_steady,"transfers":renderer.transfers if renderer!=null else 0,"interpolated":interpolated,"duration_ms":last_tick_ms-first_tick_ms,"window":[win.x,win.y],"viewport":[vs.x,vs.y],"screen":[screen.x,screen.y],"root_viewport":[get_viewport().get_texture().get_size().x,get_viewport().get_texture().get_size().y]}));f.close()
+    f.store_string(JSON.stringify({"status":"PASS" if ok else "FAIL","world_stats":world_stats,"error":test_error,"checks":checks,"layout_checks":layout_checks,"ticks":received,"lag_ms":lags,"frame_ms":frames,"max_vehicles":max_vehicles,"min_steady":min_steady,"transfers":renderer.transfers if renderer!=null else 0,"interpolated":interpolated,"duration_ms":last_tick_ms-first_tick_ms,"window":[win.x,win.y],"viewport":[vs.x,vs.y],"screen":[screen.x,screen.y],"root_viewport":[get_viewport().get_texture().get_size().x,get_viewport().get_texture().get_size().y]}));f.close()
 func automated() -> void:
     if not check(await wait_state("NEW"),"connect and initial map"):return
     if not check(not buttons["start"].disabled and buttons["pause"].disabled,"initial controls"):return
     await settle_layout()
     if not check(layout_snapshot("initial"),"initial layout"):return
+    if mode=="worldcheck":
+        if not check(world_stats.get("buildings",0)>=80 and world_stats.get("imported_assets",[]).size()==4 and world_stats.get("batches",0)>0,"world built from pinned assets"):return
+        for k in ["buildings","greenery","infrastructure"]:
+            layers[k].button_pressed=false
+            if not check(not urban_world.roots[k].visible,"hide "+k):return
+            layers[k].button_pressed=true
+            if not check(urban_world.roots[k].visible,"show "+k):return
+        if not check(await capture_layout("urban-overview"),"capture urban overview"):return
+        buttons["top"].pressed.emit();await settle_layout()
+        if not check(await capture_layout("urban-top"),"capture urban top"):return
+        buttons["3d"].pressed.emit();buttons["start"].pressed.emit()
+        if not check(await wait_state("RUNNING",50),"sandbox live SUMO"):return
+        buttons["pause"].pressed.emit()
+        if not check(await wait_state("PAUSED"),"sandbox pause"):return
+        if not check(not poses.is_empty(),"live vehicles in sandbox"):return
+        if not check(await capture_layout("urban-live"),"capture live sandbox"):return
+        send_control("stop")
+        if not check(await wait_state("STOPPED"),"sandbox stop"):return
+        write_report(true);request_exit();return
     if mode=="smoke":
         if not await check_resizes():return
         if not check(Design.button_readable(layers["roads"]) and Design.button_readable(layers["vehicles"]) and Design.button_readable(buttons["start"]),"theme readable button states"):return

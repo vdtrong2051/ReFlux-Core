@@ -8,6 +8,7 @@ from verify_c3a_live import make_fixture
 from geometry_pipeline.network import read_network
 from traffic_engine.sumo_adapter import SumoInstallation, SumoAdapter
 from simulator_ui.controller import WorkspaceController
+from urban_world.world import write_fixture, asset_check
 
 
 def write(path,data): path.write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding='utf-8')
@@ -17,6 +18,8 @@ def fixture_catalog(out,install):
         s=make_fixture(out/key,install) if key=='cross' else make_load(out/key,install,int(key))
         n=read_network(s.config_file.parent/('cross.net.xml' if key=='cross' else 'load.net.xml'),s.map_id,s.map_revision)
         catalog[key]=(s,n)
+    s=write_fixture(out/"sandbox",install)
+    catalog["sandbox"]=(s,read_network(s.config_file.parent/"sandbox.net.xml",s.map_id,s.map_revision))
     return catalog
 
 def validate_theme_report(ui):
@@ -137,8 +140,17 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
     ui=json.loads((out/'ui.json').read_text(encoding='utf-8'))
     report['ui']=ui
     if ui.get('status')!='PASS':raise RuntimeError('UI self-test failed')
-    validate_layout_report(ui,mode)
-    if mode=='smoke':
+    if mode=="worldcheck":
+        if not ui.get("layout_checks") or any(r["problems"] for r in ui["layout_checks"]):raise RuntimeError("sandbox layout invalid")
+    else:validate_layout_report(ui,mode)
+    if mode=='worldcheck':
+        required={"world built from pinned assets","capture urban overview","capture urban top","sandbox live SUMO","sandbox pause","live vehicles in sandbox","capture live sandbox","sandbox stop"}
+        if not required<=set(ui.get("checks",[])):raise RuntimeError("incomplete urban world GUI evidence")
+        if ui.get("world_stats",{}).get("buildings",0)<80:raise RuntimeError("missing buildings")
+        if not {"start","pause","stop"}<=set(e["action"] for e in events if e["ok"]):raise RuntimeError("incomplete real sandbox lifecycle")
+        for tag in ("urban-overview","urban-top","urban-live"):
+            if not (out/("layout-"+tag+".png")).is_file():raise RuntimeError("missing screenshot "+tag)
+    elif mode=='smoke':
         validate_theme_report(ui)
         successful=[e['action'] for e in events if e['ok']]
         required={'start','pause','resume','reset','stop','select'}
@@ -156,7 +168,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
     write(out/'server.json',report);return report
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--manual',action='store_true');p.add_argument('--size',default='1280x720');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--manual',action='store_true');p.add_argument('--size',default='1280x720');p.add_argument('--world',action='store_true');p.add_argument('--world-check',action='store_true');a=p.parse_args()
     out=a.output.resolve()
     if out.is_relative_to(ROOT):raise ValueError('output must be outside repository')
     out.mkdir(parents=True,exist_ok=False)
@@ -165,14 +177,20 @@ def main():
         if websockets.__version__!='16.1.1':raise RuntimeError('B09 WebSocket lock required')
         godot=Path(os.environ['REFLUX_GODOT_CONSOLE']).resolve()
         if not subprocess.check_output([str(godot),'--version'],text=True,timeout=15).startswith('4.7.2'):raise RuntimeError('Godot lock required')
-        install=SumoInstallation.from_environment();catalog=fixture_catalog(out/'fixtures',install)
+        install=SumoInstallation.from_environment();asset_check();catalog=fixture_catalog(out/'fixtures',install)
         with tempfile.TemporaryDirectory(prefix='reflux-ui-') as temp:
             project=Path(temp)/'project';shutil.copytree(ROOT/'apps/urban-simulator/godot/rendering',project,ignore=shutil.ignore_patterns('.godot'))
             with (out/'import.log').open('w',encoding='utf-8') as log:
                 subprocess.run([str(godot),'--headless','--editor','--path',str(project),'--import'],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=120)
             if any(x in (out/'import.log').read_text(encoding='utf-8',errors='replace') for x in ('SCRIPT ERROR','Parse Error','Failed to load resource')):raise RuntimeError('Godot import failed')
             if a.manual:
-                asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','cross',a.size));r={'status':'MANUAL_COMPLETE'}
+                asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','sandbox' if a.world else 'cross',a.size));r={'status':'MANUAL_COMPLETE'}
+            elif a.world_check:
+                smoke=asyncio.run(serve_session(out/'smoke',project,godot,install,catalog,'smoke','cross','1280x720'))
+                urban=asyncio.run(serve_session(out/'urban',project,godot,install,catalog,'worldcheck','sandbox',a.size))
+                from verify_c3e1_world import verify_world
+                headless=verify_world(out/'headless',install,catalog['sandbox'])
+                r=dict(status='PASS',smoke=smoke['ui'],urban=urban['ui'],headless=headless,scope='E1 static world / live smoke; city benchmark E2')
             else:
                 smoke=asyncio.run(serve_session(out/'smoke',project,godot,install,catalog,'smoke','cross','1280x720'))
                 results=[]
