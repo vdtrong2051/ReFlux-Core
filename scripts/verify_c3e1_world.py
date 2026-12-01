@@ -4,6 +4,7 @@ from geometry_pipeline.mesh import lane_distance
 from traffic_engine.sumo_adapter import SumoAdapter
 from traffic_engine.runtime import SimulationRuntime
 from urban_world.world import build_world
+from urban_world.live import CATALOG
 
 def verify_world(out,install,catalog_entry):
     out.mkdir(parents=True,exist_ok=False)
@@ -30,7 +31,7 @@ def verify_world(out,install,catalog_entry):
             a.forced_shutdown=True
             with contextlib.suppress(OSError):a.proc.kill()
     timer=threading.Timer(180,watchdog);timer.daemon=True;timer.start()
-    peak=0;departed=set();arrived=set();signal_states={};elevated=set();ground=set();alignment=0.;samples=0
+    types=set();elevated_types=set();peak=0;departed=set();arrived=set();signal_states={};elevated=set();ground=set();alignment=0.;samples=0
     try:
         rt.start()
         for i in range(1,1801):
@@ -42,7 +43,10 @@ def verify_world(out,install,catalog_entry):
             for v in s.vehicles:
                 l=m.lane_index[v.lane_id];x,y,z=v.position_sumo
                 alignment=max(alignment,lane_distance((x,y,z),l.geometry.points));samples+=1
-                if z>4:elevated.add(v.vehicle_id)
+                types.add(v.type_id)
+                if v.type_id not in CATALOG or abs(v.length_m-CATALOG[v.type_id]['length'])>.001:raise AssertionError('vehicle type/length mismatch')
+                if z>4:elevated.add(v.vehicle_id);elevated_types.add(v.type_id)
+                if v.type_id not in CATALOG or abs(v.length_m-CATALOG[v.type_id]['length'])>.001:raise AssertionError('vehicle type/length mismatch')
                 if abs(z)<.1:ground.add(v.vehicle_id)
     finally:
         try:rt.stop()
@@ -51,7 +55,7 @@ def verify_world(out,install,catalog_entry):
     if not tls<=set(signal_states) or not all(len(signal_states[k])>1 for k in tls):raise AssertionError('signal transitions absent')
     if not elevated or not ground or not arrived or peak<10:raise AssertionError('incomplete sandbox traffic / elevation traversal')
     if alignment>.25:raise AssertionError(f'position mismatch {alignment:.4f} m')
-    result=dict(status='PASS',ticks=1800,peak=peak,departed=len(departed),arrived=len(arrived),elevated_vehicle_count=len(elevated),ground_vehicle_count=len(ground),alignment_max_m=alignment,samples=samples,signal_state_counts={k:len(v) for k,v in signal_states.items()},world_hash=world['world_hash'],buildings=world['building_count'],surfaces=world['counts'],sumo_exit=a.exit_code)
+    result=dict(status='PASS',ticks=1800,peak=peak,departed=len(departed),arrived=len(arrived),elevated_vehicle_count=len(elevated),ground_vehicle_count=len(ground),alignment_max_m=alignment,samples=samples,signal_state_counts={k:len(v) for k,v in signal_states.items()},world_hash=world['world_hash'],buildings=world['building_count'],surfaces=world['counts'],sumo_exit=a.exit_code,vehicle_types=sorted(types),elevated_types=sorted(elevated_types))
     (out/'world.json').write_text(json.dumps(world,ensure_ascii=False,indent=2),encoding='utf-8')
     (out/'report.json').write_text(json.dumps(result,indent=2),encoding='utf-8');print('[PASS] E1 sandbox actual SUMO: '+str(result),flush=True)
     return result

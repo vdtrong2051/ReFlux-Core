@@ -1,6 +1,20 @@
 extends Control
 const Design = preload("res://ui/design.gd")
 const Renderer = preload("res://chunked_renderer.gd")
+const MixedRenderer = preload("res://urban_world/mixed_renderer.gd")
+const Signals = preload("res://urban_world/signal_renderer.gd")
+var signal_renderer: Variant
+var signal_selected := ""
+var signal_samples: Dictionary={}
+var vehicle_catalog: Dictionary={}
+var render_classes: Dictionary={}
+var overview_frames: Array[float]=[]
+var close_frames: Array[float]=[]
+var close_view:=false
+var draw_samples: Array[int]=[]
+var video_samples: Array[int]=[]
+var primitive_samples: Array[int]=[]
+var lod_seen: Dictionary={"near":0,"far":0}
 const StaticWorld = preload("res://urban_world/static_world.gd")
 var urban_world: Variant
 var world_stats: Dictionary = {}
@@ -184,8 +198,8 @@ func _ready() -> void:
     for k in ["roads","vehicles"]:
         var ch:=CheckBox.new();ch.text="Đường bộ" if k=="roads" else "Phương tiện";ch.button_pressed=true
         ch.toggled.connect(func(on: bool): change_layer(k,on));lv.add_child(ch);layers[k]=ch
-    for k in ["buildings","greenery","infrastructure"]:
-        var ch:=CheckBox.new();ch.text={"buildings":"Công trình","greenery":"Cây xanh","infrastructure":"Hạ tầng"}[k];ch.button_pressed=true;ch.disabled=true
+    for k in ["buildings","greenery","infrastructure","signals"]:
+        var ch:=CheckBox.new();ch.text={"buildings":"Công trình","greenery":"Cây xanh","infrastructure":"Hạ tầng","signals":"Đèn tín hiệu"}[k];ch.button_pressed=true;ch.disabled=true
         ch.toggled.connect(func(on: bool): change_layer(k,on));lv.add_child(ch);layers[k]=ch
     sep(lv);lv.add_child(label("Điều hướng",17));lv.add_child(label("Cuộn: thu phóng\nChuột giữa: di chuyển\nChuột phải: xoay\nNhấp xe: chọn\nHome: toàn cảnh",14,true))
     var center:=VBoxContainer.new();center.size_flags_horizontal=Control.SIZE_EXPAND_FILL;content.add_child(center)
@@ -202,7 +216,7 @@ func _ready() -> void:
     )
     right=panel(content,260);var rv:=section(right)
     rv.add_child(label("Thông tin mô phỏng",18));summary=label("Chưa có phiên",16);rv.add_child(summary)
-    sep(rv);rv.add_child(label("Phương tiện đã chọn",18));inspector=label("Nhấp vào một xe trên bản đồ.",15,true);rv.add_child(inspector)
+    sep(rv);rv.add_child(label("Đối tượng đã chọn",18));inspector=label("Nhấp vào xe hoặc đèn tín hiệu.",15,true);rv.add_child(inspector)
     buttons["follow"]=button(rv,"Theo dõi phương tiện",toggle_follow)
     buttons["clear"]=button(rv,"Bỏ chọn",clear_selection)
     sep(rv);rv.add_child(label("Hiệu năng",18));performance=label("FPS —",15);rv.add_child(performance)
@@ -247,11 +261,11 @@ func refresh_controls() -> void:
     choice.disabled=not (ready and "select" in allowed)
     reconnect.disabled=connected or status=="CONNECTING"
     buttons["follow"].disabled=selected.is_empty()
-    buttons["clear"].disabled=selected.is_empty()
+    buttons["clear"].disabled=selected.is_empty() and signal_selected.is_empty()
     buttons["follow"].text="Ngừng theo dõi" if following else "Theo dõi phương tiện"
 func create_world() -> void:
     if is_instance_valid(world):world.free()
-    urban_world=null;world_stats={}
+    urban_world=null;signal_renderer=null;world_stats={};signal_selected=""
     world=Node3D.new();viewport.add_child(world)
     roads=Node3D.new();world.add_child(roads)
     var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("adc7d7");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color.WHITE;env.environment.ambient_light_energy=0.8;world.add_child(env)
@@ -261,8 +275,8 @@ func create_world() -> void:
     var highlight:=StandardMaterial3D.new();highlight.albedo_color=Color("06b6d4");highlight.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;selected_marker.material_override=highlight;world.add_child(selected_marker);selected_marker.visible=false
     renderer=null
 func vec(a: Array) -> Vector3:return Vector3(float(a[0]),float(a[1]),float(a[2]))
-func load_map(g: Dictionary, urban: Variant = null) -> void:
-    geometry=g;create_world();clear_state()
+func load_map(g: Dictionary, urban: Variant = null, signal_heads: Array = [], specs: Dictionary = {}) -> void:
+    geometry=g;create_world();clear_state();vehicle_catalog=specs;signal_samples.clear();render_classes.clear()
     var road_mat:=StandardMaterial3D.new();road_mat.albedo_color=Color("505c69")
     var bounds:=AABB();var first:=true
     for row: Dictionary in g["surfaces"]:
@@ -283,14 +297,22 @@ func load_map(g: Dictionary, urban: Variant = null) -> void:
         if not urban_world.build(urban,g["surfaces"]):fail_test("static world build failed");return
         world_stats=urban_world.stats
         for k in ["roads","buildings","greenery","infrastructure"]:urban_world.set_layer(k,layers[k].button_pressed)
-    for k in ["buildings","greenery","infrastructure"]:layers[k].disabled=urban==null
-    renderer=Renderer.new();world.add_child(renderer)
-    if not renderer.configure("kenney",bounds.position.y,bounds.end.y) or not renderer.self_test():fail_test("renderer self test failed");return
+    for k in ["buildings","greenery","infrastructure","signals"]:layers[k].disabled=urban==null
+    if urban!=null:
+        renderer=MixedRenderer.new();world.add_child(renderer)
+        if not renderer.configure_catalog(specs,bounds.position.y,bounds.end.y) or not renderer.self_test():fail_test("mixed renderer self test failed");return
+        signal_renderer=Signals.new();world.add_child(signal_renderer)
+        if not signal_renderer.build(signal_heads):fail_test("signal geometry failed");return
+        signal_renderer.visible=layers["signals"].button_pressed
+    else:
+        renderer=Renderer.new();world.add_child(renderer)
+        if not renderer.configure("kenney",bounds.position.y,bounds.end.y) or not renderer.self_test():fail_test("renderer self test failed");return
     overview_bounds=bounds;overview_center=bounds.get_center();overview_size=maxf(bounds.size.x,bounds.size.z)*1.05;reset_camera()
     roads.visible=layers["roads"].button_pressed;renderer.visible=layers["vehicles"].button_pressed
 func clear_state() -> void:
     targets.clear();prior.clear();poses.clear();metadata.clear();run_id="";tick=0;signal_count=0;clear_selection()
     if renderer!=null:renderer.render_poses({})
+    if signal_renderer!=null:signal_renderer.update_signals([])
 func blend(now: int) -> void:
     var a:=clampf(float(now-arrival_ms)/interval_ms,0.0,1.0)
     if status=="PAUSED":a=1.0
@@ -299,7 +321,7 @@ func blend(now: int) -> void:
         var end: Dictionary=targets[id];var begin: Dictionary=prior.get(id,end)
         var p0: Vector3=begin["p"];var p1: Vector3=end["p"]
         if a>0.0 and a<1.0 and p0.distance_to(p1)>0.001:moved=true
-        poses[id]={"p":p0.lerp(p1,a),"yaw":lerp_angle(float(begin["yaw"]),float(end["yaw"]),a),"length":end["length"]}
+        poses[id]={"p":p0.lerp(p1,a),"yaw":lerp_angle(float(begin["yaw"]),float(end["yaw"]),a),"length":end["length"],"type_id":end.get("type_id","car")}
     if moved:interpolated+=1
 func frame(data: Dictionary) -> void:
     if geometry.is_empty() or data.get("map_hash")!=geometry.get("map_hash") or data.get("geometry_hash")!=geometry.get("geometry_hash") or data.get("source")!="SUMO" or data.get("schema_version")!=1:
@@ -315,9 +337,14 @@ func frame(data: Dictionary) -> void:
         var id:=str(row["id"])
         var pos:=vec(row["centre"])
         if next.has(id) or not pos.is_finite():fail_test("invalid vehicle snapshot");return
-        next[id]={"p":pos,"yaw":float(row["yaw"]),"length":float(row["length_m"])};metadata[id]=row
+        next[id]={"p":pos,"yaw":float(row["yaw"]),"length":float(row["length_m"]),"type_id":str(row["type_id"])};metadata[id]=row
     if not selected.is_empty() and not next.has(selected):clear_selection()
-    signal_count=data.get("signals",[]).size();missing_data=data.get("unavailable",[]).size()
+    signal_count=data.get("signals",[]).size()
+    if signal_renderer!=null:
+        signal_renderer.update_signals(data.get("signals",[]))
+        if new_tick>0 and (mode=="worldcheck" or (mode=="bench" and new_tick%10==0)):
+            signal_samples[str(new_tick)]=signal_renderer.sample()
+    missing_data=data.get("unavailable",[]).size()
     if mode=="bench" and new_tick>=10:min_steady=mini(min_steady,next.size())
     targets=next;interval_ms=clampf(float((new_tick-tick)*100),100.0,200.0);arrival_ms=now;tick=new_tick
     if mode=="bench" and tick>0:
@@ -326,12 +353,15 @@ func frame(data: Dictionary) -> void:
 func receive(data: Dictionary) -> void:
     match data.get("kind"):
         "map":
-            scenario=str(data["scenario"]);load_map(data["geometry"],data.get("urban"))
+            scenario=str(data["scenario"]);load_map(data["geometry"],data.get("urban"),data.get("signal_heads",[]),data.get("vehicle_catalog",{}))
+            if mode=="bench" and data.get("urban")!=null:
+                for i in range(choice.item_count):
+                    if str(choice.get_item_metadata(i))==scenario:choice.set_item_text(i,"Đô thị · "+scenario+" xe")
             for i in range(choice.item_count):
                 if choice.get_item_metadata(i)==scenario:choice.select(i)
         "state":
             status=str(data["status"]);allowed=data["allowed"]
-            if status in ["STOPPED","NEW","FAILED"] and not targets.is_empty():clear_state()
+            if status in ["STOPPED","NEW","FAILED"] and (not targets.is_empty() or not run_id.is_empty()):clear_state()
             refresh_controls()
         "ack":
             if str(data.get("request_id"))==pending:
@@ -374,7 +404,7 @@ func zoom(factor: float) -> void:
     auto_fit=false
     camera.size=clampf(camera.size*factor,8.0,maxf(overview_size*3,100.0));update_camera()
 func clear_selection() -> void:
-    selected="";following=false;refresh_controls()
+    selected="";signal_selected="";following=false;refresh_controls()
 func toggle_follow() -> void:
     if not poses.has(selected):return
     following=not following
@@ -395,7 +425,8 @@ func camera_input(event: InputEvent) -> void:
             MOUSE_BUTTON_WHEEL_UP:zoom(0.85)
             MOUSE_BUTTON_WHEEL_DOWN:zoom(1.18)
             MOUSE_BUTTON_LEFT:
-                selected=pick(event.position);following=false
+                selected=pick(event.position);following=false;signal_selected=""
+                if selected.is_empty() and signal_renderer!=null:signal_selected=signal_renderer.pick(camera,event.position)
                 if event.double_click and not selected.is_empty():toggle_follow()
                 refresh_controls()
     elif event is InputEventMouseMotion:
@@ -417,6 +448,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func change_layer(key: String,on: bool) -> void:
     if is_instance_valid(urban_world):urban_world.set_layer(key,on)
     if key=="roads" and is_instance_valid(roads):roads.visible=on
+    if key=="signals" and signal_renderer!=null:
+        signal_renderer.visible=on
+        if not on:signal_selected="";refresh_controls()
     if key=="vehicles" and renderer!=null:
         renderer.visible=on
         if not on:clear_selection()
@@ -452,7 +486,13 @@ func _process(_dt: float) -> void:
     if not pending.is_empty() and now-pending_at>15000:
         feedback.text="Yêu cầu quá thời gian. Kết nối lại để kiểm tra trạng thái.";peer.close(1000,"request timeout")
     if renderer!=null:
-        blend(now);renderer.render_poses(poses);last_part_count=renderer.last_count
+        blend(now)
+        if signal_renderer!=null:renderer.set_view(camera.size,float(viewport.size.y))
+        renderer.render_poses(poses);last_part_count=renderer.last_count
+        if signal_renderer!=null:
+            render_classes.merge(renderer.rendered_types,true)
+            lod_seen["near"]=maxi(int(lod_seen["near"]),renderer.lod_detail)
+            lod_seen["far"]=maxi(int(lod_seen["far"]),renderer.lod_far)
         if renderer.invalid:fail_test("invalid MultiMesh instance count")
         if following and poses.has(selected):camera_target=poses[selected]["p"];update_camera()
         selected_marker.visible=poses.has(selected) and renderer.visible
@@ -463,17 +503,27 @@ func _process(_dt: float) -> void:
                 following=false;auto_fit=false;camera_target+=Vector3(cos(yaw),0,-sin(yaw))*move.x*camera.size*_dt
                 camera_target+=Vector3(sin(yaw),0,cos(yaw))*move.y*camera.size*_dt;update_camera()
     var us:=Time.get_ticks_usec()
-    if mode=="bench" and status=="RUNNING" and tick>=10 and last_frame_us>0:frames.append(float(us-last_frame_us)/1000.0)
+    if mode=="bench" and status=="RUNNING" and tick>=10 and last_frame_us>0:
+        var ms:=float(us-last_frame_us)/1000.0;frames.append(ms)
+        if close_view:close_frames.append(ms)
+        else:overview_frames.append(ms)
     last_frame_us=us
     if now-update_at>=200:
         update_at=now
+        if mode=="bench" and status=="RUNNING" and tick>=10:
+            draw_samples.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+            primitive_samples.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)))
+            video_samples.append(int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)))
         summary.text="%s\n%d phương tiện\nThời gian: %.1f giây\nĐèn tín hiệu: %d"%[Design.TEXT.get(status,status),targets.size(),float(tick)/10.0,signal_count]
         footer.text="%s  |  SUMO: %s  |  Bước %d  |  FPS %d"%[Design.TEXT.get(status,status),"Đã kết nối" if connected and status in ["RUNNING","PAUSED"] else "Chưa chạy",tick,Engine.get_frames_per_second()]
         performance.text="FPS: %d\nĐối tượng: %d\nLượt vẽ: %d\nThiếu dữ liệu: %d"%[Engine.get_frames_per_second(),last_part_count,int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),missing_data]
         if not world_stats.is_empty():performance.text+="\nCông trình: %d\nNhóm tĩnh: %d"%[world_stats["buildings"],world_stats["batches"]]
-        if metadata.has(selected):
-            var row: Dictionary=metadata[selected];inspector.text="%s\nLoại: %s\nTốc độ: %.1f km/h\nLàn: %s"%[selected,row["type_id"],float(row["speed_mps"])*3.6,row["lane_id"]]
-        else:inspector.text="Nhấp vào một xe trên bản đồ."
+        if signal_renderer!=null:performance.text+="\nChi tiết / giản lược: %d / %d"%[renderer.lod_detail,renderer.lod_far]
+        if not signal_selected.is_empty() and signal_renderer!=null:
+            inspector.text=signal_renderer.describe(signal_selected)
+        elif metadata.has(selected):
+            var row: Dictionary=metadata[selected];inspector.text="%s\nLoại: %s\nTốc độ: %.1f km/h\nLàn: %s"%[selected,vehicle_catalog.get(str(row["type_id"]),{}).get("label",row["type_id"]),float(row["speed_mps"])*3.6,row["lane_id"]]
+        else:inspector.text="Nhấp vào xe hoặc đèn tín hiệu."
 func fail_test(msg: String) -> void:
     test_error=msg;push_error(msg)
     if mode!="manual":write_report(false);request_exit()
@@ -544,7 +594,7 @@ func write_report(ok: bool) -> void:
     var f:=FileAccess.open(report_path,FileAccess.WRITE)
     if f==null:return
     var win:=get_window().size;var vs:=viewport.size;var screen:=DisplayServer.screen_get_size()
-    f.store_string(JSON.stringify({"status":"PASS" if ok else "FAIL","world_stats":world_stats,"error":test_error,"checks":checks,"layout_checks":layout_checks,"ticks":received,"lag_ms":lags,"frame_ms":frames,"max_vehicles":max_vehicles,"min_steady":min_steady,"transfers":renderer.transfers if renderer!=null else 0,"interpolated":interpolated,"duration_ms":last_tick_ms-first_tick_ms,"window":[win.x,win.y],"viewport":[vs.x,vs.y],"screen":[screen.x,screen.y],"root_viewport":[get_viewport().get_texture().get_size().x,get_viewport().get_texture().get_size().y]}));f.close()
+    f.store_string(JSON.stringify({"status":"PASS" if ok else "FAIL","world_stats":world_stats,"signal_samples":signal_samples,"signal_mismatches":signal_renderer.mismatch if signal_renderer!=null else 0,"rendered_types":render_classes.keys(),"lod_seen":lod_seen,"evicted":renderer.evicted if signal_renderer!=null else 0,"draw_samples":draw_samples,"primitive_samples":primitive_samples,"video_samples":video_samples,"overview_frames":overview_frames,"close_frames":close_frames,"error":test_error,"checks":checks,"layout_checks":layout_checks,"ticks":received,"lag_ms":lags,"frame_ms":frames,"max_vehicles":max_vehicles,"min_steady":min_steady,"transfers":renderer.transfers if renderer!=null else 0,"interpolated":interpolated,"duration_ms":last_tick_ms-first_tick_ms,"window":[win.x,win.y],"viewport":[vs.x,vs.y],"screen":[screen.x,screen.y],"root_viewport":[get_viewport().get_texture().get_size().x,get_viewport().get_texture().get_size().y]}));f.close()
 func automated() -> void:
     if not check(await wait_state("NEW"),"connect and initial map"):return
     if not check(not buttons["start"].disabled and buttons["pause"].disabled,"initial controls"):return
@@ -565,6 +615,19 @@ func automated() -> void:
         buttons["pause"].pressed.emit()
         if not check(await wait_state("PAUSED"),"sandbox pause"):return
         if not check(not poses.is_empty(),"live vehicles in sandbox"):return
+        if not check(signal_renderer!=null and signal_renderer.heads.size()>0,"live signal heads"):return
+        var saved: Dictionary=signal_renderer.sample();await get_tree().create_timer(.5).timeout
+        if not check(saved==signal_renderer.sample(),"paused signal state"):return
+        layers["signals"].button_pressed=false
+        if not check(not signal_renderer.visible,"hide signals"):return
+        layers["signals"].button_pressed=true
+        if not check(signal_renderer.visible,"show signals"):return
+        var head: Dictionary=signal_renderer.heads[0];auto_fit=false;camera_target=vec(head["position"]);camera.size=28;update_camera()
+        signal_selected=signal_renderer.pick(camera,camera.unproject_position(camera_target));refresh_controls()
+        if not check(not signal_selected.is_empty() and not signal_renderer.describe(signal_selected).is_empty(),"signal inspector"):return
+        await settle_layout()
+        if not check(await capture_layout("signal-inspector"),"capture signal inspector"):return
+        reset_camera()
         if not check(await capture_layout("urban-live"),"capture live sandbox"):return
         send_control("stop")
         if not check(await wait_state("STOPPED"),"sandbox stop"):return
@@ -574,6 +637,13 @@ func automated() -> void:
         if not check(Design.button_readable(layers["roads"]) and Design.button_readable(layers["vehicles"]) and Design.button_readable(buttons["start"]),"theme readable button states"):return
     buttons["start"].pressed.emit()
     if mode=="bench":
+        if signal_renderer!=null:
+            if not check(await wait_state("RUNNING",100,40.0),"urban overview ticks"):return
+            if not check(await capture_layout("urban-overview"),"urban benchmark overview"):return
+            if not check(await wait_state("RUNNING",300,50.0),"urban overview segment"):return
+            auto_fit=false;camera_target=vec(signal_renderer.heads[0]["position"]);camera.size=65;update_camera();close_view=true
+            if not check(await wait_state("RUNNING",400,30.0),"urban close segment"):return
+            if not check(await capture_layout("urban-close"),"urban benchmark close view"):return
         if not check(await wait_state("PAUSED",600,100.0),"600 actual ticks"):return
         if not check(last_part_count==int(initial) and max_vehicles==int(initial) and min_steady==int(initial),"instance count"):return
         if not check(layout_snapshot("benchmark-end"),"benchmark layout"):return
