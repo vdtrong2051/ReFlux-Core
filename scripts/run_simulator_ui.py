@@ -1,0 +1,186 @@
+"""Local desktop launcher and live UI acceptance; no IOC or physical control."""
+import argparse, asyncio, contextlib, json, math, os, secrets, shutil, subprocess, sys, tempfile, threading, time, traceback
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT),str(ROOT/'apps/urban-simulator/backend'),str(ROOT/'scripts')]
+from benchmark_c3c2 import make_load, percentile, check_load_tick
+from verify_c3a_live import make_fixture
+from geometry_pipeline.network import read_network
+from traffic_engine.sumo_adapter import SumoInstallation, SumoAdapter
+from simulator_ui.controller import WorkspaceController
+
+
+def write(path,data): path.write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding='utf-8')
+def fixture_catalog(out,install):
+    catalog={}
+    for key in ('cross','200','500','1000'):
+        s=make_fixture(out/key,install) if key=='cross' else make_load(out/key,install,int(key))
+        n=read_network(s.config_file.parent/('cross.net.xml' if key=='cross' else 'load.net.xml'),s.map_id,s.map_revision)
+        catalog[key]=(s,n)
+    return catalog
+
+def validate_theme_report(ui):
+    required={'theme readable button states','theme readable confirmation','capture confirmation','cancel preserves run'}
+    checks=ui.get('checks',[])
+    if not isinstance(checks,list) or not all(isinstance(x,str) for x in checks) or not required<=set(checks):
+        raise RuntimeError('theme/cancel evidence incomplete')
+
+def validate_layout_report(ui,mode):
+    """Independently reject missing/invalid layout or an undersized map."""
+    layout=ui.get('layout_checks',[])
+    if not isinstance(layout,list) or not layout:raise RuntimeError('missing measured layout evidence')
+    tags=set()
+    for row in layout:
+        tag=row['tag']; tags.add(tag)
+        w,h=row['root']; mw,mh=row['map']; hh=row['header_height']; th=row['toolbar_height']; fb=row['footer_bottom']
+        if not all(isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) for v in (w,h,mw,mh,hh,th,fb)):raise RuntimeError('nonfinite layout measurement')
+        if row['problems'] or w<=0 or h<=0 or not 42<=hh<=80 or (tag!='presentation' and not 42<=th<=80) or not w*.5<=mw<=w or not h*.6<=mh<=h or not 0<fb<=h+2:raise RuntimeError('measured UI layout gate failed: '+tag)
+    required={'initial','restored','presentation','presentation-restored'} if mode=='smoke' else {'initial','benchmark-end'}
+    if not required<=tags:raise RuntimeError('layout evidence incomplete')
+
+async def serve_session(out,project,godot,install,catalog,mode,initial,size):
+    from websockets.asyncio.server import serve
+    out.mkdir(parents=True,exist_ok=False)
+    controller=WorkspaceController(catalog,lambda s,n:SumoAdapter(s,install,out/f'sumo-{n}.log'),initial)
+    token=secrets.token_urlsafe(24); active=False; events=[]; steps=[]; counts=[]; failures=[]; clients=0
+    # A single connection owns the session; intentional disconnect stops SUMO.
+    async def handler(ws):
+        nonlocal active,clients
+        if ws.request.path!='/'+token or active:
+            await ws.close(1008,'local workspace only'); return
+        active=True;clients+=1
+        async def send(data): await asyncio.wait_for(ws.send(json.dumps(data,separators=(',',':'),allow_nan=False)),3)
+        async def state(): await send(controller.state())
+        next_step=time.monotonic()
+        seen=set()
+        try:
+            await send(controller.map_message());await state()
+            while True:
+                timeout=max(0.0,next_step-time.monotonic()) if controller.status=='RUNNING' else 0.25
+                try: raw=await asyncio.wait_for(ws.recv(),timeout)
+                except asyncio.TimeoutError:
+                    if controller.status!='RUNNING': await state();continue
+                    t=time.perf_counter();frame=controller.step()
+                    steps.append((time.perf_counter()-t)*1000);counts.append(len(frame['vehicles']))
+                    if mode=='bench':
+                        e=controller.runtime.snapshot.engine; a=controller.adapters[-1]
+                        check_load_tick(frame['tick'],len(e.vehicles),int(initial),len(e.arrived),len(e.unavailable),a.conn.simulation.getCollidingVehiclesNumber(),a.conn.simulation.getStartingTeleportNumber())
+                    await send(frame)
+                    next_step+=0.1
+                    if mode=='bench' and frame['tick']==600:
+                        controller.runtime.pause();await state()
+                    continue
+                req=None;msg=None
+                try:
+                    msg=json.loads(raw);req=msg.get('request_id') if isinstance(msg,dict) else None
+                    if not isinstance(req,str) or req in seen: raise ValueError('duplicate/invalid request ID')
+                    seen.add(req)
+                    if len(seen)>10000: raise ValueError('command budget exhausted; reconnect')
+                    result=controller.command(msg);action=msg['action']
+                    events.append(dict(action=action,ok=True,**result))
+                    if action=='select': await send(controller.map_message())
+                    if action in ('start','reset'):
+                        await send(controller.frame)
+                    await send(dict(kind='ack',request_id=req,ok=True));await state()
+                    if action in ('start','reset','resume'): next_step=time.monotonic()+0.1
+                except (ValueError,RuntimeError) as exc:
+                    events.append(dict(action=str(msg.get('action','')) if isinstance(msg,dict) else '',ok=False,error=str(exc),**controller.state()))
+                    await send(dict(kind='ack',request_id=req,ok=False,error=str(exc)));await state()
+                    if controller.status=='FAILED': failures.append(str(exc))
+        except Exception as exc:
+            from websockets.exceptions import ConnectionClosedOK
+            if not isinstance(exc,ConnectionClosedOK):failures.append(repr(exc))
+        finally:
+            try: controller.close()
+            except Exception as exc: failures.append(repr(exc))
+            active=False
+    watchdog_stop=threading.Event()
+    heartbeat=[time.monotonic()]
+    async def pulse():
+        while True:
+            heartbeat[0]=time.monotonic()
+            await asyncio.sleep(.5)
+    def watchdog():
+        while not watchdog_stop.wait(1):
+            if time.monotonic()-heartbeat[0]<30:continue
+            for adapter in list(controller.adapters):
+                proc=adapter.proc
+                if proc is not None and proc.poll() is None:
+                    adapter.forced_shutdown=True
+                    with contextlib.suppress(OSError):proc.kill()
+    monitor=threading.Thread(target=watchdog,daemon=True);monitor.start()
+    pulse_task=asyncio.create_task(pulse())
+    try:
+        with (out/'godot.log').open('w',encoding='utf-8') as log:
+            async with serve(handler,'127.0.0.1',0,max_size=16384,compression=None,ping_interval=10,ping_timeout=10) as server:
+                port=server.sockets[0].getsockname()[1]
+                cmd=[str(godot),'--path',str(project),'--resolution',size,'res://workspace.tscn','--',f'ws://127.0.0.1:{port}/{token}',mode,str(out/'ui.json'),initial]
+                proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT)
+                deadline=time.monotonic()+(220 if mode!='manual' else 12*3600)
+                try:
+                    while proc.poll() is None:
+                        if time.monotonic()>deadline:raise TimeoutError('workspace deadline expired')
+                        await asyncio.sleep(.1)
+                finally:
+                    if proc.poll() is None:proc.terminate();await asyncio.to_thread(proc.wait,8)
+                # Closing server waits for handler's cleanup.
+    finally:
+        watchdog_stop.set();pulse_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):await pulse_task
+        monitor.join(timeout=2)
+    adapters=[dict(exit=a.exit_code,forced=a.forced_shutdown,process_closed=a.proc is None) for a in controller.adapters]
+    report=dict(mode=mode,scenario=initial,clients=clients,events=events,counts=counts,steps_ms=steps,adapters=adapters,failures=failures,godot_exit=proc.returncode)
+    write(out/'server.json',report)
+    log_text=(out/'godot.log').read_text(encoding='utf-8',errors='replace')
+    if proc.returncode or failures or clients<1 or any(x in log_text for x in ('SCRIPT ERROR','Parse Error','Failed to load resource')) or any(a['exit']!=0 or a['forced'] or not a['process_closed'] for a in adapters):raise RuntimeError('workspace runtime/lifecycle failed; inspect server.json and godot.log')
+    if mode=='manual':return report
+    ui=json.loads((out/'ui.json').read_text(encoding='utf-8'))
+    report['ui']=ui
+    if ui.get('status')!='PASS':raise RuntimeError('UI self-test failed')
+    validate_layout_report(ui,mode)
+    if mode=='smoke':
+        validate_theme_report(ui)
+        successful=[e['action'] for e in events if e['ok']]
+        required={'start','pause','resume','reset','stop','select'}
+        if not required<=set(successful) or len(adapters)<2:raise AssertionError('real control sequence incomplete')
+        resets=[e for e in events if e['ok'] and e['action']=='reset']
+        if not resets or resets[0]['tick']!=0:raise AssertionError('reset not tick zero')
+    else:
+        import statistics
+        if len(counts)!=600 or min(counts[9:])!=int(initial) or max(counts)!=int(initial):raise AssertionError('load not maintained')
+        frames=ui['frame_ms'];lags=ui['lag_ms'];rec=ui['ticks']
+        if sorted(set(rec))!=rec or not rec or rec[-1]!=600 or len(lags)!=len(rec) or len(frames)<60:raise AssertionError('incomplete UI benchmark')
+        report['metrics']=dict(fps_median=1000/statistics.median(frames),p95_frame_ms=percentile(frames,.95),p95_latency_ms=percentile(lags,.95),drop_pct=100*(600-len(rec))/600,p95_step_ms=percentile(steps,.95),window=ui['window'],viewport=ui['viewport'],screen=ui['screen'],root_viewport=ui['root_viewport'],duration_ms=ui['duration_ms'],layout_checks=ui['layout_checks'])
+        m=report['metrics'];write(out/'server.json',report)
+        if not (m['fps_median']>=30 and m['p95_frame_ms']<=50 and m['p95_latency_ms']<=250 and m['drop_pct']<=5 and m['p95_step_ms']<=100 and 58000<=m['duration_ms']<=63000 and ui['max_vehicles']==int(initial) and ui['min_steady']==int(initial) and ui['transfers']>0 and ui['interpolated']>0):raise AssertionError('UI performance gate failed')
+    write(out/'server.json',report);return report
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--manual',action='store_true');p.add_argument('--size',default='1280x720');a=p.parse_args()
+    out=a.output.resolve()
+    if out.is_relative_to(ROOT):raise ValueError('output must be outside repository')
+    out.mkdir(parents=True,exist_ok=False)
+    try:
+        import websockets
+        if websockets.__version__!='16.1.1':raise RuntimeError('B09 WebSocket lock required')
+        godot=Path(os.environ['REFLUX_GODOT_CONSOLE']).resolve()
+        if not subprocess.check_output([str(godot),'--version'],text=True,timeout=15).startswith('4.7.2'):raise RuntimeError('Godot lock required')
+        install=SumoInstallation.from_environment();catalog=fixture_catalog(out/'fixtures',install)
+        with tempfile.TemporaryDirectory(prefix='reflux-ui-') as temp:
+            project=Path(temp)/'project';shutil.copytree(ROOT/'apps/urban-simulator/godot/rendering',project,ignore=shutil.ignore_patterns('.godot'))
+            with (out/'import.log').open('w',encoding='utf-8') as log:
+                subprocess.run([str(godot),'--headless','--editor','--path',str(project),'--import'],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=120)
+            if any(x in (out/'import.log').read_text(encoding='utf-8',errors='replace') for x in ('SCRIPT ERROR','Parse Error','Failed to load resource')):raise RuntimeError('Godot import failed')
+            if a.manual:
+                asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','cross',a.size));r={'status':'MANUAL_COMPLETE'}
+            else:
+                smoke=asyncio.run(serve_session(out/'smoke',project,godot,install,catalog,'smoke','cross','1280x720'))
+                results=[]
+                for n in ('200','500','1000'):
+                    print('[RUN] Workspace Kenney '+n+' / 600 ticks',flush=True)
+                    b=asyncio.run(serve_session(out/('bench-'+n),project,godot,install,catalog,'bench',n,'1920x1080' if n=='1000' else '1280x720'))
+                    results.append(dict(expected=int(n),**b['metrics']));print('[PASS] '+n+' '+str(b['metrics']),flush=True)
+                r=dict(status='PASS',smoke=smoke['ui'],benchmarks=results,full_hd_actual=(results[-1]['window']==[1920,1080] and results[-1]['root_viewport']==[1920,1080]),scope='UI synthetic load; not full city; visual acceptance separate')
+    except Exception as exc:traceback.print_exc();r={'status':'FAIL','error':repr(exc)}
+    write(out/'runtime_report.json',r);print(json.dumps(r,indent=2,ensure_ascii=False));return int(r['status']=='FAIL')
+if __name__=='__main__':sys.exit(main())
