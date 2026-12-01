@@ -143,6 +143,8 @@ func add_car(row: Dictionary) -> Node3D:
     add_child(root)
     var scaled := Node3D.new()
     root.add_child(scaled)
+    # Same model-local +Z to -Z correction as the scalable renderer.
+    scaled.rotation.y = PI
     scaled.scale = Vector3(1.8 / model_bounds.size.x, 1.5 / model_bounds.size.y, float(row["length_m"]) / model_bounds.size.z)
     var origin_fix := Node3D.new()
     scaled.add_child(origin_fix)
