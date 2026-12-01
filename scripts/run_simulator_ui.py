@@ -8,6 +8,9 @@ from verify_c3a_live import make_fixture
 from geometry_pipeline.network import read_network
 from traffic_engine.sumo_adapter import SumoInstallation, SumoAdapter
 from simulator_ui.controller import WorkspaceController
+from urban_world.world import write_fixture, asset_check
+from urban_world.live import mixed_routes, make_urban_load, CATALOG, signal_vector
+from benchmark_c3c2 import preflight_load, ProcessSampler
 
 
 def write(path,data): path.write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding='utf-8')
@@ -17,6 +20,9 @@ def fixture_catalog(out,install):
         s=make_fixture(out/key,install) if key=='cross' else make_load(out/key,install,int(key))
         n=read_network(s.config_file.parent/('cross.net.xml' if key=='cross' else 'load.net.xml'),s.map_id,s.map_revision)
         catalog[key]=(s,n)
+    s=write_fixture(out/"sandbox",install)
+    mixed_routes(s.config_file.parent/"routes.rou.xml")
+    catalog["sandbox"]=(s,read_network(s.config_file.parent/"sandbox.net.xml",s.map_id,s.map_revision))
     return catalog
 
 def validate_theme_report(ui):
@@ -42,7 +48,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
     from websockets.asyncio.server import serve
     out.mkdir(parents=True,exist_ok=False)
     controller=WorkspaceController(catalog,lambda s,n:SumoAdapter(s,install,out/f'sumo-{n}.log'),initial)
-    token=secrets.token_urlsafe(24); active=False; events=[]; steps=[]; counts=[]; failures=[]; clients=0
+    token=secrets.token_urlsafe(24); active=False; events=[]; steps=[]; counts=[]; failures=[]; clients=0; signal_trace={}; types_seen=set(); sampler=ProcessSampler(); godot_pid=None
     # A single connection owns the session; intentional disconnect stops SUMO.
     async def handler(ws):
         nonlocal active,clients
@@ -62,9 +68,15 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
                     if controller.status!='RUNNING': await state();continue
                     t=time.perf_counter();frame=controller.step()
                     steps.append((time.perf_counter()-t)*1000);counts.append(len(frame['vehicles']))
+                    if controller.urban is not None:
+                        signal_trace[str(frame['tick'])]=signal_vector(controller.heads,frame['signals'])
+                        types_seen.update(v['type_id'] for v in frame['vehicles'])
                     if mode=='bench':
                         e=controller.runtime.snapshot.engine; a=controller.adapters[-1]
                         check_load_tick(frame['tick'],len(e.vehicles),int(initial),len(e.arrived),len(e.unavailable),a.conn.simulation.getCollidingVehiclesNumber(),a.conn.simulation.getStartingTeleportNumber())
+                    if mode=='bench' and frame['tick']%10==0 and godot_pid:
+                        adapter=controller.adapters[-1]
+                        sampler.sample(frame['tick'],{'python':os.getpid(),'sumo':adapter.proc.pid,'godot_launcher':godot_pid})
                     await send(frame)
                     next_step+=0.1
                     if mode=='bench' and frame['tick']==600:
@@ -115,7 +127,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
             async with serve(handler,'127.0.0.1',0,max_size=16384,compression=None,ping_interval=10,ping_timeout=10) as server:
                 port=server.sockets[0].getsockname()[1]
                 cmd=[str(godot),'--path',str(project),'--resolution',size,'res://workspace.tscn','--',f'ws://127.0.0.1:{port}/{token}',mode,str(out/'ui.json'),initial]
-                proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT)
+                proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT);godot_pid=proc.pid
                 deadline=time.monotonic()+(220 if mode!='manual' else 12*3600)
                 try:
                     while proc.poll() is None:
@@ -129,16 +141,30 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
         with contextlib.suppress(asyncio.CancelledError):await pulse_task
         monitor.join(timeout=2)
     adapters=[dict(exit=a.exit_code,forced=a.forced_shutdown,process_closed=a.proc is None) for a in controller.adapters]
-    report=dict(mode=mode,scenario=initial,clients=clients,events=events,counts=counts,steps_ms=steps,adapters=adapters,failures=failures,godot_exit=proc.returncode)
+    report=dict(mode=mode,scenario=initial,clients=clients,events=events,counts=counts,steps_ms=steps,adapters=adapters,failures=failures,godot_exit=proc.returncode,types_seen=sorted(types_seen))
+    if signal_trace:write(out/'signal-trace.json',signal_trace)
+    if mode=='bench':write(out/'process-resources.json',sampler.report())
     write(out/'server.json',report)
     log_text=(out/'godot.log').read_text(encoding='utf-8',errors='replace')
     if proc.returncode or failures or clients<1 or any(x in log_text for x in ('SCRIPT ERROR','Parse Error','Failed to load resource')) or any(a['exit']!=0 or a['forced'] or not a['process_closed'] for a in adapters):raise RuntimeError('workspace runtime/lifecycle failed; inspect server.json and godot.log')
     if mode=='manual':return report
     ui=json.loads((out/'ui.json').read_text(encoding='utf-8'))
     report['ui']=ui
+    if controller.urban is not None:
+        from urban_world.evidence import validate_live
+        validate_live(ui,signal_trace,types_seen,mode)
     if ui.get('status')!='PASS':raise RuntimeError('UI self-test failed')
-    validate_layout_report(ui,mode)
-    if mode=='smoke':
+    if mode=="worldcheck":
+        if not ui.get("layout_checks") or any(r["problems"] for r in ui["layout_checks"]):raise RuntimeError("sandbox layout invalid")
+    else:validate_layout_report(ui,mode)
+    if mode=='worldcheck':
+        required={"world built from pinned assets","capture urban overview","capture urban top","sandbox live SUMO","sandbox pause","live vehicles in sandbox","capture live sandbox","sandbox stop","live signal heads","paused signal state","hide signals","show signals","signal inspector","capture signal inspector"}
+        if not required<=set(ui.get("checks",[])):raise RuntimeError("incomplete urban world GUI evidence")
+        if ui.get("world_stats",{}).get("buildings",0)<80:raise RuntimeError("missing buildings")
+        if not {"start","pause","stop"}<=set(e["action"] for e in events if e["ok"]):raise RuntimeError("incomplete real sandbox lifecycle")
+        for tag in ("urban-overview","urban-top","urban-live","signal-inspector"):
+            if not (out/("layout-"+tag+".png")).is_file():raise RuntimeError("missing screenshot "+tag)
+    elif mode=='smoke':
         validate_theme_report(ui)
         successful=[e['action'] for e in events if e['ok']]
         required={'start','pause','resume','reset','stop','select'}
@@ -151,12 +177,26 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
         frames=ui['frame_ms'];lags=ui['lag_ms'];rec=ui['ticks']
         if sorted(set(rec))!=rec or not rec or rec[-1]!=600 or len(lags)!=len(rec) or len(frames)<60:raise AssertionError('incomplete UI benchmark')
         report['metrics']=dict(fps_median=1000/statistics.median(frames),p95_frame_ms=percentile(frames,.95),p95_latency_ms=percentile(lags,.95),drop_pct=100*(600-len(rec))/600,p95_step_ms=percentile(steps,.95),window=ui['window'],viewport=ui['viewport'],screen=ui['screen'],root_viewport=ui['root_viewport'],duration_ms=ui['duration_ms'],layout_checks=ui['layout_checks'])
-        m=report['metrics'];write(out/'server.json',report)
+        m=report['metrics']
+        if controller.urban is not None:
+            for name in ('overview','close'):
+                values=ui[name+'_frames']
+                if len(values)<300:raise AssertionError('incomplete camera segment '+name)
+                metrics=dict(fps_median=1000/statistics.median(values),p95_frame_ms=percentile(values,.95),frame_samples=len(values))
+                if metrics['fps_median']<30 or metrics['p95_frame_ms']>50:raise AssertionError('camera segment performance '+name)
+                m[name]=metrics
+            if any(ui.get('lod_seen',{}).get(k,0)<=0 for k in ('near','far')):raise AssertionError('LOD paths not exercised')
+            for tag in ('urban-overview','urban-close'):
+                if not (out/('layout-'+tag+'.png')).is_file():raise AssertionError('missing benchmark screenshot '+tag)
+            if not ui.get('draw_samples') or not ui.get('primitive_samples'):raise AssertionError('missing render metrics')
+            m['draw_calls_median']=statistics.median(ui['draw_samples']);m['primitives_median']=statistics.median(ui['primitive_samples']);m['video_memory_reported_bytes']=max(ui['video_samples'],default=0)
+            m['world_hash']=ui['world_stats']['world_hash'];m['vehicle_types']=sorted(types_seen);m['lod_seen']=ui['lod_seen'];m['evicted']=ui['evicted']
+        write(out/'server.json',report)
         if not (m['fps_median']>=30 and m['p95_frame_ms']<=50 and m['p95_latency_ms']<=250 and m['drop_pct']<=5 and m['p95_step_ms']<=100 and 58000<=m['duration_ms']<=63000 and ui['max_vehicles']==int(initial) and ui['min_steady']==int(initial) and ui['transfers']>0 and ui['interpolated']>0):raise AssertionError('UI performance gate failed')
     write(out/'server.json',report);return report
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--manual',action='store_true');p.add_argument('--size',default='1280x720');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--manual',action='store_true');p.add_argument('--size',default='1280x720');p.add_argument('--world',action='store_true');p.add_argument('--world-check',action='store_true');a=p.parse_args()
     out=a.output.resolve()
     if out.is_relative_to(ROOT):raise ValueError('output must be outside repository')
     out.mkdir(parents=True,exist_ok=False)
@@ -165,14 +205,31 @@ def main():
         if websockets.__version__!='16.1.1':raise RuntimeError('B09 WebSocket lock required')
         godot=Path(os.environ['REFLUX_GODOT_CONSOLE']).resolve()
         if not subprocess.check_output([str(godot),'--version'],text=True,timeout=15).startswith('4.7.2'):raise RuntimeError('Godot lock required')
-        install=SumoInstallation.from_environment();catalog=fixture_catalog(out/'fixtures',install)
+        install=SumoInstallation.from_environment();asset_check();catalog=fixture_catalog(out/'fixtures',install)
         with tempfile.TemporaryDirectory(prefix='reflux-ui-') as temp:
             project=Path(temp)/'project';shutil.copytree(ROOT/'apps/urban-simulator/godot/rendering',project,ignore=shutil.ignore_patterns('.godot'))
             with (out/'import.log').open('w',encoding='utf-8') as log:
                 subprocess.run([str(godot),'--headless','--editor','--path',str(project),'--import'],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=120)
             if any(x in (out/'import.log').read_text(encoding='utf-8',errors='replace') for x in ('SCRIPT ERROR','Parse Error','Failed to load resource')):raise RuntimeError('Godot import failed')
             if a.manual:
-                asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','cross',a.size));r={'status':'MANUAL_COMPLETE'}
+                asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','sandbox' if a.world else 'cross',a.size));r={'status':'MANUAL_COMPLETE'}
+            elif a.world_check:
+                smoke=asyncio.run(serve_session(out/'smoke',project,godot,install,catalog,'smoke','cross','1280x720'))
+                urban=asyncio.run(serve_session(out/'urban',project,godot,install,catalog,'worldcheck','sandbox',a.size))
+                from verify_c3e1_world import verify_world
+                headless=verify_world(out/'headless',install,catalog['sandbox'])
+                if set(headless['vehicle_types'])!=set(CATALOG):raise RuntimeError('mixed SUMO types missing')
+                results=[];preflights=[];loads={}
+                for n in (200,500,1000):
+                    s=make_urban_load(out/'fixtures'/f'urban-{n}',catalog['sandbox'][0],n)
+                    loads[n]=(s,catalog['sandbox'][1])
+                    preflights.append(preflight_load(out/f'preflight-{n}',install,s,n))
+                for n in (200,500,1000):
+                    print(f'[RUN] Urban benchmark {n}',flush=True)
+                    b=asyncio.run(serve_session(out/f'urban-bench-{n}',project,godot,install,{**catalog,str(n):loads[n]},'bench',str(n),'1920x1080' if n==1000 else '1280x720'))
+                    results.append(dict(expected=n,**b['metrics']));print('[PASS] urban '+str(n),flush=True)
+                if any(x['world_hash']!=headless['world_hash'] for x in results):raise RuntimeError('urban benchmark world hash differs')
+                r=dict(status='PASS',smoke=smoke['ui'],urban=urban['ui'],headless=headless,benchmarks=results,preflights=preflights,scope='E2 full synthetic city; not real Da Nang corridor')
             else:
                 smoke=asyncio.run(serve_session(out/'smoke',project,godot,install,catalog,'smoke','cross','1280x720'))
                 results=[]

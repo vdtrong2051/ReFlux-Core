@@ -1,2 +1,2 @@
-# Current state — C3-D candidate
-C1, C2, C3-A, C3-B and C3-C merged into gd0-c/integration at 3c68bb14a656bde378b7c67067e0a99320763dc8 (PR #5, CI success). C3-C2 Fix01: six mandatory 200/500/1000 primitive/Kenney benchmarks passed; sedan front correction visually accepted. Native Full HD render not established. C3-D adds localized desktop workspace and local session controls; Windows UI/lifecycle/performance and operator UX acceptance pending. C3-E test world follows. Main unchanged. No Codex.
+# Current state — C3-E2 candidate
+C1–C3-D merged at b49284318e4a18fbff67be176d5ef0f52a6613f4. E1 accepted/pushed at 93b1593030fa9bf9192270471650d3a83a66eeb0. E2 candidate on same feature: four SUMO vehicle classes, exact signal mapping, near/far MultiMesh, empty-group eviction, signal inspector and full synthetic world benchmarks. Windows and PR CI pending. Main unchanged. No Codex. GD1 owns real Da Nang corridor and calibration; GD0-D owns traffic commands.

@@ -21,6 +21,13 @@ class WorkspaceController:
         self.key = key
         scenario, network = self.catalog[key]
         self.geometry = build_geometry(network)
+        self.urban = None
+        self.heads = []
+        if scenario.map_id=="urban-sandbox-01":
+            from urban_world.world import build_world
+            self.urban=build_world(network)
+            from urban_world.live import signal_heads
+            self.heads=signal_heads(scenario.config_file.parent/"sandbox.net.xml",network.map.georeference)
         self.encoder = FrameEncoder(network)
         def tracked(s):
             a = self.factory(s, len(self.adapters)+1)
@@ -41,7 +48,8 @@ class WorkspaceController:
                     vehicle_count=len(snap.engine.vehicles) if snap and self.status in ('RUNNING','PAUSED') else 0)
 
     def map_message(self):
-        return dict(kind='map', scenario=self.key, geometry=self.geometry)
+        from urban_world.live import CATALOG
+        return dict(kind='map', scenario=self.key, geometry=self.geometry, urban=self.urban, signal_heads=self.heads, vehicle_catalog=CATALOG)
 
     def publish(self,snap):
         self.frame = json.loads(self.encoder.encode(snap))
