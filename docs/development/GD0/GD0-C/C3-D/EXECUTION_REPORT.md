@@ -1,0 +1,6 @@
+# C3-D execution package
+Baseline: 3c68bb14a656bde378b7c67067e0a99320763dc8. Existing rendering and simulation modules retained. New local desktop workspace, reusable light theme, Vietnamese controls and status, real SUMO control loop, camera and inspector, scenario chooser, reconnect and close. Unit tests mock engine; live Windows automation and manual review mandatory. No full city, UAV, IOC, new third-party assets or dependency upgrade. Full lifecycle watchdog hardening and performance on real corridor remain C5/GD1. Actual font rendering and input/UX must be reviewed on Windows.
+
+Fix01: original automated functional gate passed but visual layout failed on Windows; row labels now non-wrapping, side panels scroll independently, buttons constrain height, camera fits projected map extent. Runtime rectangle and resize/presentation gates precede benchmarks. Manual can precede automated verification; checkpoint still requires both. No changes to traffic or rendering core.
+
+Fix02: light modal Window/AcceptDialog, explicit hover/pressed/focus styles for checkboxes and buttons, light dropdown; runtime contrast and cancellation gate, confirmation screenshot. No changes to simulation/renderer. Windows visual review still required.

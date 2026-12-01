@@ -1,0 +1,598 @@
+extends Control
+const Design = preload("res://ui/design.gd")
+const Renderer = preload("res://chunked_renderer.gd")
+var peer := WebSocketPeer.new()
+var url := ""
+var mode := "manual"
+var report_path := ""
+var initial := "cross"
+var connected := false
+var closing := false
+var close_at := 0
+var started_at := 0
+var status := "CONNECTING"
+var allowed: Array = []
+var request_no := 0
+var pending := ""
+var pending_at := 0
+var last_ack := true
+var scenario := "cross"
+var geometry: Dictionary = {}
+var run_id := ""
+var tick := 0
+var targets: Dictionary = {}
+var prior: Dictionary = {}
+var poses: Dictionary = {}
+var metadata: Dictionary = {}
+var arrival_ms := 0
+var interval_ms := 100.0
+var selected := ""
+var following := false
+var present := false
+var saved_window_mode := Window.MODE_WINDOWED
+var selected_marker: MeshInstance3D
+var signal_count := 0
+var min_steady := 2147483647
+var missing_data := 0
+var left_hidden := false
+var right_hidden := false
+var view_mode := "3d"
+var camera_target := Vector3.ZERO
+var overview_center := Vector3.ZERO
+var overview_size := 200.0
+var overview_bounds := AABB()
+var auto_fit := true
+var layout_checks: Array = []
+var header_row: HBoxContainer
+var toolbar_row: HBoxContainer
+var yaw := 0.785398
+var pitch := 0.9
+var renderer: Variant
+var world: Node3D
+var roads: Node3D
+var camera: Camera3D
+var viewport: SubViewport
+var canvas: SubViewportContainer
+var left: PanelContainer
+var right: PanelContainer
+var header: Control
+var toolbar: Control
+var footer: Label
+var feedback: Label
+var summary: Label
+var inspector: Label
+var performance: Label
+var choice: OptionButton
+var reconnect: Button
+var buttons: Dictionary = {}
+var layers: Dictionary = {}
+var confirmation: ConfirmationDialog
+var queued_action := ""
+var update_at := 0
+var test_error := ""
+var checks: Array[String] = []
+var received: Array[int] = []
+var lags: Array[float] = []
+var frames: Array[float] = []
+var last_frame_us := 0
+var first_tick_ms := 0
+var last_tick_ms := 0
+var max_vehicles := 0
+var interpolated := 0
+var last_part_count := 0
+
+func label(text: String, size_px: int = 16, muted: bool = false, wrap: bool = true) -> Label:
+    var l := Label.new()
+    l.text = text
+    l.add_theme_font_size_override("font_size",size_px)
+    if muted: l.add_theme_color_override("font_color",Color("475569"))
+    l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+    if not wrap:
+        l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    return l
+func button(parent: Node, text: String, action: Callable, primary: bool = false) -> Button:
+    var b := Button.new()
+    b.text = text
+    b.custom_minimum_size.y = 42
+    if parent is HBoxContainer:
+        b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    b.pressed.connect(action)
+    if primary:
+        Design.primary(b)
+    parent.add_child(b)
+    return b
+func panel(parent: Node, width: float) -> PanelContainer:
+    var p := PanelContainer.new()
+    p.custom_minimum_size.x = width
+    parent.add_child(p)
+    return p
+func section(p: Node) -> VBoxContainer:
+    # Scrollable side panels cannot force the entire workspace to exceed window height.
+    var scroll := ScrollContainer.new()
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    p.add_child(scroll)
+    var v := VBoxContainer.new()
+    v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(v)
+    return v
+func sep(p: Node) -> void:
+    p.add_child(HSeparator.new())
+func spacer(p: Node) -> void:
+    var c := Control.new()
+    c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    p.add_child(c)
+
+func _ready() -> void:
+    var args := OS.get_cmdline_user_args()
+    if args.size()!=4:
+        push_error("Workspace launcher required")
+        get_tree().quit(1)
+        return
+    url=args[0];mode=args[1];report_path=args[2];initial=args[3]
+    get_window().title="ReFlux — Mô phỏng đô thị"
+    get_window().min_size=Vector2i(1150,680)
+    get_tree().auto_accept_quit=false
+    theme=Design.build()
+    var bg := ColorRect.new()
+    bg.color=Color("f1f5f9")
+    bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    add_child(bg)
+    var margin := MarginContainer.new()
+    margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    for k in ["margin_left","margin_right","margin_top","margin_bottom"]:
+        margin.add_theme_constant_override(k,10)
+    add_child(margin)
+    var stack := VBoxContainer.new()
+    margin.add_child(stack)
+    var hp := panel(stack,0)
+    header=hp
+    var h := HBoxContainer.new();hp.add_child(h);header_row=h
+    hp.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+    h.add_child(label("ReFlux",24,false,false));h.add_child(label("/  Mô phỏng đô thị",18,true,false));spacer(h)
+    button(h,"Trợ giúp",show_help)
+    buttons["present"]=button(h,"Trình diễn",toggle_presentation)
+    button(h,"Thoát",request_exit)
+    var tp := panel(stack,0);toolbar=tp
+    var t := HBoxContainer.new();tp.add_child(t);toolbar_row=t
+    tp.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+    t.add_child(label("Kịch bản",15,true,false))
+    choice=OptionButton.new();choice.custom_minimum_size=Vector2(218,42)
+    choice.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+    for k in ["cross","200","500","1000"]:
+        choice.add_item(Design.TEXT[k]);choice.set_item_metadata(choice.item_count-1,k)
+    choice.item_selected.connect(select_scenario);t.add_child(choice)
+    buttons["start"]=button(t,"Bắt đầu",func(): send_control("start"),true)
+    buttons["pause"]=button(t,"Tạm dừng",pause_resume)
+    buttons["reset"]=button(t,"Đặt lại",func(): confirm_control("reset"))
+    buttons["stop"]=button(t,"Kết thúc",func(): confirm_control("stop"))
+    spacer(t)
+    reconnect=button(t,"Kết nối lại",connect_peer)
+    feedback=label("Đang chuẩn bị môi trường mô phỏng…",15,true,false);feedback.clip_text=true;stack.add_child(feedback)
+    var content := HBoxContainer.new();content.size_flags_vertical=Control.SIZE_EXPAND_FILL;stack.add_child(content)
+    left=panel(content,220);var lv:=section(left)
+    lv.add_child(label("Không gian",19));lv.add_child(label("Góc nhìn",14,true))
+    buttons["overview"]=button(lv,"Toàn cảnh",reset_camera)
+    buttons["top"]=button(lv,"Bản đồ 2D",top_camera)
+    buttons["3d"]=button(lv,"Góc nhìn 3D",orbit_camera)
+    sep(lv);lv.add_child(label("Lớp hiển thị",17))
+    for k in ["roads","vehicles"]:
+        var ch:=CheckBox.new();ch.text="Đường bộ" if k=="roads" else "Phương tiện";ch.button_pressed=true
+        ch.toggled.connect(func(on: bool): change_layer(k,on));lv.add_child(ch);layers[k]=ch
+    sep(lv);lv.add_child(label("Điều hướng",17));lv.add_child(label("Cuộn: thu phóng\nChuột giữa: di chuyển\nChuột phải: xoay\nNhấp xe: chọn\nHome: toàn cảnh",14,true))
+    var center:=VBoxContainer.new();center.size_flags_horizontal=Control.SIZE_EXPAND_FILL;content.add_child(center)
+    var viewbar:=HBoxContainer.new();center.add_child(viewbar)
+    buttons["left"]=button(viewbar,"Lớp hiển thị",toggle_left)
+    buttons["right"]=button(viewbar,"Thông tin",toggle_right)
+    spacer(viewbar)
+    button(viewbar,"−",func(): zoom(1.2));button(viewbar,"+",func(): zoom(0.8));button(viewbar,"Toàn cảnh",reset_camera)
+    canvas=SubViewportContainer.new();canvas.stretch=true;canvas.size_flags_vertical=Control.SIZE_EXPAND_FILL;canvas.size_flags_horizontal=Control.SIZE_EXPAND_FILL;canvas.mouse_filter=Control.MOUSE_FILTER_STOP;center.add_child(canvas)
+    viewport=SubViewport.new();viewport.own_world_3d=true;viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS;canvas.add_child(viewport)
+    canvas.gui_input.connect(camera_input)
+    canvas.resized.connect(func():
+        if auto_fit and is_instance_valid(camera):call_deferred("fit_camera")
+    )
+    right=panel(content,260);var rv:=section(right)
+    rv.add_child(label("Thông tin mô phỏng",18));summary=label("Chưa có phiên",16);rv.add_child(summary)
+    sep(rv);rv.add_child(label("Phương tiện đã chọn",18));inspector=label("Nhấp vào một xe trên bản đồ.",15,true);rv.add_child(inspector)
+    buttons["follow"]=button(rv,"Theo dõi phương tiện",toggle_follow)
+    buttons["clear"]=button(rv,"Bỏ chọn",clear_selection)
+    sep(rv);rv.add_child(label("Hiệu năng",18));performance=label("FPS —",15);rv.add_child(performance)
+    footer=label("Đang kết nối • SUMO chưa chạy",15,true,false);footer.clip_text=true;stack.add_child(footer)
+    confirmation=ConfirmationDialog.new();confirmation.title="Xác nhận thao tác";confirmation.ok_button_text="Xác nhận";confirmation.cancel_button_text="Hủy";confirmation.confirmed.connect(func(): send_control(queued_action));add_child(confirmation)
+    Design.style_dialog(confirmation,theme)
+    create_world();connect_peer();refresh_controls()
+    if mode=="bench" and initial=="1000" and DisplayServer.screen_get_size().x>=1920 and DisplayServer.screen_get_size().y>=1080:
+        get_window().mode=Window.MODE_FULLSCREEN
+    if mode!="manual":call_deferred("automated")
+
+func show_help() -> void:
+    var dialog:=AcceptDialog.new();dialog.title="Hướng dẫn sử dụng";dialog.dialog_text="Chọn kịch bản rồi Bắt đầu. Tạm dừng để xem trạng thái.\nCuộn chuột để thu phóng; kéo chuột giữa để di chuyển; chuột phải để xoay.\nNhấp xe để xem thông tin; nhấp đúp hoặc F để theo dõi.\nHome: toàn cảnh. Esc: bỏ chọn hoặc thoát trình diễn.\nĐặt lại tạo phiên SUMO mới. Kết thúc đóng phiên hiện tại.";dialog.ok_button_text="Đóng";add_child(dialog);Design.style_dialog(dialog,theme);dialog.confirmed.connect(dialog.queue_free);dialog.canceled.connect(dialog.queue_free);dialog.popup_centered(Vector2i(580,310))
+func connect_peer() -> void:
+    if closing or connected:return
+    peer=WebSocketPeer.new();peer.inbound_buffer_size=8388608
+    status="CONNECTING";started_at=Time.get_ticks_msec();pending="";feedback.text="Đang kết nối dịch vụ mô phỏng…"
+    if peer.connect_to_url(url)!=OK:status="DISCONNECTED"
+    refresh_controls()
+func send_control(action: String, key: String = "") -> void:
+    if not connected or not pending.is_empty() or action not in allowed:return
+    request_no+=1;pending=str(request_no);pending_at=Time.get_ticks_msec();last_ack=false
+    var msg: Dictionary={"kind":"control","action":action,"request_id":pending}
+    if action=="select":msg["scenario"]=key
+    if peer.send_text(JSON.stringify(msg))!=OK:pending="";feedback.text="Không thể gửi yêu cầu. Kiểm tra kết nối."
+    refresh_controls()
+func select_scenario(index: int) -> void:
+    send_control("select",str(choice.get_item_metadata(index)))
+func pause_resume() -> void:
+    send_control("resume" if status=="PAUSED" else "pause")
+func confirm_control(action: String) -> void:
+    if action not in allowed:return
+    queued_action=action
+    confirmation.dialog_text="Phiên hiện tại sẽ được thay thế bằng phiên mới. Tiếp tục?" if action=="reset" else "Kết thúc phiên mô phỏng hiện tại?"
+    confirmation.popup_centered(Vector2i(520,156))
+func refresh_controls() -> void:
+    if buttons.is_empty():return
+    var ready:=connected and pending.is_empty() and not geometry.is_empty()
+    for k in ["start","reset","stop"]:buttons[k].disabled=not (ready and k in allowed)
+    buttons["pause"].text="Tiếp tục" if status=="PAUSED" else "Tạm dừng"
+    buttons["pause"].disabled=not (ready and ("pause" in allowed or "resume" in allowed))
+    choice.disabled=not (ready and "select" in allowed)
+    reconnect.disabled=connected or status=="CONNECTING"
+    buttons["follow"].disabled=selected.is_empty()
+    buttons["clear"].disabled=selected.is_empty()
+    buttons["follow"].text="Ngừng theo dõi" if following else "Theo dõi phương tiện"
+func create_world() -> void:
+    if is_instance_valid(world):world.free()
+    world=Node3D.new();viewport.add_child(world)
+    roads=Node3D.new();world.add_child(roads)
+    var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("adc7d7");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color.WHITE;env.environment.ambient_light_energy=0.8;world.add_child(env)
+    var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-55,-30,0);world.add_child(sun)
+    camera=Camera3D.new();world.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.keep_aspect=Camera3D.KEEP_HEIGHT;camera.far=20000;camera.current=true
+    selected_marker=MeshInstance3D.new();var ring:=TorusMesh.new();ring.inner_radius=1.8;ring.outer_radius=2.0;selected_marker.mesh=ring
+    var highlight:=StandardMaterial3D.new();highlight.albedo_color=Color("06b6d4");highlight.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;selected_marker.material_override=highlight;world.add_child(selected_marker);selected_marker.visible=false
+    renderer=null
+func vec(a: Array) -> Vector3:return Vector3(float(a[0]),float(a[1]),float(a[2]))
+func load_map(g: Dictionary) -> void:
+    geometry=g;create_world();clear_state()
+    var road_mat:=StandardMaterial3D.new();road_mat.albedo_color=Color("505c69")
+    var bounds:=AABB();var first:=true
+    for row: Dictionary in g["surfaces"]:
+        var vertices:=PackedVector3Array();var normals:=PackedVector3Array()
+        for p: Array in row["vertices"]:vertices.append(vec(p))
+        for p: Array in row["normals"]:normals.append(vec(p))
+        var arrays:=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals
+        var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+        var road:=MeshInstance3D.new();road.mesh=mesh;road.material_override=road_mat;roads.add_child(road)
+        bounds=mesh.get_aabb() if first else bounds.merge(mesh.get_aabb());first=false
+    if first:fail_test("empty map");return
+    var ground:=MeshInstance3D.new();var gm:=BoxMesh.new();gm.size=Vector3(bounds.size.x+30,0.2,bounds.size.z+30);ground.mesh=gm
+    var mat:=StandardMaterial3D.new();mat.albedo_color=Color("a6bd91");ground.material_override=mat;world.add_child(ground);ground.position=Vector3(bounds.get_center().x,bounds.position.y-0.15,bounds.get_center().z)
+    renderer=Renderer.new();world.add_child(renderer)
+    if not renderer.configure("kenney",bounds.position.y,bounds.end.y) or not renderer.self_test():fail_test("renderer self test failed");return
+    overview_bounds=bounds;overview_center=bounds.get_center();overview_size=maxf(bounds.size.x,bounds.size.z)*1.05;reset_camera()
+    roads.visible=layers["roads"].button_pressed;renderer.visible=layers["vehicles"].button_pressed
+func clear_state() -> void:
+    targets.clear();prior.clear();poses.clear();metadata.clear();run_id="";tick=0;signal_count=0;clear_selection()
+    if renderer!=null:renderer.render_poses({})
+func blend(now: int) -> void:
+    var a:=clampf(float(now-arrival_ms)/interval_ms,0.0,1.0)
+    if status=="PAUSED":a=1.0
+    poses.clear();var moved:=false
+    for id in targets:
+        var end: Dictionary=targets[id];var begin: Dictionary=prior.get(id,end)
+        var p0: Vector3=begin["p"];var p1: Vector3=end["p"]
+        if a>0.0 and a<1.0 and p0.distance_to(p1)>0.001:moved=true
+        poses[id]={"p":p0.lerp(p1,a),"yaw":lerp_angle(float(begin["yaw"]),float(end["yaw"]),a),"length":end["length"]}
+    if moved:interpolated+=1
+func frame(data: Dictionary) -> void:
+    if geometry.is_empty() or data.get("map_hash")!=geometry.get("map_hash") or data.get("geometry_hash")!=geometry.get("geometry_hash") or data.get("source")!="SUMO" or data.get("schema_version")!=1:
+        fail_test("map/session mismatch");return
+    var incoming:=str(data["run_id"]);var new_tick:=int(data["tick"])
+    if incoming!=run_id:
+        if new_tick!=0:fail_test("new session must begin at tick zero");return
+        clear_state();run_id=incoming
+    elif new_tick<=tick:fail_test("non-monotonic tick");return
+    var now:=Time.get_ticks_msec();blend(now);prior=poses.duplicate(true)
+    var next: Dictionary={};metadata.clear()
+    for row: Dictionary in data["vehicles"]:
+        var id:=str(row["id"])
+        var pos:=vec(row["centre"])
+        if next.has(id) or not pos.is_finite():fail_test("invalid vehicle snapshot");return
+        next[id]={"p":pos,"yaw":float(row["yaw"]),"length":float(row["length_m"])};metadata[id]=row
+    if not selected.is_empty() and not next.has(selected):clear_selection()
+    signal_count=data.get("signals",[]).size();missing_data=data.get("unavailable",[]).size()
+    if mode=="bench" and new_tick>=10:min_steady=mini(min_steady,next.size())
+    targets=next;interval_ms=clampf(float((new_tick-tick)*100),100.0,200.0);arrival_ms=now;tick=new_tick
+    if mode=="bench" and tick>0:
+        if received.is_empty():first_tick_ms=now
+        received.append(tick);lags.append(maxf(0.0,Time.get_unix_time_from_system()*1000.0-float(data["sent_ms"])));last_tick_ms=now;max_vehicles=maxi(max_vehicles,targets.size())
+func receive(data: Dictionary) -> void:
+    match data.get("kind"):
+        "map":
+            scenario=str(data["scenario"]);load_map(data["geometry"])
+            for i in range(choice.item_count):
+                if choice.get_item_metadata(i)==scenario:choice.select(i)
+        "state":
+            status=str(data["status"]);allowed=data["allowed"]
+            if status in ["STOPPED","NEW","FAILED"] and not targets.is_empty():clear_state()
+            refresh_controls()
+        "ack":
+            if str(data.get("request_id"))==pending:
+                pending="";last_ack=bool(data.get("ok",false));feedback.text="Đã cập nhật phiên mô phỏng." if last_ack else "Không thể thực hiện. Kiểm tra trạng thái phiên và nhật ký."
+                refresh_controls()
+        "render_snapshot":frame(data)
+func update_camera() -> void:
+    if not is_instance_valid(camera):return
+    var direction:=Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))
+    camera.position=camera_target+direction*maxf(camera.size,30.0)*1.5
+    camera.look_at(camera_target,Vector3.UP)
+func fit_camera() -> void:
+    if not auto_fit or not is_instance_valid(camera) or geometry.is_empty():return
+    camera_target=overview_center
+    update_camera()
+    var axis_x:=camera.global_transform.basis.x
+    var axis_y:=camera.global_transform.basis.y
+    var half:=overview_bounds.size*0.5
+    var span_x:=2.0*(absf(axis_x.x)*half.x+absf(axis_x.y)*half.y+absf(axis_x.z)*half.z)
+    var span_y:=2.0*(absf(axis_y.x)*half.x+absf(axis_y.y)*half.y+absf(axis_y.z)*half.z)
+    var aspect:=float(maxi(viewport.size.x,1))/float(maxi(viewport.size.y,1))
+    camera.size=maxf(10.0,1.16*maxf(span_y,span_x/aspect))
+    update_camera()
+func overview_yaw() -> float:
+    if overview_bounds.size.x>2.0*overview_bounds.size.z:return 0.0
+    if overview_bounds.size.z>2.0*overview_bounds.size.x:return PI*0.5
+    return 0.785398
+func reset_camera() -> void:
+    if not is_instance_valid(camera):return
+    following=false;auto_fit=true;view_mode="3d";yaw=overview_yaw();pitch=0.9;camera_target=overview_center;camera.size=maxf(overview_size,10.0);fit_camera();refresh_controls()
+func top_camera() -> void:
+    following=false;view_mode="top";pitch=1.569; yaw=overview_yaw() if auto_fit else 0.0
+    if auto_fit:fit_camera()
+    else:update_camera()
+func orbit_camera() -> void:
+    following=false;view_mode="3d";pitch=0.9;yaw=overview_yaw()
+    if auto_fit:fit_camera()
+    else:update_camera()
+func zoom(factor: float) -> void:
+    auto_fit=false
+    camera.size=clampf(camera.size*factor,8.0,maxf(overview_size*3,100.0));update_camera()
+func clear_selection() -> void:
+    selected="";following=false;refresh_controls()
+func toggle_follow() -> void:
+    if not poses.has(selected):return
+    following=not following
+    if following:auto_fit=false;camera.size=24;camera_target=poses[selected]["p"];update_camera()
+    refresh_controls()
+func pick(at: Vector2) -> String:
+    if renderer==null or not renderer.visible:return ""
+    var best:="";var dist:=18.0
+    for id in poses:
+        var p: Vector3=poses[id]["p"]+Vector3.UP*0.7
+        if camera.is_position_behind(p):continue
+        var d:=camera.unproject_position(p).distance_to(at)
+        if d<dist:dist=d;best=id
+    return best
+func camera_input(event: InputEvent) -> void:
+    if event is InputEventMouseButton and event.pressed:
+        match event.button_index:
+            MOUSE_BUTTON_WHEEL_UP:zoom(0.85)
+            MOUSE_BUTTON_WHEEL_DOWN:zoom(1.18)
+            MOUSE_BUTTON_LEFT:
+                selected=pick(event.position);following=false
+                if event.double_click and not selected.is_empty():toggle_follow()
+                refresh_controls()
+    elif event is InputEventMouseMotion:
+        if event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+            following=false;auto_fit=false;var scale:=camera.size/maxf(float(viewport.size.y),1.0)
+            var right_axis:=camera.global_transform.basis.x;var forward_axis:=Vector3(-sin(yaw),0,-cos(yaw))
+            camera_target-=right_axis*event.relative.x*scale;camera_target-=forward_axis*event.relative.y*scale;update_camera()
+        elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+            following=false;auto_fit=false;view_mode="3d";yaw-=event.relative.x*0.007;pitch=clampf(pitch+event.relative.y*0.007,0.25,1.52);update_camera()
+func _unhandled_key_input(event: InputEvent) -> void:
+    if not event is InputEventKey or not event.pressed or event.echo:return
+    match event.keycode:
+        KEY_HOME:reset_camera()
+        KEY_F:
+            if not following:toggle_follow()
+        KEY_ESCAPE:
+            if present:toggle_presentation()
+            else:clear_selection()
+func change_layer(key: String,on: bool) -> void:
+    if key=="roads" and is_instance_valid(roads):roads.visible=on
+    if key=="vehicles" and renderer!=null:
+        renderer.visible=on
+        if not on:clear_selection()
+func toggle_left() -> void:
+    left_hidden=not left_hidden;left.visible=not left_hidden and not present
+func toggle_right() -> void:
+    right_hidden=not right_hidden;right.visible=not right_hidden and not present
+func toggle_presentation() -> void:
+    present=not present
+    if present:
+        saved_window_mode=get_window().mode;get_window().mode=Window.MODE_FULLSCREEN
+    else:get_window().mode=saved_window_mode
+    left.visible=not present and not left_hidden;right.visible=not present and not right_hidden;toolbar.visible=not present
+    buttons["present"].text="Thoát trình diễn" if present else "Trình diễn"
+func request_exit() -> void:
+    closing=true;close_at=Time.get_ticks_msec();peer.close(1000,"workspace exit")
+func _notification(what: int) -> void:
+    if what==NOTIFICATION_WM_CLOSE_REQUEST:request_exit()
+func _process(_dt: float) -> void:
+    peer.poll();var now:=Time.get_ticks_msec()
+    if closing:
+        if peer.get_ready_state()==WebSocketPeer.STATE_CLOSED or now-close_at>2500:get_tree().quit(0 if test_error.is_empty() else 1)
+        return
+    if peer.get_ready_state()==WebSocketPeer.STATE_OPEN:
+        connected=true
+        while peer.get_available_packet_count()>0:
+            var d: Variant=JSON.parse_string(peer.get_packet().get_string_from_utf8())
+            if d is Dictionary:receive(d)
+            else:fail_test("invalid protocol message")
+    elif peer.get_ready_state()==WebSocketPeer.STATE_CLOSED or (status=="CONNECTING" and now-started_at>15000):
+        if status!="DISCONNECTED":
+            connected=false;pending="";status="DISCONNECTED";allowed=[];clear_state();feedback.text="Mất kết nối. Chọn Kết nối lại để tạo phiên mới.";refresh_controls()
+    if not pending.is_empty() and now-pending_at>15000:
+        feedback.text="Yêu cầu quá thời gian. Kết nối lại để kiểm tra trạng thái.";peer.close(1000,"request timeout")
+    if renderer!=null:
+        blend(now);renderer.render_poses(poses);last_part_count=renderer.last_count
+        if renderer.invalid:fail_test("invalid MultiMesh instance count")
+        if following and poses.has(selected):camera_target=poses[selected]["p"];update_camera()
+        selected_marker.visible=poses.has(selected) and renderer.visible
+        if selected_marker.visible:selected_marker.position=poses[selected]["p"]+Vector3.UP*0.06
+        if canvas.get_global_rect().has_point(get_global_mouse_position()) and not confirmation.visible:
+            var move:=Vector2((1.0 if Input.is_physical_key_pressed(KEY_D) else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A) else 0.0),(1.0 if Input.is_physical_key_pressed(KEY_S) else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_W) else 0.0))
+            if move.length_squared()>0.0:
+                following=false;auto_fit=false;camera_target+=Vector3(cos(yaw),0,-sin(yaw))*move.x*camera.size*_dt
+                camera_target+=Vector3(sin(yaw),0,cos(yaw))*move.y*camera.size*_dt;update_camera()
+    var us:=Time.get_ticks_usec()
+    if mode=="bench" and status=="RUNNING" and tick>=10 and last_frame_us>0:frames.append(float(us-last_frame_us)/1000.0)
+    last_frame_us=us
+    if now-update_at>=200:
+        update_at=now
+        summary.text="%s\n%d phương tiện\nThời gian: %.1f giây\nĐèn tín hiệu: %d"%[Design.TEXT.get(status,status),targets.size(),float(tick)/10.0,signal_count]
+        footer.text="%s  |  SUMO: %s  |  Bước %d  |  FPS %d"%[Design.TEXT.get(status,status),"Đã kết nối" if connected and status in ["RUNNING","PAUSED"] else "Chưa chạy",tick,Engine.get_frames_per_second()]
+        performance.text="FPS: %d\nĐối tượng: %d\nLượt vẽ: %d\nThiếu dữ liệu: %d"%[Engine.get_frames_per_second(),last_part_count,int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),missing_data]
+        if metadata.has(selected):
+            var row: Dictionary=metadata[selected];inspector.text="%s\nLoại: %s\nTốc độ: %.1f km/h\nLàn: %s"%[selected,row["type_id"],float(row["speed_mps"])*3.6,row["lane_id"]]
+        else:inspector.text="Nhấp vào một xe trên bản đồ."
+func fail_test(msg: String) -> void:
+    test_error=msg;push_error(msg)
+    if mode!="manual":write_report(false);request_exit()
+    else:feedback.text="Lỗi dữ liệu mô phỏng. Kết nối lại để khôi phục.";peer.close(1000,"invalid state")
+func wait_state(wanted: String, min_tick: int = 0, timeout: float = 20.0) -> bool:
+    var end:=Time.get_ticks_msec()+int(timeout*1000)
+    while Time.get_ticks_msec()<end and test_error.is_empty():
+        if status==wanted and tick>=min_tick and pending.is_empty():return true
+        await get_tree().process_frame
+    return false
+func check(ok: bool,name: String) -> bool:
+    if not ok:fail_test(name);return false
+    checks.append(name);return true
+func layout_snapshot(tag: String) -> bool:
+    var root_rect:=get_global_rect()
+    var hr:=header.get_global_rect()
+    var tr:=toolbar.get_global_rect()
+    var cr:=canvas.get_global_rect()
+    var fr:=footer.get_global_rect()
+    var problems: Array[String]=[]
+    if hr.size.y<42.0 or hr.size.y>80.0:problems.append("header height")
+    if toolbar.visible and (tr.size.y<42.0 or tr.size.y>80.0):problems.append("toolbar height")
+    if cr.size.x<root_rect.size.x*0.50 or cr.size.y<root_rect.size.y*0.60:problems.append("map usable area")
+    for node: Control in [header,toolbar,canvas,footer,left,right]:
+        if node.visible and not root_rect.grow(2.0).encloses(node.get_global_rect()):problems.append("out of bounds: "+str(node.name))
+    if hr.end.y>cr.position.y or (toolbar.visible and tr.end.y>cr.position.y) or cr.end.y>fr.position.y+1.0:problems.append("vertical overlap")
+    for row: HBoxContainer in [header_row,toolbar_row]:
+        if not row.is_visible_in_tree():continue
+        var previous_end: float=row.get_global_rect().position.x
+        for child: Control in row.get_children():
+            if not child.visible:continue
+            var rect:=child.get_global_rect()
+            if rect.position.x<previous_end-1.0 or not row.get_global_rect().grow(1.0).encloses(rect):problems.append("row overlap/out of bounds: "+str(child.name))
+            if child is Label or child is Button:
+                if rect.size.x+1.0<child.get_combined_minimum_size().x:problems.append("clipped row text: "+str(child.name))
+                if child is Button and (rect.size.y<40.0 or rect.size.y>56.0):problems.append("button height")
+                if child is Label and rect.size.y>40.0:problems.append("row label wrapped")
+            previous_end=rect.end.x
+    var result: Dictionary={"tag":tag,"root":[root_rect.size.x,root_rect.size.y],"header_height":hr.size.y,"toolbar_height":tr.size.y,"map":[cr.size.x,cr.size.y],"footer_bottom":fr.end.y,"problems":problems}
+    layout_checks.append(result)
+    print("[LAYOUT] "+JSON.stringify(result))
+    return problems.is_empty()
+func settle_layout() -> void:
+    await get_tree().create_timer(0.35).timeout
+    for i in range(3):await get_tree().process_frame
+func capture_layout(tag: String) -> bool:
+    await RenderingServer.frame_post_draw
+    var image:=get_viewport().get_texture().get_image()
+    return image!=null and image.save_png(report_path.get_base_dir().path_join("layout-"+tag+".png"))==OK
+func check_resizes() -> bool:
+    var saved_size:=get_window().size
+    var tested:=0
+    var usable:=DisplayServer.screen_get_usable_rect().size
+    for target: Vector2i in [Vector2i(1150,680),Vector2i(1280,720),Vector2i(1366,768),Vector2i(1920,1080),Vector2i(2560,1440)]:
+        if target.x+16>usable.x or target.y+48>usable.y:continue
+        get_window().size=target
+        await settle_layout()
+        if not check(get_window().size==target,"actual resize "+str(target)):return false
+        tested+=1
+        var tag: String=str(target.x)+"x"+str(target.y)
+        if not check(layout_snapshot(tag),"layout "+tag):return false
+        if not check(await capture_layout(tag),"capture layout "+tag):return false
+    if not check(tested>0,"at least one supported window size"):return false
+    get_window().size=saved_size
+    await settle_layout()
+    return check(layout_snapshot("restored"),"restored layout")
+func write_report(ok: bool) -> void:
+    var f:=FileAccess.open(report_path,FileAccess.WRITE)
+    if f==null:return
+    var win:=get_window().size;var vs:=viewport.size;var screen:=DisplayServer.screen_get_size()
+    f.store_string(JSON.stringify({"status":"PASS" if ok else "FAIL","error":test_error,"checks":checks,"layout_checks":layout_checks,"ticks":received,"lag_ms":lags,"frame_ms":frames,"max_vehicles":max_vehicles,"min_steady":min_steady,"transfers":renderer.transfers if renderer!=null else 0,"interpolated":interpolated,"duration_ms":last_tick_ms-first_tick_ms,"window":[win.x,win.y],"viewport":[vs.x,vs.y],"screen":[screen.x,screen.y],"root_viewport":[get_viewport().get_texture().get_size().x,get_viewport().get_texture().get_size().y]}));f.close()
+func automated() -> void:
+    if not check(await wait_state("NEW"),"connect and initial map"):return
+    if not check(not buttons["start"].disabled and buttons["pause"].disabled,"initial controls"):return
+    await settle_layout()
+    if not check(layout_snapshot("initial"),"initial layout"):return
+    if mode=="smoke":
+        if not await check_resizes():return
+        if not check(Design.button_readable(layers["roads"]) and Design.button_readable(layers["vehicles"]) and Design.button_readable(buttons["start"]),"theme readable button states"):return
+    buttons["start"].pressed.emit()
+    if mode=="bench":
+        if not check(await wait_state("PAUSED",600,100.0),"600 actual ticks"):return
+        if not check(last_part_count==int(initial) and max_vehicles==int(initial) and min_steady==int(initial),"instance count"):return
+        if not check(layout_snapshot("benchmark-end"),"benchmark layout"):return
+        if not check(await capture_layout("benchmark-end"),"capture benchmark layout"):return
+        write_report(true);send_control("stop")
+        if not await wait_state("STOPPED"):fail_test("stop failed");return
+        request_exit();return
+    if not check(await wait_state("RUNNING",30),"start and actual tick"):return
+    buttons["pause"].pressed.emit()
+    if not check(await wait_state("PAUSED"),"pause acknowledged"):return
+    var paused_tick:=tick;var old_run:=run_id
+    await get_tree().create_timer(0.8).timeout
+    if not check(tick==paused_tick and not buttons["pause"].disabled and not poses.is_empty(),"paused clock and vehicles"):return
+    buttons["top"].pressed.emit()
+    if not check(view_mode=="top","top camera"):return
+    buttons["3d"].pressed.emit()
+    if not check(view_mode=="3d","orbit camera"):return
+    var id:=str(poses.keys()[0]);var p: Vector3=poses[id]["p"]
+    auto_fit=false;camera_target=p;camera.size=20;update_camera()
+    selected=pick(camera.unproject_position(p+Vector3.UP*0.7));refresh_controls()
+    if not check(selected==id,"screen-space vehicle selection"):return
+    buttons["follow"].pressed.emit()
+    if not check(following,"follow camera"):return
+    toggle_left();toggle_right()
+    if not check(not left.visible and not right.visible,"collapse panels"):return
+    toggle_left();toggle_right();toggle_presentation()
+    if not check(not toolbar.visible and not left.visible,"presentation mode"):return
+    await settle_layout()
+    if not check(layout_snapshot("presentation"),"presentation layout"):return
+    if not check(await capture_layout("presentation"),"capture presentation"):return
+    toggle_presentation();await settle_layout()
+    if not check(layout_snapshot("presentation-restored"),"presentation restored layout"):return
+    layers["vehicles"].button_pressed=false
+    if not check(not renderer.visible,"vehicle layer"):return
+    layers["vehicles"].button_pressed=true;reset_camera()
+    buttons["pause"].pressed.emit()
+    if not check(await wait_state("RUNNING",paused_tick+3),"resume advances same run"):return
+    if not check(run_id==old_run,"resume identity"):return
+    buttons["reset"].pressed.emit()
+    await settle_layout()
+    if not check(confirmation.visible and Design.dialog_readable(confirmation) and Design.button_readable(confirmation.get_cancel_button()),"theme readable confirmation"):return
+    if not check(await capture_layout("confirmation"),"capture confirmation"):return
+    confirmation.get_cancel_button().pressed.emit()
+    await get_tree().process_frame
+    if not check(not confirmation.visible and run_id==old_run and status=="RUNNING","cancel preserves run"):return
+    buttons["reset"].pressed.emit();confirmation.get_ok_button().pressed.emit()
+    if not check(await wait_state("RUNNING",3) and run_id!=old_run,"reset creates fresh run"):return
+    buttons["stop"].pressed.emit();confirmation.get_ok_button().pressed.emit()
+    if not check(await wait_state("STOPPED"),"stop acknowledged"):return
+    choice.select(1);choice.item_selected.emit(1)
+    var end:=Time.get_ticks_msec()+10000
+    while (scenario!="200" or not pending.is_empty()) and Time.get_ticks_msec()<end:await get_tree().process_frame
+    if not check(scenario=="200" and status=="NEW","scenario selector changes map"):return
+    peer.close(1000,"test reconnect")
+    if not check(await wait_state("DISCONNECTED"),"disconnect clears live state"):return
+    await get_tree().create_timer(0.6).timeout;reconnect.pressed.emit()
+    if not check(await wait_state("STOPPED"),"reconnect to safe stopped state"):return
+    write_report(true);request_exit()
