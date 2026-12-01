@@ -14,3 +14,5 @@
 | RF-011 | P1 | Chunked renderer capacity/cache retention and LOD on arbitrary city maps not verified | GD1 after representative map |
 
 Fix01: Original live run reached only 180 vehicles maximum at all load tiers (10 at tick 10); other gates passed. Fixture was invalid as scalability evidence. Front-to-back 24 m slots, zero departure speed, deterministic speed factor and eager insertion preserve SUMO safety checks. Mandatory headless 600-tick preflight checks exact count from tick 10, no arrivals/collisions/teleports/unavailable states. Model-local 180-degree correction based on screenshot; repeat front inspection. No benchmark thresholds lowered. Re-run Windows acceptance before checkpoint.
+
+C4-A candidate: RF-012 — observer feed/SQLite/API runtime gates A01–A16 require actual Windows evidence; no closure inferred from offline tests. RF-009 remains open pending exact B09 install and SQLite roundtrip. C4-B owns browser workspace and simultaneous-rendering benchmark.

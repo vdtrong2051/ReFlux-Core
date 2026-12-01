@@ -1,2 +1,2 @@
-# Current state — C3-E2 candidate
-C1–C3-D merged at b49284318e4a18fbff67be176d5ef0f52a6613f4. E1 accepted/pushed at 93b1593030fa9bf9192270471650d3a83a66eeb0. E2 candidate on same feature: four SUMO vehicle classes, exact signal mapping, near/far MultiMesh, empty-group eviction, signal inspector and full synthetic world benchmarks. Windows and PR CI pending. Main unchanged. No Codex. GD1 owns real Da Nang corridor and calibration; GD0-D owns traffic commands.
+# Current state — C4-A candidate
+C1–C3 merged at fe905896e1fccb4a0e523e1f23e5264cfa292b88 (PR #7). C4-A adds independent local FastAPI, SQLite and read-only observation feed on gd0-c/c4-command-center. Windows acceptance/evidence required before checkpoint; C4-B and integration PR pending. Main unchanged. No Codex. GD0-D owns formal commands, GD1 real corridor.
