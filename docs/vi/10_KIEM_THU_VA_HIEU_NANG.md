@@ -20,7 +20,23 @@ Nguồn: Evidence Windows được đối chiếu SHA-256 và CI của C6/D1/D2/
 
 ## Nghiệm thu E
 
-E tái kiểm tra regression, tài liệu và audit, chạy lại bài tích hợp UI 600 ticks đã có, và chạy 180 giây headless trên C6 fixture với Gateway, SUMO và journal thực. Không lặp soak 30 phút. Kết quả E được ghi ngoài repo trong Evidence ứng với exact source tree; không tuyên bố PASS trước khi có báo cáo và CI. Headless không đo FPS hay chứng minh memory stability 30 phút khi điều hành.
+| Chỉ số | Kết quả Windows E |
+|---|---:|
+| Kiểm thử tích lũy | 461/461 |
+| Nhóm nghiệm thu | 12/12 |
+| UI: xe/ticks nhận/vẽ | 1.000 / 600 / 600 |
+| Snapshot drop | 0% |
+| FPS Godot / browser | 69,28 / 59,88 |
+| P95 frame Godot / browser | 34,57 / 17,00 ms |
+| P95 receipt / draw | 48,20 / 57,29 ms |
+| P95 SUMO step (UI) | 70,28 ms |
+| Headless: xe/ticks/giây | 1.000 / 1.800 / 180,03 |
+| Headless: gate | 12/12 |
+| Headless: P95 ACK / quyết định | 81 / 158 ms |
+| Headless: P95 step cao nhất theo phút | 80,63 ms |
+| Forced shutdown / tiến trình thừa | 0 / 0 |
+
+E tái kiểm tra regression, tài liệu và audit, chạy lại bài tích hợp UI 600 ticks đã có, và chạy 180 giây headless trên C6 fixture với Gateway, SUMO và journal thực. Không lặp soak 30 phút. Kết quả Windows E đã được đối chiếu với Evidence và exact source tree. Xem [provenance](../development/GD0/GD0-E/ACCEPTED_PROVENANCE.json). Headless không đo FPS hay chứng minh memory stability 30 phút khi điều hành.
 
 Ngưỡng giữ nguyên: FPS ≥30, P95 frame ≤50 ms, receipt/draw ≤250 ms, step ≤100 ms, drop ≤5%, ACK ≤250 ms, quyết định ≤500 ms, không trùng lệnh/vi phạm quyền, shutdown sạch. Kiểm tra dài hạn C6 được kế thừa có giới hạn phạm vi.
 

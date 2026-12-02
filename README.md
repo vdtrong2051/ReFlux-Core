@@ -13,7 +13,7 @@ ReFlux nghiên cứu nền tảng điều hành giao thông có khả năng tái
 - Urban Simulator: SUMO/Python/Godot, bản đồ chuẩn, xe và tín hiệu 3D thời gian thực.
 - Command Center: FastAPI/React/SQLite, bản đồ 2D, registry, telemetry và workspace điều hành.
 - Command lifecycle có ACK, retry, idempotency, journal, quyền theo vùng, safety interlock, lease và fallback.
-- Nghiệm thu synthetic: 1.000 xe đồng thời, 600 ticks nhận/vẽ đầy đủ ở D3; 452 bài kiểm thử tích lũy. Kết quả và giới hạn xem [kiểm thử](docs/vi/10_KIEM_THU_VA_HIEU_NANG.md).
+- Nghiệm thu synthetic GĐ0: 1.000 xe đồng thời, 600/600 ticks nhận và vẽ, 461/461 bài kiểm thử tích lũy; kiểm thử điều hành headless 1.800 ticks (180 giây). Kết quả và giới hạn xem [kiểm thử](docs/vi/10_KIEM_THU_VA_HIEU_NANG.md).
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ flowchart LR
 
 ## Bắt đầu nhanh
 
-Windows, công cụ đúng phiên bản B09: Python 3.12.10, SUMO 1.28.0, Godot 4.7.2, Node 24.18.0 và npm 11.16.0. Cài đặt và cấu hình đường dẫn theo [hướng dẫn](docs/vi/05_HUONG_DAN_CAI_DAT.md). Baseline D3 trên `gd0-d/integration`; E đang nghiệm thu, main chưa cập nhật nền tảng. Chỉ dùng nhánh E sau khi được nghiệm thu và merge.
+Windows, công cụ đúng phiên bản B09: Python 3.12.10, SUMO 1.28.0, Godot 4.7.2, Node 24.18.0 và npm 11.16.0. Cài đặt và cấu hình đường dẫn theo [hướng dẫn](docs/vi/05_HUONG_DAN_CAI_DAT.md). Sử dụng nhánh `main` cho bản nền tảng đã phát hành; nhánh `GD0` lưu mốc kết thúc GĐ0.
 
 ```powershell
 .\reflux.ps1 setup

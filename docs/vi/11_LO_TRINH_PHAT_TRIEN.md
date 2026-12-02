@@ -1,11 +1,11 @@
 # 11. Lộ trình phát triển
 
-| Giai đoạn | Nội dung | Trạng thái tại baseline D3 |
+| Giai đoạn | Nội dung | Trạng thái kết thúc GĐ0 |
 |---|---|---|
 | GĐ0-A/B | Nghiên cứu, lựa chọn và khóa công nghệ | Hoàn thành |
 | GĐ0-C | Hai ứng dụng, canonical map, tooling, giám sát | Hoàn thành |
 | GĐ0-D | Giao thức, phân quyền, an toàn và UI điều hành | Hoàn thành |
-| GĐ0-E | Nghiệm thu tích hợp, chuẩn hóa tài liệu, đóng băng nền tảng | Đang nghiệm thu |
+| GĐ0-E | Nghiệm thu tích hợp, chuẩn hóa tài liệu, đóng băng nền tảng | Đã nghiệm thu Windows; đóng băng khi CI/PR release đạt |
 | GĐ1 | Hành lang giao thông thực tế | Chưa thực hiện |
 | Phát triển chức năng | Tối ưu mạng, điều động tác nhân, phân cụm, mô hình UAV | Chưa thực hiện |
 | S1 hoàn chỉnh | Các kịch bản trình diễn được kiểm chứng | Chưa hoàn thành |

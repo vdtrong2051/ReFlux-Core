@@ -1,6 +1,6 @@
 # Tài liệu ReFlux — Tiếng Việt
 
-Tài liệu hướng tới người đọc, người vận hành và developer. Baseline D3 đã nghiệm thu; E cần báo cáo Windows và CI trước khi đóng băng.
+Tài liệu hướng tới người đọc, người vận hành và developer. Bộ tài liệu cho nền tảng GĐ0 đã nghiệm thu Windows; dùng nhánh `main` để cài đặt bản phát hành và `GD0` để xem mốc nền tảng.
 
 - [01. Tổng quan ReFlux](01_TONG_QUAN.md)
 - [02. Kiến trúc hệ thống](02_KIEN_TRUC_HE_THONG.md)

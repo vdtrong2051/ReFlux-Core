@@ -15,3 +15,6 @@ D2 accepted at 9a231051131bce371d57a7f1ba8cda78ef469ec7, PR #12 merged fc5983a11
 
 ## D3 accepted / E release candidate
 D3 PR #13 merged `ea31fd7950e183fb00c45ed79b5a0c7f17a2ab80`, feature `ebef4c401c0ce1a50a41a5bc34760b92243d3e4c`, 5/5 CI success, 452/452 Windows tests and 600/600 integrated UI ticks at 1000 vehicles. E documentation and short integrated acceptance pending external Evidence and CI. No runtime or lock change. Main unchanged.
+
+## GĐ0-E Windows accepted / foundation release
+E PR #14 merge `8fb02c6ac98cdaa931d7072ff1da5407af96cedd`; Windows PASS 461/461, 12/12 stages, 600/600 UI ticks at 1000 vehicles, 1800 headless ticks at 1000 vehicles. Evidence `GD0E_evidence_PASS_20261202T155543194020Z.zip`; accepted tree `34d89729324627f7f58ba93fac35d05c1dccab0e`. Original E push CI 46921794155 failed at setup-python on Ubuntu 26.04; release correction pins Ubuntu 24.04, updates documents, and requires CI success before promotion to main. Owner approved main promotion and retaining only main/GD0 after verifying ancestry. GD1 follows release; real-corridor limitations remain.

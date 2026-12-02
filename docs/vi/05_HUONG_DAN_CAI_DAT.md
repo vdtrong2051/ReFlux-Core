@@ -8,10 +8,10 @@ Cài Git, Python 3.12.10 (có Python Launcher `py`), Node 24.18.0 kèm npm 11.16
  git clone https://github.com/vdtrong2051/ReFlux-Core.git ReFlux
  cd ReFlux
  git fetch origin --prune
- git switch gd0-d/integration
+ git switch main
 ```
 
-Nhánh trên là nền tảng D3 đã merge; khi E đã merge, dùng nhánh release được công bố trong README. Main hiện chưa chứa bản nền tảng đầy đủ. Nếu repository không công khai, dùng quyền truy cập được cấp.
+Nhánh `main` chứa bản nền tảng phát hành sau GĐ0; nhánh `GD0` lưu mốc lịch sử. Nếu repository không công khai, dùng quyền truy cập được cấp.
 
 Thiết lập đường dẫn thực tế của máy, ví dụ (thay theo nơi cài):
 

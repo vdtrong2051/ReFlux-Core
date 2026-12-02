@@ -1,13 +1,13 @@
 name: E documentation and acceptance gates
 on:
   push:
-    branches: ['gd0-e/**']
+    branches: [main, 'gd0-e/**']
   pull_request:
 permissions:
   contents: read
 jobs:
   docs-and-gates:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -175,5 +175,21 @@
         "sha256": "2c2e9bf8c9669c897eb9636a8543793e6150986a9209ae961b16e1778b149234"
       }
     }
+  },
+  "E": {
+    "archive": "GD0E_evidence_PASS_20261202T155543194020Z.zip",
+    "sha256": "dce189b00f2ca19327b85b74a5ff071d3321f2ed13f59b7b88f12b23971eb02f",
+    "checksums": 106,
+    "candidate_tree": "34d89729324627f7f58ba93fac35d05c1dccab0e",
+    "feature_commit": "a94e55aa285084482ba1fa4bd159d907224f836a",
+    "merge_commit": "8fb02c6ac98cdaa931d7072ff1da5407af96cedd",
+    "windows_status": "PASS",
+    "stages": 12,
+    "unit_tests": 461,
+    "original_ci": {
+      "run_id": 46921794155,
+      "status": "failure",
+      "reason": "Python 3.12.10 unavailable on Ubuntu 26.04; no tests executed"
+    }
   }
 }
