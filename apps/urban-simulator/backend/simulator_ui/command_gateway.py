@@ -175,7 +175,7 @@ async def managed_gateway(observer,workspace=None):
         tmp = endpoint.with_suffix('.tmp')
         tmp.write_text(json.dumps({'port': port}), encoding='utf-8')
         tmp.replace(endpoint)
-        yield
+        yield control
     finally:
         try:endpoint.unlink(missing_ok=True)
         finally:

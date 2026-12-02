@@ -200,6 +200,8 @@ def install_routes(app, settings):
         row=await asyncio.to_thread(service().journal.get,command_id)
         if row is None: raise HTTPException(404,'command not found')
         return row
+    from .operator_workspace import install_workspace
+    install_workspace(app,settings,channel,service)
 
 
 async def heartbeat_loop():

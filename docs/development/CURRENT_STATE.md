@@ -10,3 +10,5 @@ C6 PR #10 merged at `701b8dffaf1ddcdea45e5bd88927ea627d492648`, accepted tree `9
 
 ## D1 accepted / D2 candidate
 D1 PR #11 merge `752d4d081d488d5d58d59a835e945393447f1ece`; feature `f916c118fa37d77fd481bd4197a0a3579391c56b`; CI success 46894026601, 46894026659, 46894026468. Windows Evidence `GD0D1_evidence_PASS_20261202T133622866559Z.zip`: 368 tests, 20 actual PROBE, p95 ACK 29 ms and decision 47 ms, zero forced/orphan processes. D2 adds opt-in local delegated policy, native-program signal timing, guarded lane changes and bounded lease fallback. Windows D2 runtime acceptance pending; D3 UI and real corridor deferred.
+
+D2 accepted at 9a231051131bce371d57a7f1ba8cda78ef469ec7, PR #12 merged fc5983a114b359572c20f9c909b9f945b437d985; 423 accumulated tests and 14/14 live gates. D3 candidate: operator workspace, policy draft (no activation), current lease presentation and integrated 1000-vehicle benchmark pending.

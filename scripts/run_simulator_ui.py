@@ -64,6 +64,8 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
         active=True;clients+=1
         async def send(data):
             if observer_port is not None and data.get('kind') in ('map','state','render_snapshot'):observer.safe_publish(controller)
+            if command_control is not None and data.get('kind') in ('state','render_snapshot'):
+                data={**data,'d3_control':command_control.display()}
             await asyncio.wait_for(ws.send(json.dumps(data,separators=(',',':'),allow_nan=False)),3)
         async def state(): await send(controller.state())
         next_step=time.monotonic()
@@ -141,7 +143,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
     try:
         with (out/'godot.log').open('w',encoding='utf-8') as log:
             from simulator_ui.command_gateway import managed_gateway
-            async with managed_gateway(observer,controller), observer.listen(observer_port), serve(handler,'127.0.0.1',0,max_size=16384,compression=None,ping_interval=10,ping_timeout=10) as server:
+            async with managed_gateway(observer,controller) as command_control, observer.listen(observer_port), serve(handler,'127.0.0.1',0,max_size=16384,compression=None,ping_interval=10,ping_timeout=10) as server:
                 port=server.sockets[0].getsockname()[1]
                 cmd=[str(godot),'--path',str(project),'--resolution',size,'res://workspace.tscn','--',f'ws://127.0.0.1:{port}/{token}',gui_mode or mode,str(out/'ui.json'),initial]
                 if control is not None:cmd.append(control.directory.as_posix())

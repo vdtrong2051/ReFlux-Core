@@ -43,7 +43,21 @@ class Controller:
         self.leases={};self.identity=None;self.conn=None;self.last_contact=None;self.fallback=None;self.fault=None;self.events=[]
 
     def context(self):
-        latest=self.observer.latest or {};return {**{k:latest.get(k) for k in IDENTITY},'status':latest.get('status','UNAVAILABLE'),'tick':latest.get('tick'), 'd2':{'policy_hash':self.policy_digest,'fallback':self.fallback,'active_leases':len(self.leases),'fault':self.fault}}
+        latest=self.observer.latest or {};return {**{k:latest.get(k) for k in IDENTITY},'status':latest.get('status','UNAVAILABLE'),'tick':latest.get('tick'), 'd2':{'policy_hash':self.policy_digest,'fallback':self.fallback,'active_leases':len(self.leases),'fault':self.fault,'targets':self.display()['targets']}}
+
+    def display(self):
+        # Bounded presentation projection of verified mutation readbacks only.
+        # No extra TraCI access, no new control authority, no optimistic state.
+        latest=self.observer.latest or {};active=(latest.get('session_id'),latest.get('run_id'))==self.identity and latest.get('status') in ('RUNNING','PAUSED')
+        rows=[]
+        if active:
+            for target,lease in self.leases.items():
+                readback=lease.get('readback')
+                if readback is None:continue
+                row={'target':target,'action':lease['action'],'issuer':lease['issuer'],'remaining_ms':max(0,int((lease['expires']-self.clock())*1000))}
+                if readback.get('kind')=='LANE':row.update(speed_mps=readback['speed_mps'],disallowed=sorted(set(readback['disallowed'])&(CLASSES|{'all'})))
+                rows.append(row)
+        return {'enabled':True,'fallback':self.fallback if active else None,'fault':self.fault if active else None,'targets':rows}
 
     def event(self,kind,target,**fields):
         self.events.append({'kind':kind,'target':target,'monotonic_s':self.clock(),**fields});self.events=self.events[-128:]
@@ -178,6 +192,7 @@ class Controller:
             self.leases[target]={'issuer':issuer,'before':before,'expires':self.clock()+x['lease_ms']/1000,'action':action}
             mutating=True;apply();after=self.snapshot(c,target,kind)
             if not verified(after):raise RuntimeError('D2 mutation readback mismatch')
+            self.leases[target]['readback']=copy.deepcopy(after)
             self.event('applied',target,issuer=issuer,action=action)
             if action=='REQUEST_SIGNAL_PHASE':after['requested_phase']=x['phase_index'];after['phase_change_pending']=True
             return self.applied(cmd,current,after,True)

@@ -52,6 +52,8 @@ var present := false
 var saved_window_mode := Window.MODE_WINDOWED
 var selected_marker: MeshInstance3D
 var signal_count := 0
+var d3_control: Dictionary={}
+var d3_seen: Dictionary={}
 var min_steady := 2147483647
 var missing_data := 0
 var left_hidden := false
@@ -314,6 +316,7 @@ func load_map(g: Dictionary, urban: Variant = null, signal_heads: Array = [], sp
     overview_bounds=bounds;overview_center=bounds.get_center();overview_size=maxf(bounds.size.x,bounds.size.z)*1.05;reset_camera()
     roads.visible=layers["roads"].button_pressed;renderer.visible=layers["vehicles"].button_pressed
 func clear_state() -> void:
+    d3_control.clear();d3_seen.clear()
     targets.clear();prior.clear();poses.clear();metadata.clear();run_id="";tick=0;signal_count=0;clear_selection()
     if renderer!=null:renderer.render_poses({})
     if signal_renderer!=null:signal_renderer.update_signals([])
@@ -343,6 +346,10 @@ func frame(data: Dictionary) -> void:
         if next.has(id) or not pos.is_finite():fail_test("invalid vehicle snapshot");return
         next[id]={"p":pos,"yaw":float(row["yaw"]),"length":float(row["length_m"]),"type_id":str(row["type_id"])};metadata[id]=row
     if not selected.is_empty() and not next.has(selected):clear_selection()
+    d3_control=data.get("d3_control",{})
+    if mode=="bench":
+        for lease: Dictionary in d3_control.get("targets",[]):
+            d3_seen[str(lease.get("target",""))]=str(lease.get("action",""))
     signal_count=data.get("signals",[]).size()
     if signal_renderer!=null:
         signal_renderer.update_signals(data.get("signals",[]))
@@ -365,6 +372,7 @@ func receive(data: Dictionary) -> void:
                 if choice.get_item_metadata(i)==scenario:choice.select(i)
         "state":
             status=str(data["status"]);allowed=data["allowed"]
+            d3_control=data.get("d3_control",{})
             if status in ["STOPPED","NEW","FAILED"] and (not targets.is_empty() or not run_id.is_empty()):clear_state()
             refresh_controls()
         "ack":
@@ -534,6 +542,13 @@ func _process(_dt: float) -> void:
             video_samples.append(int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)))
         summary.text="%s\n%d phương tiện\nThời gian: %.1f giây\nĐèn tín hiệu: %d"%[Design.TEXT.get(status,status),targets.size(),float(tick)/10.0,signal_count]
         footer.text="%s  |  SUMO: %s  |  Bước %d  |  FPS %d"%[Design.TEXT.get(status,status),"Đã kết nối" if connected and status in ["RUNNING","PAUSED"] else "Chưa chạy",tick,Engine.get_frames_per_second()]
+        if not d3_control.is_empty():
+            var controlled: Array=d3_control.get("targets",[])
+            footer.text+="  |  Điều hành: %d"%controlled.size()
+            if d3_control.get("fallback")!=null:footer.text+=" · Dự phòng"
+            if controlled.size()>0:
+                var first: Dictionary=controlled[0]
+                footer.text+=" · %s (%s)"%[str(first.get("target","")),str(first.get("action",""))]
         performance.text="FPS: %d\nĐối tượng: %d\nLượt vẽ: %d\nThiếu dữ liệu: %d"%[Engine.get_frames_per_second(),last_part_count,int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),missing_data]
         if not world_stats.is_empty():performance.text+="\nCông trình: %d\nNhóm tĩnh: %d"%[world_stats["buildings"],world_stats["batches"]]
         if signal_renderer!=null:performance.text+="\nChi tiết / giản lược: %d / %d"%[renderer.lod_detail,renderer.lod_far]
@@ -612,7 +627,7 @@ func write_report(ok: bool) -> void:
     var f:=FileAccess.open(report_path,FileAccess.WRITE)
     if f==null:return
     var win:=get_window().size;var vs:=viewport.size;var screen:=DisplayServer.screen_get_size()
-    f.store_string(JSON.stringify({"status":"PASS" if ok else "FAIL","world_stats":world_stats,"signal_samples":signal_samples,"signal_mismatches":signal_renderer.mismatch if signal_renderer!=null else 0,"rendered_types":render_classes.keys(),"lod_seen":lod_seen,"evicted":renderer.evicted if signal_renderer!=null else 0,"draw_samples":draw_samples,"primitive_samples":primitive_samples,"video_samples":video_samples,"overview_frames":overview_frames,"close_frames":close_frames,"error":test_error,"checks":checks,"layout_checks":layout_checks,"ticks":received,"lag_ms":lags,"frame_ms":frames,"max_vehicles":max_vehicles,"min_steady":min_steady,"transfers":renderer.transfers if renderer!=null else 0,"interpolated":interpolated,"duration_ms":last_tick_ms-first_tick_ms,"window":[win.x,win.y],"viewport":[vs.x,vs.y],"screen":[screen.x,screen.y],"root_viewport":[get_viewport().get_texture().get_size().x,get_viewport().get_texture().get_size().y]}));f.close()
+    f.store_string(JSON.stringify({"status":"PASS" if ok else "FAIL","world_stats":world_stats,"d3_seen":d3_seen,"signal_samples":signal_samples,"signal_mismatches":signal_renderer.mismatch if signal_renderer!=null else 0,"rendered_types":render_classes.keys(),"lod_seen":lod_seen,"evicted":renderer.evicted if signal_renderer!=null else 0,"draw_samples":draw_samples,"primitive_samples":primitive_samples,"video_samples":video_samples,"overview_frames":overview_frames,"close_frames":close_frames,"error":test_error,"checks":checks,"layout_checks":layout_checks,"ticks":received,"lag_ms":lags,"frame_ms":frames,"max_vehicles":max_vehicles,"min_steady":min_steady,"transfers":renderer.transfers if renderer!=null else 0,"interpolated":interpolated,"duration_ms":last_tick_ms-first_tick_ms,"window":[win.x,win.y],"viewport":[vs.x,vs.y],"screen":[screen.x,screen.y],"root_viewport":[get_viewport().get_texture().get_size().x,get_viewport().get_texture().get_size().y]}));f.close()
 func automated() -> void:
     if not check(await wait_state("NEW"),"connect and initial map"):return
     if not check(not buttons["start"].disabled and buttons["pause"].disabled,"initial controls"):return
