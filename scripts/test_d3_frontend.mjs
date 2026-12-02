@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {eligible,envelope,payloadFor} from '../apps/command-center/frontend/src/operator.ts';
+const p={actors:{ioc:{kind:'IOC',zones:['z'],capabilities:['INSPECT_TARGET','ACTIVATE_FALLBACK','RESTORE_DEFAULT']},edge:{kind:'EDGE_STATION',zones:['z'],capabilities:['INSPECT_TARGET','SET_SPEED_LIMIT','REQUEST_SIGNAL_PHASE','RESTRICT_LANE','CLOSE_LANE','REOPEN_LANE','RESTORE_DEFAULT']},scout:{kind:'SCOUT_UAV',zones:['z'],capabilities:['INSPECT_TARGET']}},targets:{lane:{kind:'LANE',zone:'z'},signal:{kind:'SIGNAL',zone:'z'},outside:{kind:'LANE',zone:'x'}}};
+test('no policy / unknown actor fails closed',()=>{assert.deepEqual(eligible(null,'edge','lane'),[]);assert.deepEqual(eligible(p,'missing','lane'),[])});
+test('lane and signal capabilities separated',()=>{assert.ok(eligible(p,'edge','lane').includes('SET_SPEED_LIMIT'));assert.ok(!eligible(p,'edge','lane').includes('REQUEST_SIGNAL_PHASE'));assert.ok(eligible(p,'edge','signal').includes('REQUEST_SIGNAL_PHASE'));assert.ok(!eligible(p,'edge','signal').includes('CLOSE_LANE'))});
+test('zone and scout filtered',()=>{assert.deepEqual(eligible(p,'edge','outside'),[]);assert.deepEqual(eligible(p,'scout','lane'),['INSPECT_TARGET'])});
+test('IOC global fallback only',()=>{assert.ok(eligible(p,'ioc','simulator').includes('ACTIVATE_FALLBACK'));assert.deepEqual(eligible(p,'edge','simulator'),[])});
+test('speed unit and lease',()=>assert.deepEqual(payloadFor('SET_SPEED_LIMIT','36',15000),{speed_mps:10,lease_ms:15000}));
+test('restrict, close, reopen',()=>{assert.deepEqual(payloadFor('RESTRICT_LANE','truck',1000),{disallow:['truck'],lease_ms:1000});assert.deepEqual(payloadFor('CLOSE_LANE','',30000),{lease_ms:30000});assert.deepEqual(payloadFor('REOPEN_LANE','',15000),{})});
+test('phase and timing',()=>{assert.deepEqual(payloadFor('REQUEST_SIGNAL_PHASE','0',1000),{phase_index:0,lease_ms:1000});assert.deepEqual(payloadFor('SET_SIGNAL_TIMING','15',2000),{total_green_s:15,lease_ms:2000})});
+test('bad inputs rejected',()=>{for(const [a,v,l] of [['SET_SPEED_LIMIT','',1000],['SET_SPEED_LIMIT','Infinity',1000],['RESTRICT_LANE','unknown',1000],['REQUEST_SIGNAL_PHASE','1.5',1000],['SET_SIGNAL_TIMING','4',1000],['CLOSE_LANE','',30001]])assert.throws(()=>payloadFor(a,v,l))});
+test('command envelope identity and ttl',()=>{const ctx={session_id:'s',run_id:'r',map_id:'m',map_revision:'v',map_hash:'h',geometry_hash:'g'};const c=envelope(ctx,'edge','lane','INSPECT_TARGET',{},'id',123);assert.equal(c.issued_ms,123);assert.equal(c.ttl_ms,10000);for(const [k,v] of Object.entries(ctx))assert.equal(c[k],v);assert.equal(c.command_id,'id')});
+test('missing run rejected',()=>assert.throws(()=>envelope({},'edge','lane','INSPECT_TARGET',{},'id')));
