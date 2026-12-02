@@ -1,0 +1,2 @@
+# B09 resolved baseline
+Original Python requirements and npm lock retained from B5 evidence. package.json is reconstructed from the npm root metadata (not an executable frontend). Future C3/C4 copy the required lock to each application, preserving resolved versions; any new dependency requires explicit review and new lock. TraCI/sumolib from matching SUMO tools. No install in C1. pytest, SQLite integration and new UI libraries not yet locked/verified. No engines or third-party source vendored here.

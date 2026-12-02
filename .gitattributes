@@ -1,0 +1,12 @@
+locks/gd0-b/requirements.lock.txt -text
+locks/gd0-b/package-lock.json -text
+locks/gd0-b/tech_stack_lock.json -text
+locks/gd0-b/package.json -text
+"apps/urban-simulator/godot/rendering/assets/car-kit/License.txt" -text
+*.glb -text
+*.png -text
+"apps/urban-simulator/godot/rendering/assets/city-kit-roads/License.txt" -text
+"apps/urban-simulator/godot/rendering/assets/city-kit-suburban/License.txt" -text
+"apps/urban-simulator/godot/rendering/assets/city-kit-commercial/License.txt" -text
+"apps/urban-simulator/godot/rendering/assets/prototype-kit/License.txt" -text
+tests/fixtures/c3e1/observed_zero_internal.net.xml -text

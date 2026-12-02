@@ -1,0 +1,2 @@
+# Handoff
+E2 candidate extends E1 checkpoint 93b1593030fa9bf9192270471650d3a83a66eeb0. See LIVE_URBAN_WORLD.md and C3-E2 reports. Run one kit; manual acceptance before tests, then scoped checkpoint. After E2 Windows PASS, create one PR gd0-c/c3-world -> gd0-c/integration (E1+E2), CI must pass; merge commit, then delete feature, sync local. No main merge. C4 next: Command Center Foundation. Real corridor and real traffic behavior calibration GD1; C6 global acceptance.

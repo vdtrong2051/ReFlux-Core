@@ -1,0 +1,20 @@
+# Current state — C6 foundation candidate
+C1–C5 COMPLETE & MERGED. C5 commit `487f5a45577cfa89e0a07073dbb1ee18a0db6b83`; PR #9 merge `7d4bc2d21a890345653fb7fb528323bac575e277`; PR CI success 46823037275. Actual Windows evidence `GD0C5_evidence_PASS_20261202T060520175772Z.zip`: 305/305, real 200/500/1000 simultaneous 600-tick load tiers, zero drop, 1000 vehicles p95 Canvas 38.89 ms / SUMO step 40.33 ms, explicit Job attestation and zero orphan/forced exits, independent/combined startup, backup/restore, restart recovery. C4 visual acceptance retained.
+
+C6 adds audit/acceptance tooling and docs only, no product/core or lock change. C6 Windows clean clone, security/asset/dependency review, repeated lifecycle, full regression, long synthetic soak and fresh CI are pending; PASS is established by external evidence bound to the exact candidate tree and subsequent GitHub PR. GD0-D command lifecycle and GD1 actual corridor remain out of scope. Main unchanged until owner approval.
+
+C6 Fix01: initial eight groups passed on original candidate, soak failed; retained evidence must be verified against original stage and runtime fingerprints. New targeted unit/static audit and soak remain pending.
+
+## C6 accepted / D1 candidate
+C6 PR #10 merged at `701b8dffaf1ddcdea45e5bd88927ea627d492648`, accepted tree `95c94740b9843cf9747606ece0c56a0e7452b008`, feature `dcc8b45daa0680cd3294b2f4207d990606830df1`; CI 46838091574 and 46838091691 success. Windows `GD0C6_evidence_PASS_20261202T072427874610Z.zip`: 339/339, 18,000 ticks, 1000 vehicles, zero receipt/draw drop, false stale, teleport, collision or forced exit; synthetic expanded soak fixture. Historical C6 pending text above is superseded by this acceptance. D1 candidate: separate local command gateway, immutable contract, bounded retries/queues, durable journal, read-only PROBE. Windows/CI D1 pending. D2 owns traffic mutation and authority. Main unchanged.
+
+## D1 accepted / D2 candidate
+D1 PR #11 merge `752d4d081d488d5d58d59a835e945393447f1ece`; feature `f916c118fa37d77fd481bd4197a0a3579391c56b`; CI success 46894026601, 46894026659, 46894026468. Windows Evidence `GD0D1_evidence_PASS_20261202T133622866559Z.zip`: 368 tests, 20 actual PROBE, p95 ACK 29 ms and decision 47 ms, zero forced/orphan processes. D2 adds opt-in local delegated policy, native-program signal timing, guarded lane changes and bounded lease fallback. Windows D2 runtime acceptance pending; D3 UI and real corridor deferred.
+
+D2 accepted at 9a231051131bce371d57a7f1ba8cda78ef469ec7, PR #12 merged fc5983a114b359572c20f9c909b9f945b437d985; 423 accumulated tests and 14/14 live gates. D3 candidate: operator workspace, policy draft (no activation), current lease presentation and integrated 1000-vehicle benchmark pending.
+
+## D3 accepted / E release candidate
+D3 PR #13 merged `ea31fd7950e183fb00c45ed79b5a0c7f17a2ab80`, feature `ebef4c401c0ce1a50a41a5bc34760b92243d3e4c`, 5/5 CI success, 452/452 Windows tests and 600/600 integrated UI ticks at 1000 vehicles. E documentation and short integrated acceptance pending external Evidence and CI. No runtime or lock change. Main unchanged.
+
+## GĐ0-E Windows accepted / foundation release
+E PR #14 merge `8fb02c6ac98cdaa931d7072ff1da5407af96cedd`; Windows PASS 461/461, 12/12 stages, 600/600 UI ticks at 1000 vehicles, 1800 headless ticks at 1000 vehicles. Evidence `GD0E_evidence_PASS_20261202T155543194020Z.zip`; accepted tree `34d89729324627f7f58ba93fac35d05c1dccab0e`. Original E push CI 46921794155 failed at setup-python on Ubuntu 26.04; release correction pins Ubuntu 24.04, updates documents, and requires CI success before promotion to main. Owner approved main promotion and retaining only main/GD0 after verifying ancestry. GD1 follows release; real-corridor limitations remain.

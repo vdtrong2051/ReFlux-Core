@@ -1,0 +1,17 @@
+name: C6 foundation audit
+on:
+  push:
+    branches: [main, 'gd0-c/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  portable-c6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests/unit -p 'test_c6_*.py' -v
+      - run: python scripts/verify_c6_audit.py --static-only --output '${{ runner.temp }}/c6-static-audit'

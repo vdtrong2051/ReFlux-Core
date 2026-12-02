@@ -1,0 +1,22 @@
+{
+  "name": "reflux-command-center",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.0"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "test": "node --test --test-reporter=tap tests/contracts.test.mjs tests/feed.test.mjs"
+  }
+}

@@ -1,0 +1,2 @@
+# GD0-C3-A candidate
+Pinned C2 integration 87a7f408fb1777e650b3e2ae980e57de7edf83c2. Implements scenario loader, immutable snapshots, single-owner runtime, SUMO adapter and subscriptions, real fixture and regression tests. C3-A does not implement Godot, network geometry import, HTTP/WS server, pacing or command execution. Live acceptance required on Windows before checkpoint; CI only checks unit tests and C1/C2 regression. See TRAFFIC_ENGINE_CONTRACT.md. No dependency changes or Codex usage.

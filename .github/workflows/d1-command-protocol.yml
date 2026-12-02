@@ -1,0 +1,20 @@
+name: D1 command protocol
+on:
+  push:
+    branches: ['gd0-d/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --no-deps -r locks/gd0-b/requirements.lock.txt
+      - run: python -m pip check
+      - run: python -m unittest discover -s tests/unit -p 'test_d1_*.py' -v
+      - run: python -m unittest discover -s tests/unit -p 'test_c6_*.py' -v
+      - run: python -c "import sys; sys.path.insert(0,'scripts'); from c6_checks import audit_tree; from pathlib import Path; a=audit_tree(Path('.')); print(a['findings']); assert a['status']=='PASS'"

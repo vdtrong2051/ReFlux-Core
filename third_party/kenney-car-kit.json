@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "source": "https://kenney.nl/assets/car-kit",
+  "pack": "Car Kit 3.1",
+  "license": "CC0-1.0",
+  "source_dir": "05-assets/kenney/car-kit",
+  "destination": "apps/urban-simulator/godot/rendering/assets/car-kit",
+  "files": [
+    {
+      "path": "Models/GLB format/sedan.glb",
+      "sha256": "b532ea7d2c59f7f6b22b138cf1955218a2c1898f1cea932af4d3fd563c3959b7"
+    },
+    {
+      "path": "Models/GLB format/Textures/colormap.png",
+      "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5"
+    },
+    {
+      "path": "License.txt",
+      "sha256": "c33b7f6453d134deae7b1b8493717d9ccfa754c25ab97f6de89b88f8fda19b00"
+    }
+  ],
+  "usage": "sedan prototype; raw GLB preserved; runtime normalizes length/width/height; front direction pending visual review"
+}

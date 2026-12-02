@@ -1,0 +1,17 @@
+name: E documentation and acceptance gates
+on:
+  push:
+    branches: [main, 'gd0-e/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  docs-and-gates:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - run: python scripts/verify_e_docs.py
+      - run: python -m unittest discover -s tests/unit -p 'test_e_*.py' -v

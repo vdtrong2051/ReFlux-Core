@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "godot_console": "",
+  "sumo_home": "",
+  "python_version": "3.12.10",
+  "node_version": "24.18.0",
+  "host": "127.0.0.1",
+  "simulator_port": 8765,
+  "command_center_port": 8766
+}

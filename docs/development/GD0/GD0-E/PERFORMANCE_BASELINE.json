@@ -1,0 +1,300 @@
+{
+  "status": "E_WINDOWS_ACCEPTED_RELEASE_CI_REQUIRED",
+  "D3": {
+    "status": "PASS",
+    "metrics": {
+      "vehicles": 1000,
+      "ticks": 600,
+      "received": 600,
+      "drawn": 600,
+      "drop_pct": 0.0,
+      "receipt_p95_ms": 50.15478515625,
+      "drawn_receipt_p95_ms": 50.15478515625,
+      "draw_p95_ms": 57.339111328125,
+      "browser_fps_median": 59.880239520968516,
+      "browser_frame_p95_ms": 17,
+      "godot": {
+        "fps_median": 68.57534716269501,
+        "p95_frame_ms": 34.879,
+        "p95_latency_ms": 52.040771484375,
+        "drop_pct": 0.0,
+        "p95_step_ms": 69.9492999992799,
+        "window": [
+          1920,
+          1200
+        ],
+        "viewport": [
+          1404,
+          940
+        ],
+        "screen": [
+          1920,
+          1200
+        ],
+        "root_viewport": [
+          1920.0,
+          1200.0
+        ],
+        "duration_ms": 58793,
+        "layout_checks": [
+          {
+            "footer_bottom": 1190.0,
+            "header_height": 58.0,
+            "map": [
+              1404.0,
+              940.0
+            ],
+            "problems": [],
+            "root": [
+              1920.0,
+              1200.0
+            ],
+            "tag": "initial",
+            "toolbar_height": 58.0
+          },
+          {
+            "footer_bottom": 1190.0,
+            "header_height": 58.0,
+            "map": [
+              1404.0,
+              940.0
+            ],
+            "problems": [],
+            "root": [
+              1920.0,
+              1200.0
+            ],
+            "tag": "benchmark-end",
+            "toolbar_height": 58.0
+          }
+        ],
+        "overview": {
+          "fps_median": 67.9763442322072,
+          "p95_frame_ms": 35.882,
+          "frame_samples": 1551
+        },
+        "close": {
+          "fps_median": 69.23769300006924,
+          "p95_frame_ms": 34.18,
+          "frame_samples": 1709
+        },
+        "draw_calls_median": 155.0,
+        "primitives_median": 62404.0,
+        "video_memory_reported_bytes": 46283755,
+        "world_hash": "ef20624f1f4e0e1ff31d290616856964a0ebc8d9dfe103a136934745112133d7",
+        "vehicle_types": [
+          "bus",
+          "car",
+          "motorcycle",
+          "truck"
+        ],
+        "lod_seen": {
+          "far": 900,
+          "near": 1000
+        },
+        "evicted": 145
+      },
+      "startup_ms": 1239.961669921875,
+      "state_faults": [],
+      "hidden_overlaps": [],
+      "status": "PASS",
+      "receipt_gates": {
+        "startup_and_state": true,
+        "terminal_receipt": true,
+        "receipt_drop": true,
+        "receipt_p95": true
+      },
+      "draw_gates": {
+        "terminal_draw": true,
+        "drop": true,
+        "drawn_receipt_p95": true,
+        "draw_p95": true,
+        "fps": true,
+        "frame_p95": true,
+        "interval_evidence": true
+      }
+    },
+    "ui_actions": 6,
+    "godot_lease": {
+      "J00_W0_0": "SET_SPEED_LIMIT"
+    },
+    "scope": "actual 1000 vehicles, 600 ticks, real UI mutations, no timed CDP"
+  },
+  "E": {
+    "status": "PASS",
+    "unit_tests": 461,
+    "stages": 12,
+    "source_tree": "34d89729324627f7f58ba93fac35d05c1dccab0e",
+    "ui": {
+      "metrics": {
+        "vehicles": 1000,
+        "ticks": 600,
+        "received": 600,
+        "drawn": 600,
+        "drop_pct": 0.0,
+        "receipt_p95_ms": 48.20166015625,
+        "drawn_receipt_p95_ms": 48.20166015625,
+        "draw_p95_ms": 57.291015625,
+        "browser_fps_median": 59.880239520968516,
+        "browser_frame_p95_ms": 17,
+        "godot": {
+          "fps_median": 69.27606511950121,
+          "p95_frame_ms": 34.573,
+          "p95_latency_ms": 50.94580078125,
+          "drop_pct": 0.0,
+          "p95_step_ms": 70.27729999390431,
+          "window": [
+            1920,
+            1200
+          ],
+          "viewport": [
+            1404,
+            940
+          ],
+          "screen": [
+            1920,
+            1200
+          ],
+          "root_viewport": [
+            1920.0,
+            1200.0
+          ],
+          "duration_ms": 59266,
+          "layout_checks": [
+            {
+              "footer_bottom": 1190.0,
+              "header_height": 58.0,
+              "map": [
+                1404.0,
+                940.0
+              ],
+              "problems": [],
+              "root": [
+                1920.0,
+                1200.0
+              ],
+              "tag": "initial",
+              "toolbar_height": 58.0
+            },
+            {
+              "footer_bottom": 1190.0,
+              "header_height": 58.0,
+              "map": [
+                1404.0,
+                940.0
+              ],
+              "problems": [],
+              "root": [
+                1920.0,
+                1200.0
+              ],
+              "tag": "benchmark-end",
+              "toolbar_height": 58.0
+            }
+          ],
+          "overview": {
+            "fps_median": 70.1877522372346,
+            "p95_frame_ms": 34.491,
+            "frame_samples": 1652
+          },
+          "close": {
+            "fps_median": 68.57299595419323,
+            "p95_frame_ms": 34.853,
+            "frame_samples": 1691
+          },
+          "draw_calls_median": 155,
+          "primitives_median": 62404,
+          "video_memory_reported_bytes": 46283755,
+          "world_hash": "ef20624f1f4e0e1ff31d290616856964a0ebc8d9dfe103a136934745112133d7",
+          "vehicle_types": [
+            "bus",
+            "car",
+            "motorcycle",
+            "truck"
+          ],
+          "lod_seen": {
+            "far": 900,
+            "near": 1000
+          },
+          "evicted": 145
+        },
+        "startup_ms": 811.897216796875,
+        "state_faults": [],
+        "hidden_overlaps": [],
+        "status": "PASS",
+        "receipt_gates": {
+          "startup_and_state": true,
+          "terminal_receipt": true,
+          "receipt_drop": true,
+          "receipt_p95": true
+        },
+        "draw_gates": {
+          "terminal_draw": true,
+          "drop": true,
+          "drawn_receipt_p95": true,
+          "draw_p95": true,
+          "fps": true,
+          "frame_p95": true,
+          "interval_evidence": true
+        }
+      },
+      "ui_actions": 6
+    },
+    "headless": {
+      "status": "PASS",
+      "scope": "real headless SUMO, actual TCP gateway and SQLite; synthetic C6 4x; off-loop control lane; no browser FPS or long-soak memory claim",
+      "ticks": 1800,
+      "duration_s": 180.03100000001723,
+      "minimum_count": 1000,
+      "maximum_count": 1000,
+      "checks": [
+        "normal",
+        "duplicate",
+        "conflict",
+        "authority",
+        "expiry",
+        "manual_fallback",
+        "heartbeat_loss",
+        "reconciliation",
+        "periodic_control",
+        "reset",
+        "sqlite",
+        "shutdown"
+      ],
+      "windows": [
+        {
+          "tick": 600,
+          "mean_speed_mps": 6.140004837172287,
+          "moving_fraction": 0.8822,
+          "step_p95_ms": 67.11229999200441
+        },
+        {
+          "tick": 1200,
+          "mean_speed_mps": 4.716601696620904,
+          "moving_fraction": 0.8507333333333332,
+          "step_p95_ms": 80.62659998540767
+        },
+        {
+          "tick": 1800,
+          "mean_speed_mps": 4.078597289243107,
+          "moving_fraction": 0.7983,
+          "step_p95_ms": 72.53659999696538
+        }
+      ],
+      "ack_p95_ms": 81,
+      "decision_p95_ms": 158,
+      "adapters": [
+        {
+          "exit": 0,
+          "forced": false,
+          "closed": true
+        },
+        {
+          "exit": 0,
+          "forced": false,
+          "closed": true
+        }
+      ]
+    }
+  }
+}
