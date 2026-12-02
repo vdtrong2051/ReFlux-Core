@@ -100,10 +100,12 @@ def create_app(settings:Settings):
                     LOG.info('telemetry_state=%s',key[0]);previous=key
                 await asyncio.sleep(.2)
         monitor=asyncio.create_task(record())
+        from .command_service import heartbeat_loop
+        heartbeat=asyncio.create_task(heartbeat_loop())
         try:yield
         finally:
-            for t in (task,monitor):t.cancel()
-            await asyncio.gather(task,monitor,return_exceptions=True)
+            for t in (task,monitor,heartbeat):t.cancel()
+            await asyncio.gather(task,monitor,heartbeat,return_exceptions=True)
             app.state.store.event('service.stop','local backend')
     app=FastAPI(title='ReFlux Command Center',version='0.1.0',lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])

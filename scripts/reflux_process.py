@@ -88,30 +88,75 @@ def validate_interpreter(row,pid,python,prefix,version):
         raise RuntimeError('owned interpreter environment differs from supervisor')
 
 
+def handoff_io(operation, deadline, label, *, missing=False, alive=None, retry_stats=None):
+    """Bounded retry of file-sharing/visibility failures only, not protocol errors.
+
+    Windows can report ERROR_ACCESS_DENIED, SHARING_VIOLATION or LOCK_VIOLATION
+    after an atomic rename (including a short external scanner hold). Attempt
+    the operation itself instead of treating exists() as a readiness guarantee.
+    Never grant RUN on a timeout, invalid JSON, PID mismatch or failed Job check.
+    """
+    delay=.025
+    while True:
+        if alive is not None:alive()
+        try:return operation()
+        except OSError as exc:
+            transient=isinstance(exc,PermissionError) or getattr(exc,'winerror',None) in (5,32,33) or (missing and isinstance(exc,FileNotFoundError))
+            if not transient:raise
+            if retry_stats is not None:retry_stats[label]=retry_stats.get(label,0)+1
+            left=deadline-time.monotonic()
+            if left<=0:raise RuntimeError(f'{label} timed out: {type(exc).__name__} errno={exc.errno} winerror={getattr(exc,"winerror",None)}') from exc
+            time.sleep(min(delay,left));delay=min(delay*1.5,.25)
+
+
+def publish_attestation(marker,row,deadline,*,suffix,alive=None,retry_stats=None):
+    """Publish only closed, complete JSON; retry exclusive open and rename.
+
+    Distinct child/parent temporary names; no overwrite of partially written
+    data, no delete of a previous/foreign marker. Caller owns a fresh folder.
+    """
+    marker=Path(marker);tmp=marker.with_name(marker.name+suffix)
+    def open_tmp():return tmp.open('x',encoding='utf-8')
+    with handoff_io(open_tmp,deadline,'attestation temporary open',alive=alive,retry_stats=retry_stats) as f:
+        json.dump(row,f,indent=2)
+    handoff_io(lambda:tmp.replace(marker),deadline,'attestation atomic publish',alive=alive,retry_stats=retry_stats)
+
+
+def read_attestation(marker,deadline,alive,retry_stats=None):
+    raw=handoff_io(lambda:Path(marker).read_text(encoding='utf-8'),deadline,'attestation read',missing=True,alive=alive,retry_stats=retry_stats)
+    row=json.loads(raw)
+    if not isinstance(row,dict):raise RuntimeError('invalid interpreter attestation object')
+    return row
+
+
 class Owned:
     def __init__(self, python, script, args, log, env=None):
         self.job=Job();self.proc=None;self.log=None;self.attestation=None;self.job_verified=False
         try:
             log=Path(log).resolve();marker=log.with_name(log.name+'.job.json')
-            if marker.exists():raise RuntimeError('interpreter attestation path already exists')
+            def absent():
+                try:marker.lstat()
+                except FileNotFoundError:return True
+                raise RuntimeError('interpreter attestation path already exists')
+            handoff_io(absent,time.monotonic()+5,'attestation path preflight')
             executable,child_env=interpreter_launch(python,env)
             child_env['REFLUX_CHILD_ATTESTATION']=str(marker)
-            self.log=log.open('wb')
+            self.log=handoff_io(lambda:log.open('wb'),time.monotonic()+5,'owned console open')
             # No managed code runs until explicit Job assignment AND PID/env attestation.
             self.proc=subprocess.Popen([str(executable),str(Path(__file__).with_name('reflux_child.py')),str(script),*map(str,args)],stdin=subprocess.PIPE,stdout=self.log,stderr=subprocess.STDOUT,env=child_env,**({'start_new_session':True} if os.name!='nt' else {}))
             self.job.assign(self.proc)
             self.proc.stdin.write(b'GO\n');self.proc.stdin.flush()
-            deadline=time.monotonic()+15
-            while not marker.is_file():
+            retries={}
+            def alive():
                 if self.proc.poll() is not None:raise RuntimeError('interpreter exited before attestation; inspect '+str(log))
-                if time.monotonic()>=deadline:raise RuntimeError('interpreter attestation timed out; inspect '+str(log))
-                time.sleep(.025)
-            row=json.loads(marker.read_text(encoding='utf-8'))
+            row=read_attestation(marker,time.monotonic()+15,alive,retries)
             validate_interpreter(row,self.proc.pid,python,sys.prefix,sys.version_info[:3])
             member=self.job.contains(self.proc)
             if os.name=='nt' and (member is not True or self.job.count()<1):raise RuntimeError('actual interpreter is not in explicit owned Windows Job')
             self.job_verified=member is True;self.attestation={**row,'owned_pid':self.proc.pid,'explicit_job_verified':self.job_verified}
-            marker.write_text(json.dumps(self.attestation,indent=2),encoding='utf-8')
+            self.attestation['handoff_retries']=retries.copy()
+            publish_attestation(marker,self.attestation,time.monotonic()+5,suffix='.parent.tmp',alive=alive,retry_stats=retries)
+            alive()
             self.proc.stdin.write(b'RUN\n');self.proc.stdin.flush()
         except BaseException:
             try:

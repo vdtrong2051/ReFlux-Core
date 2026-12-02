@@ -1,4 +1,4 @@
-"""D1 local command contract. No traffic mutation is defined in version 1 D1."""
+"""Version 1 local command contract; D2 additive capability extension."""
 import hashlib
 import json
 import re
@@ -66,6 +66,13 @@ def validate_result(command, row):
     require(row['kind'] == 'result' and row['command_id'] == command['command_id'] and row['digest'] == digest(command), 'RESULT_IDENTITY_MISMATCH')
     require(row['status'] in ('APPLIED', 'REJECTED', 'BUSY') and identifier(row['code']) and isinstance(row['detail'], dict), 'INVALID_RESULT_STATE')
     if row['status'] == 'APPLIED':
-        require(row['code'] == 'PROBE_APPLIED' and type(row['detail'].get('tick')) is int and row['detail']['tick'] >= 0 and row['detail'].get('traffic_mutated') is False, 'INVALID_PROBE_RESULT')
+        detail=row['detail']
+        require(type(detail.get('tick')) is int and detail['tick']>=0,'INVALID_RESULT_TICK')
+        if command['command_type']=='PROBE':
+            require(row['code']=='PROBE_APPLIED' and detail.get('traffic_mutated') is False,'INVALID_PROBE_RESULT')
+        else:
+            from .control_v1 import COMMANDS
+            require(command['command_type'] in COMMANDS and row['code']=='D2_APPLIED' and detail.get('action')==command['command_type'] and type(detail.get('traffic_mutated')) is bool and isinstance(detail.get('readback'),dict),'INVALID_D2_RESULT')
+            require(command['command_type']!='INSPECT_TARGET' or detail['traffic_mutated'] is False,'INVALID_INSPECTION_RESULT')
         require(all(row['detail'].get(k) == command[k] for k in IDENTITY), 'RESULT_CONTEXT_MISMATCH')
     return row
