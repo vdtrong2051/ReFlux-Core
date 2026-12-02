@@ -129,7 +129,12 @@ class Supervisor:
             if name=='simulator':port_free(obs)
             script=SCRIPTS/'reflux_managed_gui.py';args=[name,'--output',folder/'runtime','--ready',marker,'--port',port,'--observer-port',obs,'--size',self.c['browser_size' if name=='browser' else 'simulator_size']]
         if name=='simulator' and auto_start:args.append('--auto-start')
-        owned=Owned(self.py,script,args,folder/'console.log',self.env);self.services[name]=owned;self.log('launch',service=name,pid=owned.proc.pid)
+        child_env=dict(self.env);child_env.pop('REFLUX_D1_ACCESS',None)
+        if name in ('backend','simulator'):
+            access=self.session/'d1-access.json'
+            if not access.is_file():write(access,{'token':secrets.token_hex(32)})
+            child_env['REFLUX_D1_ACCESS']=str(access)
+        owned=Owned(self.py,script,args,folder/'console.log',child_env);self.services[name]=owned;self.log('launch',service=name,pid=owned.proc.pid)
         try:
             deadline=time.monotonic()+(180 if name=='simulator' else 45)
             while time.monotonic()<deadline:

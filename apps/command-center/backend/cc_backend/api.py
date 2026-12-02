@@ -202,4 +202,6 @@ def create_app(settings:Settings):
         except Exception:pass
         finally:
             reader.cancel();await asyncio.gather(reader,return_exceptions=True);clients-=1
+    from .command_service import install_routes
+    install_routes(app,settings)
     return app
