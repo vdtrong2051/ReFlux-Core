@@ -102,7 +102,7 @@ class Backend:
 class Browser:
     def __init__(self,out,port=8767,size=(1280,720)):
         self.out,self.port,self.size=out,port,size;self.proc=None;self.log=None;self.ws=None;self.browser_ws=None;self.serial=0;self.errors=[];self.lock=asyncio.Lock();self.browser_pid=None;self.target_id=None;self.url=f'http://127.0.0.1:{port}/?acceptance=1'
-    async def start(self):
+    async def start(self, *, require_probe=True):
         from websockets.asyncio.client import connect
         self.out.mkdir(parents=True,exist_ok=False);self.profile=self.out/'profile';self.profile.mkdir()
         self.log=(self.out/'browser.log').open('w',encoding='utf-8')
@@ -135,7 +135,8 @@ class Browser:
             await self.call('Runtime.enable');await self.call('Page.enable')
             # Chromium may advertise the intended App URL before its first navigation commits.
             nav=await self.call('Page.navigate',{'url':self.url});check(not nav.get('errorText'),'app navigation failed: '+str(nav.get('errorText')))
-            await self.wait('!!window.__refluxProbe && location.href==='+json.dumps(self.url),timeout=20)
+            ready_expr='!!window.__refluxProbe' if require_probe else "!!document.querySelector('[data-testid=map-host] canvas')"
+            await self.wait(ready_expr+' && location.href==='+json.dumps(self.url),timeout=20)
             await self.prepare()
             return self
         except BaseException:
