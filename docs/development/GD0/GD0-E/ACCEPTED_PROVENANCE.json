@@ -1,0 +1,179 @@
+{
+  "C6": {
+    "archive": "GD0C6_evidence_PASS_20261202T072427874610Z.zip",
+    "sha256": "90f4a9bb05008630c3d06d562412a9b7d26216ed7bc18cde0b30c6fda2103d0b",
+    "checksums": 861
+  },
+  "D1": {
+    "archive": "GD0D1_evidence_PASS_20261202T133622866559Z.zip",
+    "sha256": "4987554e09836a6d3343e578fdeb6cb2f15a02e61dd883776034e688a823c6b9",
+    "checksums": 48
+  },
+  "D2": {
+    "archive": "GD0D2_evidence_PASS_20261202T141803878048Z.zip",
+    "sha256": "8448d54735697ce67f759d2cc51cd7de92cc23702473854f3d7977a61dc0d25f",
+    "checksums": 56,
+    "checkpoint": {
+      "commit": "9a231051131bce371d57a7f1ba8cda78ef469ec7",
+      "tree": "70f1f9b491376c9637c0c236d70382bda3e3d513",
+      "status": "PUSHED",
+      "ci": "PENDING",
+      "d_integration": "752d4d081d488d5d58d59a835e945393447f1ece",
+      "c_integration": "701b8dffaf1ddcdea45e5bd88927ea627d492648",
+      "main": "9d52dec8a75d2c956a1ded3f38e9c43550a371d3"
+    }
+  },
+  "D3": {
+    "archive": "GD0D3_evidence_PASS_20261202T144939253082Z.zip",
+    "sha256": "48e0ac412b8dab076522fe6726fa610475fa6bad74e2c04ba77cfbe1a9d319e6",
+    "checksums": 89,
+    "checkpoint": {
+      "commit": "ebef4c401c0ce1a50a41a5bc34760b92243d3e4c",
+      "tree": "8db22616e4d9115589cf2bd827eeac91fb1c455a",
+      "status": "PUSHED",
+      "ci": "PENDING",
+      "d_integration": "fc5983a114b359572c20f9c909b9f945b437d985",
+      "c_integration": "701b8dffaf1ddcdea45e5bd88927ea627d492648",
+      "main": "9d52dec8a75d2c956a1ded3f38e9c43550a371d3"
+    },
+    "suite": "PASS",
+    "benchmark": {
+      "status": "PASS",
+      "metrics": {
+        "vehicles": 1000,
+        "ticks": 600,
+        "received": 600,
+        "drawn": 600,
+        "drop_pct": 0.0,
+        "receipt_p95_ms": 50.15478515625,
+        "drawn_receipt_p95_ms": 50.15478515625,
+        "draw_p95_ms": 57.339111328125,
+        "browser_fps_median": 59.880239520968516,
+        "browser_frame_p95_ms": 17,
+        "godot": {
+          "fps_median": 68.57534716269501,
+          "p95_frame_ms": 34.879,
+          "p95_latency_ms": 52.040771484375,
+          "drop_pct": 0.0,
+          "p95_step_ms": 69.9492999992799,
+          "window": [
+            1920,
+            1200
+          ],
+          "viewport": [
+            1404,
+            940
+          ],
+          "screen": [
+            1920,
+            1200
+          ],
+          "root_viewport": [
+            1920.0,
+            1200.0
+          ],
+          "duration_ms": 58793,
+          "layout_checks": [
+            {
+              "footer_bottom": 1190.0,
+              "header_height": 58.0,
+              "map": [
+                1404.0,
+                940.0
+              ],
+              "problems": [],
+              "root": [
+                1920.0,
+                1200.0
+              ],
+              "tag": "initial",
+              "toolbar_height": 58.0
+            },
+            {
+              "footer_bottom": 1190.0,
+              "header_height": 58.0,
+              "map": [
+                1404.0,
+                940.0
+              ],
+              "problems": [],
+              "root": [
+                1920.0,
+                1200.0
+              ],
+              "tag": "benchmark-end",
+              "toolbar_height": 58.0
+            }
+          ],
+          "overview": {
+            "fps_median": 67.9763442322072,
+            "p95_frame_ms": 35.882,
+            "frame_samples": 1551
+          },
+          "close": {
+            "fps_median": 69.23769300006924,
+            "p95_frame_ms": 34.18,
+            "frame_samples": 1709
+          },
+          "draw_calls_median": 155.0,
+          "primitives_median": 62404.0,
+          "video_memory_reported_bytes": 46283755,
+          "world_hash": "ef20624f1f4e0e1ff31d290616856964a0ebc8d9dfe103a136934745112133d7",
+          "vehicle_types": [
+            "bus",
+            "car",
+            "motorcycle",
+            "truck"
+          ],
+          "lod_seen": {
+            "far": 900,
+            "near": 1000
+          },
+          "evicted": 145
+        },
+        "startup_ms": 1239.961669921875,
+        "state_faults": [],
+        "hidden_overlaps": [],
+        "status": "PASS",
+        "receipt_gates": {
+          "startup_and_state": true,
+          "terminal_receipt": true,
+          "receipt_drop": true,
+          "receipt_p95": true
+        },
+        "draw_gates": {
+          "terminal_draw": true,
+          "drop": true,
+          "drawn_receipt_p95": true,
+          "draw_p95": true,
+          "fps": true,
+          "frame_p95": true,
+          "interval_evidence": true
+        }
+      },
+      "ui_actions": 6,
+      "godot_lease": {
+        "J00_W0_0": "SET_SPEED_LIMIT"
+      },
+      "scope": "actual 1000 vehicles, 600 ticks, real UI mutations, no timed CDP"
+    },
+    "screenshots": {
+      "urban-simulator.png": {
+        "source": "benchmark/live/native-evidence/integrated/layout-urban-overview.png",
+        "sha256": "5d7990372cd7929cf148a06d62fa2ba4f3c174e48ef77ecbc4ab9eaa7417f9ba"
+      },
+      "command-center.png": {
+        "source": "benchmark/live/operator-after.png",
+        "sha256": "4a451d8e33ea326d3c9e5df5e2383dfe5dc6873ff469d4ee0aa6f6b57ffd63f6"
+      },
+      "operator-standby.png": {
+        "source": "ui-preflight/live/operator-standby.png",
+        "sha256": "9779784f5e78cb83aeb5082a03588fb67e9a1cf3faaaa18c90c29bc134821a3b"
+      },
+      "command-center-1366.png": {
+        "source": "ui-preflight/live/layout-1366x768.png",
+        "sha256": "2c2e9bf8c9669c897eb9636a8543793e6150986a9209ae961b16e1778b149234"
+      }
+    }
+  }
+}

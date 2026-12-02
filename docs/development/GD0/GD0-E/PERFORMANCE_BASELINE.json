@@ -1,0 +1,129 @@
+{
+  "status": "D3_ACCEPTED_E_PENDING",
+  "D3": {
+    "status": "PASS",
+    "metrics": {
+      "vehicles": 1000,
+      "ticks": 600,
+      "received": 600,
+      "drawn": 600,
+      "drop_pct": 0.0,
+      "receipt_p95_ms": 50.15478515625,
+      "drawn_receipt_p95_ms": 50.15478515625,
+      "draw_p95_ms": 57.339111328125,
+      "browser_fps_median": 59.880239520968516,
+      "browser_frame_p95_ms": 17,
+      "godot": {
+        "fps_median": 68.57534716269501,
+        "p95_frame_ms": 34.879,
+        "p95_latency_ms": 52.040771484375,
+        "drop_pct": 0.0,
+        "p95_step_ms": 69.9492999992799,
+        "window": [
+          1920,
+          1200
+        ],
+        "viewport": [
+          1404,
+          940
+        ],
+        "screen": [
+          1920,
+          1200
+        ],
+        "root_viewport": [
+          1920.0,
+          1200.0
+        ],
+        "duration_ms": 58793,
+        "layout_checks": [
+          {
+            "footer_bottom": 1190.0,
+            "header_height": 58.0,
+            "map": [
+              1404.0,
+              940.0
+            ],
+            "problems": [],
+            "root": [
+              1920.0,
+              1200.0
+            ],
+            "tag": "initial",
+            "toolbar_height": 58.0
+          },
+          {
+            "footer_bottom": 1190.0,
+            "header_height": 58.0,
+            "map": [
+              1404.0,
+              940.0
+            ],
+            "problems": [],
+            "root": [
+              1920.0,
+              1200.0
+            ],
+            "tag": "benchmark-end",
+            "toolbar_height": 58.0
+          }
+        ],
+        "overview": {
+          "fps_median": 67.9763442322072,
+          "p95_frame_ms": 35.882,
+          "frame_samples": 1551
+        },
+        "close": {
+          "fps_median": 69.23769300006924,
+          "p95_frame_ms": 34.18,
+          "frame_samples": 1709
+        },
+        "draw_calls_median": 155.0,
+        "primitives_median": 62404.0,
+        "video_memory_reported_bytes": 46283755,
+        "world_hash": "ef20624f1f4e0e1ff31d290616856964a0ebc8d9dfe103a136934745112133d7",
+        "vehicle_types": [
+          "bus",
+          "car",
+          "motorcycle",
+          "truck"
+        ],
+        "lod_seen": {
+          "far": 900,
+          "near": 1000
+        },
+        "evicted": 145
+      },
+      "startup_ms": 1239.961669921875,
+      "state_faults": [],
+      "hidden_overlaps": [],
+      "status": "PASS",
+      "receipt_gates": {
+        "startup_and_state": true,
+        "terminal_receipt": true,
+        "receipt_drop": true,
+        "receipt_p95": true
+      },
+      "draw_gates": {
+        "terminal_draw": true,
+        "drop": true,
+        "drawn_receipt_p95": true,
+        "draw_p95": true,
+        "fps": true,
+        "frame_p95": true,
+        "interval_evidence": true
+      }
+    },
+    "ui_actions": 6,
+    "godot_lease": {
+      "J00_W0_0": "SET_SPEED_LIMIT"
+    },
+    "scope": "actual 1000 vehicles, 600 ticks, real UI mutations, no timed CDP"
+  },
+  "E": {
+    "headless_ticks": 1800,
+    "ui_ticks": 600,
+    "vehicles": 1000,
+    "results": "external E evidence only"
+  }
+}

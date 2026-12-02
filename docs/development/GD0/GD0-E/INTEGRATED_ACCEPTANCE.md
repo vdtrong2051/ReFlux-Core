@@ -1,0 +1,5 @@
+# Nghiệm thu tích hợp E
+
+Baseline D3 đã PASS và merge. Không thay đổi app runtime. Cổng E: tài liệu và 9 test validator, 452 regression (305 C1–C5, 34 C6, 29 D1, 55 D2, 19 D3, 10 frontend D3), audit AST, native D3 UI preflight và 600 ticks/1000 xe, headless 1800 ticks/1000 xe. E headless sử dụng fixture C6 4×, các tuyến dài giữ nguyên nhưng chỉ chạy 180 giây. Thử tốc độ trên làn ngoài vòng tải, không suy ra hiệu quả điều tiết dòng xe. Kịch bản kiểm tra lệnh, xung đột, vượt quyền, lease expiry, manual fallback, mất heartbeat (không giết backend), journal reconciliation, điều hành định kỳ, reset, SQLite và shutdown. D2 đã kiểm tra backend restart thật, tín hiệu/làn; C5/C6 đã kiểm tra standalone. Không lặp 200/500 hoặc soak 30 phút. Không gộp FPS headless với FPS UI; không kết luận độ ổn định bộ nhớ điều hành 30 phút. Các chỉ số mới phải lấy từ Evidence E, không điền trước.
+
+PASS yêu cầu đủ các stage, hash candidate, checksum ZIP, CI và PR. Phạm vi không có điều khiển thiết bị thực hay bản đồ thực.
