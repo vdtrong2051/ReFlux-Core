@@ -1,3 +1,5 @@
 # Reliability gate (not measured yet)
 
 C5 accepted 305/305 and 600/600 frames at each load; 1000-car p95 canvas 38.89 ms, p95 SUMO step 40.33 ms. C6 will collect new reports in the clean clone. See FOUNDATION_ACCEPTANCE.md for exact soak/repeated lifecycle gates. Use `workspace/stages/reliability/...`, `workspace/stages/soak/...`, and `workspace/suite_report.json` in Evidence. Tests must not change simulator safety or thresholds. Actual results pending; no GPU memory leak certification, no real-corridor workload validation.
+
+Original C6 soak failed at tick 3742 (SUMO yield teleport); an active Stale transient at tick 1999 was also recorded. Fix01 uses balanced long loops, up to two scaled test-only fixtures, 18000-tick headless safety/movement gate (mean >=2 m/s and moving fraction >=0.5 in each 600-tick window). GUI soak remains 18000 ticks, 1000 vehicles, unchanged latency/freshness/memory thresholds. Instrumentation records owner/oracle/publish/CDP/GC and event-loop gaps, and isolates browser CDP on a dedicated event loop, batches trace writes off the owner event loop. Actual Windows acceptance pending.
