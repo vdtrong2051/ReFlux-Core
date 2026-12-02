@@ -8,6 +8,7 @@ from verify_c3a_live import make_fixture
 from geometry_pipeline.network import read_network
 from traffic_engine.sumo_adapter import SumoInstallation, SumoAdapter
 from simulator_ui.controller import WorkspaceController
+from simulator_ui.observer import Observer
 from urban_world.world import write_fixture, asset_check
 from urban_world.live import mixed_routes, make_urban_load, CATALOG, signal_vector
 from benchmark_c3c2 import preflight_load, ProcessSampler
@@ -44,22 +45,27 @@ def validate_layout_report(ui,mode):
     required={'initial','restored','presentation','presentation-restored'} if mode=='smoke' else {'initial','benchmark-end'}
     if not required<=tags:raise RuntimeError('layout evidence incomplete')
 
-async def serve_session(out,project,godot,install,catalog,mode,initial,size):
+async def serve_session(out,project,godot,install,catalog,mode,initial,size,observer_port=None,*,before_owner=None,window_position=None):
     from websockets.asyncio.server import serve
     out.mkdir(parents=True,exist_ok=False)
     controller=WorkspaceController(catalog,lambda s,n:SumoAdapter(s,install,out/f'sumo-{n}.log'),initial)
-    token=secrets.token_urlsafe(24); active=False; events=[]; steps=[]; counts=[]; failures=[]; clients=0; signal_trace={}; types_seen=set(); sampler=ProcessSampler(); godot_pid=None
+    observer=Observer()
+    if observer_port is not None:observer.safe_publish(controller)
+    token=secrets.token_urlsafe(24); active=False; events=[]; steps=[]; counts=[]; failures=[]; clients=0; signal_trace={}; types_seen=set(); sampler=ProcessSampler(); godot_pid=None; owner_identity={}
     # A single connection owns the session; intentional disconnect stops SUMO.
     async def handler(ws):
         nonlocal active,clients
         if ws.request.path!='/'+token or active:
             await ws.close(1008,'local workspace only'); return
         active=True;clients+=1
-        async def send(data): await asyncio.wait_for(ws.send(json.dumps(data,separators=(',',':'),allow_nan=False)),3)
+        async def send(data):
+            if observer_port is not None and data.get('kind') in ('map','state','render_snapshot'):observer.safe_publish(controller)
+            await asyncio.wait_for(ws.send(json.dumps(data,separators=(',',':'),allow_nan=False)),3)
         async def state(): await send(controller.state())
         next_step=time.monotonic()
         seen=set()
         try:
+            if before_owner is not None:await before_owner()
             await send(controller.map_message());await state()
             while True:
                 timeout=max(0.0,next_step-time.monotonic()) if controller.status=='RUNNING' else 0.25
@@ -68,6 +74,10 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
                     if controller.status!='RUNNING': await state();continue
                     t=time.perf_counter();frame=controller.step()
                     steps.append((time.perf_counter()-t)*1000);counts.append(len(frame['vehicles']))
+                    if observer_port is not None and mode=='bench' and 'timed_start_ms' not in owner_identity:
+                        owner_identity.update({k:frame[k] for k in ('map_id','map_revision','map_hash','geometry_hash','run_id')},session_id=observer.session_id,timed_start_ms=frame['sent_ms'])
+                    if observer_port is not None and mode=='bench' and frame['tick']==600:
+                        owner_identity['timed_end_ms']=frame['sent_ms']
                     if controller.urban is not None:
                         signal_trace[str(frame['tick'])]=signal_vector(controller.heads,frame['signals'])
                         types_seen.update(v['type_id'] for v in frame['vehicles'])
@@ -92,6 +102,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
                     events.append(dict(action=action,ok=True,**result))
                     if action=='select': await send(controller.map_message())
                     if action in ('start','reset'):
+                        if observer_port is not None and mode=='bench':owner_identity['startup_tick0_ms']=controller.frame['sent_ms']
                         await send(controller.frame)
                     await send(dict(kind='ack',request_id=req,ok=True));await state()
                     if action in ('start','reset','resume'): next_step=time.monotonic()+0.1
@@ -105,6 +116,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
         finally:
             try: controller.close()
             except Exception as exc: failures.append(repr(exc))
+            if observer_port is not None:observer.safe_publish(controller)
             active=False
     watchdog_stop=threading.Event()
     heartbeat=[time.monotonic()]
@@ -124,9 +136,10 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
     pulse_task=asyncio.create_task(pulse())
     try:
         with (out/'godot.log').open('w',encoding='utf-8') as log:
-            async with serve(handler,'127.0.0.1',0,max_size=16384,compression=None,ping_interval=10,ping_timeout=10) as server:
+            async with observer.listen(observer_port), serve(handler,'127.0.0.1',0,max_size=16384,compression=None,ping_interval=10,ping_timeout=10) as server:
                 port=server.sockets[0].getsockname()[1]
                 cmd=[str(godot),'--path',str(project),'--resolution',size,'res://workspace.tscn','--',f'ws://127.0.0.1:{port}/{token}',mode,str(out/'ui.json'),initial]
+                if window_position is not None:cmd[1:1]=['--position',window_position]
                 proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT);godot_pid=proc.pid
                 deadline=time.monotonic()+(220 if mode!='manual' else 12*3600)
                 try:
@@ -143,6 +156,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
     adapters=[dict(exit=a.exit_code,forced=a.forced_shutdown,process_closed=a.proc is None) for a in controller.adapters]
     report=dict(mode=mode,scenario=initial,clients=clients,events=events,counts=counts,steps_ms=steps,adapters=adapters,failures=failures,godot_exit=proc.returncode,types_seen=sorted(types_seen))
     if signal_trace:write(out/'signal-trace.json',signal_trace)
+    if owner_identity:write(out/'observer-identity.json',owner_identity)
     if mode=='bench':write(out/'process-resources.json',sampler.report())
     write(out/'server.json',report)
     log_text=(out/'godot.log').read_text(encoding='utf-8',errors='replace')
@@ -196,7 +210,8 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size):
     write(out/'server.json',report);return report
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--manual',action='store_true');p.add_argument('--size',default='1280x720');p.add_argument('--world',action='store_true');p.add_argument('--world-check',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--manual',action='store_true');p.add_argument('--size',default='1280x720');p.add_argument('--world',action='store_true');p.add_argument('--world-check',action='store_true');p.add_argument('--observer-port',type=int,default=8766);a=p.parse_args()
+    if not 1<=a.observer_port<=65535:p.error('invalid observer port')
     out=a.output.resolve()
     if out.is_relative_to(ROOT):raise ValueError('output must be outside repository')
     out.mkdir(parents=True,exist_ok=False)
@@ -212,7 +227,7 @@ def main():
                 subprocess.run([str(godot),'--headless','--editor','--path',str(project),'--import'],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=120)
             if any(x in (out/'import.log').read_text(encoding='utf-8',errors='replace') for x in ('SCRIPT ERROR','Parse Error','Failed to load resource')):raise RuntimeError('Godot import failed')
             if a.manual:
-                asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','sandbox' if a.world else 'cross',a.size));r={'status':'MANUAL_COMPLETE'}
+                asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','sandbox' if a.world else 'cross',a.size,a.observer_port));r={'status':'MANUAL_COMPLETE'}
             elif a.world_check:
                 smoke=asyncio.run(serve_session(out/'smoke',project,godot,install,catalog,'smoke','cross','1280x720'))
                 urban=asyncio.run(serve_session(out/'urban',project,godot,install,catalog,'worldcheck','sandbox',a.size))
