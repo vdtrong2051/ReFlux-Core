@@ -1,0 +1,15 @@
+{
+  "status": "C6_CANDIDATE_PENDING_WINDOWS_AND_CI",
+  "accepted_c5_integration": "7d4bc2d21a890345653fb7fb528323bac575e277",
+  "accepted_c5_feature_commit": "487f5a45577cfa89e0a07073dbb1ee18a0db6b83",
+  "c5_pr": 9,
+  "c5_ci": 46823037275,
+  "c5_windows_tests": 305,
+  "lock_directory": "locks/gd0-b",
+  "observer_schema": 1,
+  "sqlite_schema": 2,
+  "simulation_step_ms": 100,
+  "scope": "synthetic local foundation; no formal command protocol",
+  "candidate_tree_source": "external C6 clean_clone.json and checkpoint_gate.json; final Git commit tree must match",
+  "main_merge": "separate owner approval"
+}

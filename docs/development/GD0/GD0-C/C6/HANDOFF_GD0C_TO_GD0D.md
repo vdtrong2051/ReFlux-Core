@@ -1,0 +1,3 @@
+# Handoff — conditional on C6 accepted evidence and integration PR
+
+ReFlux S1 has Urban Simulator (SUMO/Python/Godot), independent Command Center (FastAPI/React/SQLite) and read-only observer v1. C5 CLI `reflux.ps1` is the operational entrypoint. Current accepted baseline C5 PR #9. After C6, verify final commit/CI/merge and attach external gate evidence before starting GD0-D. Formal command lifecycle, ACK/retry/idempotency, authority and interlocks belong to GD0-D. No actuator/UAV flight/control implemented by C6; synthetic map only, real corridor in GD1. Maintain B09 locks, canonical map and data ownership; no shared mutable database, no direct CC TraCI access. Owner approves any main merge. Unresolved issues remain in ISSUE_REGISTER.md. No Codex by default.
