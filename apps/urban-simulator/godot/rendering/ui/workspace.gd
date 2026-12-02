@@ -21,6 +21,9 @@ var world_stats: Dictionary = {}
 var peer := WebSocketPeer.new()
 var url := ""
 var mode := "manual"
+var managed_dir := ""
+var managed_ready := false
+var managed_poll_at := 0
 var report_path := ""
 var initial := "cross"
 var connected := false
@@ -143,11 +146,12 @@ func spacer(p: Node) -> void:
 
 func _ready() -> void:
     var args := OS.get_cmdline_user_args()
-    if args.size()!=4:
+    if args.size()!=4 and args.size()!=5:
         push_error("Workspace launcher required")
         get_tree().quit(1)
         return
     url=args[0];mode=args[1];report_path=args[2];initial=args[3]
+    if args.size()==5:managed_dir=args[4]
     get_window().title="ReFlux — Mô phỏng đô thị"
     get_window().min_size=Vector2i(1150,680)
     get_tree().auto_accept_quit=false
@@ -471,6 +475,20 @@ func _notification(what: int) -> void:
     if what==NOTIFICATION_WM_CLOSE_REQUEST:request_exit()
 func _process(_dt: float) -> void:
     peer.poll();var now:=Time.get_ticks_msec()
+    if not managed_dir.is_empty() and not closing and now>=managed_poll_at:
+        managed_poll_at=now+100
+        if FileAccess.file_exists(managed_dir.path_join("stop-request")):
+            request_exit()
+        elif not managed_ready and connected and not geometry.is_empty() and test_error.is_empty():
+            if (mode=="manual" and status in ["NEW","STOPPED","RUNNING","PAUSED"]) or (mode=="autostart" and status=="RUNNING" and tick>=10):
+                var marker:=FileAccess.open(managed_dir.path_join("owner-ready"),FileAccess.WRITE)
+                if marker==null:
+                    fail_test("managed readiness marker could not be written")
+                    request_exit()
+                else:
+                    marker.store_string("ready")
+                    marker.close()
+                    managed_ready=true
     if closing:
         if peer.get_ready_state()==WebSocketPeer.STATE_CLOSED or now-close_at>2500:get_tree().quit(0 if test_error.is_empty() else 1)
         return
@@ -598,6 +616,10 @@ func write_report(ok: bool) -> void:
 func automated() -> void:
     if not check(await wait_state("NEW"),"connect and initial map"):return
     if not check(not buttons["start"].disabled and buttons["pause"].disabled,"initial controls"):return
+    if mode=="autostart":
+        buttons["start"].pressed.emit()
+        if not check(await wait_state("RUNNING",10,40.0),"managed local start"):return
+        return
     await settle_layout()
     if not check(layout_snapshot("initial"),"initial layout"):return
     if mode=="worldcheck":

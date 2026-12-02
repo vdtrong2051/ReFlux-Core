@@ -45,9 +45,13 @@ def validate_layout_report(ui,mode):
     required={'initial','restored','presentation','presentation-restored'} if mode=='smoke' else {'initial','benchmark-end'}
     if not required<=tags:raise RuntimeError('layout evidence incomplete')
 
-async def serve_session(out,project,godot,install,catalog,mode,initial,size,observer_port=None,*,before_owner=None,window_position=None):
+async def serve_session(out,project,godot,install,catalog,mode,initial,size,observer_port=None,*,before_owner=None,window_position=None,shutdown_event=None,on_ready=None,gui_mode=None):
     from websockets.asyncio.server import serve
     out.mkdir(parents=True,exist_ok=False)
+    control=None
+    if shutdown_event is not None or on_ready is not None:
+        from reflux_process import ManagedGuiControl
+        control=ManagedGuiControl(out/'managed-control')
     controller=WorkspaceController(catalog,lambda s,n:SumoAdapter(s,install,out/f'sumo-{n}.log'),initial)
     observer=Observer()
     if observer_port is not None:observer.safe_publish(controller)
@@ -138,12 +142,15 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
         with (out/'godot.log').open('w',encoding='utf-8') as log:
             async with observer.listen(observer_port), serve(handler,'127.0.0.1',0,max_size=16384,compression=None,ping_interval=10,ping_timeout=10) as server:
                 port=server.sockets[0].getsockname()[1]
-                cmd=[str(godot),'--path',str(project),'--resolution',size,'res://workspace.tscn','--',f'ws://127.0.0.1:{port}/{token}',mode,str(out/'ui.json'),initial]
+                cmd=[str(godot),'--path',str(project),'--resolution',size,'res://workspace.tscn','--',f'ws://127.0.0.1:{port}/{token}',gui_mode or mode,str(out/'ui.json'),initial]
+                if control is not None:cmd.append(control.directory.as_posix())
                 if window_position is not None:cmd[1:1]=['--position',window_position]
                 proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT);godot_pid=proc.pid
                 deadline=time.monotonic()+(220 if mode!='manual' else 12*3600)
                 try:
                     while proc.poll() is None:
+                        if control is not None and control.poll(shutdown_event is not None and shutdown_event.is_set(),on_ready):
+                            deadline=min(deadline,time.monotonic()+18)
                         if time.monotonic()>deadline:raise TimeoutError('workspace deadline expired')
                         await asyncio.sleep(.1)
                 finally:
