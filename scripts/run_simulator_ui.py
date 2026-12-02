@@ -45,13 +45,13 @@ def validate_layout_report(ui,mode):
     required={'initial','restored','presentation','presentation-restored'} if mode=='smoke' else {'initial','benchmark-end'}
     if not required<=tags:raise RuntimeError('layout evidence incomplete')
 
-async def serve_session(out,project,godot,install,catalog,mode,initial,size,observer_port=None):
+async def serve_session(out,project,godot,install,catalog,mode,initial,size,observer_port=None,*,before_owner=None,window_position=None):
     from websockets.asyncio.server import serve
     out.mkdir(parents=True,exist_ok=False)
     controller=WorkspaceController(catalog,lambda s,n:SumoAdapter(s,install,out/f'sumo-{n}.log'),initial)
     observer=Observer()
     if observer_port is not None:observer.safe_publish(controller)
-    token=secrets.token_urlsafe(24); active=False; events=[]; steps=[]; counts=[]; failures=[]; clients=0; signal_trace={}; types_seen=set(); sampler=ProcessSampler(); godot_pid=None
+    token=secrets.token_urlsafe(24); active=False; events=[]; steps=[]; counts=[]; failures=[]; clients=0; signal_trace={}; types_seen=set(); sampler=ProcessSampler(); godot_pid=None; owner_identity={}
     # A single connection owns the session; intentional disconnect stops SUMO.
     async def handler(ws):
         nonlocal active,clients
@@ -65,6 +65,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
         next_step=time.monotonic()
         seen=set()
         try:
+            if before_owner is not None:await before_owner()
             await send(controller.map_message());await state()
             while True:
                 timeout=max(0.0,next_step-time.monotonic()) if controller.status=='RUNNING' else 0.25
@@ -73,6 +74,10 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
                     if controller.status!='RUNNING': await state();continue
                     t=time.perf_counter();frame=controller.step()
                     steps.append((time.perf_counter()-t)*1000);counts.append(len(frame['vehicles']))
+                    if observer_port is not None and mode=='bench' and 'timed_start_ms' not in owner_identity:
+                        owner_identity.update({k:frame[k] for k in ('map_id','map_revision','map_hash','geometry_hash','run_id')},session_id=observer.session_id,timed_start_ms=frame['sent_ms'])
+                    if observer_port is not None and mode=='bench' and frame['tick']==600:
+                        owner_identity['timed_end_ms']=frame['sent_ms']
                     if controller.urban is not None:
                         signal_trace[str(frame['tick'])]=signal_vector(controller.heads,frame['signals'])
                         types_seen.update(v['type_id'] for v in frame['vehicles'])
@@ -97,6 +102,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
                     events.append(dict(action=action,ok=True,**result))
                     if action=='select': await send(controller.map_message())
                     if action in ('start','reset'):
+                        if observer_port is not None and mode=='bench':owner_identity['startup_tick0_ms']=controller.frame['sent_ms']
                         await send(controller.frame)
                     await send(dict(kind='ack',request_id=req,ok=True));await state()
                     if action in ('start','reset','resume'): next_step=time.monotonic()+0.1
@@ -133,6 +139,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
             async with observer.listen(observer_port), serve(handler,'127.0.0.1',0,max_size=16384,compression=None,ping_interval=10,ping_timeout=10) as server:
                 port=server.sockets[0].getsockname()[1]
                 cmd=[str(godot),'--path',str(project),'--resolution',size,'res://workspace.tscn','--',f'ws://127.0.0.1:{port}/{token}',mode,str(out/'ui.json'),initial]
+                if window_position is not None:cmd[1:1]=['--position',window_position]
                 proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT);godot_pid=proc.pid
                 deadline=time.monotonic()+(220 if mode!='manual' else 12*3600)
                 try:
@@ -149,6 +156,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
     adapters=[dict(exit=a.exit_code,forced=a.forced_shutdown,process_closed=a.proc is None) for a in controller.adapters]
     report=dict(mode=mode,scenario=initial,clients=clients,events=events,counts=counts,steps_ms=steps,adapters=adapters,failures=failures,godot_exit=proc.returncode,types_seen=sorted(types_seen))
     if signal_trace:write(out/'signal-trace.json',signal_trace)
+    if owner_identity:write(out/'observer-identity.json',owner_identity)
     if mode=='bench':write(out/'process-resources.json',sampler.report())
     write(out/'server.json',report)
     log_text=(out/'godot.log').read_text(encoding='utf-8',errors='replace')

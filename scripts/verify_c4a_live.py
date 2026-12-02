@@ -170,7 +170,7 @@ async def benchmark(out):
                 async with observer.listen(obs):
                     await wait_status(port,lambda s:s['state']=='Connected' and s['session_id']==observer.session_id)
                     m=api(port,'/api/v1/map')['map'];check(m['map_hash']==network.map.content_hash() and m['map_revision']==network.map.revision,'map hash/revision mismatch')
-                    action('start');run=ctrl.frame['run_id'];await wait_status(port,lambda s:s['run_id']==run and s['state']=='Running')
+                    action('start');run=ctrl.frame['run_id'];await wait_status(port,lambda s:s['run_id']==run and s['tick']==0 and s['state']=='Resynchronizing')
                     uri=f'ws://127.0.0.1:{port}/api/v1/telemetry'
                     async with connect(uri,proxy=None,max_size=MAX_BYTES,close_timeout=1,compression=None) as ws,connect(f'ws://127.0.0.1:{obs}/observe/v1',proxy=None,max_queue=1,max_size=MAX_BYTES,close_timeout=1,compression=None) as slow:
                         task=asyncio.create_task(consume(ws));start=time.monotonic()
@@ -206,16 +206,21 @@ async def benchmark(out):
                     action('pause');p=await wait_status(port,lambda s:s['state']=='Paused');await asyncio.sleep(1.5)
                     p2=api(port,'/api/v1/status');check(p2['state']=='Paused' and p2['tick']==p['tick'],'pause heartbeat')
                     action('resume');ctrl.step();observer.publish(ctrl);await wait_status(port,lambda s:s['state']=='Running' and s['tick']==601)
-                    action('reset');new=ctrl.frame['run_id'];check(new!=run,'new run');await wait_status(port,lambda s:s['run_id']==new and s['tick']==0)
+                    action('reset');new=ctrl.frame['run_id'];check(new!=run,'new run');await wait_status(port,lambda s:s['run_id']==new and s['tick']==0 and s['state']=='Resynchronizing')
+                    # Deliberate startup timeout must still become Stale despite healthy heartbeat.
+                    stale=await wait_status(port,lambda s:s['state']=='Stale')
+                    check(stale['heartbeat_age_ms']<1000 and stale['tick']==0,'bounded startup timeout while heartbeat healthy')
+                    ctrl.step();observer.publish(ctrl);await wait_status(port,lambda s:s['state']=='Running' and s['tick']==1)
+                    # Steady running must retain the original 1s stale gate.
                     await asyncio.sleep(1.3)
                     stale=await wait_status(port,lambda s:s['state']=='Stale')
-                    check(stale['heartbeat_age_ms']<1000 and stale['tick']==0,'stale detection while heartbeat healthy')
-                    ctrl.step();observer.publish(ctrl);await wait_status(port,lambda s:s['state']=='Running' and s['tick']==1)
+                    check(stale['heartbeat_age_ms']<1000 and stale['tick']==1,'active stale detection while heartbeat healthy')
+                    ctrl.step();observer.publish(ctrl);await wait_status(port,lambda s:s['state']=='Running' and s['tick']==2)
                     await asyncio.to_thread(b.stop)
                     for i in range(10):ctrl.step();observer.publish(ctrl)
-                    check(ctrl.status=='RUNNING' and ctrl.frame['tick']==11,'backend close stopped owner')
+                    check(ctrl.status=='RUNNING' and ctrl.frame['tick']==12,'backend close stopped owner')
                     b=Backend(out/f'backend-reconnect-{n}.log',port,obs,db);await asyncio.to_thread(b.start)
-                    await wait_status(port,lambda s:s['run_id']==new and s['tick']==11)
+                    await wait_status(port,lambda s:s['run_id']==new and s['tick']==12)
                     action('stop');await wait_status(port,lambda s:s['state']=='Connected' and s['run_id'] is None)
                     lifecycle.append(dict(load=n,pause=True,resume=True,reset=True,stale_recovered=True,backend_closed_owner_advanced=10,reconnect=True,stop=True))
                 await wait_status(port,lambda s:s['state']=='Disconnected')

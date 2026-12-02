@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {toLocal,toSumo,sameMap,mapKey,spatialMatches,signalColor,frameMatches,allowedParents} from '../src/contracts.ts';
+import {fit,screen,world,zoom,distSegment} from '../src/map_math.ts';
+const ids={map_id:'m',map_revision:'1',map_hash:'a'.repeat(64),geometry_hash:'b'.repeat(64)};
+const map={...ids,session_id:'s',canonical:{georeference:{render_origin_sumo:[100,200,4]},lanes:[{geometry:[[100,200,4],[300,400,10]]}]}};
+const frame={...ids,source:'SUMO',kind:'render_snapshot',schema_version:1,run_id:'r',tick:2,step_ms:100,simulation_ms:200,vehicles:[{}],signals:[]};
+const status={session_id:'s',run_id:'r',tick:2,state:'Running',fresh:true};
+const metrics={run_id:'r',tick:2,vehicle_count:1};
+test('SUMO to local and inverse including nonzero origin',()=>{assert.deepEqual(toLocal([140,230,12],map),[40,-30]);assert.deepEqual(toSumo([40,-30],map),[140,230]);});
+test('map hash and session identities',()=>{assert.equal(sameMap(ids,map),true);assert.equal(sameMap({...ids,map_revision:'2'},map),false);assert.notEqual(mapKey(map),mapKey({...map,session_id:'new'}));});
+test('map-scoped spatial configuration',()=>{assert.equal(spatialMatches(ids,map),true);assert.equal(spatialMatches({...ids,map_hash:'x'},map),false);});
+test('exact signal characters map to colors',()=>{assert.equal(signalColor('G'),signalColor('g'));assert.notEqual(signalColor('G'),signalColor('r'));assert.notEqual(signalColor('y'),signalColor('r'));assert.equal(signalColor('?'),signalColor('O'));});
+test('valid frame and reject wrong run/map/tick/count',()=>{assert.equal(frameMatches(frame,map,status,metrics),true);for(const f of [{...frame,map_hash:'x'},{...frame,run_id:'x'},{...frame,tick:3},{...frame,simulation_ms:1}])assert.equal(frameMatches(f,map,status,metrics),false);assert.equal(frameMatches(frame,map,status,{...metrics,vehicle_count:2}),false);});
+test('registry parent taxonomy',()=>{assert.deepEqual(allowedParents('IOC'),[]);assert.deepEqual(allowedParents('EDGE_STATION'),['IOC']);assert.deepEqual(allowedParents('COMMAND_UAV'),['EDGE_STATION']);assert.ok(allowedParents('SCOUT_UAV').includes('COMMAND_UAV'));});
+test('fit covers geometry and screen inverse',()=>{const s={w:800,h:500,dpr:1},c=fit(map,s.w,s.h),a=[55,-70];const b=world(screen(a,c,s),c,s);assert.ok(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-8);for(const p of [[0,0],[200,-200]]){const [x,y]=screen(p,c,s);assert.ok(x>=0&&x<=s.w&&y>=0&&y<=s.h);}});
+test('cursor anchored zoom',()=>{const s={w:800,h:500,dpr:1},c=fit(map,s.w,s.h),anchor=[170,120],p=world(anchor,c,s);const z=zoom(c,s,anchor,2);const q=world(anchor,z,s);assert.ok(Math.hypot(p[0]-q[0],p[1]-q[1])<1e-8);});
+test('segment picking includes degenerate segment',()=>{assert.equal(distSegment([5,3],[0,0],[10,0]),3);assert.equal(distSegment([2,0],[0,0],[0,0]),2);});

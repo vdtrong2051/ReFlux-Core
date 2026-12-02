@@ -3,7 +3,7 @@ import asyncio
 import collections
 import logging
 import time
-from shared.contracts.observer_v1 import decode, digest, identity, integer, number, require, MAX_BYTES, MAX_VEHICLES
+from shared.contracts.observer_v1 import decode, digest, identity, integer, number, require, MAX_BYTES, MAX_VEHICLES, STARTUP_TIMEOUT_S
 
 LOG = logging.getLogger(__name__)
 
@@ -15,6 +15,7 @@ class ReadModel:
         self.ever = False
         self.map = self.pending_map = self.frame = self.message = None
         self.last_heartbeat = self.last_frame = None
+        self.startup_since = None
         self.received_ms = None
         self.seq = -1
         self.retired = set()
@@ -34,6 +35,7 @@ class ReadModel:
         self.pending_map = self.map = self.message = self.frame = self.metrics = None
         self.seq = -1
         self.last_heartbeat = self.last_frame = None
+        self.startup_since = None
         self.run = None
         self.retired.clear()
         self.error = None
@@ -76,9 +78,12 @@ class ReadModel:
         require(number(m['heartbeat_ms']), 'heartbeat')
         status=m['status']; f=m['frame']; run=m['run_id']; tick=m['tick']
         require(status in ('NEW','STOPPED','RUNNING','PAUSED','FAILED'), 'status')
+        initializing=m.get('initializing',False)
+        require(type(initializing) is bool and (not initializing or (status=='RUNNING' and type(tick) is int and tick==0)), 'initialization marker')
+        # v1 observers without the additive marker retain their original freshness semantics.
         now=self.clock()
         if m['seq']==self.seq:
-            require(self.message is not None and all(m[k]==self.message[k] for k in ('status','run_id','tick','session_id')) and f==self.frame and identity(m)==identity(self.message), 'conflicting repeat')
+            require(self.message is not None and all(m[k]==self.message[k] for k in ('status','run_id','tick','session_id')) and f==self.frame and identity(m)==identity(self.message) and initializing==self.message.get('initializing',False), 'conflicting repeat')
             self.last_heartbeat=now
             return
         lanes={x['lane_id'] for x in candidate['canonical']['lanes']} if candidate is not self.map else self.lanes
@@ -92,6 +97,8 @@ class ReadModel:
                 require(self.frame is not None and tick>=self.frame['tick'] and identity(f)==identity(self.frame), 'old tick or changed map')
                 if tick==self.frame['tick']:
                     require(f==self.frame, 'conflicting tick')
+                    if status==self.message['status']:
+                        require(initializing==self.message.get('initializing',False), 'conflicting initialization marker')
                 else:
                     gap=tick-self.frame['tick']-1
             else:
@@ -104,7 +111,11 @@ class ReadModel:
                 metrics=self.metrics
         else:
             require(f is None and run is None and tick is None, 'inactive frame')
-        # Commit atomically only after all checks.
+        # Commit atomically only after all checks. Same-run tick-zero repeats must
+        # not extend the startup deadline. A genuine pause/resume or reset starts a new wait.
+        if initializing:
+            if self.startup_since is None or run!=self.run:self.startup_since=now
+        else:self.startup_since=None
         if self.run is not None and self.run!=run:
             self.retired.add(self.run)
         self.map=candidate;self.pending_map=None;self.lanes=lanes;self.run=run
@@ -145,10 +156,15 @@ class ReadModel:
         elif hb is not None and hb>3: state='Disconnected'
         elif self.message is None: state='Resynchronizing'
         elif self.message['status']=='FAILED': state='Error'
+        elif self.startup_since is not None:
+            # Tick zero is a validated but not yet advancing clock. Do not claim Running/fresh.
+            # A blocked owner may be registering initial TraCI subscriptions; bound the wait
+            # independently of heartbeat repeats. Offline detection above remains unchanged.
+            state='Resynchronizing' if now-self.startup_since<=STARTUP_TIMEOUT_S else 'Stale'
         elif hb>1 or (self.message['status']=='RUNNING' and (age is None or age>1)): state='Stale'
         else: state={'RUNNING':'Running','PAUSED':'Paused','NEW':'Connected','STOPPED':'Connected'}[self.message['status']]
         return dict(state=state, heartbeat_age_ms=None if hb is None else hb*1000,frame_age_ms=None if age is None else age*1000,
-                    fresh=state in ('Running','Paused'),session_id=self.message['session_id'] if self.message else None,
+                    fresh=state in ('Running','Paused'),startup_age_ms=None if self.startup_since is None else (now-self.startup_since)*1000,session_id=self.message['session_id'] if self.message else None,
                     map_id=self.map['map_id'] if self.map else None,run_id=self.run,tick=self.frame['tick'] if self.frame else None,
                     gaps=self.gaps,rejected=self.rejected,received_ms=self.received_ms,error=self.error)
 

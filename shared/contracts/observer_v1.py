@@ -5,6 +5,9 @@ import math
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_VEHICLES = 10000
+# A new run must deliver its first advanced snapshot within the existing offline budget.
+# This is NOT the running/paused freshness threshold (1 second).
+STARTUP_TIMEOUT_S = 3.0
 
 
 def encode(data):

@@ -54,6 +54,7 @@ class Observer:
         self.seq += 1
         self.latest = dict(schema_version=1, kind='observation', session_id=self.session_id,
                            seq=self.seq, status=status['status'], scenario=controller.key,
+                           initializing=bool(status['status']=='RUNNING' and frame is not None and frame['tick']==0),
                            run_id=frame['run_id'] if frame else None, tick=frame['tick'] if frame else None,
                            **{k:self.map[k] for k in ('map_id','map_revision','map_hash','geometry_hash')}, frame=frame)
         self.changed.set()

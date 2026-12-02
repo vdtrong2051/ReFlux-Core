@@ -1,2 +1,5 @@
-# Current state — C4-A candidate
-C1–C3 merged at fe905896e1fccb4a0e523e1f23e5264cfa292b88 (PR #7). C4-A adds independent local FastAPI, SQLite and read-only observation feed on gd0-c/c4-command-center. Windows acceptance/evidence required before checkpoint; C4-B and integration PR pending. Main unchanged. No Codex. GD0-D owns formal commands, GD1 real corridor.
+# Current state — C4-B candidate
+C1–C3 merged at fe905896e1fccb4a0e523e1f23e5264cfa292b88 (PR #7). C4-A PASS & PUSHED at f39bd1b1d0156c13181322b86d40313d461fb8ae; accepted actual Windows evidence GD0C4A_evidence_PASS_20261201T124336947721Z.zip (240 Python tests; actual 200/500/1000 SUMO). C4-B adds independent production SPA, map-based registry configuration, observer browser transport and integrated acceptance. Windows UI/benchmark and CI pending; no C4-B runtime PASS inferred. Main unchanged; GD0-D owns commands, GD1 real corridor. No Codex.
+Fix02 candidate after verified hidden interruption (Fix01 600 received / 514 drawn); prior unchanged UI operator evidence retained externally, fresh automated functional and integrated benchmark gates pending.
+
+Fix03 candidate: Fix02 actual 200/500 PASS; 1000 delivered/drew all 600, but tick-zero stale; first step 1113.15ms. Explicit observer initialization marker and bounded 3s startup synchronization (not fresh). Steady 1s stale and 3s offline remain; actual startup, deliberate fault/recovery and all full benchmark gates pending. No manual UI repeat; prior visual source retained.

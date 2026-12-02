@@ -26,7 +26,10 @@ class Store:
                 CREATE TABLE audit(id INTEGER PRIMARY KEY, at TEXT NOT NULL, action TEXT NOT NULL, entity_id TEXT NOT NULL, before_json TEXT, after_json TEXT);
                 PRAGMA user_version=1;
                 COMMIT;''')
-            elif ver!=1:
+                ver=1
+            if ver==1:
+                db.executescript('BEGIN IMMEDIATE; ALTER TABLE registry ADD COLUMN spatial TEXT; PRAGMA user_version=2; COMMIT;')
+            elif ver!=2:
                 raise RuntimeError('unsupported SQLite schema version')
             if db.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise RuntimeError('SQLite integrity check failed')
 
@@ -42,7 +45,7 @@ class Store:
     @staticmethod
     def row(r):
         if r is None:return None
-        d=dict(r);d['capabilities']=json.loads(d['capabilities']);d['provenance']='configured';d['observed_status']=None
+        d=dict(r);d['capabilities']=json.loads(d['capabilities']);d['provenance']='configured';d['observed_status']=None;d['spatial']=json.loads(d['spatial']) if d['spatial'] is not None else None
         return d
 
     def list(self):
@@ -61,8 +64,8 @@ class Store:
             if zone:
                 z=db.execute('SELECT kind FROM registry WHERE id=?',(zone,)).fetchone()
                 if zone==id_ or not z or z[0]!='ZONE' or kind=='ZONE':raise ValueError('invalid assigned zone')
-            db.execute('''INSERT INTO registry VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,parent_id=excluded.parent_id,zone_id=excluded.zone_id,availability=excluded.availability,capabilities=excluded.capabilities,updated_at=excluded.updated_at''',
-                       (id_,kind,data['name'],parent,zone,data['availability'],json.dumps(data['capabilities'],ensure_ascii=False),utc()))
+            db.execute('''INSERT INTO registry(id,kind,name,parent_id,zone_id,availability,capabilities,updated_at,spatial) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,parent_id=excluded.parent_id,zone_id=excluded.zone_id,availability=excluded.availability,capabilities=excluded.capabilities,updated_at=excluded.updated_at,spatial=excluded.spatial''',
+                       (id_,kind,data['name'],parent,zone,data['availability'],json.dumps(data['capabilities'],ensure_ascii=False),utc(),json.dumps(data.get('spatial'),ensure_ascii=False,allow_nan=False) if data.get('spatial') is not None else None))
             new=self.row(db.execute('SELECT * FROM registry WHERE id=?',(id_,)).fetchone())
             self._audit(db,'update' if old else 'create',id_,old,new)
             return new
