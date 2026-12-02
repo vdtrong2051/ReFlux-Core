@@ -7,3 +7,6 @@ C6 Fix01: initial eight groups passed on original candidate, soak failed; retain
 
 ## C6 accepted / D1 candidate
 C6 PR #10 merged at `701b8dffaf1ddcdea45e5bd88927ea627d492648`, accepted tree `95c94740b9843cf9747606ece0c56a0e7452b008`, feature `dcc8b45daa0680cd3294b2f4207d990606830df1`; CI 46838091574 and 46838091691 success. Windows `GD0C6_evidence_PASS_20261202T072427874610Z.zip`: 339/339, 18,000 ticks, 1000 vehicles, zero receipt/draw drop, false stale, teleport, collision or forced exit; synthetic expanded soak fixture. Historical C6 pending text above is superseded by this acceptance. D1 candidate: separate local command gateway, immutable contract, bounded retries/queues, durable journal, read-only PROBE. Windows/CI D1 pending. D2 owns traffic mutation and authority. Main unchanged.
+
+## D1 accepted / D2 candidate
+D1 PR #11 merge `752d4d081d488d5d58d59a835e945393447f1ece`; feature `f916c118fa37d77fd481bd4197a0a3579391c56b`; CI success 46894026601, 46894026659, 46894026468. Windows Evidence `GD0D1_evidence_PASS_20261202T133622866559Z.zip`: 368 tests, 20 actual PROBE, p95 ACK 29 ms and decision 47 ms, zero forced/orphan processes. D2 adds opt-in local delegated policy, native-program signal timing, guarded lane changes and bounded lease fallback. Windows D2 runtime acceptance pending; D3 UI and real corridor deferred.

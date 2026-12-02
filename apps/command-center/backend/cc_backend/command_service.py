@@ -200,3 +200,17 @@ def install_routes(app, settings):
         row=await asyncio.to_thread(service().journal.get,command_id)
         if row is None: raise HTTPException(404,'command not found')
         return row
+
+
+async def heartbeat_loop():
+    """Independent trusted local backend liveness; does not extend individual leases."""
+    access=os.environ.get('REFLUX_D1_ACCESS')
+    if not access or not os.environ.get('REFLUX_D2_POLICY'):return
+    channel=Channel(access)
+    while True:
+        try:
+            async with channel.exchange({'op':'heartbeat'}) as reader:
+                row=await channel.read(reader)
+                if row!={'kind':'heartbeat','status':'OK'}:raise ValueError('invalid heartbeat')
+        except (OSError,TimeoutError,ValueError,KeyError,TypeError):pass
+        await asyncio.sleep(.4)

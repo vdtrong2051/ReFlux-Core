@@ -129,11 +129,25 @@ class Supervisor:
             if name=='simulator':port_free(obs)
             script=SCRIPTS/'reflux_managed_gui.py';args=[name,'--output',folder/'runtime','--ready',marker,'--port',port,'--observer-port',obs,'--size',self.c['browser_size' if name=='browser' else 'simulator_size']]
         if name=='simulator' and auto_start:args.append('--auto-start')
-        child_env=dict(self.env);child_env.pop('REFLUX_D1_ACCESS',None)
+        child_env=dict(self.env);child_env.pop('REFLUX_D1_ACCESS',None);child_env.pop('REFLUX_D2_POLICY',None)
         if name in ('backend','simulator'):
             access=self.session/'d1-access.json'
             if not access.is_file():write(access,{'token':secrets.token_hex(32)})
             child_env['REFLUX_D1_ACCESS']=str(access)
+            # One immutable owner-approved snapshot per supervisor session. No
+            # database sharing, no mutable policy reload from the command channel.
+            policy=self.session/'d2-policy.json';decision=self.session/'d2-policy-decision.json'
+            if not decision.exists():
+                source=self.home/'d2-policy.json'
+                if source.is_file():
+                    require(source.stat().st_size<=65536,'D2 policy exceeds bound')
+                    sys.path.insert(0,str(ROOT))
+                    from shared.contracts.control_v1 import validate_policy
+                    write(policy,validate_policy(read(source)))
+                write(decision,{'enabled':policy.is_file(),'sha256':digest(policy) if policy.is_file() else None})
+            if read(decision)['enabled']:
+                require(policy.is_file() and digest(policy)==read(decision)['sha256'],'D2 policy snapshot missing or modified')
+                child_env['REFLUX_D2_POLICY']=str(policy)
         owned=Owned(self.py,script,args,folder/'console.log',child_env);self.services[name]=owned;self.log('launch',service=name,pid=owned.proc.pid)
         try:
             deadline=time.monotonic()+(180 if name=='simulator' else 45)
