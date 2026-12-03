@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<routes>
+  <vType id="car" vClass="passenger" length="4.5" width="1.8" height="1.5" minGap="2.5" accel="2.6" decel="4.5" maxSpeed="27.78" sigma="0" speedFactor="1" speedDev="0" tau="1.0" />
+  <vType id="motorcycle" vClass="motorcycle" length="2.1" width=".8" height="1.35" minGap="1.2" accel="3" decel="5" maxSpeed="16.67" sigma="0" speedFactor="1" speedDev="0" tau="1.0" />
+  <vType id="truck" vClass="truck" length="8.5" width="2.5" height="3.3" minGap="3" accel="1.2" decel="4" maxSpeed="22.22" sigma="0" speedFactor="1" speedDev="0" tau="1.0" />
+  <vType id="bus" vClass="bus" length="10" width="2.5" height="3.2" minGap="3" accel="1.3" decel="4" maxSpeed="19.44" sigma="0" speedFactor="1" speedDev="0" tau="1.0" />
+  <vehicle id="P0" type="car" depart="0.0" departLane="best">
+    <route edges="657097735 657097732#0 657097732#1 -596652468#1 -596645970#3 -596645970#2 -596645974" />
+  </vehicle>
+  <vehicle id="P1" type="motorcycle" depart="15.0" departLane="best">
+    <route edges="-303156029#8 -303156029#7 -303156029#6 -303156029#5 -303156029#4 -303156029#3 303156029#3" />
+  </vehicle>
+  <vehicle id="P2" type="truck" depart="30.0" departLane="best">
+    <route edges="657097735 657097732#0 657097732#1 -596652468#1 -596645970#3 -596645970#2 -596645974" />
+  </vehicle>
+  <vehicle id="P3" type="bus" depart="45.0" departLane="best">
+    <route edges="657097735 657097732#0 657097732#1 -596652468#1 -596645970#3 -596645970#2 -596645974" />
+  </vehicle>
+  <vehicle id="P4" type="car" depart="60.0" departLane="best">
+    <route edges="1363862347 1363862357 1363862356 1363862366 1363862332 1499234868 1363862327 1499234879 1363862329" />
+  </vehicle>
+  <vehicle id="P5" type="truck" depart="75.0" departLane="best">
+    <route edges="1363862347 1363862357 1363862356 1363862366 1363862332 1499234868 1363862327 1499234879 1363862329" />
+  </vehicle>
+</routes>

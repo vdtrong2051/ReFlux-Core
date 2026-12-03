@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'apps/urban-simulator/backend'),str(ROOT/'scripts')]
 from benchmark_c3c2 import make_load, percentile, check_load_tick
+from owner_pacing import receive_control, advance_deadline
 from verify_c3a_live import make_fixture
 from geometry_pipeline.network import read_network
 from traffic_engine.sumo_adapter import SumoInstallation, SumoAdapter
@@ -74,8 +75,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
             if before_owner is not None:await before_owner()
             await send(controller.map_message());await state()
             while True:
-                timeout=max(0.0,next_step-time.monotonic()) if controller.status=='RUNNING' else 0.25
-                try: raw=await asyncio.wait_for(ws.recv(),timeout)
+                try: raw=await receive_control(ws,next_step,controller.status=='RUNNING')
                 except asyncio.TimeoutError:
                     if controller.status!='RUNNING': await state();continue
                     t=time.perf_counter();frame=controller.step()
@@ -94,7 +94,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
                         adapter=controller.adapters[-1]
                         sampler.sample(frame['tick'],{'python':os.getpid(),'sumo':adapter.proc.pid,'godot_launcher':godot_pid})
                     await send(frame)
-                    next_step+=0.1
+                    next_step=advance_deadline(next_step,time.monotonic())
                     if mode=='bench' and frame['tick']==600:
                         controller.runtime.pause();await state()
                     continue
@@ -239,6 +239,8 @@ def main():
             if a.manual:
                 from geometry_pipeline.map_packages import extend_catalog
                 extend_catalog(catalog)
+                from scripts.gd1c1_demand import extend_profiles
+                extend_profiles(catalog)
                 asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','sandbox' if a.world else 'cross',a.size,a.observer_port));r={'status':'MANUAL_COMPLETE'}
             elif a.world_check:
                 smoke=asyncio.run(serve_session(out/'smoke',project,godot,install,catalog,'smoke','cross','1280x720'))

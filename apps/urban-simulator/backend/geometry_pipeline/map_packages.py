@@ -165,7 +165,12 @@ def verify_selected_package(scenario,network):
     require(set(meta['files'])==package_files(meta),'package inventory changed')
     for name,h in meta['files'].items():require(digest(safe_file(folder,name))==h,'package changed after load '+name)
     require(meta['files']['network.net.xml']==network.raw_sha256,'network changed after map load')
-    require(Scenario.load(folder/'scenario.json')==scenario,'scenario changed after selection')
+    base_scenario=scenario
+    if getattr(scenario,'demand_profile',None) is not None:
+        from dataclasses import replace
+        require(meta['revision']=='r2','C1 demand requires R2')
+        base_scenario=replace(scenario,demand_profile=None)
+    require(Scenario.load(folder/'scenario.json')==base_scenario,'scenario changed after selection')
     if meta['revision']=='r2' or meta['map_id']!='dn-urban-arterial':
         from scripts.gd1b2_render_geometry import network_ledger
         require(network_ledger(folder/'network.net.xml')==json.loads((folder/'render_junction_repairs.json').read_text(encoding='utf-8')),'render ledger changed after selection')
