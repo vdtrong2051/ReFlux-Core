@@ -38,6 +38,28 @@ var pending_at := 0
 var last_ack := true
 var scenario := "cross"
 var geometry: Dictionary = {}
+# D1-R render-only headroom. Never modify the native 100ms clock or vehicle set.
+var d1r_heavy: bool=false
+var d1r_saved_fps: int=0
+var d1r_saved_vsync: DisplayServer.VSyncMode=DisplayServer.VSYNC_ENABLED
+
+func d1r_render_budget() -> void:
+    var wanted: bool=is_instance_valid(d1_scene) and targets.size()>=(350 if d1r_heavy else 500)
+    if wanted==d1r_heavy:return
+    if wanted:
+        d1r_saved_fps=Engine.max_fps
+        d1r_saved_vsync=DisplayServer.window_get_vsync_mode()
+        DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+        Engine.max_fps=40
+    else:
+        Engine.max_fps=d1r_saved_fps
+        DisplayServer.window_set_vsync_mode(d1r_saved_vsync)
+    d1r_heavy=wanted
+
+const GISScene = preload("res://urban_world/gis_environment.gd")
+var d1_scene: Variant
+var d1_preset: int=1
+var d1_status: String="L1"
 var c2_event: Dictionary = {}
 var c2_overlay: Node3D
 var run_id := ""
@@ -209,6 +231,15 @@ func _ready() -> void:
     for k in ["buildings","greenery","infrastructure","signals"]:
         var ch:=CheckBox.new();ch.text={"buildings":"Công trình","greenery":"Cây xanh","infrastructure":"Hạ tầng","signals":"Đèn tín hiệu"}[k];ch.button_pressed=true;ch.disabled=true
         ch.toggled.connect(func(on: bool): change_layer(k,on));lv.add_child(ch);layers[k]=ch
+    lv.add_child(label("Chất lượng cảnh quan",14,true))
+    var graphics:=OptionButton.new()
+    graphics.add_item("Performance",0);graphics.add_item("Balanced",1);graphics.add_item("Presentation",2);graphics.select(d1_preset)
+    graphics.item_selected.connect(func(i: int):
+        d1_preset=i
+        if is_instance_valid(d1_scene):d1_scene.set_preset(i)
+    )
+    lv.add_child(graphics)
+    lv.add_child(label("© OpenStreetMap contributors",12,true))
     sep(lv);lv.add_child(label("Điều hướng",17));lv.add_child(label("Cuộn: thu phóng\nChuột giữa: di chuyển\nChuột phải: xoay\nNhấp xe: chọn\nHome: toàn cảnh",14,true))
     var center:=VBoxContainer.new();center.size_flags_horizontal=Control.SIZE_EXPAND_FILL;content.add_child(center)
     var viewbar:=HBoxContainer.new();center.add_child(viewbar)
@@ -273,11 +304,12 @@ func refresh_controls() -> void:
     buttons["follow"].text="Ngừng theo dõi" if following else "Theo dõi phương tiện"
 func create_world() -> void:
     if is_instance_valid(world):world.free()
+    d1_scene=null;d1_status="L1"
     urban_world=null;signal_renderer=null;world_stats={};signal_selected=""
     world=Node3D.new();viewport.add_child(world)
     roads=Node3D.new();world.add_child(roads)
-    var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("adc7d7");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color.WHITE;env.environment.ambient_light_energy=0.8;world.add_child(env)
-    var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-55,-30,0);world.add_child(sun)
+    var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("adc7d7");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color.WHITE;env.environment.ambient_light_energy=0.62;world.add_child(env)
+    var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-48,-35,0);sun.light_energy=1.08;world.add_child(sun)
     camera=Camera3D.new();world.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.keep_aspect=Camera3D.KEEP_HEIGHT;camera.far=20000;camera.current=true
     selected_marker=MeshInstance3D.new();var ring:=TorusMesh.new();ring.inner_radius=1.8;ring.outer_radius=2.0;selected_marker.mesh=ring
     var highlight:=StandardMaterial3D.new();highlight.albedo_color=Color("06b6d4");highlight.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;selected_marker.material_override=highlight;world.add_child(selected_marker);selected_marker.visible=false
@@ -320,7 +352,18 @@ func load_map(g: Dictionary, urban: Variant = null, signal_heads: Array = [], sp
     else:
         renderer=Renderer.new();world.add_child(renderer)
         if not renderer.configure("kenney",bounds.position.y,bounds.end.y) or not renderer.self_test():fail_test("renderer self test failed");return
-    overview_bounds=bounds;overview_center=bounds.get_center();overview_size=maxf(bounds.size.x,bounds.size.z)*1.05;reset_camera()
+    overview_bounds=bounds;overview_center=bounds.get_center();overview_size=maxf(bounds.size.x,bounds.size.z)*1.05
+    if urban!=null and urban.get("world_kind", "")=="real_l1":
+        d1_scene=GISScene.new();world.add_child(d1_scene)
+        if d1_scene.open_package(g,urban):
+            d1_scene.set_preset(d1_preset)
+            ground.visible=false
+            d1_status="GIS / L2"
+            renderer.enable_gis_budget()
+            for k in ["roads","buildings","greenery","infrastructure"]:d1_scene.set_layer(k,layers[k].button_pressed)
+        else:
+            d1_status="GIS fallback: "+str(d1_scene.error);push_warning(d1_status);d1_scene.free();d1_scene=null
+    reset_camera()
     roads.visible=layers["roads"].button_pressed;renderer.visible=layers["vehicles"].button_pressed
 func clear_state() -> void:
     d3_control.clear();d3_seen.clear()
@@ -346,7 +389,7 @@ func frame(data: Dictionary) -> void:
         if new_tick!=0:fail_test("new session must begin at tick zero");return
         clear_state();run_id=incoming
     elif new_tick<=tick:fail_test("non-monotonic tick");return
-    var now:=Time.get_ticks_msec();blend(now);prior=poses.duplicate(true)
+    var now:=Time.get_ticks_msec();blend(now);prior=poses.duplicate()
     var next: Dictionary={};metadata.clear()
     for row: Dictionary in data["vehicles"]:
         var id:=str(row["id"])
@@ -408,6 +451,9 @@ func update_camera() -> void:
     camera.position=camera_target+direction*distance
     camera.look_at(camera_target,Vector3.UP)
     camera.far=maxf(100.0,distance-offset+radius+maxf(10.0,radius*0.01))
+    if is_instance_valid(d1_scene):
+        camera.far+=600.0
+        d1_scene.set_view(camera_target,camera.size)
 func fit_camera() -> void:
     if not auto_fit or not is_instance_valid(camera) or geometry.is_empty():return
     camera_target=overview_center
@@ -482,6 +528,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
             else:clear_selection()
 func change_layer(key: String,on: bool) -> void:
     if is_instance_valid(urban_world):urban_world.set_layer(key,on)
+    if is_instance_valid(d1_scene):d1_scene.set_layer(key,on)
     if key=="roads" and is_instance_valid(roads):roads.visible=on
     if key=="signals" and signal_renderer!=null:
         signal_renderer.visible=on
@@ -506,6 +553,10 @@ func _notification(what: int) -> void:
     if what==NOTIFICATION_WM_CLOSE_REQUEST:request_exit()
 func _process(_dt: float) -> void:
     peer.poll();var now:=Time.get_ticks_msec()
+    if is_instance_valid(d1_scene):
+        d1_scene.set_view(camera_target,camera.size)
+        d1_scene.pump()
+        if not d1_scene.error.is_empty():d1_status="GIS error: "+str(d1_scene.error)
     if not managed_dir.is_empty() and not closing and now>=managed_poll_at:
         managed_poll_at=now+100
         if FileAccess.file_exists(managed_dir.path_join("stop-request")):
@@ -534,9 +585,12 @@ func _process(_dt: float) -> void:
             connected=false;pending="";status="DISCONNECTED";allowed=[];clear_state();feedback.text="Mất kết nối. Chọn Kết nối lại để tạo phiên mới.";refresh_controls()
     if not pending.is_empty() and now-pending_at>15000:
         feedback.text="Yêu cầu quá thời gian. Kết nối lại để kiểm tra trạng thái.";peer.close(1000,"request timeout")
+    d1r_render_budget()
     if renderer!=null:
         blend(now)
-        if signal_renderer!=null:renderer.set_view(camera.size,float(viewport.size.y))
+        if signal_renderer!=null:
+            renderer.set_view(camera.size,float(viewport.size.y))
+            if is_instance_valid(d1_scene):renderer.set_gis_target(camera_target,float(viewport.size.x)/maxf(float(viewport.size.y),1.0))
         renderer.render_poses(poses);last_part_count=renderer.last_count
         if signal_renderer!=null:
             render_classes.merge(renderer.rendered_types,true)
@@ -574,6 +628,11 @@ func _process(_dt: float) -> void:
                 var first: Dictionary=controlled[0]
                 footer.text+=" · %s (%s)"%[str(first.get("target","")),str(first.get("action",""))]
         performance.text="FPS: %d\nĐối tượng: %d\nLượt vẽ: %d\nThiếu dữ liệu: %d"%[Engine.get_frames_per_second(),last_part_count,int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),missing_data]
+        if is_instance_valid(d1_scene):
+            var gis_stats: Dictionary=d1_scene.stats()
+            performance.text+="\nGIS: %s · %d/%d tile\nNhà OSM: %d"%[d1_status,int(gis_stats["loaded_tiles"]),int(gis_stats["total_tiles"]),int(gis_stats["counts"].get("buildings",0))]
+        elif d1_status!="L1":performance.text+="\n"+d1_status
+        if d1r_heavy:performance.text+="\nNgân sách hiển thị: 40 FPS"
         if not world_stats.is_empty():performance.text+="\nCông trình: %d\nNhóm tĩnh: %d"%[world_stats["buildings"],world_stats["batches"]]
         if signal_renderer!=null:performance.text+="\nChi tiết / giản lược: %d / %d"%[renderer.lod_detail,renderer.lod_far]
         if not signal_selected.is_empty() and signal_renderer!=null:
