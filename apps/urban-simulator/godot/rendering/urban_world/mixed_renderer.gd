@@ -13,6 +13,21 @@ var evicted:=0
 var camera_size:=1000.0
 var pixel_height:=720.0
 var detail_by_type: Dictionary={}
+var gis_budget_enabled: bool=false
+var gis_target:=Vector3.ZERO
+var gis_detail_radius: float=0.0
+
+func enable_gis_budget() -> void:
+    gis_budget_enabled=true
+    for key: String in models:
+        if key.ends_with(":far"):
+            models[key].chunk_span=512.0
+
+func set_gis_target(target: Vector3,aspect: float) -> void:
+    gis_target=target
+    # Conservative circle includes the orthographic footprint, pitch margin and tall objects.
+    gis_detail_radius=maxf(120.0,camera_size*maxf(aspect,1.0)*1.2+90.0)
+
 
 func configure_catalog(specs: Dictionary,lo: float,hi: float) -> bool:
     catalog=specs
@@ -41,7 +56,11 @@ func render_poses(poses: Dictionary) -> void:
     for id in poses:
         var row: Dictionary=poses[id];var kind:=str(row.get("type_id",""))
         if not catalog.has(kind):invalid=true;continue
-        var detail: bool=detail_by_type[kind];var key:=kind+":"+("near" if detail else "far")
+        var detail: bool=detail_by_type[kind]
+        if detail and gis_budget_enabled:
+            var p2: Vector3=row["p"]
+            detail=Vector2(p2.x-gis_target.x,p2.z-gis_target.z).length_squared()<=gis_detail_radius*gis_detail_radius
+        var key:=kind+":"+("near" if detail else "far")
         bins[key][id]=row
         var p: Vector3=row["p"];var chunk:=Vector2i(floori(p.x/128.0),floori(p.z/128.0))
         if previous_chunks.has(id) and previous_chunks[id]!=chunk:transfers+=1

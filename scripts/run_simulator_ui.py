@@ -57,6 +57,16 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
     observer=Observer()
     if observer_port is not None:observer.safe_publish(controller)
     token=secrets.token_urlsafe(24); active=False; events=[]; steps=[]; counts=[]; failures=[]; clients=0; signal_trace={}; types_seen=set(); sampler=ProcessSampler(); godot_pid=None; owner_identity={}
+    profile_enabled=os.environ.get('REFLUX_D1R_PROFILE')=='1'
+    from scripts.owner_memory import OwnerMemory, real_manual
+    from collections import deque
+    owner_memory=OwnerMemory(audit=profile_enabled)
+    # Manual production and external short reviews do not need full signal history.
+    # Legacy automated tests retain their exact per-tick evidence.
+    manual_history=mode=='manual'
+    if manual_history:
+        events=deque(maxlen=2048);steps=deque(maxlen=4096);counts=deque(maxlen=4096)
+    profile_rows=deque(maxlen=4096)
     # A single connection owns the session; intentional disconnect stops SUMO.
     async def handler(ws):
         nonlocal active,clients
@@ -74,6 +84,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
         try:
             if before_owner is not None:await before_owner()
             await send(controller.map_message());await state()
+            owner_memory.prepare(real_manual(mode,controller),'initial-map')
             while True:
                 try: raw=await receive_control(ws,next_step,controller.status=='RUNNING')
                 except asyncio.TimeoutError:
@@ -85,7 +96,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
                     if observer_port is not None and mode=='bench' and frame['tick']==600:
                         owner_identity['timed_end_ms']=frame['sent_ms']
                     if controller.urban is not None:
-                        signal_trace[str(frame['tick'])]=signal_vector(controller.heads,frame['signals'])
+                        if not manual_history:signal_trace[str(frame['tick'])]=signal_vector(controller.heads,frame['signals'])
                         types_seen.update(v['type_id'] for v in frame['vehicles'])
                     if mode=='bench':
                         e=controller.runtime.snapshot.engine; a=controller.adapters[-1]
@@ -93,7 +104,14 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
                     if mode=='bench' and frame['tick']%10==0 and godot_pid:
                         adapter=controller.adapters[-1]
                         sampler.sample(frame['tick'],{'python':os.getpid(),'sumo':adapter.proc.pid,'godot_launcher':godot_pid})
+                    send_start=time.perf_counter()
                     await send(frame)
+                    if profile_enabled:
+                        p=dict(controller.adapters[-1].last_step_profile)
+                        p.update(tick=frame['tick'],vehicles=len(frame['vehicles']),step_ms=steps[-1],send_ms=(time.perf_counter()-send_start)*1000,owner_ms=(time.perf_counter()-t)*1000)
+                        p['encode_and_runtime_ms']=max(0.,p['step_ms']-sum(p.get(k,0.) for k in ('event_ms','native_step_ms','vehicles_ms','signals_ms','counters_ms')))
+                        p.update(owner_start_s=t,owner_end_s=time.perf_counter(),gc_active=owner_memory.active)
+                        profile_rows.append(p)
                     next_step=advance_deadline(next_step,time.monotonic())
                     if mode=='bench' and frame['tick']==600:
                         controller.runtime.pause();await state()
@@ -104,9 +122,18 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
                     if not isinstance(req,str) or req in seen: raise ValueError('duplicate/invalid request ID')
                     seen.add(req)
                     if len(seen)>10000: raise ValueError('command budget exhausted; reconnect')
+                    action=msg.get('action')
+                    # Do not change GC for invalid commands issued while running.
+                    if action=='select' and controller.status in ('NEW','STOPPED'):
+                        owner_memory.release('before-select')
+                    if action in ('start','reset') and controller.status in ('NEW','STOPPED'):
+                        owner_memory.prepare(real_manual(mode,controller),'before-start')
                     result=controller.command(msg);action=msg['action']
                     events.append(dict(action=action,ok=True,**result))
-                    if action=='select': await send(controller.map_message())
+                    if action=='select':
+                        await send(controller.map_message())
+                        owner_memory.prepare(real_manual(mode,controller),'selected-map')
+                    if action=='stop':owner_memory.release('stopped')
                     if action in ('start','reset'):
                         if observer_port is not None and mode=='bench':owner_identity['startup_tick0_ms']=controller.frame['sent_ms']
                         await send(controller.frame)
@@ -122,8 +149,11 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
         finally:
             try: controller.close()
             except Exception as exc: failures.append(repr(exc))
-            if observer_port is not None:observer.safe_publish(controller)
-            active=False
+            try:
+                if observer_port is not None:observer.safe_publish(controller)
+            finally:
+                owner_memory.release('disconnect')
+                active=False
     watchdog_stop=threading.Event()
     heartbeat=[time.monotonic()]
     async def pulse():
@@ -164,10 +194,13 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
         with contextlib.suppress(asyncio.CancelledError):await pulse_task
         monitor.join(timeout=2)
     adapters=[dict(exit=a.exit_code,forced=a.forced_shutdown,process_closed=a.proc is None) for a in controller.adapters]
-    report=dict(mode=mode,scenario=initial,clients=clients,events=events,counts=counts,steps_ms=steps,adapters=adapters,failures=failures,godot_exit=proc.returncode,types_seen=sorted(types_seen))
+    report=dict(mode=mode,scenario=initial,clients=clients,events=list(events),counts=list(counts),steps_ms=list(steps),adapters=adapters,failures=failures,godot_exit=proc.returncode,types_seen=sorted(types_seen))
+    if profile_enabled:write(out/'d1r-profile.json',list(profile_rows))
+    write(out/'owner-memory.json',owner_memory.report())
     if signal_trace:write(out/'signal-trace.json',signal_trace)
     if owner_identity:write(out/'observer-identity.json',owner_identity)
     if mode=='bench':write(out/'process-resources.json',sampler.report())
+    report['history_policy']={'manual_bounded':manual_history,'step_limit':4096 if manual_history else None,'event_limit':2048 if manual_history else None,'signal_history':not manual_history,'profile_limit':4096 if profile_enabled else None}
     write(out/'server.json',report)
     log_text=(out/'godot.log').read_text(encoding='utf-8',errors='replace')
     if proc.returncode or failures or clients<1 or any(x in log_text for x in ('SCRIPT ERROR','Parse Error','Failed to load resource')) or any(a['exit']!=0 or a['forced'] or not a['process_closed'] for a in adapters):raise RuntimeError('workspace runtime/lifecycle failed; inspect server.json and godot.log')
