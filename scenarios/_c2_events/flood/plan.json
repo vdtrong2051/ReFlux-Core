@@ -1,0 +1,48 @@
+{
+  "actions": [
+    {
+      "kind": "speed_cap",
+      "lane_id": "1279915923_0",
+      "speed_mps": 1.5
+    },
+    {
+      "kind": "speed_cap",
+      "lane_id": "1279915923_1",
+      "speed_mps": 1.5
+    },
+    {
+      "kind": "speed_cap",
+      "lane_id": "1279915923_2",
+      "speed_mps": 1.5
+    }
+  ],
+  "case": "flood",
+  "diverted_vehicle_ids": [],
+  "end_s": 210,
+  "full_closed_edges": [],
+  "horizon_s": 600,
+  "inventory": {
+    "diverted": 0,
+    "queue_corridor_m": 0,
+    "targets": 3,
+    "vehicles": 72
+  },
+  "map_id": "dn-hanriver-event",
+  "map_key": "m03",
+  "map_manifest_sha256": "d328532096d4f89696d9da56510b5e43c49a38fd064a92f43755c13ea444554e",
+  "network_sha256": "94b3f7f25d86e154fb1eb7ba6dedd803a7666797496bcc09caf3595d6fd58f4a",
+  "preclosure_vehicle_ids": [],
+  "queue_corridor": [],
+  "restriction_sha256": "b3e2795cf926fa72d7151c65cabf05148bc6e7ade731b77795f8e4ccc0c1e84d",
+  "revision": "r2",
+  "route_sha256": {
+    "b0": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310",
+    "event": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310"
+  },
+  "schema_version": 1,
+  "scope": "UNCALIBRATED_SYNTHETIC; scheduled lane event; no ReFlux adaptive policy; paired same OD/type/departure",
+  "seed": 101,
+  "start_s": 60,
+  "step_ms": 100,
+  "teleport_wait_s": 300
+}

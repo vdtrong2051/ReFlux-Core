@@ -1,0 +1,61 @@
+{
+  "actions": [
+    {
+      "classes": [
+        "passenger",
+        "motorcycle",
+        "truck",
+        "bus"
+      ],
+      "kind": "class_close",
+      "lane_id": "1175814889_1"
+    },
+    {
+      "kind": "speed_cap",
+      "lane_id": "1175814890_0",
+      "speed_mps": 3.0
+    }
+  ],
+  "case": "construction",
+  "diverted_vehicle_ids": [
+    "E00002",
+    "E00004",
+    "E00005",
+    "E00008",
+    "E00011",
+    "E00012",
+    "E00014",
+    "E00016",
+    "E00017",
+    "E00020",
+    "E00023",
+    "E00024"
+  ],
+  "end_s": 360,
+  "full_closed_edges": [],
+  "horizon_s": 1200,
+  "inventory": {
+    "diverted": 12,
+    "queue_corridor_m": 0,
+    "targets": 2,
+    "vehicles": 34
+  },
+  "map_id": "dn-hoaxuan-construction",
+  "map_key": "m02",
+  "map_manifest_sha256": "0752618e1a0cc07ec7029eda36cc3984920e16b882b21402d763a8de6a4fd74d",
+  "network_sha256": "d07639ff583bec90bded5f82565567cb91244e76767a12c9cb05e2195f12d82a",
+  "preclosure_vehicle_ids": [],
+  "queue_corridor": [],
+  "restriction_sha256": "fd70abe88f54b0fdda2259d77498292f9679fc6bbab68b13881bfbeb90043c61",
+  "revision": "r2",
+  "route_sha256": {
+    "b0": "c0fa850363f62d756337733edcd56e70aadd787a6afc8bcae36d617cf15bc158",
+    "event": "a32cdbfbb6420f12b5b55046230c44381a57e6403a076b965f4c8461649940b9"
+  },
+  "schema_version": 1,
+  "scope": "UNCALIBRATED_SYNTHETIC; scheduled lane event; no ReFlux adaptive policy; paired same OD/type/departure",
+  "seed": 101,
+  "start_s": 240,
+  "step_ms": 100,
+  "teleport_wait_s": 300
+}

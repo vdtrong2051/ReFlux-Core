@@ -38,6 +38,8 @@ var pending_at := 0
 var last_ack := true
 var scenario := "cross"
 var geometry: Dictionary = {}
+var c2_event: Dictionary = {}
+var c2_overlay: Node3D
 var run_id := ""
 var tick := 0
 var targets: Dictionary = {}
@@ -322,6 +324,7 @@ func load_map(g: Dictionary, urban: Variant = null, signal_heads: Array = [], sp
     roads.visible=layers["roads"].button_pressed;renderer.visible=layers["vehicles"].button_pressed
 func clear_state() -> void:
     d3_control.clear();d3_seen.clear()
+    set_c2_event({})
     targets.clear();prior.clear();poses.clear();metadata.clear();run_id="";tick=0;signal_count=0;clear_selection()
     if renderer!=null:renderer.render_poses({})
     if signal_renderer!=null:signal_renderer.update_signals([])
@@ -352,6 +355,7 @@ func frame(data: Dictionary) -> void:
         next[id]={"p":pos,"yaw":float(row["yaw"]),"length":float(row["length_m"]),"type_id":str(row["type_id"])};metadata[id]=row
     if not selected.is_empty() and not next.has(selected):clear_selection()
     d3_control=data.get("d3_control",{})
+    set_c2_event(data.get("c2_event",{}))
     if mode=="bench":
         for lease: Dictionary in d3_control.get("targets",[]):
             d3_seen[str(lease.get("target",""))]=str(lease.get("action",""))
@@ -561,6 +565,7 @@ func _process(_dt: float) -> void:
             video_samples.append(int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)))
         summary.text="%s\n%d phương tiện\nThời gian: %.1f giây\nĐèn tín hiệu: %d"%[Design.TEXT.get(status,status),targets.size(),float(tick)/10.0,signal_count]
         footer.text="%s  |  SUMO: %s  |  Bước %d  |  FPS %d"%[Design.TEXT.get(status,status),"Đã kết nối" if connected and status in ["RUNNING","PAUSED"] else "Chưa chạy",tick,Engine.get_frames_per_second()]
+        if not c2_event.is_empty():summary.text+="\nC2: "+str(c2_event.get("case",""))+" · "+str(c2_event.get("phase",""))
         if not d3_control.is_empty():
             var controlled: Array=d3_control.get("targets",[])
             footer.text+="  |  Điều hành: %d"%controlled.size()
@@ -662,6 +667,9 @@ func automated() -> void:
         return
     if mode=="gd1b3":
         await gd1b3_automated()
+        return
+    if mode=="gd1c2":
+        await gd1c2_automated()
         return
     await settle_layout()
     if not check(layout_snapshot("initial"),"initial layout"):return
@@ -875,4 +883,66 @@ func gd1b3_automated() -> void:
     if not check(await gd1b1_phase("return"),"return CC identity"):return
     send_control("stop")
     if not check(await wait_state("STOPPED"),"final stop"):return
+    write_report(true);request_exit()
+
+
+func set_c2_event(row: Dictionary) -> void:
+    if c2_event==row:return
+    var changed: bool = c2_event.get("phase", "")!=row.get("phase", "") or c2_event.get("lanes", [])!=row.get("lanes", [])
+    c2_event=row.duplicate(true)
+    if not changed:return
+    if is_instance_valid(c2_overlay):c2_overlay.free()
+    c2_overlay=null
+    if row.get("phase", "")!="ACTIVE" or not is_instance_valid(world):return
+    var targets_c2: Array = row.get("lanes", [])
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color=Color("d34235")
+    mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+    var mesh := ImmediateMesh.new()
+    mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES,mat)
+    var count := 0
+    for surface_row: Dictionary in geometry.get("surfaces", []):
+        if surface_row.get("kind")!="lane" or not targets_c2.has(surface_row.get("id")):continue
+        for point: Array in surface_row["vertices"]:
+            mesh.surface_add_vertex(vec(point)+Vector3.UP*0.06)
+            count+=1
+    if count==0:return
+    mesh.surface_end()
+    c2_overlay=Node3D.new();world.add_child(c2_overlay)
+    var inst:=MeshInstance3D.new();inst.mesh=mesh;c2_overlay.add_child(inst)
+
+func wait_c2_phase(wanted: String, limit_s: float=40.0) -> bool:
+    var deadline:=Time.get_ticks_msec()+int(limit_s*1000)
+    while Time.get_ticks_msec()<deadline and test_error.is_empty():
+        if c2_event.get("phase", "")==wanted:return true
+        await get_tree().process_frame
+    return false
+
+func gd1c2_automated() -> void:
+    send_control("start")
+    if not check(await wait_state("RUNNING",1,35.0),"C2 native start"):return
+    if not check(await wait_c2_phase("ACTIVE"),"C2 native active"):return
+    send_control("pause")
+    if not check(await wait_state("PAUSED"),"C2 pause active"):return
+    if not check(is_instance_valid(c2_overlay) and not targets.is_empty(),"C2 active overlay and vehicles"):return
+    # Focus on the actual affected lane surface, not on an invented landmark.
+    var ids: Array=c2_event.get("lanes",[])
+    for surface_row: Dictionary in geometry.get("surfaces",[]):
+        if surface_row.get("kind")=="lane" and ids.has(surface_row.get("id")):
+            auto_fit=false;camera_target=vec(surface_row["vertices"][0]);camera.size=220;update_camera();break
+    await settle_layout()
+    if not check(await capture_layout("c2-active"),"C2 active screenshot"):return
+    if not check(await gd1b1_phase("active"),"C2 CC active identity"):return
+    send_control("resume")
+    if not check(await wait_state("RUNNING"),"C2 resumed"):return
+    if not check(await wait_c2_phase("RESTORED"),"C2 native restored"):return
+    send_control("pause")
+    if not check(await wait_state("PAUSED"),"C2 pause restored"):return
+    if not check(not is_instance_valid(c2_overlay),"C2 overlay removed"):return
+    await settle_layout()
+    if not check(await capture_layout("c2-restored"),"C2 restored screenshot"):return
+    if not check(await gd1b1_phase("restored"),"C2 CC restored identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"C2 clean stop"):return
     write_report(true);request_exit()
