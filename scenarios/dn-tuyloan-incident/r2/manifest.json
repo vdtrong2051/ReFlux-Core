@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "map_id": "dn-tuyloan-incident",
+  "revision": "r2",
+  "key": "m04",
+  "label": "M04 · Túy Loan / QL14B",
+  "quality": "L1",
+  "files": {
+    "boundary.geojson": "c8922cd9aabd65a2f42545baa54ff9b103b1b9afe25162b79ebf7c669655e3f8",
+    "candidate_manifest.json": "0eb4b1c26a4b45a66416eb10cab5a8c3ac3d76c9f93011083da01382a5e6f26d",
+    "demand.rou.xml": "b97ee0f5aff497047686646b269939600ea55bdb1557a1eb79fa93d717766da3",
+    "elevation.json": "304eaba9f31aa6918ae3b5724f58e7088c658636672e2f0d287811e42ea910de",
+    "event_metadata.json": "5adf46d3e886aff565292d93b69c300d10b75257c8216bded8672411835c8acf",
+    "LICENSE.md": "19a051b41271ed94c495690c038f2e4030671df0f14b29a99b753f1db51ac788",
+    "network.net.xml": "95ab09cb219f0c7ddf61f9bf8e66ef59577685d97499851a106b3fee7c9f1712",
+    "render_junction_repairs.json": "d2c10fb394a596311b6898af36e024a719890664b60587cf67e8bec9b15b9b76",
+    "restrictions.json": "32e77b050ab1aa9f7aeaa8f2dca232b4df46ee752598aa0fd71c2c5f3c65908d",
+    "scenario.json": "fa19aaaa233eca7284d6e583f1a2bc9633a529d6c75de97fa1953b161d8b14cc",
+    "simulation.sumocfg": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b",
+    "source.osm": "c4c8c2d752663e2301d3ba2c90e475523bc4a8d8fa72b649fca65d0f0a9d19cb",
+    "visual_roads.json": "65151c2a8d47ba82a6f8a315b2ad9e4cfc03ea25aa4fbce09b1708b231c406c2"
+  },
+  "source": {
+    "snapshot": "2026-12-01T20:58:13+00:00",
+    "snapshot_status": "provided",
+    "source_file": "ReFlux-DaNang-M04.osm.gz",
+    "source_file_sha256": "21c260c446d2ac931c404455f0309381b06ae4039c5ca084d6d92e460fc5ce02",
+    "source_file_bytes": 2057971,
+    "source_bounds": [
+      15.94,
+      108.015,
+      16.13,
+      108.215
+    ],
+    "raw_counts": {
+      "node": 128534,
+      "way": 17880,
+      "relation": 31
+    },
+    "normalized_counts": {
+      "node": 128534,
+      "way": 17880,
+      "relation": 31
+    },
+    "transformation": "bounded highway ways and complete touched restrictions; mapper user/uid/changeset omitted; no generated geometry",
+    "provider_hint": "https://download.geofabrik.de/asia/vietnam-latest.osm.pbf",
+    "upstream_file_sha256": "dea15bd9b560cd20f516d6932c7de6adcf8d7f3a50605574aa0a5eb61ab3f132",
+    "coverage_status": "bounds_contains_request",
+    "url": "offline extract: ReFlux-DaNang-M04.osm.gz",
+    "retrieved_utc": "2026-12-03T08:09:44.165423+00:00",
+    "effective_date": "2026-12-01T20:58:13+00:00",
+    "sha256": "de2572ba466a955cdf8033d71a7c38857beb49a91aacbe2716cf5439029763ec",
+    "bbox": [
+      15.94,
+      108.015,
+      16.13,
+      108.215
+    ],
+    "license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "license_url": "https://www.openstreetmap.org/copyright",
+    "endpoint_errors": [],
+    "b4_raw_sha256": "de2572ba466a955cdf8033d71a7c38857beb49a91aacbe2716cf5439029763ec",
+    "b4_source": "archived raw OSM from B1/B2/B3 evidence"
+  },
+  "scope": "representative-fixed-routes-read-only"
+}

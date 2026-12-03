@@ -1,0 +1,193 @@
+{
+  "method": "relative Z Lipschitz envelope and bounded projection; no DEM",
+  "points": 6458,
+  "iterations": 0,
+  "max_change_m": 1.4102519566404936,
+  "grade_limit": 0.1,
+  "geometry_repairs": [],
+  "grade_crossings": [
+    {
+      "edge_a": "-255687489",
+      "edge_b": "-1253195506",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "-255687489",
+      "edge_b": "-1253195506",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "-657097735",
+      "edge_b": "-1460944327",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "1253195506",
+      "edge_b": "-255687489",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "1253195506",
+      "edge_b": "-255687489",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "1460944327",
+      "edge_b": "-657097735",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "255687489",
+      "edge_b": "-1253195506",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "255687489",
+      "edge_b": "1253195506",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "255687489",
+      "edge_b": "-1253195506",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "255687489",
+      "edge_b": "1253195506",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "583346475",
+      "edge_b": "-699921032",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "583346475",
+      "edge_b": "-1253195509",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "583346475",
+      "edge_b": "1253195509",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "583346482",
+      "edge_b": "-1253195509",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "583346482",
+      "edge_b": "1253195509",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "583346482",
+      "edge_b": "-1253195509",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "583346482",
+      "edge_b": "1253195509",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "657097735",
+      "edge_b": "-1460944327",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "657097735",
+      "edge_b": "1460944327",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "657097735",
+      "edge_b": "-1460944327",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "657097735",
+      "edge_b": "1460944327",
+      "gap_m": 10.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "666064723",
+      "edge_b": "583346512",
+      "gap_m": 15.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "666064723",
+      "edge_b": "-583346512",
+      "gap_m": 15.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "666064723",
+      "edge_b": "583346512",
+      "gap_m": 15.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "666064723",
+      "edge_b": "-583346512",
+      "gap_m": 15.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "666064727",
+      "edge_b": "583346512",
+      "gap_m": 15.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "666064727",
+      "edge_b": "-583346512",
+      "gap_m": 15.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "666064727",
+      "edge_b": "583346512",
+      "gap_m": 15.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "666064727",
+      "edge_b": "-583346512",
+      "gap_m": 15.0,
+      "direct_connection": false
+    },
+    {
+      "edge_a": "699921032",
+      "edge_b": "583346475",
+      "gap_m": 10.0,
+      "direct_connection": false
+    }
+  ],
+  "grade_failures": [],
+  "slope_violations": [],
+  "relative_only": true
+}

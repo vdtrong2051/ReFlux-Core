@@ -13,12 +13,15 @@ FILES={'network.net.xml','scenario.json','simulation.sumocfg','demand.rou.xml','
 
 B2_FILES=(FILES-{'m01-candidate.osm'})|{'source.osm','event_metadata.json','render_junction_repairs.json'}
 
+B4_FILES=B2_FILES|{'visual_roads.json'}
+
 def package_files(meta):
+    if meta['revision']=='r2':return B4_FILES
     return FILES if meta['map_id']=='dn-urban-arterial' else B2_FILES
 
 def digest(path):return sha256(path.read_bytes()).hexdigest()
 def safe_file(root,name):
-    require(isinstance(name,str) and name in FILES|B2_FILES,'unexpected package path')
+    require(isinstance(name,str) and name in FILES|B2_FILES|B4_FILES,'unexpected package path')
     path=root/name
     require(path.is_file() and not path.is_symlink() and path.resolve().parent==root.resolve(),'missing/escaped package file '+name)
     require(path.stat().st_size<=16*1024*1024,'package file exceeds limit')
@@ -78,7 +81,18 @@ def load_package(folder):
     cfg=xml(scenario.config_file,'configuration');require(len(cfg)==1 and cfg[0].tag=='input','unexpected SUMO config sections')
     require([(x.tag,x.attrib) for x in cfg[0]]==[('net-file',{'value':'network.net.xml'}),('route-files',{'value':'demand.rou.xml'})],'unexpected SUMO input')
     net=xml(folder/'network.net.xml','net');rou=xml(folder/'demand.rou.xml','routes');restr=json.loads((folder/'restrictions.json').read_text(encoding='utf-8'))
-    if m['map_id']=='dn-tuyloan-incident':
+    if m['revision']=='r2':
+        from scripts.prepare_gd1b4 import validate as validate_b4, MAPS as b4_maps
+        ledger=json.loads((folder/'candidate_manifest.json').read_text(encoding='utf-8'))
+        require(b4_maps.get(m['key'])==m['map_id'] and restr.get('map_key')==m['key'] and restr.get('kind')=='b4_refined','B4 identity')
+        require(ledger['candidate_sha256']==m['files']['source.osm'],'B4 source digest')
+        validate_b4(net,rou,restr,ledger)
+        event=json.loads((folder/'event_metadata.json').read_text(encoding='utf-8'))
+        require(event['status']=='DOCUMENTED_NOT_ACTUATED','B4 event scope')
+        visual=json.loads((folder/'visual_roads.json').read_text(encoding='utf-8'))
+        require((visual['map_id'],visual['revision'])==(m['map_id'],m['revision']),'B4 visual identity')
+        require(not set(ledger['selected'])&{x['osm_way'] for x in visual['roads']},'visual-only road in selected network')
+    elif m['map_id']=='dn-tuyloan-incident':
         from scripts.prepare_gd1b3 import validate_routes as validate_m04
         ledger=json.loads((folder/'candidate_manifest.json').read_text(encoding='utf-8'))
         require(m['key']=='m04' and restr.get('kind')=='m04_corridor','M04 identity/route contract')
@@ -105,18 +119,24 @@ def load_package(folder):
         require(restr['relations']==ledger['restriction_relations'],'restriction ledger mismatch')
         require(json.loads((folder/'event_metadata.json').read_text(encoding='utf-8'))['status']=='DOCUMENTED_NOT_ACTUATED','invalid event scope')
     else:require('movement_policy' not in restr and restr.get('kind')!='m04_corridor','B1 policy must stay unchanged')
-    validate_routes(net,rou,restr)
+    if m['revision']!='r2':validate_routes(net,rou,restr)
     n=read_network(folder/'network.net.xml',m['map_id'],m['revision'])
-    if m['map_id']!='dn-urban-arterial':
+    if m['revision']=='r2' or m['map_id']!='dn-urban-arterial':
         from scripts.gd1b2_render_geometry import repair_network
         n=repair_network(n,json.loads((folder/'render_junction_repairs.json').read_text(encoding='utf-8')))
     return m,scenario,n
 
 def extend_catalog(catalog,root=MAPS):
     """Called by product launch only; legacy test fixture factory remains unchanged."""
+    # r1 is retained for reproducibility; r2 takes precedence for the same map only.
+    # Unknown revisions or duplicate keys across map IDs remain errors.
+    groups={}
     for path in sorted(Path(root).glob('*/*/manifest.json')):
         require(not path.parent.parent.is_symlink(),'map directory symlink')
-        m,s,n=load_package(path.parent);require(m['key'] not in catalog,'duplicate scenario key');catalog[m['key']]=(s,n)
+        rev=path.parent.name;require(rev in ('r1','r2'),'unsupported map revision')
+        groups.setdefault(path.parent.parent.name,{})[rev]=path.parent
+    for map_id,revisions in sorted(groups.items()):
+        m,s,n=load_package(revisions.get('r2') or revisions['r1']);require(m['key'] not in catalog,'duplicate scenario key');catalog[m['key']]=(s,n)
     return catalog
 
 def real_metadata(scenario):
@@ -146,7 +166,11 @@ def verify_selected_package(scenario,network):
     for name,h in meta['files'].items():require(digest(safe_file(folder,name))==h,'package changed after load '+name)
     require(meta['files']['network.net.xml']==network.raw_sha256,'network changed after map load')
     require(Scenario.load(folder/'scenario.json')==scenario,'scenario changed after selection')
-    if meta['map_id']!='dn-urban-arterial':
+    if meta['revision']=='r2' or meta['map_id']!='dn-urban-arterial':
         from scripts.gd1b2_render_geometry import network_ledger
         require(network_ledger(folder/'network.net.xml')==json.loads((folder/'render_junction_repairs.json').read_text(encoding='utf-8')),'render ledger changed after selection')
-    require(validate_routes(xml(folder/'network.net.xml','net'),xml(folder/'demand.rou.xml','routes'),json.loads((folder/'restrictions.json').read_text(encoding='utf-8')))>0,'route validation failed')
+    if meta['revision']=='r2':
+        from scripts.prepare_gd1b4 import validate as validate_b4
+        require(validate_b4(xml(folder/'network.net.xml','net'),xml(folder/'demand.rou.xml','routes'),json.loads((folder/'restrictions.json').read_text(encoding='utf-8')),json.loads((folder/'candidate_manifest.json').read_text(encoding='utf-8')))>0,'B4 route validation failed')
+    else:
+        require(validate_routes(xml(folder/'network.net.xml','net'),xml(folder/'demand.rou.xml','routes'),json.loads((folder/'restrictions.json').read_text(encoding='utf-8')))>0,'route validation failed')

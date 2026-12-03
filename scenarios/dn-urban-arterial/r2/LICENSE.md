@@ -1,0 +1,3 @@
+# Data attribution
+
+© OpenStreetMap contributors. Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/ . Attribution and terms: https://www.openstreetmap.org/copyright . Source timestamp 2026-12-03T04:38:55Z; source URL and hashes in candidate_manifest.json. The OSM subset and derived network are distributed as ODbL data, not a license change for ReFlux software. Changes: filtered extent, SUMO conversion, estimated Z smoothing; see elevation.json and restrictions.json. Road data are representative and not a surveyed or navigation-grade network. No third-party photos or proprietary map tiles included.
