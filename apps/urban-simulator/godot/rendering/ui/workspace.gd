@@ -650,6 +650,9 @@ func automated() -> void:
     if mode=="gd1b1":
         await gd1b1_automated()
         return
+    if mode=="gd1b2":
+        await gd1b2_automated()
+        return
     await settle_layout()
     if not check(layout_snapshot("initial"),"initial layout"):return
     if mode=="worldcheck":
@@ -804,4 +807,31 @@ func gd1b1_automated() -> void:
     if not check(await gd1b1_phase("return"),"returned M01 Command Center identity"):return
     send_control("stop")
     if not check(await wait_state("STOPPED"),"final clean stop"):return
+    write_report(true);request_exit()
+
+func gd1b2_automated() -> void:
+    if not check(scenario=="m02" and signal_renderer!=null and world_stats.get("triangle_count",0)>0,"M02 map loaded"):return
+    var old_hash: String=str(geometry["map_hash"])
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,30.0) and not targets.is_empty(),"M02 native traffic"):return
+    var old_run: String=run_id
+    if not check(await gd1b1_phase("m02"),"M02 CC identity"):return
+    if not check(await capture_layout("m02-live"),"M02 screenshot"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M02"):return
+    if not check(await gd1b1_choose("m03"),"switch M03"):return
+    if not check(str(geometry["map_hash"])!=old_hash and run_id.is_empty() and targets.is_empty(),"M03 isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,30.0) and not targets.is_empty() and run_id!=old_run,"M03 native traffic"):return
+    if not check(await gd1b1_phase("m03"),"M03 CC identity"):return
+    if not check(await capture_layout("m03-live"),"M03 screenshot"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M03"):return
+    if not check(await gd1b1_choose("m02"),"return M02"):return
+    if not check(str(geometry["map_hash"])==old_hash and run_id.is_empty() and targets.is_empty(),"M02 isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",20,30.0) and run_id!=old_run and not targets.is_empty(),"fresh M02 run"):return
+    if not check(await gd1b1_phase("return"),"return CC identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"final stop"):return
     write_report(true);request_exit()

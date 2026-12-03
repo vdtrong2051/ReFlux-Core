@@ -1,0 +1,72 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "query_extent"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.193,
+              16.0065
+            ],
+            [
+              108.244,
+              16.0065
+            ],
+            [
+              108.244,
+              16.049
+            ],
+            [
+              108.193,
+              16.049
+            ],
+            [
+              108.193,
+              16.0065
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "retained_envelope",
+        "scope": "representative; core anchors in manifest"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.1581166,
+              15.9945195
+            ],
+            [
+              108.2506025,
+              15.9945195
+            ],
+            [
+              108.2506025,
+              16.0525098
+            ],
+            [
+              108.1581166,
+              16.0525098
+            ],
+            [
+              108.1581166,
+              15.9945195
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
