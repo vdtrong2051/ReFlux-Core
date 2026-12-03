@@ -289,11 +289,16 @@ func load_map(g: Dictionary, urban: Variant = null, signal_heads: Array = [], sp
         var vertices:=PackedVector3Array();var normals:=PackedVector3Array()
         for p: Array in row["vertices"]:vertices.append(vec(p))
         for p: Array in row["normals"]:normals.append(vec(p))
-        var arrays:=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals
-        var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-        if urban==null:
-            var road:=MeshInstance3D.new();road.mesh=mesh;road.material_override=road_mat;roads.add_child(road)
-        bounds=mesh.get_aabb() if first else bounds.merge(mesh.get_aabb());first=false
+        if urban!=null and urban.get("world_kind", "")=="real_l1":
+            for p: Vector3 in vertices:
+                if first:bounds=AABB(p,Vector3.ZERO);first=false
+                else:bounds=bounds.expand(p)
+        else:
+            var arrays:=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals
+            var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+            if urban==null:
+                var road:=MeshInstance3D.new();road.mesh=mesh;road.material_override=road_mat;roads.add_child(road)
+            bounds=mesh.get_aabb() if first else bounds.merge(mesh.get_aabb());first=false
     if first:fail_test("empty map");return
     var ground:=MeshInstance3D.new();var gm:=BoxMesh.new();gm.size=Vector3(bounds.size.x+30,0.2,bounds.size.z+30);ground.mesh=gm
     var mat:=StandardMaterial3D.new();mat.albedo_color=Color("a6bd91");ground.material_override=mat;world.add_child(ground);ground.position=Vector3(bounds.get_center().x,bounds.position.y-0.15,bounds.get_center().z)
@@ -364,6 +369,13 @@ func frame(data: Dictionary) -> void:
 func receive(data: Dictionary) -> void:
     match data.get("kind"):
         "map":
+            if data.has("catalog"):
+                choice.clear()
+                for row: Dictionary in data["catalog"]:
+                    var key: String = str(row["key"])
+                    var name_text: String = str(row["label"])
+                    if name_text.is_empty():name_text=str(Design.TEXT.get(key,key))
+                    choice.add_item(name_text);choice.set_item_metadata(choice.item_count-1,key)
             scenario=str(data["scenario"]);load_map(data["geometry"],data.get("urban"),data.get("signal_heads",[]),data.get("vehicle_catalog",{}))
             if mode=="bench" and data.get("urban")!=null:
                 for i in range(choice.item_count):
@@ -635,6 +647,9 @@ func automated() -> void:
         buttons["start"].pressed.emit()
         if not check(await wait_state("RUNNING",10,40.0),"managed local start"):return
         return
+    if mode=="gd1b1":
+        await gd1b1_automated()
+        return
     await settle_layout()
     if not check(layout_snapshot("initial"),"initial layout"):return
     if mode=="worldcheck":
@@ -738,4 +753,55 @@ func automated() -> void:
     if not check(await wait_state("DISCONNECTED"),"disconnect clears live state"):return
     await get_tree().create_timer(0.6).timeout;reconnect.pressed.emit()
     if not check(await wait_state("STOPPED"),"reconnect to safe stopped state"):return
+    write_report(true);request_exit()
+
+
+func gd1b1_phase(tag: String) -> bool:
+    var base: String=report_path.get_base_dir()
+    var f:=FileAccess.open(base.path_join("phase-"+tag+".json"),FileAccess.WRITE)
+    if f==null:return false
+    f.store_string(JSON.stringify({"scenario":scenario,"run_id":run_id,"tick":tick,"map_hash":geometry["map_hash"],"geometry_hash":geometry["geometry_hash"],"vehicles":targets.size()}));f.close()
+    var deadline:=Time.get_ticks_msec()+25000
+    while Time.get_ticks_msec()<deadline and test_error.is_empty():
+        if FileAccess.file_exists(base.path_join("ack-"+tag)):return true
+        await get_tree().process_frame
+    return false
+
+func gd1b1_choose(key: String) -> bool:
+    for i in range(choice.item_count):
+        if str(choice.get_item_metadata(i))==key:
+            choice.select(i);choice.item_selected.emit(i)
+            var deadline:=Time.get_ticks_msec()+15000
+            while Time.get_ticks_msec()<deadline and test_error.is_empty():
+                if scenario==key and status=="NEW" and pending.is_empty():return true
+                await get_tree().process_frame
+    return false
+
+func gd1b1_automated() -> void:
+    if not check(scenario=="m01" and signal_renderer!=null and world_stats.get("triangle_count",0)>0,"real M01 loaded"):return
+    if not check(world_stats.get("buildings",-1)==0,"L1 no fabricated buildings"):return
+    if not check(await capture_layout("m01-map"),"capture M01 map"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,25.0),"M01 SUMO ticks"):return
+    if not check(not targets.is_empty() and signal_count>0,"M01 traffic and native signals"):return
+    var old_run: String=run_id
+    var old_hash: String=str(geometry["map_hash"])
+    if not check(await gd1b1_phase("m01"),"M01 Command Center identity"):return
+    if not check(await capture_layout("m01-live"),"capture M01 traffic"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M01"):return
+    if not check(await gd1b1_choose("sandbox"),"switch to M00"):return
+    if not check(str(geometry["map_hash"])!=old_hash and run_id.is_empty() and targets.is_empty(),"M00 state isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",20),"M00 native ticks"):return
+    if not check(await gd1b1_phase("m00"),"M00 Command Center identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M00"):return
+    if not check(await gd1b1_choose("m01"),"return M01"):return
+    if not check(str(geometry["map_hash"])==old_hash and run_id.is_empty() and targets.is_empty(),"M01 restored map and no stale state"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",20) and run_id!=old_run,"fresh M01 run"):return
+    if not check(await gd1b1_phase("return"),"returned M01 Command Center identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"final clean stop"):return
     write_report(true);request_exit()

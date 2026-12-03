@@ -104,7 +104,21 @@ class BridgeShapeRegression(unittest.TestCase):
             if any(a[:2]==b[:2] for a,b in zip(pts,pts[1:])):bad[lane.get('id')]=(float(lane.get('length')),pts)
         self.assertEqual(set(bad),{f':BR{i}_{j}_0' for i in range(4) for j in range(2)})
         self.assertTrue(all(n==.1 and len(pts)==2 and pts[0]==pts[1] for n,pts in bad.values()))
-        with self.assertRaisesRegex(ValueError,'zero horizontal segment'):read_network(path,'urban-sandbox-01','e1-v1')
+        # GD1-B1: the generic importer preserves native point connectors, while
+        # the synthetic bridge fixture's stricter geometry preflight still rejects them.
+        from shared.geospatial.geometry import PointConnector
+        from shared.geospatial.map_model import MapDefinition
+        network=read_network(path,'urban-sandbox-01','e1-v1');m=network.map
+        actual={l.lane_id for l in m.lanes if isinstance(l.geometry,PointConnector)}
+        self.assertEqual(actual,set(bad));self.assertEqual(len(m.lanes),200)
+        for lid,(length_m,pts) in bad.items():
+            lane=m.lane_index[lid]
+            expected=tuple(p if len(p)==3 else (*p,0.) for p in pts)
+            self.assertTrue(m.road_index[lane.road_id].internal)
+            self.assertEqual(lane.sumo_length_m,length_m)
+            self.assertEqual(lane.geometry.points,expected)
+            self.assertEqual(lane.geometry.sample(0),expected[0])
+        self.assertEqual(MapDefinition(m.to_dict()).content_hash(),m.content_hash())
         report=network_geometry_report(path,definition());self.assertEqual(report['status'],'FAIL');self.assertEqual(report['invalid_lane_count'],8)
     def test_shaped_edge_preserves_profile_and_routes(self):
         d=definition();bridge=next(l for l in d['links'] if 'shape' in l)
