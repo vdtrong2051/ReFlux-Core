@@ -395,8 +395,15 @@ func receive(data: Dictionary) -> void:
 func update_camera() -> void:
     if not is_instance_valid(camera):return
     var direction:=Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))
-    camera.position=camera_target+direction*maxf(camera.size,30.0)*1.5
+    var distance: float=maxf(camera.size,30.0)*1.5
+    # Compute conservative depth interval from the complete road AABB, not a fixed 20km.
+    var half: Vector3=overview_bounds.size*0.5
+    var radius: float=absf(direction.x)*half.x+absf(direction.y)*half.y+absf(direction.z)*half.z
+    var offset: float=direction.dot(overview_bounds.get_center()-camera_target)
+    if auto_fit:distance=maxf(distance,offset+radius+10.0)
+    camera.position=camera_target+direction*distance
     camera.look_at(camera_target,Vector3.UP)
+    camera.far=maxf(100.0,distance-offset+radius+maxf(10.0,radius*0.01))
 func fit_camera() -> void:
     if not auto_fit or not is_instance_valid(camera) or geometry.is_empty():return
     camera_target=overview_center

@@ -17,7 +17,7 @@ class B2Packages(unittest.TestCase):
     def test_maps(self):
         c=extend_catalog({});self.assertTrue({'m01','m02','m03'}<=set(c));self.assertEqual(len({c[k][1].map.content_hash() for k in ('m01','m02','m03')}),3)
         for k in ('m02','m03'):
-            s,n=c[k];m,_,_=load_package(s.config_file.parent);self.assertEqual(m['map_id'],MAPS[k]['map_id']);self.assertEqual(m['quality'],'L1');w=WorkspaceController(c,lambda *_:None,k);self.assertLessEqual(check_observer(n,w.heads),8*1024*1024);self.assertTrue(w.heads)
+            m,s,n=load_package(ROOT/'scenarios'/MAPS[k]['map_id']/'r1');c[k]=(s,n);self.assertEqual(m['map_id'],MAPS[k]['map_id']);self.assertEqual(m['quality'],'L1');w=WorkspaceController(c,lambda *_:None,k);self.assertLessEqual(check_observer(n,w.heads),8*1024*1024);self.assertTrue(w.heads)
             e=json.loads((s.config_file.parent/'event_metadata.json').read_text(encoding='utf-8'));self.assertEqual(e['status'],'DOCUMENTED_NOT_ACTUATED')
             from geometry_pipeline.network import read_network
             original=read_network(s.config_file.parent/'network.net.xml',m['map_id'],m['revision']);self.assertEqual(n.map.content_hash(),original.map.content_hash());self.assertEqual(n.raw_sha256,original.raw_sha256)

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "map_id": "dn-hanriver-event",
+  "revision": "r2",
+  "key": "m03",
+  "label": "M03 · Sông Hàn",
+  "quality": "L1",
+  "files": {
+    "boundary.geojson": "ef71aeed46c67dd57d6f77b0f38c8544c0138e52ae336b5c7b0f7999ca14be01",
+    "candidate_manifest.json": "552c95312748db8c02c61902449e9dfc862409eb4fd945f3b72d60205a60e380",
+    "demand.rou.xml": "552bd07ee6a1ced94bb92a90147e272472bbecf108f3de63caeddfa7a88c2f3f",
+    "elevation.json": "60bd503f37bc6881271a654a65a78d1322e065e4665009185cae9be57d6786f5",
+    "event_metadata.json": "930679862b7117f0aa78f2c23af2a67db4fe13c7479bd94d55e9052dcf6c096a",
+    "LICENSE.md": "6364c55e11644703529ccafe3f516772a8316fdee7ea6abb113ecaa652fa3b70",
+    "network.net.xml": "94b3f7f25d86e154fb1eb7ba6dedd803a7666797496bcc09caf3595d6fd58f4a",
+    "render_junction_repairs.json": "02b61ef73b1c38c9deb4c30bc6f9ff69d9c2eec560b586ffc23173ee4061d314",
+    "restrictions.json": "b3e2795cf926fa72d7151c65cabf05148bc6e7ade731b77795f8e4ccc0c1e84d",
+    "scenario.json": "22778bf90524a1fcad76e9d584aae0d2ae501b10f8d003653dddf0d599f92a48",
+    "simulation.sumocfg": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b",
+    "source.osm": "1dcfad4ab6b262d086422c1da43187bea5d55fbbcecbcea02685252f4dce4fbc",
+    "visual_roads.json": "2c800e30d936e92bfc1347ee307d048033a4f5bec1f44ba3891b636571035a88"
+  },
+  "source": {
+    "snapshot": "2026-12-01T20:58:13+00:00",
+    "snapshot_status": "provided",
+    "source_file": "ReFlux-DaNang-B2.osm.gz",
+    "source_file_sha256": "75e6bce32f15585d14ef7335221675d7e89a6ca34b1101769fc4c20421b59721",
+    "source_file_bytes": 817274,
+    "source_bounds": [
+      16.005,
+      108.185,
+      16.095,
+      108.252
+    ],
+    "raw_counts": {
+      "node": 41490,
+      "way": 10171,
+      "relation": 54
+    },
+    "normalized_counts": {
+      "node": 11343,
+      "way": 3018,
+      "relation": 12
+    },
+    "transformation": "bounded highway ways and complete touched restrictions; mapper user/uid/changeset omitted; no generated geometry",
+    "provider_hint": "https://download.geofabrik.de/asia/vietnam-latest.osm.pbf",
+    "upstream_file_sha256": "dea15bd9b560cd20f516d6932c7de6adcf8d7f3a50605574aa0a5eb61ab3f132",
+    "coverage_status": "bounds_contains_request",
+    "url": "offline extract: ReFlux-DaNang-B2.osm.gz",
+    "retrieved_utc": "2026-12-03T07:21:10.177030+00:00",
+    "effective_date": "2026-12-01T20:58:13+00:00",
+    "sha256": "d76b8e2d68bb2b70ca6d832771e3d3b7c58a0a5854351d9a14538f269db7f7b3",
+    "bbox": [
+      16.055,
+      108.207,
+      16.086,
+      108.244
+    ],
+    "license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "license_url": "https://www.openstreetmap.org/copyright",
+    "endpoint_errors": [],
+    "b4_raw_sha256": "d76b8e2d68bb2b70ca6d832771e3d3b7c58a0a5854351d9a14538f269db7f7b3",
+    "b4_source": "archived raw OSM from B1/B2/B3 evidence"
+  },
+  "scope": "representative-fixed-routes-read-only"
+}
