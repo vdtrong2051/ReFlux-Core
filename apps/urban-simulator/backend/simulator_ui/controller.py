@@ -65,7 +65,10 @@ class WorkspaceController:
         rows=[]
         for key,(scenario,_) in self.catalog.items():
             meta=real_metadata(scenario) if hasattr(scenario,'config_file') else None
-            rows.append(dict(key=key,label=meta['label'] if meta else ''))
+            label=meta['label'] if meta else ''
+            profile=getattr(scenario,'demand_profile',None)
+            if profile is not None:label+=' / B0 '+profile.upper()
+            rows.append(dict(key=key,label=label))
         return rows
 
     def map_message(self):

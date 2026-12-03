@@ -56,6 +56,10 @@ class SumoAdapter:
         try:
             s=self.scenario
             args=[str(self.installation.sumo),'-c',str(s.config_file),'--remote-port',str(port),'--seed',str(s.seed),'--step-length',str(s.step_ms/1000),'--no-step-log','true']
+            if getattr(s,'demand_profile',None) is not None:
+                from scripts.gd1c1_demand import resolve
+                # Only validated, map-bound profile bytes; never caller-supplied paths.
+                args.extend(['--route-files',str(resolve(s))])
             self.proc=subprocess.Popen(args,cwd=s.config_file.parent,stdout=self.log,stderr=subprocess.STDOUT)
             self.conn=traci.connect(port=port,host='127.0.0.1',numRetries=30,proc=self.proc,waitBetweenRetries=.25)
             self.version=self.conn.getVersion()
