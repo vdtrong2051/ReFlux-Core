@@ -17,7 +17,8 @@ func multimesh(mesh: Mesh,count: int,material: Material,colors: bool=false) -> M
     return mm
 func build(rows: Array) -> bool:
     heads=rows
-    if heads.is_empty():return false
+    # Unsignalized networks have a valid empty signal layer.
+    if heads.is_empty():return true
     var dark_mat:=StandardMaterial3D.new();dark_mat.albedo_color=Color("263649")
     var support_mat:=StandardMaterial3D.new();support_mat.albedo_color=Color("8998a9")
     var lamp_mat:=StandardMaterial3D.new();lamp_mat.vertex_color_use_as_albedo=true;lamp_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED

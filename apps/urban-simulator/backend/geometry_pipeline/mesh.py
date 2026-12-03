@@ -8,7 +8,30 @@ from shared.foundation.validation import require
 
 def cross2(a,b,c): return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
 
-def strip(points, width):
+def bounded_bevel_strip(points, width, normals):
+    """Render-only fallback for pathological native lane bends.
+    Segment quads and bounded bevels stay within the half-width of the source
+    centreline; no miter spikes or modifications to canonical lane geometry.
+    A near reversal can overlap its own asphalt; this is not a topology repair.
+    """
+    require(width>0 and len(normals)==len(points)-1,'Invalid bevel input')
+    h=width/2
+    def offset(p,n,sign):return (p[0]+sign*h*n[0],p[1]+sign*h*n[1],p[2])
+    tris=[]
+    for a,b,n in zip(points,points[1:],normals):
+        l,r=offset(a,n,1),offset(a,n,-1)
+        ll,rr=offset(b,n,1),offset(b,n,-1)
+        tris.extend(((l,r,ll),(r,rr,ll)))
+    for p,a,b in zip(points[1:-1],normals,normals[1:]):
+        turn=a[0]*b[1]-a[1]*b[0]
+        sign=-1 if turn>0 else 1
+        l,r=offset(p,a,sign),offset(p,b,sign)
+        # Exactly reversed segments already meet at their cross section.
+        if abs(cross2(p,l,r))>1e-8:tris.append((p,l,r))
+    return tris
+
+
+def strip(points, width, *, bounded_joins=False):
     normals=[]
     for a,b in zip(points,points[1:]):
         dx,dy=b[0]-a[0],b[1]-a[1];d=hypot(dx,dy);require(d>1e-9,'Zero-length lane segment');normals.append((-dy/d,dx/d))
@@ -16,8 +39,10 @@ def strip(points, width):
     for i,p in enumerate(points):
         n=normals[min(i,len(normals)-1)];a=normals[max(0,i-1)]
         sx,sy=n[0]+a[0],n[1]+a[1];d=hypot(sx,sy)
+        if bounded_joins and d<=1e-6:return bounded_bevel_strip(points,width,normals)
         require(d>1e-6,'Reversal requires lane geometry repair')
         mx,my=sx/d,sy/d;den=mx*n[0]+my*n[1]
+        if bounded_joins and den<=0.25:return bounded_bevel_strip(points,width,normals)
         require(den>0.25,'Sharp join requires lane geometry repair')
         h=width/2/den
         pairs.append(((p[0]+mx*h,p[1]+my*h,p[2]),(p[0]-mx*h,p[1]-my*h,p[2])))
@@ -67,7 +92,7 @@ def surface(kind, id_, triangles, ref):
 def build_geometry(network):
     m=network.map;ref=m.georeference;surfaces=[];skipped=[]
     for l in m.lanes:
-        if not m.road_index[l.road_id].internal:surfaces.append(surface('lane',l.lane_id,strip(l.geometry.points,l.width_m),ref))
+        if not m.road_index[l.road_id].internal:surfaces.append(surface('lane',l.lane_id,strip(l.geometry.points,l.width_m,bounded_joins=m.revision=='r2'),ref))
     for jid,p in network.junction_shapes:
         tris=polygon_triangles(p)
         if tris:surfaces.append(surface('junction',jid,tris,ref))

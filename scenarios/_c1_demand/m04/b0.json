@@ -1,0 +1,15 @@
+{
+  "baseline": "B0_FIXED_REFERENCE",
+  "calibration": "UNCALIBRATED_SYNTHETIC",
+  "emissions": "SUMO default per class; not calibrated",
+  "interventions": false,
+  "map_id": "dn-tuyloan-incident",
+  "network_sha256": "95ab09cb219f0c7ddf61f9bf8e66ef59577685d97499851a106b3fee7c9f1712",
+  "revision": "r2",
+  "routing": "fixed explicit routes",
+  "schema_version": 1,
+  "signal_programs": [],
+  "signal_source": "native static netconvert programs, not field timings",
+  "sublane": false,
+  "unsignalized": "native SUMO priority"
+}

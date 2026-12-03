@@ -1,0 +1,19 @@
+name: GD1 D1 visual package contract
+on:
+  pull_request:
+    branches: [main, 'gd1/integration']
+  push:
+    branches: ['gd1/integration', 'gd1/d1-*']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - run: python -m unittest discover -s tests/unit -p 'test_gd1d1_visual.py' -v
+      - run: python -m unittest discover -s tests/unit -p 'test_gd1d1r_counters.py' -v
+      - run: python -m unittest discover -s tests/unit -p 'test_gd1d1r2_memory.py' -v

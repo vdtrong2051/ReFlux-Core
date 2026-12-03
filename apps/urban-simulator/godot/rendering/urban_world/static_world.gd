@@ -1,6 +1,7 @@
 extends Node3D
 ## Read-only static scene assembly. Each mesh/material group is bounded spatially.
 const CHUNK := 128.0
+var chunk_size: float=CHUNK
 const SOURCES := {
     "city-kit-roads":"res://assets/city-kit-roads/Models/GLB format/road-straight.glb",
     "city-kit-suburban":"res://assets/city-kit-suburban/Models/GLB format/building-type-a.glb",
@@ -19,9 +20,9 @@ var imported_assets: Array[String] = []
 func v(a: Array) -> Vector3:
     return Vector3(float(a[0]),float(a[1]),float(a[2]))
 func chunk(p: Vector3) -> Vector2i:
-    return Vector2i(floori(p.x/CHUNK),floori(p.z/CHUNK))
+    return Vector2i(floori(p.x/chunk_size),floori(p.z/chunk_size))
 func origin(k: Vector2i) -> Vector3:
-    return Vector3(k.x*CHUNK,0,k.y*CHUNK)
+    return Vector3(k.x*chunk_size,0,k.y*chunk_size)
 func material(kind: String) -> StandardMaterial3D:
     if not materials.has(kind):
         var mat := StandardMaterial3D.new()
@@ -74,6 +75,8 @@ func prepare_asset(id: String) -> bool:
     return true
 func build(data: Dictionary,road_surfaces: Array) -> bool:
     if int(data.get("schema_version",0))!=1:return false
+    # Larger real-map static batches; sandbox remains on the validated 128m grid.
+    chunk_size=512.0 if data.get("world_kind", "")=="real_l1" else CHUNK
     for category in ["roads","buildings","greenery","infrastructure"]:
         var layer:=Node3D.new();layer.name=category;add_child(layer);roots[category]=layer
     var bins: Dictionary={}
@@ -126,6 +129,9 @@ func build(data: Dictionary,road_surfaces: Array) -> bool:
             var inst:=MultiMeshInstance3D.new();inst.multimesh=mm;inst.material_override=part["material"];inst.position=o
             roots[group["cat"]].add_child(inst);batches+=1
     stats={"world_hash":data["world_hash"],"buildings":data["building_count"],"objects":static_instances,"triangle_count":triangle_count,"batches":batches,"imported_assets":imported_assets.duplicate(),"surface_groups":bins.size(),"object_groups":groups.size()}
-    return imported_assets.size()==4 and static_instances==data["objects"].size() and triangle_count>0
+    var assets_ok: bool = imported_assets.size()==4
+    if data.get("world_kind", "") == "real_l1":
+        assets_ok = imported_assets.is_empty() and data["objects"].is_empty()
+    return assets_ok and static_instances==data["objects"].size() and triangle_count>0
 func set_layer(key: String,on: bool) -> void:
     if roots.has(key):roots[key].visible=on

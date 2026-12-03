@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "map_id": "dn-urban-arterial",
+  "revision": "r2",
+  "key": "m01",
+  "label": "M01 · Đà Nẵng",
+  "quality": "L1",
+  "files": {
+    "boundary.geojson": "7e55592ef3249a5a1d6d7b7585066ab7ede6ef1beccb5cedcf3a894c0805e111",
+    "candidate_manifest.json": "506b50da794f7dd48694a38b46cc5a7028f302f17e4b19ea90c48eb18b9b9d48",
+    "demand.rou.xml": "00225c2910c274a6de4a1a7c156be0de2b68f8d9c467f646315af4c7c8122196",
+    "elevation.json": "fda3fc72f8e7787c47b09622e0a6ee61648f2af68375b7c4c3db499fac74bea4",
+    "event_metadata.json": "aab4d3ff6373b80202d859f5facad9da0a9f10217e3c2b0b18945dc7f5a8d40a",
+    "LICENSE.md": "8e2a298a863f364753d8cbc6997356ac18207aa738fe9e857b7238de78bd8312",
+    "network.net.xml": "561d9a9bbe25bbdfc8f93a000aea76a9e5ae4f14dec08ff485d82160a50be65b",
+    "render_junction_repairs.json": "038ff140ca90d0a213e5f4bf17b5a81580d3636b4ac4bd37b81d41e6b8756b44",
+    "restrictions.json": "2bce8e1a3fff59df91c59947bab127b389ae08e8281db117399532ce12eaf331",
+    "scenario.json": "25d37fa327d4eb5536afe599716f5fe3f75d3c0f223020d6aaa886e5297aa790",
+    "simulation.sumocfg": "f5079d88dbfdf9b4bdf238f5644d13485e7b41c44ceb95ab13d37fd4328b5676",
+    "source.osm": "7e355832bde8778c93bed28fbb880cfcecdec404ab3a92547b28124c1df3bce7",
+    "visual_roads.json": "236d2d54b88cd99a10382f76a3ca521d146fa72e98d9853f4ae9bf020850506a"
+  },
+  "source": {
+    "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Axml%5D%5Btimeout%3A35%5D%3B%0A%28way%5B%22highway%22%5D%2816.042%2C108.169%2C16.074%2C108.222%29%3Bway%5B%22railway%22%5D%2816.042%2C108.169%2C16.074%2C108.222%29%3Brelation%5B%22type%22%3D%22restriction%22%5D%2816.042%2C108.169%2C16.074%2C108.222%29%3Bnode%5B%22highway%22%3D%22traffic_signals%22%5D%2816.042%2C108.169%2C16.074%2C108.222%29%3B%29-%3E.seed%3B%0A%28.seed%3B+.seed+%3E%3E%3B%29%3Bout+body+qt%3B",
+    "retrieved_utc": "2026-12-03T04:40:02.523381+00:00",
+    "http_status": 200,
+    "bytes": 2743491,
+    "etag": null,
+    "last_modified": null,
+    "sha256": "2da720bd40d35c2ba7a13a53ef877c04641bae46a9a5f3b33b8648f5fc145dc9",
+    "query_sha256": "ada70acd3471c659f1ba5249a673eb0ebb22896c75e2fdde5824bfb383898088",
+    "snapshot": "2026-12-03T04:38:55Z",
+    "license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "license_url": "https://www.openstreetmap.org/copyright",
+    "crs": "WGS84 lon/lat",
+    "effective_date": "2026-12-03T04:38:55Z",
+    "b4_raw_sha256": "2da720bd40d35c2ba7a13a53ef877c04641bae46a9a5f3b33b8648f5fc145dc9",
+    "b4_source": "archived raw OSM from B1/B2/B3 evidence"
+  },
+  "scope": "representative-fixed-routes-read-only"
+}

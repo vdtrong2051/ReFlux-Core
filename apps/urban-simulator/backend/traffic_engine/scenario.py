@@ -10,6 +10,8 @@ class Scenario:
     config_file: Path
     step_ms: int
     seed: int
+    # C1: local allowlisted route profile; base map scenario identity stays immutable.
+    demand_profile: str | None = None
     @classmethod
     def load(cls, path):
         p=Path(path).resolve()

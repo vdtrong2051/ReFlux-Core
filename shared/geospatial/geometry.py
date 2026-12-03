@@ -32,3 +32,23 @@ class Polyline:
 
     def bounds(self):
         return tuple(min(p[i] for p in self.points) for i in range(3)), tuple(max(p[i] for p in self.points) for i in range(3))
+
+
+@dataclass(frozen=True, slots=True)
+class PointConnector:
+    """SUMO internal connector with positive logical length, coincident XY and Z.
+    This is not a Polyline: no horizontal arc is invented. Only MapDefinition
+    may admit this special case for native internal lanes of length 0.10 m.
+    """
+    points: tuple[Vec3, ...]
+
+    def __post_init__(self):
+        p=tuple(vector(x,3,"connector point") for x in self.points)
+        require(len(p)==2 and p[0]==p[1],"invalid point connector")
+        object.__setattr__(self,"points",p)
+
+    def stations(self):return (0.,0.)
+    def sample(self,station_m):
+        require(number(station_m,"station")==0.,"station outside point connector")
+        return self.points[0]
+    def bounds(self):return self.points[0],self.points[0]

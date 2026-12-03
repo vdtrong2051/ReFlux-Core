@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "map_id": "dn-urban-arterial",
+  "revision": "r1",
+  "key": "m01",
+  "label": "M01 · Đà Nẵng",
+  "quality": "L1",
+  "files": {
+    "LICENSE.md": "8e2a298a863f364753d8cbc6997356ac18207aa738fe9e857b7238de78bd8312",
+    "m01-candidate.osm": "a9e718b3b48db9591853b466e28afab632af195f90a2c2d7eea221ac3658d330",
+    "scenario.json": "f52ca3af47d8968631ee0b3382a516032332f52b836b8f470ece0b753e08458b",
+    "simulation.sumocfg": "f5079d88dbfdf9b4bdf238f5644d13485e7b41c44ceb95ab13d37fd4328b5676",
+    "network.net.xml": "dcd0615488f54052f7e1b6a795d1269782054aa24bc3e78b1521928cb1ab139d",
+    "demand.rou.xml": "af700fd52af87b98ede523fecc891a300356b9b6e0fccf377f14c990267c8158",
+    "boundary.geojson": "53ecd175ab269cfcfa7d6114b032b27ab39981d8c281ed0b11e7db625ec56cb3",
+    "candidate_manifest.json": "dae8646a0d98650d311552cf58ee04c55a1231264c5d0871b28c5e01a6dc5dfd",
+    "restrictions.json": "00336ca604fc0a4f0467b9d6e7582f164a17ed6deebae93e095bdd5aefa170f5",
+    "elevation.json": "fdc5779cc8b8898663288d8561e3ab9823e89d09a0378909c333cb67e5f50539"
+  },
+  "source": {
+    "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Axml%5D%5Btimeout%3A35%5D%3B%0A%28way%5B%22highway%22%5D%2816.042%2C108.169%2C16.074%2C108.222%29%3Bway%5B%22railway%22%5D%2816.042%2C108.169%2C16.074%2C108.222%29%3Brelation%5B%22type%22%3D%22restriction%22%5D%2816.042%2C108.169%2C16.074%2C108.222%29%3Bnode%5B%22highway%22%3D%22traffic_signals%22%5D%2816.042%2C108.169%2C16.074%2C108.222%29%3B%29-%3E.seed%3B%0A%28.seed%3B+.seed+%3E%3E%3B%29%3Bout+body+qt%3B",
+    "retrieved_utc": "2026-12-03T04:40:02.523381+00:00",
+    "http_status": 200,
+    "bytes": 2743491,
+    "etag": null,
+    "last_modified": null,
+    "sha256": "2da720bd40d35c2ba7a13a53ef877c04641bae46a9a5f3b33b8648f5fc145dc9",
+    "query_sha256": "ada70acd3471c659f1ba5249a673eb0ebb22896c75e2fdde5824bfb383898088",
+    "snapshot": "2026-12-03T04:38:55Z",
+    "license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "license_url": "https://www.openstreetmap.org/copyright",
+    "crs": "WGS84 lon/lat",
+    "effective_date": "2026-12-03T04:38:55Z"
+  },
+  "scope": "representative-fixed-routes-read-only"
+}

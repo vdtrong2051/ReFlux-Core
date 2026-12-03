@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "retained_envelope"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.1581166,
+              15.9945195
+            ],
+            [
+              108.2506025,
+              15.9945195
+            ],
+            [
+              108.2506025,
+              16.0525098
+            ],
+            [
+              108.1581166,
+              16.0525098
+            ],
+            [
+              108.1581166,
+              15.9945195
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

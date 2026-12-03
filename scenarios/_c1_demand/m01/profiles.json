@@ -1,0 +1,5429 @@
+{
+  "b0_sha256": "bcc8ff169db087d98e59c2c55ee42ca8bd7f4dd7b36885d2951e3e83bc3f0be6",
+  "map_id": "dn-urban-arterial",
+  "map_key": "m01",
+  "map_manifest_sha256": "cf5b69878dcacb93d2f1fd870db0ee8475dd5e03f3e07294d6595d09eca395e3",
+  "network_sha256": "561d9a9bbe25bbdfc8f93a000aea76a9e5ae4f14dec08ff485d82160a50be65b",
+  "od_sha256": "4530359d418e6a1e51dff33d732fe35814f240ce78b9ce8144ded89d811cf723",
+  "profiles": {
+    "low": {
+      "by_type": {
+        "bus": 9,
+        "car": 135,
+        "motorcycle": 279,
+        "truck": 27
+      },
+      "duration_s": 900,
+      "od": [
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "bus",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "bus",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "bus",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 11,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "bus",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 13,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        }
+      ],
+      "rate_veh_h": 1800,
+      "scope": "synthetic offered rate, not measured capacity",
+      "seed": 101,
+      "sha256": "b8d1111cb1fb77ec2823f63543495a925b35b541590c23ea1a3f45dd9db2a0d9",
+      "vehicles": 450
+    },
+    "normal": {
+      "by_type": {
+        "bus": 15,
+        "car": 216,
+        "motorcycle": 446,
+        "truck": 43
+      },
+      "duration_s": 900,
+      "od": [
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 12,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "bus",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "bus",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 20,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "bus",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "bus",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 11,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 16,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "bus",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 12,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 16,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "bus",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 12,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 15,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 14,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 12,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 15,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        }
+      ],
+      "rate_veh_h": 2880,
+      "scope": "synthetic offered rate, not measured capacity",
+      "seed": 101,
+      "sha256": "1bdc5aa04d9079eb0fa1161a90353069e63bc9cd3d1a0213158ccb9a249bf424",
+      "vehicles": 720
+    },
+    "peak": {
+      "by_type": {
+        "bus": 18,
+        "car": 270,
+        "motorcycle": 558,
+        "truck": 54
+      },
+      "duration_s": 900,
+      "od": [
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "bus",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 16,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "bus",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 12,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "bus",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 19,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "bus",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "bus",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 11,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 13,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 17,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "bus",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 16,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 16,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "bus",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "bus",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 17,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 13,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 23,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 18,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 14,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "bus",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 14,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        }
+      ],
+      "rate_veh_h": 3600,
+      "scope": "synthetic offered rate, not measured capacity",
+      "seed": 101,
+      "sha256": "19ab207f155597336b9df22297fddf688731993a40042584481bd4cb0f90c482",
+      "vehicles": 900
+    },
+    "pilot": {
+      "by_type": {
+        "bus": 2,
+        "car": 29,
+        "motorcycle": 59,
+        "truck": 6
+      },
+      "duration_s": 120,
+      "od": [
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "bus",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        }
+      ],
+      "rate_veh_h": 2880,
+      "scope": "short B0 pilot",
+      "seed": 101,
+      "sha256": "93319d897b305a8334b96a67c4f3dbae68288bf8e8cef22e22532f01f6e27098",
+      "vehicles": 96
+    },
+    "probe": {
+      "by_type": {
+        "bus": 1,
+        "car": 2,
+        "motorcycle": 1,
+        "truck": 1
+      },
+      "od": [
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z22"
+        }
+      ],
+      "scope": "native safety probe",
+      "seed": 101,
+      "sha256": "c161c655c7b4f6a0a8a1e30903cd83e77f419c6132b96316af90797601376e75",
+      "vehicles": 5,
+      "witnesses": [
+        {
+          "distance_m": 673.13,
+          "edges": [
+            "-1392384132#1",
+            "-1392384132#0",
+            "-1279915899#1",
+            "-1279915899#0"
+          ],
+          "group": "od-grid",
+          "kind": "car"
+        },
+        {
+          "distance_m": 673.13,
+          "edges": [
+            "-1392384132#1",
+            "-1392384132#0",
+            "-1279915899#1",
+            "-1279915899#0"
+          ],
+          "group": "od-grid",
+          "kind": "motorcycle"
+        },
+        {
+          "distance_m": 673.13,
+          "edges": [
+            "-1392384132#1",
+            "-1392384132#0",
+            "-1279915899#1",
+            "-1279915899#0"
+          ],
+          "group": "od-grid",
+          "kind": "truck"
+        },
+        {
+          "distance_m": 703.85,
+          "edges": [
+            "302751294#3",
+            "302751294#4"
+          ],
+          "group": "od-grid",
+          "kind": "bus"
+        },
+        {
+          "distance_m": 23.310000000000002,
+          "edges": [
+            "624451500",
+            "1282715053",
+            "624451501"
+          ],
+          "group": "sharp-lane",
+          "kind": "car"
+        }
+      ]
+    },
+    "saturated": {
+      "by_type": {
+        "bus": 21,
+        "car": 324,
+        "motorcycle": 670,
+        "truck": 65
+      },
+      "duration_s": 900,
+      "od": [
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "bus",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z01",
+          "kind": "bus",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 17,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 14,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 12,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 25,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "bus",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 15,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "bus",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 16,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 31,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "bus",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 18,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 11,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 18,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "truck",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "bus",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z00",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z02",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 11,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 10,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 20,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z11",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 13,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 13,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 24,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "bus",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z22",
+          "kind": "motorcycle",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z00",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z00",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 4,
+          "destination_zone": "Z01",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z01",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z02",
+          "kind": "bus",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 9,
+          "destination_zone": "Z02",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 17,
+          "destination_zone": "Z02",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z10",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z10",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z10",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z11",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 7,
+          "destination_zone": "Z11",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z12",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 16,
+          "destination_zone": "Z12",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z12",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 2,
+          "destination_zone": "Z20",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z20",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z21",
+          "kind": "bus",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 8,
+          "destination_zone": "Z21",
+          "kind": "car",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 16,
+          "destination_zone": "Z21",
+          "kind": "motorcycle",
+          "origin_zone": "Z22"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z21",
+          "kind": "truck",
+          "origin_zone": "Z22"
+        }
+      ],
+      "rate_veh_h": 4320,
+      "scope": "synthetic offered rate, not measured capacity",
+      "seed": 101,
+      "sha256": "d2552f487ad2c15296c708fdf40806948404fd4dae9db4aa2286e92aa9fca246",
+      "vehicles": 1080
+    },
+    "stress1000": {
+      "by_type": {
+        "car": 1000
+      },
+      "od": [
+        {
+          "count": 12,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 132,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 213,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 78,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 93,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 86,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 13,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 251,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 113,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z22"
+        }
+      ],
+      "requested": 1000,
+      "scope": "technical car load only; scheduled at tick zero, actual insertion measured",
+      "seed": 101,
+      "sha256": "4c0331f0437ff1793b454d50692c84f5c671d01916fa6a790a57ce27773e5c62",
+      "vehicles": 1000
+    },
+    "stress200": {
+      "by_type": {
+        "car": 200
+      },
+      "od": [
+        {
+          "count": 4,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 28,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 56,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 15,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 11,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 18,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 43,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 21,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z22"
+        }
+      ],
+      "requested": 200,
+      "scope": "technical car load only; scheduled at tick zero, actual insertion measured",
+      "seed": 101,
+      "sha256": "0241905cbc7c82d28469a53ec929c8f38ec0faa03cfb037ee70c5d284e331cbc",
+      "vehicles": 200
+    },
+    "stress2000": {
+      "by_type": {
+        "car": 2000
+      },
+      "od": [
+        {
+          "count": 29,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 261,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 431,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 12,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 142,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 5,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 205,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 166,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 24,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 490,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 235,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z22"
+        }
+      ],
+      "requested": 2000,
+      "scope": "technical car load only; scheduled at tick zero, actual insertion measured",
+      "seed": 101,
+      "sha256": "3f41434022701ebdb3932ec9bbf1b0f4e3308a8f8f7272904a10a74afcaf7aaa",
+      "vehicles": 2000
+    },
+    "stress500": {
+      "by_type": {
+        "car": 500
+      },
+      "od": [
+        {
+          "count": 8,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z00"
+        },
+        {
+          "count": 68,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z01"
+        },
+        {
+          "count": 112,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z02"
+        },
+        {
+          "count": 3,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z10"
+        },
+        {
+          "count": 40,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 1,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z11"
+        },
+        {
+          "count": 41,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 41,
+          "destination_zone": "Z22",
+          "kind": "car",
+          "origin_zone": "Z12"
+        },
+        {
+          "count": 6,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z20"
+        },
+        {
+          "count": 133,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z21"
+        },
+        {
+          "count": 47,
+          "destination_zone": "Z01",
+          "kind": "car",
+          "origin_zone": "Z22"
+        }
+      ],
+      "requested": 500,
+      "scope": "technical car load only; scheduled at tick zero, actual insertion measured",
+      "seed": 101,
+      "sha256": "74fe4ee50da33810e6152de9df7801dedda98e635ae388113ce9acad06b71f13",
+      "vehicles": 500
+    }
+  },
+  "restriction_sha256": "2bce8e1a3fff59df91c59947bab127b389ae08e8281db117399532ce12eaf331",
+  "revision": "r2",
+  "schema_version": 1
+}

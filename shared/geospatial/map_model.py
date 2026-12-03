@@ -7,7 +7,7 @@ from pathlib import Path
 from types import MappingProxyType
 from shared.foundation.validation import (array, decode, encode, identifier, number, obj, require, text, version)
 from .coordinates import GeoReference, vector
-from .geometry import Polyline
+from .geometry import Polyline, PointConnector
 
 @dataclass(frozen=True, slots=True)
 class Lane:
@@ -16,7 +16,7 @@ class Lane:
     width_m: float
     speed_limit_mps: float
     sumo_length_m: float
-    geometry: Polyline
+    geometry: Polyline | PointConnector
 
 @dataclass(frozen=True, slots=True)
 class Junction:
@@ -97,7 +97,12 @@ class MapDefinition:
         for x in array(d["lanes"],"lanes"):
             x=obj(x,("lane_id","road_id","width_m","speed_limit_mps","sumo_length_m","geometry"),"lane")
             r=identifier(x["road_id"],"road_id");require(r in ri,"Unknown lane road")
-            lanes.append(Lane(identifier(x["lane_id"],"lane_id"),r,positive(x["width_m"],"width_m"),positive(x["speed_limit_mps"],"speed_limit_mps"),positive(x["sumo_length_m"],"sumo_length_m"),Polyline(tuple(array(x["geometry"],"geometry")))))
+            length=positive(x["sumo_length_m"],"sumo_length_m");pts=tuple(array(x["geometry"],"geometry"))
+            ident=identifier(x["lane_id"],"lane_id")
+            # SUMO netconvert's zero-shape internal connector: preserve exact IDs and points.
+            is_point=ri[r].internal and r.startswith(':') and ident.startswith(r+'_') and length==0.1 and len(pts)==2 and pts[0]==pts[1]
+            geometry=PointConnector(pts) if is_point else Polyline(pts)
+            lanes.append(Lane(ident,r,positive(x["width_m"],"width_m"),positive(x["speed_limit_mps"],"speed_limit_mps"),length,geometry))
         li=unique(lanes,"lane_id"); require(bool(li),"Map must have lanes")
         require({l.road_id for l in lanes}==set(ri),"Road has no lane")
         for x in array(d["connections"],"connections"):

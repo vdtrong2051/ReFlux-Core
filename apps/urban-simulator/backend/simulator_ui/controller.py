@@ -3,6 +3,8 @@ import json
 from traffic_engine.runtime import RuntimeStatus, SimulationRuntime
 from render_stream.frames import FrameEncoder
 from geometry_pipeline.mesh import build_geometry
+from geometry_pipeline.map_packages import real_metadata, compact_geometry, check_observer, verify_selected_package
+from shared.contracts.observer_v1 import MAX_BYTES, encode_wire
 
 ALLOWED = {'NEW': {'start','select'}, 'STOPPED': {'start','select','reset'},
            'RUNNING': {'pause','reset','stop'}, 'PAUSED': {'resume','reset','stop'},
@@ -18,16 +20,28 @@ class WorkspaceController:
         if not isinstance(key,str) or key not in self.catalog: raise ValueError('unknown scenario')
         if hasattr(self,'runtime') and self.status not in ('NEW','STOPPED'):
             raise ValueError('stop simulation before selection')
-        self.key = key
         scenario, network = self.catalog[key]
-        self.geometry = build_geometry(network)
-        self.urban = None
-        self.heads = []
+        geometry = build_geometry(network)
+        urban = None
+        heads = []
+        # Legacy test Scenario stubs may not have a config_file.
+        metadata=real_metadata(scenario) if hasattr(scenario,'config_file') else None
         if scenario.map_id=="urban-sandbox-01":
             from urban_world.world import build_world
-            self.urban=build_world(network)
+            urban=build_world(network)
             from urban_world.live import signal_heads
-            self.heads=signal_heads(scenario.config_file.parent/"sandbox.net.xml",network.map.georeference)
+            heads=signal_heads(scenario.config_file.parent/"sandbox.net.xml",network.map.georeference)
+        elif metadata is not None:
+            from urban_world.real_world import build_real_world
+            from urban_world.live import signal_heads, CATALOG
+            geometry=compact_geometry(geometry)
+            urban=build_real_world(network,metadata)
+            heads=signal_heads(scenario.config_file.parent/'network.net.xml',network.map.georeference)
+            check_observer(network,heads)
+            probe=dict(kind='map',scenario=key,geometry=geometry,urban=urban,signal_heads=heads,vehicle_catalog=CATALOG,catalog=self.catalog_message())
+            if len(encode_wire(probe).encode('utf-8'))>MAX_BYTES:raise ValueError('Godot map message exceeds buffer')
+        # Commit only after successful preparation; selection cannot partially replace the owner.
+        self.key=key;self.geometry=geometry;self.urban=urban;self.heads=heads
         self.encoder = FrameEncoder(network)
         def tracked(s):
             a = self.factory(s, len(self.adapters)+1)
@@ -47,14 +61,32 @@ class WorkspaceController:
                     allowed=sorted(ALLOWED[self.status]),
                     vehicle_count=len(snap.engine.vehicles) if snap and self.status in ('RUNNING','PAUSED') else 0)
 
+    def catalog_message(self):
+        rows=[]
+        for key,(scenario,_) in self.catalog.items():
+            meta=real_metadata(scenario) if hasattr(scenario,'config_file') else None
+            label=meta['label'] if meta else ''
+            profile=getattr(scenario,'demand_profile',None)
+            if (profile or '').startswith('c2-'):
+                from scripts.gd1c2_events import label as event_label
+                label=event_label(profile)
+            elif profile is not None:label+=' / B0 '+profile.upper()
+            rows.append(dict(key=key,label=label))
+        return rows
+
     def map_message(self):
         from urban_world.live import CATALOG
-        return dict(kind='map', scenario=self.key, geometry=self.geometry, urban=self.urban, signal_heads=self.heads, vehicle_catalog=CATALOG)
+        result=dict(kind='map', scenario=self.key, geometry=self.geometry, urban=self.urban, signal_heads=self.heads, vehicle_catalog=CATALOG)
+        rows=self.catalog_message()
+        if any(r['label'] for r in rows):result['catalog']=rows
+        return result
 
     def publish(self,snap):
-        self.frame = json.loads(self.encoder.encode(snap))
+        self.frame = self.encoder.encode_dict(snap)
         self.frame['signals'] = [dict(id=s.signal_id, phase=s.phase_index, state=s.state) for s in snap.engine.signals]
         self.frame['min_expected'] = snap.engine.min_expected
+        event=getattr(self.runtime.engine,'event_engine',None)
+        if event is not None:self.frame['c2_event']=event.view()
         return self.frame
 
     def command(self, msg):
@@ -66,6 +98,8 @@ class WorkspaceController:
         if action not in ALLOWED[self.status]: raise ValueError('action not allowed in current state')
         if action=='select': self.select(msg.get('scenario'))
         elif action in ('start','reset'):
+            scenario,network=self.catalog[self.key]
+            if hasattr(scenario,'config_file'):verify_selected_package(scenario,network)
             snap = getattr(self.runtime,action)()
             self.encoder = FrameEncoder(self.catalog[self.key][1])
             self.publish(snap)

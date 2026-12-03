@@ -38,6 +38,30 @@ var pending_at := 0
 var last_ack := true
 var scenario := "cross"
 var geometry: Dictionary = {}
+# D1-R render-only headroom. Never modify the native 100ms clock or vehicle set.
+var d1r_heavy: bool=false
+var d1r_saved_fps: int=0
+var d1r_saved_vsync: DisplayServer.VSyncMode=DisplayServer.VSYNC_ENABLED
+
+func d1r_render_budget() -> void:
+    var wanted: bool=is_instance_valid(d1_scene) and targets.size()>=(350 if d1r_heavy else 500)
+    if wanted==d1r_heavy:return
+    if wanted:
+        d1r_saved_fps=Engine.max_fps
+        d1r_saved_vsync=DisplayServer.window_get_vsync_mode()
+        DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+        Engine.max_fps=40
+    else:
+        Engine.max_fps=d1r_saved_fps
+        DisplayServer.window_set_vsync_mode(d1r_saved_vsync)
+    d1r_heavy=wanted
+
+const GISScene = preload("res://urban_world/gis_environment.gd")
+var d1_scene: Variant
+var d1_preset: int=1
+var d1_status: String="L1"
+var c2_event: Dictionary = {}
+var c2_overlay: Node3D
 var run_id := ""
 var tick := 0
 var targets: Dictionary = {}
@@ -207,6 +231,15 @@ func _ready() -> void:
     for k in ["buildings","greenery","infrastructure","signals"]:
         var ch:=CheckBox.new();ch.text={"buildings":"Công trình","greenery":"Cây xanh","infrastructure":"Hạ tầng","signals":"Đèn tín hiệu"}[k];ch.button_pressed=true;ch.disabled=true
         ch.toggled.connect(func(on: bool): change_layer(k,on));lv.add_child(ch);layers[k]=ch
+    lv.add_child(label("Chất lượng cảnh quan",14,true))
+    var graphics:=OptionButton.new()
+    graphics.add_item("Performance",0);graphics.add_item("Balanced",1);graphics.add_item("Presentation",2);graphics.select(d1_preset)
+    graphics.item_selected.connect(func(i: int):
+        d1_preset=i
+        if is_instance_valid(d1_scene):d1_scene.set_preset(i)
+    )
+    lv.add_child(graphics)
+    lv.add_child(label("© OpenStreetMap contributors",12,true))
     sep(lv);lv.add_child(label("Điều hướng",17));lv.add_child(label("Cuộn: thu phóng\nChuột giữa: di chuyển\nChuột phải: xoay\nNhấp xe: chọn\nHome: toàn cảnh",14,true))
     var center:=VBoxContainer.new();center.size_flags_horizontal=Control.SIZE_EXPAND_FILL;content.add_child(center)
     var viewbar:=HBoxContainer.new();center.add_child(viewbar)
@@ -271,11 +304,12 @@ func refresh_controls() -> void:
     buttons["follow"].text="Ngừng theo dõi" if following else "Theo dõi phương tiện"
 func create_world() -> void:
     if is_instance_valid(world):world.free()
+    d1_scene=null;d1_status="L1"
     urban_world=null;signal_renderer=null;world_stats={};signal_selected=""
     world=Node3D.new();viewport.add_child(world)
     roads=Node3D.new();world.add_child(roads)
-    var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("adc7d7");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color.WHITE;env.environment.ambient_light_energy=0.8;world.add_child(env)
-    var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-55,-30,0);world.add_child(sun)
+    var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("adc7d7");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color.WHITE;env.environment.ambient_light_energy=0.62;world.add_child(env)
+    var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-48,-35,0);sun.light_energy=1.08;world.add_child(sun)
     camera=Camera3D.new();world.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.keep_aspect=Camera3D.KEEP_HEIGHT;camera.far=20000;camera.current=true
     selected_marker=MeshInstance3D.new();var ring:=TorusMesh.new();ring.inner_radius=1.8;ring.outer_radius=2.0;selected_marker.mesh=ring
     var highlight:=StandardMaterial3D.new();highlight.albedo_color=Color("06b6d4");highlight.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;selected_marker.material_override=highlight;world.add_child(selected_marker);selected_marker.visible=false
@@ -289,11 +323,16 @@ func load_map(g: Dictionary, urban: Variant = null, signal_heads: Array = [], sp
         var vertices:=PackedVector3Array();var normals:=PackedVector3Array()
         for p: Array in row["vertices"]:vertices.append(vec(p))
         for p: Array in row["normals"]:normals.append(vec(p))
-        var arrays:=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals
-        var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-        if urban==null:
-            var road:=MeshInstance3D.new();road.mesh=mesh;road.material_override=road_mat;roads.add_child(road)
-        bounds=mesh.get_aabb() if first else bounds.merge(mesh.get_aabb());first=false
+        if urban!=null and urban.get("world_kind", "")=="real_l1":
+            for p: Vector3 in vertices:
+                if first:bounds=AABB(p,Vector3.ZERO);first=false
+                else:bounds=bounds.expand(p)
+        else:
+            var arrays:=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals
+            var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+            if urban==null:
+                var road:=MeshInstance3D.new();road.mesh=mesh;road.material_override=road_mat;roads.add_child(road)
+            bounds=mesh.get_aabb() if first else bounds.merge(mesh.get_aabb());first=false
     if first:fail_test("empty map");return
     var ground:=MeshInstance3D.new();var gm:=BoxMesh.new();gm.size=Vector3(bounds.size.x+30,0.2,bounds.size.z+30);ground.mesh=gm
     var mat:=StandardMaterial3D.new();mat.albedo_color=Color("a6bd91");ground.material_override=mat;world.add_child(ground);ground.position=Vector3(bounds.get_center().x,bounds.position.y-0.15,bounds.get_center().z)
@@ -313,10 +352,22 @@ func load_map(g: Dictionary, urban: Variant = null, signal_heads: Array = [], sp
     else:
         renderer=Renderer.new();world.add_child(renderer)
         if not renderer.configure("kenney",bounds.position.y,bounds.end.y) or not renderer.self_test():fail_test("renderer self test failed");return
-    overview_bounds=bounds;overview_center=bounds.get_center();overview_size=maxf(bounds.size.x,bounds.size.z)*1.05;reset_camera()
+    overview_bounds=bounds;overview_center=bounds.get_center();overview_size=maxf(bounds.size.x,bounds.size.z)*1.05
+    if urban!=null and urban.get("world_kind", "")=="real_l1":
+        d1_scene=GISScene.new();world.add_child(d1_scene)
+        if d1_scene.open_package(g,urban):
+            d1_scene.set_preset(d1_preset)
+            ground.visible=false
+            d1_status="GIS / L2"
+            renderer.enable_gis_budget()
+            for k in ["roads","buildings","greenery","infrastructure"]:d1_scene.set_layer(k,layers[k].button_pressed)
+        else:
+            d1_status="GIS fallback: "+str(d1_scene.error);push_warning(d1_status);d1_scene.free();d1_scene=null
+    reset_camera()
     roads.visible=layers["roads"].button_pressed;renderer.visible=layers["vehicles"].button_pressed
 func clear_state() -> void:
     d3_control.clear();d3_seen.clear()
+    set_c2_event({})
     targets.clear();prior.clear();poses.clear();metadata.clear();run_id="";tick=0;signal_count=0;clear_selection()
     if renderer!=null:renderer.render_poses({})
     if signal_renderer!=null:signal_renderer.update_signals([])
@@ -338,7 +389,7 @@ func frame(data: Dictionary) -> void:
         if new_tick!=0:fail_test("new session must begin at tick zero");return
         clear_state();run_id=incoming
     elif new_tick<=tick:fail_test("non-monotonic tick");return
-    var now:=Time.get_ticks_msec();blend(now);prior=poses.duplicate(true)
+    var now:=Time.get_ticks_msec();blend(now);prior=poses.duplicate()
     var next: Dictionary={};metadata.clear()
     for row: Dictionary in data["vehicles"]:
         var id:=str(row["id"])
@@ -347,6 +398,7 @@ func frame(data: Dictionary) -> void:
         next[id]={"p":pos,"yaw":float(row["yaw"]),"length":float(row["length_m"]),"type_id":str(row["type_id"])};metadata[id]=row
     if not selected.is_empty() and not next.has(selected):clear_selection()
     d3_control=data.get("d3_control",{})
+    set_c2_event(data.get("c2_event",{}))
     if mode=="bench":
         for lease: Dictionary in d3_control.get("targets",[]):
             d3_seen[str(lease.get("target",""))]=str(lease.get("action",""))
@@ -364,6 +416,13 @@ func frame(data: Dictionary) -> void:
 func receive(data: Dictionary) -> void:
     match data.get("kind"):
         "map":
+            if data.has("catalog"):
+                choice.clear()
+                for row: Dictionary in data["catalog"]:
+                    var key: String = str(row["key"])
+                    var name_text: String = str(row["label"])
+                    if name_text.is_empty():name_text=str(Design.TEXT.get(key,key))
+                    choice.add_item(name_text);choice.set_item_metadata(choice.item_count-1,key)
             scenario=str(data["scenario"]);load_map(data["geometry"],data.get("urban"),data.get("signal_heads",[]),data.get("vehicle_catalog",{}))
             if mode=="bench" and data.get("urban")!=null:
                 for i in range(choice.item_count):
@@ -383,8 +442,18 @@ func receive(data: Dictionary) -> void:
 func update_camera() -> void:
     if not is_instance_valid(camera):return
     var direction:=Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))
-    camera.position=camera_target+direction*maxf(camera.size,30.0)*1.5
+    var distance: float=maxf(camera.size,30.0)*1.5
+    # Compute conservative depth interval from the complete road AABB, not a fixed 20km.
+    var half: Vector3=overview_bounds.size*0.5
+    var radius: float=absf(direction.x)*half.x+absf(direction.y)*half.y+absf(direction.z)*half.z
+    var offset: float=direction.dot(overview_bounds.get_center()-camera_target)
+    if auto_fit:distance=maxf(distance,offset+radius+10.0)
+    camera.position=camera_target+direction*distance
     camera.look_at(camera_target,Vector3.UP)
+    camera.far=maxf(100.0,distance-offset+radius+maxf(10.0,radius*0.01))
+    if is_instance_valid(d1_scene):
+        camera.far+=600.0
+        d1_scene.set_view(camera_target,camera.size)
 func fit_camera() -> void:
     if not auto_fit or not is_instance_valid(camera) or geometry.is_empty():return
     camera_target=overview_center
@@ -459,6 +528,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
             else:clear_selection()
 func change_layer(key: String,on: bool) -> void:
     if is_instance_valid(urban_world):urban_world.set_layer(key,on)
+    if is_instance_valid(d1_scene):d1_scene.set_layer(key,on)
     if key=="roads" and is_instance_valid(roads):roads.visible=on
     if key=="signals" and signal_renderer!=null:
         signal_renderer.visible=on
@@ -483,6 +553,10 @@ func _notification(what: int) -> void:
     if what==NOTIFICATION_WM_CLOSE_REQUEST:request_exit()
 func _process(_dt: float) -> void:
     peer.poll();var now:=Time.get_ticks_msec()
+    if is_instance_valid(d1_scene):
+        d1_scene.set_view(camera_target,camera.size)
+        d1_scene.pump()
+        if not d1_scene.error.is_empty():d1_status="GIS error: "+str(d1_scene.error)
     if not managed_dir.is_empty() and not closing and now>=managed_poll_at:
         managed_poll_at=now+100
         if FileAccess.file_exists(managed_dir.path_join("stop-request")):
@@ -511,9 +585,12 @@ func _process(_dt: float) -> void:
             connected=false;pending="";status="DISCONNECTED";allowed=[];clear_state();feedback.text="Mất kết nối. Chọn Kết nối lại để tạo phiên mới.";refresh_controls()
     if not pending.is_empty() and now-pending_at>15000:
         feedback.text="Yêu cầu quá thời gian. Kết nối lại để kiểm tra trạng thái.";peer.close(1000,"request timeout")
+    d1r_render_budget()
     if renderer!=null:
         blend(now)
-        if signal_renderer!=null:renderer.set_view(camera.size,float(viewport.size.y))
+        if signal_renderer!=null:
+            renderer.set_view(camera.size,float(viewport.size.y))
+            if is_instance_valid(d1_scene):renderer.set_gis_target(camera_target,float(viewport.size.x)/maxf(float(viewport.size.y),1.0))
         renderer.render_poses(poses);last_part_count=renderer.last_count
         if signal_renderer!=null:
             render_classes.merge(renderer.rendered_types,true)
@@ -542,6 +619,7 @@ func _process(_dt: float) -> void:
             video_samples.append(int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)))
         summary.text="%s\n%d phương tiện\nThời gian: %.1f giây\nĐèn tín hiệu: %d"%[Design.TEXT.get(status,status),targets.size(),float(tick)/10.0,signal_count]
         footer.text="%s  |  SUMO: %s  |  Bước %d  |  FPS %d"%[Design.TEXT.get(status,status),"Đã kết nối" if connected and status in ["RUNNING","PAUSED"] else "Chưa chạy",tick,Engine.get_frames_per_second()]
+        if not c2_event.is_empty():summary.text+="\nC2: "+str(c2_event.get("case",""))+" · "+str(c2_event.get("phase",""))
         if not d3_control.is_empty():
             var controlled: Array=d3_control.get("targets",[])
             footer.text+="  |  Điều hành: %d"%controlled.size()
@@ -550,6 +628,11 @@ func _process(_dt: float) -> void:
                 var first: Dictionary=controlled[0]
                 footer.text+=" · %s (%s)"%[str(first.get("target","")),str(first.get("action",""))]
         performance.text="FPS: %d\nĐối tượng: %d\nLượt vẽ: %d\nThiếu dữ liệu: %d"%[Engine.get_frames_per_second(),last_part_count,int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),missing_data]
+        if is_instance_valid(d1_scene):
+            var gis_stats: Dictionary=d1_scene.stats()
+            performance.text+="\nGIS: %s · %d/%d tile\nNhà OSM: %d"%[d1_status,int(gis_stats["loaded_tiles"]),int(gis_stats["total_tiles"]),int(gis_stats["counts"].get("buildings",0))]
+        elif d1_status!="L1":performance.text+="\n"+d1_status
+        if d1r_heavy:performance.text+="\nNgân sách hiển thị: 40 FPS"
         if not world_stats.is_empty():performance.text+="\nCông trình: %d\nNhóm tĩnh: %d"%[world_stats["buildings"],world_stats["batches"]]
         if signal_renderer!=null:performance.text+="\nChi tiết / giản lược: %d / %d"%[renderer.lod_detail,renderer.lod_far]
         if not signal_selected.is_empty() and signal_renderer!=null:
@@ -634,6 +717,18 @@ func automated() -> void:
     if mode=="autostart":
         buttons["start"].pressed.emit()
         if not check(await wait_state("RUNNING",10,40.0),"managed local start"):return
+        return
+    if mode=="gd1b1":
+        await gd1b1_automated()
+        return
+    if mode=="gd1b2":
+        await gd1b2_automated()
+        return
+    if mode=="gd1b3":
+        await gd1b3_automated()
+        return
+    if mode=="gd1c2":
+        await gd1c2_automated()
         return
     await settle_layout()
     if not check(layout_snapshot("initial"),"initial layout"):return
@@ -738,4 +833,175 @@ func automated() -> void:
     if not check(await wait_state("DISCONNECTED"),"disconnect clears live state"):return
     await get_tree().create_timer(0.6).timeout;reconnect.pressed.emit()
     if not check(await wait_state("STOPPED"),"reconnect to safe stopped state"):return
+    write_report(true);request_exit()
+
+
+func gd1b1_phase(tag: String) -> bool:
+    var base: String=report_path.get_base_dir()
+    var f:=FileAccess.open(base.path_join("phase-"+tag+".json"),FileAccess.WRITE)
+    if f==null:return false
+    f.store_string(JSON.stringify({"scenario":scenario,"run_id":run_id,"tick":tick,"map_hash":geometry["map_hash"],"geometry_hash":geometry["geometry_hash"],"vehicles":targets.size()}));f.close()
+    var deadline:=Time.get_ticks_msec()+25000
+    while Time.get_ticks_msec()<deadline and test_error.is_empty():
+        if FileAccess.file_exists(base.path_join("ack-"+tag)):return true
+        await get_tree().process_frame
+    return false
+
+func gd1b1_choose(key: String) -> bool:
+    for i in range(choice.item_count):
+        if str(choice.get_item_metadata(i))==key:
+            choice.select(i);choice.item_selected.emit(i)
+            var deadline:=Time.get_ticks_msec()+15000
+            while Time.get_ticks_msec()<deadline and test_error.is_empty():
+                if scenario==key and status=="NEW" and pending.is_empty():return true
+                await get_tree().process_frame
+    return false
+
+func gd1b1_automated() -> void:
+    if not check(scenario=="m01" and signal_renderer!=null and world_stats.get("triangle_count",0)>0,"real M01 loaded"):return
+    if not check(world_stats.get("buildings",-1)==0,"L1 no fabricated buildings"):return
+    if not check(await capture_layout("m01-map"),"capture M01 map"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,25.0),"M01 SUMO ticks"):return
+    if not check(not targets.is_empty() and signal_count>0,"M01 traffic and native signals"):return
+    var old_run: String=run_id
+    var old_hash: String=str(geometry["map_hash"])
+    if not check(await gd1b1_phase("m01"),"M01 Command Center identity"):return
+    if not check(await capture_layout("m01-live"),"capture M01 traffic"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M01"):return
+    if not check(await gd1b1_choose("sandbox"),"switch to M00"):return
+    if not check(str(geometry["map_hash"])!=old_hash and run_id.is_empty() and targets.is_empty(),"M00 state isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",20),"M00 native ticks"):return
+    if not check(await gd1b1_phase("m00"),"M00 Command Center identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M00"):return
+    if not check(await gd1b1_choose("m01"),"return M01"):return
+    if not check(str(geometry["map_hash"])==old_hash and run_id.is_empty() and targets.is_empty(),"M01 restored map and no stale state"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",20) and run_id!=old_run,"fresh M01 run"):return
+    if not check(await gd1b1_phase("return"),"returned M01 Command Center identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"final clean stop"):return
+    write_report(true);request_exit()
+
+func gd1b2_automated() -> void:
+    if not check(scenario=="m02" and signal_renderer!=null and world_stats.get("triangle_count",0)>0,"M02 map loaded"):return
+    var old_hash: String=str(geometry["map_hash"])
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,30.0) and not targets.is_empty(),"M02 native traffic"):return
+    var old_run: String=run_id
+    if not check(await gd1b1_phase("m02"),"M02 CC identity"):return
+    if not check(await capture_layout("m02-live"),"M02 screenshot"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M02"):return
+    if not check(await gd1b1_choose("m03"),"switch M03"):return
+    if not check(str(geometry["map_hash"])!=old_hash and run_id.is_empty() and targets.is_empty(),"M03 isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,30.0) and not targets.is_empty() and run_id!=old_run,"M03 native traffic"):return
+    if not check(await gd1b1_phase("m03"),"M03 CC identity"):return
+    if not check(await capture_layout("m03-live"),"M03 screenshot"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M03"):return
+    if not check(await gd1b1_choose("m02"),"return M02"):return
+    if not check(str(geometry["map_hash"])==old_hash and run_id.is_empty() and targets.is_empty(),"M02 isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",20,30.0) and run_id!=old_run and not targets.is_empty(),"fresh M02 run"):return
+    if not check(await gd1b1_phase("return"),"return CC identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"final stop"):return
+    write_report(true);request_exit()
+
+func gd1b3_automated() -> void:
+    if not check(scenario=="m04" and world_stats.get("triangle_count",0)>0,"M04 map loaded"):return
+    if not check(signal_renderer!=null and signal_renderer.heads.is_empty() and signal_renderer.sample().is_empty(),"M04 empty signal layer"):return
+    var old_hash: String=str(geometry["map_hash"])
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,30.0) and not targets.is_empty(),"M04 native traffic"):return
+    if not check(signal_count==0 and signal_renderer.sample().is_empty() and signal_renderer.mismatch==0,"M04 zero native signals"):return
+    var old_run: String=run_id
+    if not check(await gd1b1_phase("m04"),"M04 CC identity"):return
+    if not check(await capture_layout("m04-live"),"M04 screenshot"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M04"):return
+    if not check(await gd1b1_choose("m02"),"switch M02"):return
+    if not check(str(geometry["map_hash"])!=old_hash and run_id.is_empty() and targets.is_empty(),"M02 isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,30.0) and not targets.is_empty() and run_id!=old_run,"M02 native traffic"):return
+    if not check(signal_renderer!=null and not signal_renderer.heads.is_empty() and signal_count>0 and signal_renderer.mismatch==0,"M02 real signal layer"):return
+    if not check(await gd1b1_phase("m02"),"M02 CC identity"):return
+    if not check(await capture_layout("m02-live"),"M02 screenshot"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M02"):return
+    if not check(await gd1b1_choose("m04"),"return M04"):return
+    if not check(str(geometry["map_hash"])==old_hash and run_id.is_empty() and targets.is_empty(),"M04 isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",20,30.0) and run_id!=old_run and not targets.is_empty(),"fresh M04 run"):return
+    if not check(signal_renderer!=null and signal_renderer.heads.is_empty() and signal_count==0 and signal_renderer.sample().is_empty() and signal_renderer.mismatch==0,"M04 empty signal layer restored"):return
+    if not check(await gd1b1_phase("return"),"return CC identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"final stop"):return
+    write_report(true);request_exit()
+
+
+func set_c2_event(row: Dictionary) -> void:
+    if c2_event==row:return
+    var changed: bool = c2_event.get("phase", "")!=row.get("phase", "") or c2_event.get("lanes", [])!=row.get("lanes", [])
+    c2_event=row.duplicate(true)
+    if not changed:return
+    if is_instance_valid(c2_overlay):c2_overlay.free()
+    c2_overlay=null
+    if row.get("phase", "")!="ACTIVE" or not is_instance_valid(world):return
+    var targets_c2: Array = row.get("lanes", [])
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color=Color("d34235")
+    mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+    var mesh := ImmediateMesh.new()
+    mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES,mat)
+    var count := 0
+    for surface_row: Dictionary in geometry.get("surfaces", []):
+        if surface_row.get("kind")!="lane" or not targets_c2.has(surface_row.get("id")):continue
+        for point: Array in surface_row["vertices"]:
+            mesh.surface_add_vertex(vec(point)+Vector3.UP*0.06)
+            count+=1
+    if count==0:return
+    mesh.surface_end()
+    c2_overlay=Node3D.new();world.add_child(c2_overlay)
+    var inst:=MeshInstance3D.new();inst.mesh=mesh;c2_overlay.add_child(inst)
+
+func wait_c2_phase(wanted: String, limit_s: float=40.0) -> bool:
+    var deadline:=Time.get_ticks_msec()+int(limit_s*1000)
+    while Time.get_ticks_msec()<deadline and test_error.is_empty():
+        if c2_event.get("phase", "")==wanted:return true
+        await get_tree().process_frame
+    return false
+
+func gd1c2_automated() -> void:
+    send_control("start")
+    if not check(await wait_state("RUNNING",1,35.0),"C2 native start"):return
+    if not check(await wait_c2_phase("ACTIVE"),"C2 native active"):return
+    send_control("pause")
+    if not check(await wait_state("PAUSED"),"C2 pause active"):return
+    if not check(is_instance_valid(c2_overlay) and not targets.is_empty(),"C2 active overlay and vehicles"):return
+    # Focus on the actual affected lane surface, not on an invented landmark.
+    var ids: Array=c2_event.get("lanes",[])
+    for surface_row: Dictionary in geometry.get("surfaces",[]):
+        if surface_row.get("kind")=="lane" and ids.has(surface_row.get("id")):
+            auto_fit=false;camera_target=vec(surface_row["vertices"][0]);camera.size=220;update_camera();break
+    await settle_layout()
+    if not check(await capture_layout("c2-active"),"C2 active screenshot"):return
+    if not check(await gd1b1_phase("active"),"C2 CC active identity"):return
+    send_control("resume")
+    if not check(await wait_state("RUNNING"),"C2 resumed"):return
+    if not check(await wait_c2_phase("RESTORED"),"C2 native restored"):return
+    send_control("pause")
+    if not check(await wait_state("PAUSED"),"C2 pause restored"):return
+    if not check(not is_instance_valid(c2_overlay),"C2 overlay removed"):return
+    await settle_layout()
+    if not check(await capture_layout("c2-restored"),"C2 restored screenshot"):return
+    if not check(await gd1b1_phase("restored"),"C2 CC restored identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"C2 clean stop"):return
     write_report(true);request_exit()

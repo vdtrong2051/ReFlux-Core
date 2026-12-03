@@ -2,6 +2,7 @@ extends Node3D
 ## Render-only, one packed instance group per mesh part and spatial chunk.
 ## No vehicle nodes; the live ID set is rebuilt from each authoritative full snapshot.
 const CHUNK_M := 128.0
+var chunk_span: float = CHUNK_M
 var parts: Array[Dictionary] = []
 var groups: Dictionary = {}
 var asset_bounds := AABB()
@@ -69,7 +70,7 @@ func configure(mode: String, height_min: float, height_max: float) -> bool:
     return not parts.is_empty() and minf(asset_bounds.size.x,minf(asset_bounds.size.y,asset_bounds.size.z)) > 0.0
 
 func chunk_key(p: Vector3) -> Vector2i:
-    return Vector2i(floori(p.x / CHUNK_M), floori(p.z / CHUNK_M))
+    return Vector2i(floori(p.x / chunk_span), floori(p.z / chunk_span))
 
 func normalized_pose(part: Dictionary, length_m: float) -> Transform3D:
     var centre := asset_bounds.get_center()
@@ -87,12 +88,12 @@ func new_group(key: Vector2i) -> Array[MultiMeshInstance3D]:
         var mm := MultiMesh.new()
         mm.transform_format = MultiMesh.TRANSFORM_3D
         mm.mesh = part["mesh"]
-        mm.custom_aabb = AABB(Vector3(-20.0,low_y-2.0,-20.0),Vector3(CHUNK_M+40.0,high_y-low_y+12.0,CHUNK_M+40.0))
+        mm.custom_aabb = AABB(Vector3(-20.0,low_y-2.0,-20.0),Vector3(chunk_span+40.0,high_y-low_y+12.0,chunk_span+40.0))
         node.multimesh = mm
         node.material_override = part["material"]
         node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         add_child(node)
-        node.position = Vector3(key.x*CHUNK_M,0,key.y*CHUNK_M)
+        node.position = Vector3(key.x*chunk_span,0,key.y*chunk_span)
         nodes.append(node)
     return nodes
 
@@ -178,7 +179,7 @@ func render_poses(poses: Dictionary) -> void:
             groups[key] = new_group(key)
         var rows: Array = bins[key]
         var nodes: Array = groups[key]
-        var offset := Vector3(key.x*CHUNK_M,0,key.y*CHUNK_M)
+        var offset := Vector3(key.x*chunk_span,0,key.y*chunk_span)
         last_count += rows.size()
         var world_poses: Array[Transform3D] = []
         for row: Dictionary in rows:
