@@ -67,7 +67,10 @@ class WorkspaceController:
             meta=real_metadata(scenario) if hasattr(scenario,'config_file') else None
             label=meta['label'] if meta else ''
             profile=getattr(scenario,'demand_profile',None)
-            if profile is not None:label+=' / B0 '+profile.upper()
+            if (profile or '').startswith('c2-'):
+                from scripts.gd1c2_events import label as event_label
+                label=event_label(profile)
+            elif profile is not None:label+=' / B0 '+profile.upper()
             rows.append(dict(key=key,label=label))
         return rows
 
@@ -79,9 +82,11 @@ class WorkspaceController:
         return result
 
     def publish(self,snap):
-        self.frame = json.loads(self.encoder.encode(snap))
+        self.frame = self.encoder.encode_dict(snap)
         self.frame['signals'] = [dict(id=s.signal_id, phase=s.phase_index, state=s.state) for s in snap.engine.signals]
         self.frame['min_expected'] = snap.engine.min_expected
+        event=getattr(self.runtime.engine,'event_engine',None)
+        if event is not None:self.frame['c2_event']=event.view()
         return self.frame
 
     def command(self, msg):

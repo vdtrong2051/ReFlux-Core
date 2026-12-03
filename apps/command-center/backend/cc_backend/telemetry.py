@@ -129,6 +129,13 @@ class ReadModel:
 
     @staticmethod
     def _metrics(f,lanes,heads):
+        if 'c2_event' in f:
+            e=f['c2_event'];require(isinstance(e,dict) and set(e)=={'case','arm','phase','start_s','end_s','active_s','restored_s','lanes'},'C2 event fields')
+            require(e['case'] in ('urban','construction','diff','flood','highway','demo') and e['arm'] in ('b0','event') and e['phase'] in ('BASELINE','WAITING','DRAINING','ACTIVE','RESTORED'),'C2 event status')
+            require((e['arm']=='b0')==(e['phase']=='BASELINE'),'C2 arm/status')
+            require(integer(e['start_s']) and integer(e['end_s']) and 0<e['start_s']<e['end_s']<=7200,'C2 event times')
+            require(all(e[k] is None or (number(e[k]) and 0<=e[k]<=7200) for k in ('active_s','restored_s')),'C2 readback times')
+            require(isinstance(e['lanes'],list) and 0<len(e['lanes'])<=64 and all(isinstance(x,str) and x in lanes and not x.startswith(':') for x in e['lanes']) and len(set(e['lanes']))==len(e['lanes']),'C2 target lanes')
         rows=f['vehicles']; require(isinstance(rows,list) and len(rows)<=MAX_VEHICLES, 'vehicles bound')
         seen=set(); types=collections.Counter(); by_lane=collections.Counter(); speed=0.; stopped=0
         for v in rows:

@@ -241,6 +241,8 @@ def main():
                 extend_catalog(catalog)
                 from scripts.gd1c1_demand import extend_profiles
                 extend_profiles(catalog)
+                from scripts.gd1c2_events import extend_events
+                extend_events(catalog)
                 asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','sandbox' if a.world else 'cross',a.size,a.observer_port));r={'status':'MANUAL_COMPLETE'}
             elif a.world_check:
                 smoke=asyncio.run(serve_session(out/'smoke',project,godot,install,catalog,'smoke','cross','1280x720'))

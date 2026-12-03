@@ -12,7 +12,8 @@ async def simulator(a,stop):
     godot=Path(os.environ['REFLUX_GODOT_CONSOLE']).resolve();install=SumoInstallation.from_environment();asset_check()
     from geometry_pipeline.map_packages import extend_catalog
     from scripts.gd1c1_demand import extend_profiles
-    catalog=extend_profiles(extend_catalog(fixture_catalog(a.output/'fixtures',install)))
+    from scripts.gd1c2_events import extend_events
+    catalog=extend_events(extend_profiles(extend_catalog(fixture_catalog(a.output/'fixtures',install))))
     with tempfile.TemporaryDirectory(prefix='reflux-managed-') as temp:
         project=Path(temp)/'project';shutil.copytree(ROOT/'apps/urban-simulator/godot/rendering',project,ignore=shutil.ignore_patterns('.godot'))
         with (a.output/'import.log').open('w',encoding='utf-8') as log:
