@@ -11,9 +11,14 @@ ROOT=Path(__file__).resolve().parents[4]
 MAPS=ROOT/'scenarios'
 FILES={'network.net.xml','scenario.json','simulation.sumocfg','demand.rou.xml','boundary.geojson','candidate_manifest.json','m01-candidate.osm','elevation.json','restrictions.json','LICENSE.md'}
 
+B2_FILES=(FILES-{'m01-candidate.osm'})|{'source.osm','event_metadata.json','render_junction_repairs.json'}
+
+def package_files(meta):
+    return FILES if meta['map_id']=='dn-urban-arterial' else B2_FILES
+
 def digest(path):return sha256(path.read_bytes()).hexdigest()
 def safe_file(root,name):
-    require(isinstance(name,str) and name in FILES,'unexpected package path')
+    require(isinstance(name,str) and name in FILES|B2_FILES,'unexpected package path')
     path=root/name
     require(path.is_file() and not path.is_symlink() and path.resolve().parent==root.resolve(),'missing/escaped package file '+name)
     require(path.stat().st_size<=16*1024*1024,'package file exceeds limit')
@@ -29,7 +34,13 @@ def validate_routes(net,rou,restrictions):
     """B1 representative fixed passenger paths; unresolved source ways are excluded, not declared fixed."""
     edges={e.get('id'):e for e in net.findall('edge') if e.get('function','normal')=='normal' and not e.get('id','').startswith(':')}
     connections={(c.get('from'),c.get('to')) for c in net.findall('connection')}
-    blocked=set(restrictions['blocked_source_ways']);require(bool(blocked),'missing restriction quarantine')
+    blocked_raw=restrictions['blocked_source_ways'];require(isinstance(blocked_raw,list) and all(isinstance(x,str) and x for x in blocked_raw),'invalid restriction quarantine');blocked=set(blocked_raw)
+    movement=restrictions.get('movement_policy')
+    if movement is not None:
+        from scripts.prepare_gd1b2 import restriction_policy, route_graph
+        require(movement==restriction_policy(net,restrictions['relations']),'movement policy differs from source relations')
+        require(blocked==set(movement['blocked_source_ways']),'movement quarantine mismatch')
+        _,valid,adj=route_graph(net,movement)
     types={v.get('id'):v.get('vClass') for v in rou.findall('vType')}
     require(types=={'car':'passenger'},'B1 only has fixed passenger probe')
     require(all(x.tag in ('vType','vehicle') for x in rou),'unexpected demand entry')
@@ -44,6 +55,8 @@ def validate_routes(net,rou,restrictions):
             require(edge in edges and way_id(edge) not in blocked,'unsafe or quarantined route '+edge)
             require(any(('allow' not in l.attrib or 'passenger' in l.get('allow','').split() or 'all' in l.get('allow','').split()) and not {'passenger','all'}&set(l.get('disallow','').split()) for l in edges[edge].findall('lane')),'passenger forbidden '+edge)
         require(all((a,b) in connections for a,b in zip(path,path[1:])),'route discontinuity')
+        if movement is not None:
+            require(all(k in valid for k in path) and all(b in adj.get(a,set()) for a,b in zip(path,path[1:])),'probe violates source movement rule or lane permission')
     return len(vehicles)
 
 def load_package(folder):
@@ -54,7 +67,7 @@ def load_package(folder):
     for k in ('map_id','revision','key'):identifier(m[k],k)
     require(folder.name==m['revision'] and folder.parent.name==m['map_id'],'package identity/path mismatch')
     require(isinstance(m['label'],str) and 0<len(m['label'])<=100 and m['scope']=='representative-fixed-routes-read-only','unsupported scope')
-    require(set(m['files'])==FILES,'manifest inventory mismatch')
+    require(set(m['files'])==package_files(m),'manifest inventory mismatch')
     for name,h in m['files'].items():require(re.fullmatch('[0-9a-f]{64}',h) is not None and digest(safe_file(folder,name))==h,'package digest mismatch '+name)
     require(m['source']['license']=='ODbL 1.0','source license missing')
     scenario=Scenario.load(folder/'scenario.json');require((scenario.map_id,scenario.map_revision,scenario.step_ms)==(m['map_id'],m['revision'],100),'scenario mismatch')
@@ -62,8 +75,29 @@ def load_package(folder):
     cfg=xml(scenario.config_file,'configuration');require(len(cfg)==1 and cfg[0].tag=='input','unexpected SUMO config sections')
     require([(x.tag,x.attrib) for x in cfg[0]]==[('net-file',{'value':'network.net.xml'}),('route-files',{'value':'demand.rou.xml'})],'unexpected SUMO input')
     net=xml(folder/'network.net.xml','net');rou=xml(folder/'demand.rou.xml','routes');restr=json.loads((folder/'restrictions.json').read_text(encoding='utf-8'))
+    if m['map_id']!='dn-urban-arterial':
+        ledger=json.loads((folder/'candidate_manifest.json').read_text(encoding='utf-8'))
+        require(isinstance(restr.get('relations'),list),'missing relation ledger')
+        blocked={x['ref'] for row in restr['relations'] for x in row['members'] if x['type']=='way'}
+        require(blocked==set(ledger['blocked_source_ways']),'incomplete source relation inventory')
+        require(isinstance(restr.get('movement_policy'),dict),'missing B2 movement policy')
+        groups=restr.get('probes',{}).get('groups',{})
+        require(set(groups)=={'main','alternate'} and all(isinstance(v,list) and v for v in groups.values()),'missing bridge probe groups')
+        expected_paths=[]
+        for tag,key in (('main','bridge_ways'),('alternate','alternate_bridge_ways')):
+            ways=set(ledger[key])
+            for path in groups[tag]:
+                require(isinstance(path,list) and len(path)>=3 and any(way_id(k) in ways for k in path) and way_id(path[0]) not in ways and way_id(path[-1]) not in ways,'bridge probe missing approach or exit')
+                expected_paths.append(path)
+        require(expected_paths==[v.find('route').get('edges','').split() for v in rou.findall('vehicle')],'bridge probe demand mismatch')
+        require(restr['relations']==ledger['restriction_relations'],'restriction ledger mismatch')
+        require(json.loads((folder/'event_metadata.json').read_text(encoding='utf-8'))['status']=='DOCUMENTED_NOT_ACTUATED','invalid event scope')
+    else:require('movement_policy' not in restr,'B1 policy must stay unchanged')
     validate_routes(net,rou,restr)
     n=read_network(folder/'network.net.xml',m['map_id'],m['revision'])
+    if m['map_id']!='dn-urban-arterial':
+        from scripts.gd1b2_render_geometry import repair_network
+        n=repair_network(n,json.loads((folder/'render_junction_repairs.json').read_text(encoding='utf-8')))
     return m,scenario,n
 
 def extend_catalog(catalog,root=MAPS):
@@ -96,8 +130,11 @@ def verify_selected_package(scenario,network):
     meta=real_metadata(scenario)
     if meta is None:return
     folder=scenario.config_file.parent
-    require(set(meta['files'])==FILES,'package inventory changed')
+    require(set(meta['files'])==package_files(meta),'package inventory changed')
     for name,h in meta['files'].items():require(digest(safe_file(folder,name))==h,'package changed after load '+name)
     require(meta['files']['network.net.xml']==network.raw_sha256,'network changed after map load')
     require(Scenario.load(folder/'scenario.json')==scenario,'scenario changed after selection')
+    if meta['map_id']!='dn-urban-arterial':
+        from scripts.gd1b2_render_geometry import network_ledger
+        require(network_ledger(folder/'network.net.xml')==json.loads((folder/'render_junction_repairs.json').read_text(encoding='utf-8')),'render ledger changed after selection')
     require(validate_routes(xml(folder/'network.net.xml','net'),xml(folder/'demand.rou.xml','routes'),json.loads((folder/'restrictions.json').read_text(encoding='utf-8')))>0,'route validation failed')

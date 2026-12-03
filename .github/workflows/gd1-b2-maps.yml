@@ -1,0 +1,20 @@
+name: GD1 B2 map packages
+on:
+  pull_request:
+    branches: [main, 'gd1/integration']
+  push:
+    branches: ['gd1/integration', 'gd1/b2-*']
+permissions:
+  contents: read
+jobs:
+  maps:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - run: python -m unittest discover -s tests/unit -p 'test_gd1b1_maps.py' -v
+      - run: python -m unittest discover -s tests/unit -p 'test_gd1b2_maps.py' -v
+      - run: python -m unittest discover -s tests/unit -p 'test_gd1b2_acquisition.py' -v
+      - run: python -m unittest discover -s tests/unit -p 'test_gd1b2_geometry.py' -v
