@@ -135,6 +135,10 @@ class Controller:
         if action not in COMMANDS:return result(cmd,'REJECTED','UNSUPPORTED_D2_COMMAND')
         try:
             c,current=self.bind();require(c is not None and all(current[k]==cmd[k] for k in IDENTITY),'CONTEXT_MISMATCH')
+            # B1 is a fixed-route representative map, never operator-actuated.
+            from geometry_pipeline.map_packages import real_metadata
+            scenario=getattr(self.workspace.runtime,'scenario',None)
+            require(not (hasattr(scenario,'config_file') and real_metadata(scenario) is not None),'REAL_MAP_READ_ONLY_B1')
             kind=authorize(self.policy,cmd);x=payload(cmd,self.policy)
             try:self.maintain()
             except Exception as exc:

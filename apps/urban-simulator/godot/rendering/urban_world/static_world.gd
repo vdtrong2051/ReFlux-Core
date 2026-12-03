@@ -126,6 +126,9 @@ func build(data: Dictionary,road_surfaces: Array) -> bool:
             var inst:=MultiMeshInstance3D.new();inst.multimesh=mm;inst.material_override=part["material"];inst.position=o
             roots[group["cat"]].add_child(inst);batches+=1
     stats={"world_hash":data["world_hash"],"buildings":data["building_count"],"objects":static_instances,"triangle_count":triangle_count,"batches":batches,"imported_assets":imported_assets.duplicate(),"surface_groups":bins.size(),"object_groups":groups.size()}
-    return imported_assets.size()==4 and static_instances==data["objects"].size() and triangle_count>0
+    var assets_ok: bool = imported_assets.size()==4
+    if data.get("world_kind", "") == "real_l1":
+        assets_ok = imported_assets.is_empty() and data["objects"].is_empty()
+    return assets_ok and static_instances==data["objects"].size() and triangle_count>0
 func set_layer(key: String,on: bool) -> void:
     if roots.has(key):roots[key].visible=on
