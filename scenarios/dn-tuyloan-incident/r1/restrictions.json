@@ -1,0 +1,1117 @@
+{
+  "kind": "m04_corridor",
+  "blocked_source_ways": [],
+  "relations": [
+    {
+      "id": "21587106",
+      "tags": {
+        "except": "motorcycle;bicycle;mofa;moped",
+        "restriction": "no_left_turn",
+        "type": "restriction"
+      },
+      "members": [
+        {
+          "type": "node",
+          "ref": "3758578469",
+          "role": "via"
+        },
+        {
+          "type": "way",
+          "ref": "303156027",
+          "role": "from"
+        },
+        {
+          "type": "way",
+          "ref": "1566692568",
+          "role": "to"
+        }
+      ]
+    }
+  ],
+  "movement_policy": {
+    "version": 1,
+    "blocked_source_ways": [],
+    "banned_source_pairs": [
+      [
+        "303156027",
+        "1566692568"
+      ]
+    ],
+    "only_at_nodes": [],
+    "decisions": [
+      {
+        "id": "21587106",
+        "mode": "ban_source_pair",
+        "rule": "no_left_turn",
+        "conditional_enforced_all_times": false
+      }
+    ]
+  },
+  "corridors": {
+    "ql14b": [
+      "1282715057",
+      "1282715059",
+      "1282715060",
+      "1426866645",
+      "1426866647",
+      "249158097",
+      "255687489",
+      "302252798",
+      "302773661",
+      "302773664",
+      "303156023",
+      "303156038",
+      "430182947",
+      "657046360",
+      "657046362",
+      "657096024",
+      "657096025",
+      "657097732",
+      "657097735"
+    ],
+    "motorway": [
+      "1363862327",
+      "1363862328",
+      "1363862329",
+      "1363862330",
+      "1499234878",
+      "1499234879",
+      "1586749293",
+      "1586749392",
+      "1586749393",
+      "1586752284",
+      "1586752309",
+      "1586752489",
+      "1586756555",
+      "583346205",
+      "583346396",
+      "583346402",
+      "583346410",
+      "583346414",
+      "583346419",
+      "583346440",
+      "583346447",
+      "583346453",
+      "583346461",
+      "583346468",
+      "583346475",
+      "583346482",
+      "583346489",
+      "666064723",
+      "666064725",
+      "666064727",
+      "666064730"
+    ],
+    "ramps": [
+      "1309198297",
+      "1309198298",
+      "583338972",
+      "583346174"
+    ],
+    "local": [
+      "1010455410",
+      "1010455411",
+      "1010455412",
+      "1010455413",
+      "1056339724",
+      "1133490404",
+      "1133490405",
+      "1253195505",
+      "1253195506",
+      "1253195509",
+      "1363862325",
+      "1363862326",
+      "1417985452",
+      "1417985453",
+      "1417985456",
+      "1458950373",
+      "1458950374",
+      "1458950375",
+      "1459717781",
+      "1459717782",
+      "1459717783",
+      "1459717784",
+      "1459717785",
+      "1460453310",
+      "1460453311",
+      "1460944327",
+      "1461447182",
+      "1461480866",
+      "1536462867",
+      "1552962798",
+      "1552962801",
+      "1552962802",
+      "1566692568",
+      "1580416499",
+      "1586846313",
+      "1586846314",
+      "1586846721",
+      "1586846748",
+      "1586846904",
+      "201799385",
+      "302772004",
+      "302772411",
+      "302772414",
+      "303156022",
+      "303156025",
+      "303156026",
+      "303156027",
+      "303156029",
+      "303156034",
+      "303156040",
+      "398738633",
+      "398738634",
+      "398738635",
+      "398738637",
+      "398738639",
+      "479481787",
+      "479481788",
+      "583346183",
+      "583346188",
+      "583346194",
+      "583346497",
+      "583346512",
+      "584235637",
+      "584235638",
+      "584235639",
+      "584235640",
+      "584235642",
+      "584235643",
+      "596618636",
+      "596621071",
+      "596621111",
+      "596621112",
+      "596621497",
+      "596622995",
+      "596626048",
+      "596644778",
+      "596645784",
+      "596645786",
+      "596645787",
+      "596645790",
+      "596645970",
+      "596645974",
+      "596645977",
+      "596645978",
+      "596646442",
+      "596646448",
+      "596648099",
+      "596648649",
+      "596648650",
+      "596649114",
+      "596649116",
+      "596649235",
+      "596650325",
+      "596650451",
+      "596651271",
+      "596651272",
+      "596651273",
+      "596651274",
+      "596651279",
+      "596651349",
+      "596651972",
+      "596651973",
+      "596651995",
+      "596652057",
+      "596652058",
+      "596652059",
+      "596652226",
+      "596652468",
+      "596652469",
+      "596652471",
+      "596652472",
+      "596652879",
+      "596653697",
+      "596653698",
+      "596653699",
+      "597082059",
+      "597082060",
+      "597082061",
+      "597107157",
+      "597107158",
+      "597107159",
+      "597107160",
+      "602232084",
+      "602232085",
+      "602233505",
+      "602234516",
+      "603122245",
+      "603123991",
+      "603123992",
+      "603123994",
+      "603123995",
+      "603123996",
+      "603123997",
+      "603124669",
+      "603124743",
+      "603124744",
+      "603125388",
+      "603125389",
+      "603126745",
+      "603127598",
+      "603128179",
+      "603128180",
+      "603128181",
+      "603128182",
+      "603128191",
+      "603128200",
+      "603128202",
+      "603128203",
+      "603131566",
+      "603131567",
+      "603133420",
+      "603463156",
+      "603963887",
+      "603970707",
+      "603970708",
+      "611667950",
+      "616389490",
+      "655494057",
+      "655502227",
+      "656733585",
+      "656747311",
+      "656747313",
+      "656747314",
+      "656747341",
+      "656747344",
+      "656747345",
+      "656747346",
+      "656747347",
+      "656747348",
+      "656788897",
+      "656788898",
+      "656788899",
+      "656788900",
+      "656868114",
+      "657091143",
+      "657091144",
+      "657092386",
+      "657092387",
+      "657092388",
+      "657097644",
+      "657097725",
+      "657100939",
+      "657100954",
+      "657109782",
+      "657252202",
+      "657252251",
+      "657502867",
+      "657502871",
+      "657660105",
+      "657694626",
+      "666064017",
+      "674680690",
+      "674680693",
+      "699921032",
+      "828611467",
+      "828611468",
+      "828611472",
+      "828611473",
+      "828611478",
+      "828611480",
+      "834547291",
+      "834547292",
+      "834547293",
+      "895408812",
+      "895415616",
+      "895417917",
+      "895418704",
+      "895419843",
+      "895422302",
+      "895430965",
+      "895432161",
+      "895434372",
+      "895435153",
+      "895438617",
+      "895439863",
+      "895442235",
+      "895566283",
+      "895569792",
+      "904931838",
+      "904966004",
+      "905282169",
+      "907181274",
+      "964864644",
+      "964864647",
+      "981195566"
+    ]
+  },
+  "motorway_class_policy": {
+    "source": "https://vbpl.moj.gov.vn/hanam/Pages/vbpq-toanvan.aspx?ItemID=170620",
+    "article": 25,
+    "excluded_classes": [
+      "bicycle",
+      "moped",
+      "motorcycle",
+      "pedestrian"
+    ],
+    "changed_lanes": [
+      {
+        "lane": "1309198297_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1309198298_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862327_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862327_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862327_2",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862328_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862328_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862328_2",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862329_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862329_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862330_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1363862330_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1499234878_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1499234878_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1499234879_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1499234879_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586749293_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586749293_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586749392#0_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586749392#0_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586749392#1_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586749392#1_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586749393_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586749393_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586752309_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586752309_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586752489_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586752489_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586756555_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "1586756555_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583338972_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346174_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346205_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346205_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346396_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346396_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346402_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346402_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346410_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346410_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346414_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346414_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346419_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346419_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346440_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346440_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346447_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346447_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346453_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346453_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346461_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346461_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346468_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346468_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346475_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346475_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346482_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346482_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346489_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "583346489_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064723_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064723_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064725_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064725_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064727_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064727_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064730#0_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064730#0_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064730#1_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064730#1_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064730#2_0",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      },
+      {
+        "lane": "666064730#2_1",
+        "before": {
+          "allow": "private emergency authority army vip passenger hov taxi bus coach delivery truck trailer motorcycle evehicle custom1 custom2"
+        },
+        "after": {
+          "allow": "army authority bus coach custom1 custom2 delivery emergency evehicle hov passenger private taxi trailer truck vip"
+        }
+      }
+    ],
+    "scope": "ordinary traffic only; conservative motorway and ramp exclusion"
+  },
+  "probes": {
+    "policy": {
+      "version": 1,
+      "blocked_source_ways": [],
+      "banned_source_pairs": [
+        [
+          "303156027",
+          "1566692568"
+        ]
+      ],
+      "only_at_nodes": [],
+      "decisions": [
+        {
+          "id": "21587106",
+          "mode": "ban_source_pair",
+          "rule": "no_left_turn",
+          "conditional_enforced_all_times": false
+        }
+      ]
+    },
+    "paths": [
+      {
+        "group": "ql14b_east",
+        "type": "car",
+        "edges": [
+          "1426866647#0",
+          "1426866647#1",
+          "1426866647#2",
+          "249158097#0"
+        ]
+      },
+      {
+        "group": "ql14b_west",
+        "type": "car",
+        "edges": [
+          "303156023#1",
+          "303156023#2",
+          "1282715057"
+        ]
+      },
+      {
+        "group": "motorway_north",
+        "type": "car",
+        "edges": [
+          "666064730#1",
+          "666064730#2"
+        ]
+      },
+      {
+        "group": "motorway_south",
+        "type": "car",
+        "edges": [
+          "1586749392#0",
+          "1586749392#1"
+        ]
+      },
+      {
+        "group": "ql14b_to_motorway",
+        "type": "car",
+        "edges": [
+          "1426866647#0",
+          "1426866647#1",
+          "1586749392#0"
+        ]
+      },
+      {
+        "group": "motorway_to_ql14b",
+        "type": "car",
+        "edges": [
+          "666064730#2",
+          "964864647",
+          "303156023#0",
+          "303156023#1",
+          "303156023#2",
+          "1282715057",
+          "-1282715057",
+          "1426866647#0",
+          "1426866647#1"
+        ]
+      },
+      {
+        "group": "truck_corridor",
+        "type": "truck",
+        "edges": [
+          "1586749392#0",
+          "1586749392#1"
+        ]
+      },
+      {
+        "group": "local_motorcycle",
+        "type": "motorcycle",
+        "edges": [
+          "1426866647#1",
+          "1426866647#2",
+          "249158097#0",
+          "249158097#1"
+        ]
+      }
+    ],
+    "unavailable": [],
+    "center_sumo": [
+      7213.395,
+      7760.200000000001
+    ],
+    "north_approach": {
+      "north_reach_m": 3057.68,
+      "path_length_m": 3766.52,
+      "path": [
+        "1363862327",
+        "1499234879",
+        "1363862329"
+      ],
+      "censored_below_4km": true,
+      "reference_m": 4000
+    },
+    "scope": "representative fixed routes; unavailable movements not invented"
+  }
+}

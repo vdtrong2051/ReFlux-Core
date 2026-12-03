@@ -31,7 +31,10 @@ def xml(path,tag):
     root=ET.fromstring(raw);require(root.tag==tag,'unexpected XML root');return root
 
 def validate_routes(net,rou,restrictions):
-    """B1 representative fixed passenger paths; unresolved source ways are excluded, not declared fixed."""
+    """B1/B2 passenger probes; M04 has a distinct verified class/corridor contract."""
+    if restrictions.get('kind')=='m04_corridor':
+        from scripts.prepare_gd1b3 import validate_routes as validate_m04
+        return validate_m04(net,rou,restrictions)
     edges={e.get('id'):e for e in net.findall('edge') if e.get('function','normal')=='normal' and not e.get('id','').startswith(':')}
     connections={(c.get('from'),c.get('to')) for c in net.findall('connection')}
     blocked_raw=restrictions['blocked_source_ways'];require(isinstance(blocked_raw,list) and all(isinstance(x,str) and x for x in blocked_raw),'invalid restriction quarantine');blocked=set(blocked_raw)
@@ -75,7 +78,16 @@ def load_package(folder):
     cfg=xml(scenario.config_file,'configuration');require(len(cfg)==1 and cfg[0].tag=='input','unexpected SUMO config sections')
     require([(x.tag,x.attrib) for x in cfg[0]]==[('net-file',{'value':'network.net.xml'}),('route-files',{'value':'demand.rou.xml'})],'unexpected SUMO input')
     net=xml(folder/'network.net.xml','net');rou=xml(folder/'demand.rou.xml','routes');restr=json.loads((folder/'restrictions.json').read_text(encoding='utf-8'))
-    if m['map_id']!='dn-urban-arterial':
+    if m['map_id']=='dn-tuyloan-incident':
+        from scripts.prepare_gd1b3 import validate_routes as validate_m04
+        ledger=json.loads((folder/'candidate_manifest.json').read_text(encoding='utf-8'))
+        require(m['key']=='m04' and restr.get('kind')=='m04_corridor','M04 identity/route contract')
+        require(ledger['candidate_sha256']==m['files']['source.osm'],'M04 source digest differs')
+        validate_m04(net,rou,restr,ledger)
+        event=json.loads((folder/'event_metadata.json').read_text(encoding='utf-8'))
+        require(event['status']=='DOCUMENTED_NOT_ACTUATED' and event['north_approach']==restr['probes']['north_approach'],'M04 incident scope/coverage')
+    elif m['map_id']!='dn-urban-arterial':
+        require(restr.get('kind')!='m04_corridor','M04 rules used for another map')
         ledger=json.loads((folder/'candidate_manifest.json').read_text(encoding='utf-8'))
         require(isinstance(restr.get('relations'),list),'missing relation ledger')
         blocked={x['ref'] for row in restr['relations'] for x in row['members'] if x['type']=='way'}
@@ -92,7 +104,7 @@ def load_package(folder):
         require(expected_paths==[v.find('route').get('edges','').split() for v in rou.findall('vehicle')],'bridge probe demand mismatch')
         require(restr['relations']==ledger['restriction_relations'],'restriction ledger mismatch')
         require(json.loads((folder/'event_metadata.json').read_text(encoding='utf-8'))['status']=='DOCUMENTED_NOT_ACTUATED','invalid event scope')
-    else:require('movement_policy' not in restr,'B1 policy must stay unchanged')
+    else:require('movement_policy' not in restr and restr.get('kind')!='m04_corridor','B1 policy must stay unchanged')
     validate_routes(net,rou,restr)
     n=read_network(folder/'network.net.xml',m['map_id'],m['revision'])
     if m['map_id']!='dn-urban-arterial':

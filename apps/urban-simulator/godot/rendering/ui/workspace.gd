@@ -653,6 +653,9 @@ func automated() -> void:
     if mode=="gd1b2":
         await gd1b2_automated()
         return
+    if mode=="gd1b3":
+        await gd1b3_automated()
+        return
     await settle_layout()
     if not check(layout_snapshot("initial"),"initial layout"):return
     if mode=="worldcheck":
@@ -831,6 +834,37 @@ func gd1b2_automated() -> void:
     if not check(str(geometry["map_hash"])==old_hash and run_id.is_empty() and targets.is_empty(),"M02 isolation"):return
     send_control("start")
     if not check(await wait_state("RUNNING",20,30.0) and run_id!=old_run and not targets.is_empty(),"fresh M02 run"):return
+    if not check(await gd1b1_phase("return"),"return CC identity"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"final stop"):return
+    write_report(true);request_exit()
+
+func gd1b3_automated() -> void:
+    if not check(scenario=="m04" and world_stats.get("triangle_count",0)>0,"M04 map loaded"):return
+    if not check(signal_renderer!=null and signal_renderer.heads.is_empty() and signal_renderer.sample().is_empty(),"M04 empty signal layer"):return
+    var old_hash: String=str(geometry["map_hash"])
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,30.0) and not targets.is_empty(),"M04 native traffic"):return
+    if not check(signal_count==0 and signal_renderer.sample().is_empty() and signal_renderer.mismatch==0,"M04 zero native signals"):return
+    var old_run: String=run_id
+    if not check(await gd1b1_phase("m04"),"M04 CC identity"):return
+    if not check(await capture_layout("m04-live"),"M04 screenshot"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M04"):return
+    if not check(await gd1b1_choose("m02"),"switch M02"):return
+    if not check(str(geometry["map_hash"])!=old_hash and run_id.is_empty() and targets.is_empty(),"M02 isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",30,30.0) and not targets.is_empty() and run_id!=old_run,"M02 native traffic"):return
+    if not check(signal_renderer!=null and not signal_renderer.heads.is_empty() and signal_count>0 and signal_renderer.mismatch==0,"M02 real signal layer"):return
+    if not check(await gd1b1_phase("m02"),"M02 CC identity"):return
+    if not check(await capture_layout("m02-live"),"M02 screenshot"):return
+    send_control("stop")
+    if not check(await wait_state("STOPPED"),"stop M02"):return
+    if not check(await gd1b1_choose("m04"),"return M04"):return
+    if not check(str(geometry["map_hash"])==old_hash and run_id.is_empty() and targets.is_empty(),"M04 isolation"):return
+    send_control("start")
+    if not check(await wait_state("RUNNING",20,30.0) and run_id!=old_run and not targets.is_empty(),"fresh M04 run"):return
+    if not check(signal_renderer!=null and signal_renderer.heads.is_empty() and signal_count==0 and signal_renderer.sample().is_empty() and signal_renderer.mismatch==0,"M04 empty signal layer restored"):return
     if not check(await gd1b1_phase("return"),"return CC identity"):return
     send_control("stop")
     if not check(await wait_state("STOPPED"),"final stop"):return

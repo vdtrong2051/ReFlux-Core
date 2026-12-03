@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "map_id": "dn-tuyloan-incident",
+  "map_revision": "r1",
+  "config_file": "simulation.sumocfg",
+  "step_ms": 100,
+  "seed": 101
+}
