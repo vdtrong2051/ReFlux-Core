@@ -44,3 +44,6 @@ D2 Fix01 accepted: Windows exclusive-file handoff, native lifecycle and 14/14 SU
 D3 accepted PR #13. RF-021 Node 24 reporter mismatch in D3 kit fixed by explicit TAP; D2 Fix01 native file handoff accepted. RF-022 two D3 browser log hashes differ from raw stage records; archive checksums valid, exact cause unconfirmed. E exports raw/exported redaction map. RF-004/008/011 real corridor and RF-005 source license remain open; device authentication and independent field safety certification deferred. E short headless stability is not 30-minute control soak.
 
 RF-021 — E Windows PASS; export redaction provenance resolves E archive log hash discrepancies (does not retroactively root-cause D3). E CI push 46921794155 stopped at Python 3.12.10 unavailable on Ubuntu 26.04. Release correction pins Ubuntu 24.04; verify CI before promotion. No runtime or lock change. Real-corridor geometry/demand/LOD, source license, and physical identity remain open.
+
+
+GD2-B1 candidate: actual R2 sidecars must pass local compiler/check and PR CI; configured positions are not surveyed sites, nominal target union is not FOV. B2 validates visibility and C/E owns device transport/readback and operational isolation. No new native runtime path or dependency.

@@ -1,0 +1,856 @@
+{
+  "clusters": [],
+  "config_hash": "ee0476da8af46ebbfbf3c584eec985826fb01122be52e4a2f9e35e0039dc4051",
+  "config_revision": "gd2-b1-r1",
+  "devices": [
+    {
+      "anchor": {
+        "height_m": 6,
+        "lane_id": "1426866647#0_2",
+        "lateral_m": 3.1,
+        "station_m": 42.050268
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-cam-001",
+      "fov_h_deg": 90.0,
+      "heading_deg": 211.432931,
+      "lane_segment_refs": [
+        {
+          "end_m": 42.050268,
+          "lane_id": "1426866647#0_2",
+          "start_m": 0
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01",
+      "pitch_deg": 25.0,
+      "position_xyz_m": [
+        7194.791228,
+        7721.956431,
+        6.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": 75.0,
+      "registry_id": null,
+      "sample_period_ms": 1000,
+      "subtype": "CCTV_CAMERA",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 6,
+        "lane_id": "1282715057_0",
+        "lateral_m": 3.1,
+        "station_m": 64.6886
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-cam-002",
+      "fov_h_deg": 90.0,
+      "heading_deg": 23.823753,
+      "lane_segment_refs": [
+        {
+          "end_m": 64.6886,
+          "lane_id": "1282715057_0",
+          "start_m": 14.6886
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01",
+      "pitch_deg": 25.0,
+      "position_xyz_m": [
+        7147.453021,
+        7618.011403,
+        6.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": 75.0,
+      "registry_id": null,
+      "sample_period_ms": 1000,
+      "subtype": "CCTV_CAMERA",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 6,
+        "lane_id": "1586749392#1_0",
+        "lateral_m": 3.1,
+        "station_m": 90.854275
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-cam-003",
+      "fov_h_deg": 90.0,
+      "heading_deg": 310.03583,
+      "lane_segment_refs": [
+        {
+          "end_m": 90.854275,
+          "lane_id": "1586749392#1_0",
+          "start_m": 40.854275
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01",
+      "pitch_deg": 25.0,
+      "position_xyz_m": [
+        7342.118197,
+        7676.599953,
+        6.786273
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": 75.0,
+      "registry_id": null,
+      "sample_period_ms": 1000,
+      "subtype": "CCTV_CAMERA",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 6,
+        "lane_id": "1363862327_0",
+        "lateral_m": 3.1,
+        "station_m": 148.173667
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-cam-004",
+      "fov_h_deg": 90.0,
+      "heading_deg": 319.36971,
+      "lane_segment_refs": [
+        {
+          "end_m": 148.173667,
+          "lane_id": "1363862327_0",
+          "start_m": 98.173667
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-02",
+      "pitch_deg": 25.0,
+      "position_xyz_m": [
+        3886.565527,
+        10713.202319,
+        16.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": 75.0,
+      "registry_id": null,
+      "sample_period_ms": 1000,
+      "subtype": "CCTV_CAMERA",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 6,
+        "lane_id": "1363862329_0",
+        "lateral_m": 3.1,
+        "station_m": 3268.891371
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-cam-005",
+      "fov_h_deg": 90.0,
+      "heading_deg": 310.135614,
+      "lane_segment_refs": [
+        {
+          "end_m": 3268.891371,
+          "lane_id": "1363862329_0",
+          "start_m": 3218.891371
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01",
+      "pitch_deg": 25.0,
+      "position_xyz_m": [
+        6487.738414,
+        8229.460196,
+        6.006957
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": 75.0,
+      "registry_id": null,
+      "sample_period_ms": 1000,
+      "subtype": "CCTV_CAMERA",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 6,
+        "lane_id": "1363862332_0",
+        "lateral_m": 3.1,
+        "station_m": 2331.845268
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-cam-006",
+      "fov_h_deg": 90.0,
+      "heading_deg": 319.53234,
+      "lane_segment_refs": [
+        {
+          "end_m": 2331.845268,
+          "lane_id": "1363862332_0",
+          "start_m": 2281.845268
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-02",
+      "pitch_deg": 25.0,
+      "position_xyz_m": [
+        3584.438594,
+        11004.878733,
+        9.813863
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": 75.0,
+      "registry_id": null,
+      "sample_period_ms": 1000,
+      "subtype": "CCTV_CAMERA",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 6,
+        "lane_id": "1363862347_0",
+        "lateral_m": 3.1,
+        "station_m": 1857.544597
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-cam-007",
+      "fov_h_deg": 90.0,
+      "heading_deg": 328.415878,
+      "lane_segment_refs": [
+        {
+          "end_m": 1857.544597,
+          "lane_id": "1363862347_0",
+          "start_m": 1807.544597
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-02",
+      "pitch_deg": 25.0,
+      "position_xyz_m": [
+        1949.336075,
+        14111.408476,
+        16.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": 75.0,
+      "registry_id": null,
+      "sample_period_ms": 1000,
+      "subtype": "CCTV_CAMERA",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 6,
+        "lane_id": "1363862356_0",
+        "lateral_m": 3.1,
+        "station_m": 1190.502214
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-cam-008",
+      "fov_h_deg": 90.0,
+      "heading_deg": 327.761548,
+      "lane_segment_refs": [
+        {
+          "end_m": 1190.502214,
+          "lane_id": "1363862356_0",
+          "start_m": 1140.502214
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-02",
+      "pitch_deg": 25.0,
+      "position_xyz_m": [
+        2723.663957,
+        13165.765036,
+        16.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": 75.0,
+      "registry_id": null,
+      "sample_period_ms": 1000,
+      "subtype": "CCTV_CAMERA",
+      "vms": null
+    },
+    {
+      "anchor": null,
+      "blind_mask_refs": [],
+      "capability_set": [],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-ioc",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": null,
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        7197.979521,
+        7720.512549,
+        0.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "IOC",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 0,
+        "lane_id": "1426866647#0_2",
+        "lateral_m": 6.6,
+        "station_m": 42.050268
+      },
+      "blind_mask_refs": [],
+      "capability_set": [],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-station-01",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-ioc",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        7197.979521,
+        7720.512549,
+        0.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "EDGE_STATION",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 0,
+        "lane_id": "1426866647#0_2",
+        "lateral_m": 6.6,
+        "station_m": 42.050268
+      },
+      "blind_mask_refs": [],
+      "capability_set": [],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-station-01-cabinet",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        7197.979521,
+        7720.512549,
+        0.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "CONTROL_CABINET",
+      "vms": null
+    },
+    {
+      "anchor": null,
+      "blind_mask_refs": [],
+      "capability_set": [],
+      "config_enabled": true,
+      "deployment_state": "NOT_DEPLOYED",
+      "device_id": "m04-station-01-command",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        7197.979521,
+        7720.512549,
+        0.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "COMMAND_UAV",
+      "vms": null
+    },
+    {
+      "anchor": null,
+      "blind_mask_refs": [],
+      "capability_set": [
+        "ADVISE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "NOT_DEPLOYED",
+      "device_id": "m04-station-01-guide-uav",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01-command",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        7197.979521,
+        7720.512549,
+        0.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "GUIDE_UAV",
+      "vms": null
+    },
+    {
+      "anchor": null,
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "NOT_DEPLOYED",
+      "device_id": "m04-station-01-scout-uav",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01-command",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        7197.979521,
+        7720.512549,
+        0.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "SCOUT_UAV",
+      "vms": null
+    },
+    {
+      "anchor": null,
+      "blind_mask_refs": [],
+      "capability_set": [
+        "SIGNAL"
+      ],
+      "config_enabled": true,
+      "deployment_state": "NOT_DEPLOYED",
+      "device_id": "m04-station-01-signal-uav",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01-command",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        7197.979521,
+        7720.512549,
+        0.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "SIGNAL_UAV",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 0,
+        "lane_id": "1363862347_0",
+        "lateral_m": 6.6,
+        "station_m": 1857.544597
+      },
+      "blind_mask_refs": [],
+      "capability_set": [],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-station-02",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-ioc",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        1946.602764,
+        14109.222381,
+        10.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "EDGE_STATION",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 0,
+        "lane_id": "1363862347_0",
+        "lateral_m": 6.6,
+        "station_m": 1857.544597
+      },
+      "blind_mask_refs": [],
+      "capability_set": [],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-station-02-cabinet",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-02",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        1946.602764,
+        14109.222381,
+        10.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "CONTROL_CABINET",
+      "vms": null
+    },
+    {
+      "anchor": null,
+      "blind_mask_refs": [],
+      "capability_set": [],
+      "config_enabled": true,
+      "deployment_state": "NOT_DEPLOYED",
+      "device_id": "m04-station-02-command",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-02",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        1946.602764,
+        14109.222381,
+        10.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "COMMAND_UAV",
+      "vms": null
+    },
+    {
+      "anchor": null,
+      "blind_mask_refs": [],
+      "capability_set": [
+        "ADVISE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "NOT_DEPLOYED",
+      "device_id": "m04-station-02-guide-uav",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-02-command",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        1946.602764,
+        14109.222381,
+        10.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "GUIDE_UAV",
+      "vms": null
+    },
+    {
+      "anchor": null,
+      "blind_mask_refs": [],
+      "capability_set": [
+        "OBSERVE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "NOT_DEPLOYED",
+      "device_id": "m04-station-02-scout-uav",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-02-command",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        1946.602764,
+        14109.222381,
+        10.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "SCOUT_UAV",
+      "vms": null
+    },
+    {
+      "anchor": null,
+      "blind_mask_refs": [],
+      "capability_set": [
+        "SIGNAL"
+      ],
+      "config_enabled": true,
+      "deployment_state": "NOT_DEPLOYED",
+      "device_id": "m04-station-02-signal-uav",
+      "fov_h_deg": null,
+      "heading_deg": 0.0,
+      "lane_segment_refs": [],
+      "native_tls_id": null,
+      "parent_id": "m04-station-02-command",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        1946.602764,
+        14109.222381,
+        10.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "SIGNAL_UAV",
+      "vms": null
+    },
+    {
+      "anchor": {
+        "height_m": 5,
+        "lane_id": "1426866647#0_2",
+        "lateral_m": 3.6,
+        "station_m": 37.050268
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "ADVISE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-vms-01",
+      "fov_h_deg": null,
+      "heading_deg": 224.163212,
+      "lane_segment_refs": [
+        {
+          "end_m": 47.050268,
+          "lane_id": "1426866647#0_2",
+          "start_m": 0
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        7193.184011,
+        7717.195459,
+        5.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "VARIABLE_MESSAGE_SIGN",
+      "vms": {
+        "ack_status": "UNKNOWN",
+        "desired_message": "",
+        "desired_version": 0,
+        "observed_message": null,
+        "observed_version": null
+      }
+    },
+    {
+      "anchor": {
+        "height_m": 5,
+        "lane_id": "1282715057_0",
+        "lateral_m": 3.6,
+        "station_m": 59.6886
+      },
+      "blind_mask_refs": [],
+      "capability_set": [
+        "ADVISE"
+      ],
+      "config_enabled": true,
+      "deployment_state": "CONFIGURED_ONLY",
+      "device_id": "m04-vms-02",
+      "fov_h_deg": null,
+      "heading_deg": 36.554032,
+      "lane_segment_refs": [
+        {
+          "end_m": 69.6886,
+          "lane_id": "1282715057_0",
+          "start_m": 0
+        }
+      ],
+      "native_tls_id": null,
+      "parent_id": "m04-station-01",
+      "pitch_deg": 0.0,
+      "position_xyz_m": [
+        7148.415661,
+        7622.943271,
+        5.0
+      ],
+      "provenance": "MODELED_GD2_NOT_SURVEYED",
+      "range_m": null,
+      "registry_id": null,
+      "sample_period_ms": null,
+      "subtype": "VARIABLE_MESSAGE_SIGN",
+      "vms": {
+        "ack_status": "UNKNOWN",
+        "desired_message": "",
+        "desired_version": 0,
+        "observed_message": null,
+        "observed_version": null
+      }
+    }
+  ],
+  "map_identity": {
+    "geometry_hash": "5ec891caffcc0c57b7c7c733e1f0d15bc5b284bc247c082facf9d349043dd62e",
+    "map_hash": "02d76177ae5b8630c23fa852c37db69731490209bdbb56d28d3ecd215013326b",
+    "map_id": "dn-tuyloan-incident",
+    "map_revision": "r2",
+    "network_sha256": "95ab09cb219f0c7ddf61f9bf8e66ef59577685d97499851a106b3fee7c9f1712"
+  },
+  "schema_version": 1,
+  "service_links": [
+    {
+      "capability": "ADVISE",
+      "resource_id": "m04-vms-01",
+      "target": {
+        "end_m": 47.050268,
+        "lane_id": "1426866647#0_2",
+        "start_m": 0
+      }
+    },
+    {
+      "capability": "ADVISE",
+      "resource_id": "m04-vms-02",
+      "target": {
+        "end_m": 69.6886,
+        "lane_id": "1282715057_0",
+        "start_m": 0
+      }
+    },
+    {
+      "capability": "OBSERVE",
+      "resource_id": "m04-cam-001",
+      "target": {
+        "end_m": 42.050268,
+        "lane_id": "1426866647#0_2",
+        "start_m": 0
+      }
+    },
+    {
+      "capability": "OBSERVE",
+      "resource_id": "m04-cam-002",
+      "target": {
+        "end_m": 64.6886,
+        "lane_id": "1282715057_0",
+        "start_m": 14.6886
+      }
+    },
+    {
+      "capability": "OBSERVE",
+      "resource_id": "m04-cam-003",
+      "target": {
+        "end_m": 90.854275,
+        "lane_id": "1586749392#1_0",
+        "start_m": 40.854275
+      }
+    },
+    {
+      "capability": "OBSERVE",
+      "resource_id": "m04-cam-004",
+      "target": {
+        "end_m": 148.173667,
+        "lane_id": "1363862327_0",
+        "start_m": 98.173667
+      }
+    },
+    {
+      "capability": "OBSERVE",
+      "resource_id": "m04-cam-005",
+      "target": {
+        "end_m": 3268.891371,
+        "lane_id": "1363862329_0",
+        "start_m": 3218.891371
+      }
+    },
+    {
+      "capability": "OBSERVE",
+      "resource_id": "m04-cam-006",
+      "target": {
+        "end_m": 2331.845268,
+        "lane_id": "1363862332_0",
+        "start_m": 2281.845268
+      }
+    },
+    {
+      "capability": "OBSERVE",
+      "resource_id": "m04-cam-007",
+      "target": {
+        "end_m": 1857.544597,
+        "lane_id": "1363862347_0",
+        "start_m": 1807.544597
+      }
+    },
+    {
+      "capability": "OBSERVE",
+      "resource_id": "m04-cam-008",
+      "target": {
+        "end_m": 1190.502214,
+        "lane_id": "1363862356_0",
+        "start_m": 1140.502214
+      }
+    }
+  ]
+}
