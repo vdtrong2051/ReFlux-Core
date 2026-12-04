@@ -214,5 +214,7 @@ def create_app(settings:Settings):
     install_routes(app,settings)
     install_perception_routes(app,perception,settings)
     from .graph_api import install_graph_routes
-    install_graph_routes(app,perception)
+    graph=install_graph_routes(app,perception)
+    from .cluster_api import install_cluster_routes
+    install_cluster_routes(app,graph,perception)
     return app

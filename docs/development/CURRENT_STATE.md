@@ -34,3 +34,7 @@ B2 PR #27 merged `ef96cde2e7d260b8558b5c06e261f5170d2c8b29`; B1/B2 postmerge CI 
 
 ## GD2-C merged / D1 candidate
 C PR #28 merged `8c85344000070aaedf4a5450fcb8ece710084cd5`; B1/B2/C postmerge CI success (47339707789/47339707863/47339707809); Windows C 35/35 unit, 4/4 layout, 21/21 native. D1 Fix01 candidate adds map-bound traffic/infrastructure graphs, sparse R(t), criticality, modeled event notice and read-only graph API. Native D1 and CI pending. D2 partition and E UI remain deferred.
+
+
+## GD2-D1 merged / D2 candidate
+D1 PR #29 merged `73ef1b258cdd69de38eff9237a443b374f306b5f`; Windows Fix01 131/131 regression, 4/4 maps, 19/19 native and postmerge CI success. D2 candidate: deterministic topology clusters, explicit directed cuts, scoped endpoint exchange and cluster API. Windows D2 and CI pending. E1/E2 remain deferred.
