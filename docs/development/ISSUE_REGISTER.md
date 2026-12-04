@@ -47,3 +47,6 @@ RF-021 — E Windows PASS; export redaction provenance resolves E archive log ha
 
 
 GD2-B1 candidate: actual R2 sidecars must pass local compiler/check and PR CI; configured positions are not surveyed sites, nominal target union is not FOV. B2 validates visibility and C/E owns device transport/readback and operational isolation. No new native runtime path or dependency.
+
+
+GD2-B2 candidate: geometry FOV/range/grade model and explicit masks are modeled, not field calibration or ray-traced visibility. Native M01 fixed-probe and detector fixture gates pending until external evidence. Cross-camera fusion, UNKNOWN/STALE operational projection and worker integration remain C; exact traffic-control benefits not claimed.

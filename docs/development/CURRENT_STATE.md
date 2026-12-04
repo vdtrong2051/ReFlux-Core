@@ -22,3 +22,7 @@ E PR #14 merge `8fb02c6ac98cdaa931d7072ff1da5407af96cedd`; Windows PASS 461/461,
 
 ## GD2-B1 infrastructure candidate
 Map-bound modeled device sidecars and pure health/VMS contracts; GD1 baseline retained. Acceptance is determined by external B1 precommit evidence and subsequent PR CI. B2/C/E integration, active UAV, perception and AI remain pending.
+
+
+## GD2-B1 merged / B2 candidate
+B1 PR #26 merged `8c4c5d23d8617e5e2f9c9f3cc795c43490f6ab6d`, Windows 23/23 unit and 4/4 R2, 816 configured entities; integration push infrastructure CI 47273656286 success. B2 adds shared virtual sensor engine, coverage and aggregate observation contract. Local native evidence and PR CI determine acceptance; operational transport/Station Agent and integrated performance remain C/E/F.
