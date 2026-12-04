@@ -8,19 +8,30 @@ LOG=logging.getLogger(__name__)
 
 async def follow_perception(model,uri):
     from websockets.asyncio.client import connect
+    cached_layout=None;last_failure=None
     while True:
+        stage='connect'
         try:
             async with connect(uri,open_timeout=1,close_timeout=1,max_size=MAX_WIRE,max_queue=1,compression=None,proxy=None) as ws:
                 model.connect()
                 while True:
-                    raw=await asyncio.wait_for(ws.recv(),10 if model.wire is None else 3)
-                    w=validate_wire(decode(raw));i=w['identity'];layout=None
+                    stage='receive';raw=await asyncio.wait_for(ws.recv(),10 if model.wire is None else 3)
+                    stage='decode';w=validate_wire(decode(raw));i=w['identity'];layout=None
                     if i is not None and (model.layout is None or model.layout.identity!=i):
-                        layout,_=await asyncio.to_thread(load_layout,i)
-                    model.accept(w,layout)
+                        stage='layout'
+                        if cached_layout is None or cached_layout.identity!=i:
+                            started=asyncio.get_running_loop().time()
+                            cached_layout,_=await asyncio.to_thread(load_layout,i,retain_network=True)
+                            LOG.info('perception layout validated in %.3fs',asyncio.get_running_loop().time()-started)
+                        layout=cached_layout
+                    stage='accept';model.accept(w,layout);last_failure=None
         except asyncio.CancelledError:model.disconnect();raise
         except Exception as exc:
-            model.disconnect();LOG.debug('perception reconnect: %s',type(exc).__name__);await asyncio.sleep(.5)
+            model.disconnect();failure=(stage,type(exc).__name__)
+            if failure!=last_failure:
+                LOG.warning('perception reconnect stage=%s type=%s',*failure)
+                last_failure=failure
+            await asyncio.sleep(.5)
 
 def install_perception_routes(app,model,settings):
     def projection(station=None,lane=None):

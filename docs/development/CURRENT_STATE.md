@@ -30,3 +30,7 @@ B1 PR #26 merged `8c4c5d23d8617e5e2f9c9f3cc795c43490f6ab6d`, Windows 23/23 unit 
 
 ## GD2-B2 merged / C candidate
 B2 PR #27 merged `ef96cde2e7d260b8558b5c06e261f5170d2c8b29`; B1/B2 postmerge CI success, Windows 40/40 B2 unit, 4/4 R2, native M01 and E1/E2 passed. C candidate adds worker, separate perception transport and operational API, logical Station Agents, fusion and fault/recovery. Windows headless integration and PR CI pending; E2 UI and E/F two-app 1000 load pending.
+
+
+## GD2-C merged / D1 candidate
+C PR #28 merged `8c85344000070aaedf4a5450fcb8ece710084cd5`; B1/B2/C postmerge CI success (47339707789/47339707863/47339707809); Windows C 35/35 unit, 4/4 layout, 21/21 native. D1 Fix01 candidate adds map-bound traffic/infrastructure graphs, sparse R(t), criticality, modeled event notice and read-only graph API. Native D1 and CI pending. D2 partition and E UI remain deferred.

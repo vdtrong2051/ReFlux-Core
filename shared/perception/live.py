@@ -20,6 +20,7 @@ class Job:
     run_id:str|None=None
     tick:int|None=None
     engine:object=None
+    notice:tuple|None=None
     @property
     def key(self):return (self.map_id,self.revision,self.map_hash,self.geometry_hash,self.run_id)
 
@@ -58,7 +59,10 @@ class SensorWorker:
             self.publish(Job(status));return
         s=snap.session;enc=controller.encoder
         # O(1) immutable reference handoff. TruthVehicle conversion belongs to worker.
-        self.publish(Job(status,s.map_id,s.map_revision,enc.map_hash,enc.geometry_hash,s.run_id,s.tick,snap.engine))
+        # Explicit modeled scenario announcement only, no raw lane or vehicle truth.
+        event=getattr(controller.runtime.engine,'event_engine',None)
+        notice=(event.plan['case'],event.phase) if event is not None and event.arm=='event' and event.phase in ('ACTIVE','RESTORED') else None
+        self.publish(Job(status,s.map_id,s.map_revision,enc.map_hash,enc.geometry_hash,s.run_id,s.tick,snap.engine,notice))
     def set_fault(self,device_id,fault):
         """Simulator-local test/event adapter; recovery waits for a new sensor window.
         No transport/API command can call this. Clear uses RECOVERING only for cameras/stations.
@@ -84,9 +88,11 @@ class SensorWorker:
             if d['subtype']=='TRAFFIC_LIGHT' and d['native_tls_id'] in sigs:
                 s=sigs[d['native_tls_id']];tls[did]=dict(native_tls_id=s.signal_id,phase_index=s.phase_index,state=s.state,sample_tick=job.tick)
             if d['subtype']=='VARIABLE_MESSAGE_SIGN':vms[did]=dict(desired_version=0,observed_version=0,observed_message='',ack_status='CONFIRMED',provenance='MODELED_SIMULATOR_READBACK')
-        return dict(schema_version=1,kind='perception_latest',session_id=self.session_id,seq=self.seq,status=job.status,identity=layout.identity,tick=job.tick,profile_hash=layout.profile_hash,packets=[packets[k] for k in sorted(packets)],faults=faults,tls=tls,vms=vms,worker=stats)
+        wire=dict(schema_version=1,kind='perception_latest',session_id=self.session_id,seq=self.seq,status=job.status,identity=layout.identity,tick=job.tick,profile_hash=layout.profile_hash,packets=[packets[k] for k in sorted(packets)],faults=faults,tls=tls,vms=vms,worker=stats)
+        if job.notice is not None:wire['road_notice']=dict(source='MODELED_SCENARIO_NOTICE',case=job.notice[0],phase=job.notice[1])
+        return wire
     def _loop(self):
-        generation=-1;layout=engine=None;packets={};prior={};cutoffs={};failed=False;last_wire_tick=None;last_status=None
+        generation=-1;layout=engine=None;packets={};prior={};cutoffs={};failed=False;last_wire_tick=None;last_status=None;last_notice=None
         while True:
             with self.cv:
                 self.cv.wait_for(lambda:self.closed or self.slot is not None)
@@ -103,7 +109,7 @@ class SensorWorker:
                         loaded=self.loader(job,self.session_id)
                         if loaded is not None:layout,engine=loaded
                 if failed:continue
-                emit=new or job.status!=last_status or faults!=prior
+                emit=new or job.status!=last_status or faults!=prior or job.notice!=last_notice
                 if layout:
                     for cid,c in layout.cameras.items():
                         if faults.get(cid)!=prior.get(cid) or faults.get(c.station_id)!=prior.get(c.station_id):
@@ -132,7 +138,7 @@ class SensorWorker:
                     if gen!=self.generation or fv!=self.fault_version:
                         prior=dict(faults);continue
                     self.faults=dict(faults);self.known={} if layout is None else layout.devices;self.latest=raw
-                last_wire_tick=job.tick;last_status=job.status;prior=dict(faults)
+                last_wire_tick=job.tick;last_status=job.status;last_notice=job.notice;prior=dict(faults)
             except Exception:
                 LOG.exception('perception worker failed; owner unaffected');failed=True
                 wire=self._wire(Job('ERROR'),None,None,{}, {},0)
