@@ -50,3 +50,6 @@ GD2-B1 candidate: actual R2 sidecars must pass local compiler/check and PR CI; c
 
 
 GD2-B2 candidate: geometry FOV/range/grade model and explicit masks are modeled, not field calibration or ray-traced visibility. Native M01 fixed-probe and detector fixture gates pending until external evidence. Cross-camera fusion, UNKNOWN/STALE operational projection and worker integration remain C; exact traffic-control benefits not claimed.
+
+
+GD2-C candidate: aggregate-only fusion is conservative, partial overlap cannot be exactly split without identity/association; no global SUMO IDs. Latest-only transport does not guarantee every intermediate fault event. Actual physical device heartbeat and field accuracy not established. Existing GUI uses legacy diagnostic until E2; new operational API separate. Native owner + CC acceptance pending.

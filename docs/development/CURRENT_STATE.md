@@ -26,3 +26,7 @@ Map-bound modeled device sidecars and pure health/VMS contracts; GD1 baseline re
 
 ## GD2-B1 merged / B2 candidate
 B1 PR #26 merged `8c4c5d23d8617e5e2f9c9f3cc795c43490f6ab6d`, Windows 23/23 unit and 4/4 R2, 816 configured entities; integration push infrastructure CI 47273656286 success. B2 adds shared virtual sensor engine, coverage and aggregate observation contract. Local native evidence and PR CI determine acceptance; operational transport/Station Agent and integrated performance remain C/E/F.
+
+
+## GD2-B2 merged / C candidate
+B2 PR #27 merged `ef96cde2e7d260b8558b5c06e261f5170d2c8b29`; B1/B2 postmerge CI success, Windows 40/40 B2 unit, 4/4 R2, native M01 and E1/E2 passed. C candidate adds worker, separate perception transport and operational API, logical Station Agents, fusion and fault/recovery. Windows headless integration and PR CI pending; E2 UI and E/F two-app 1000 load pending.
