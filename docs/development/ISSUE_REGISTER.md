@@ -56,3 +56,6 @@ GD2-C candidate: aggregate-only fusion is conservative, partial overlap cannot b
 
 
 GD2-D1 candidate: modeled road notices derived from approved local GD1-C2 plan and explicit native scheduler phase, not independent road sensing. Class closure replay is distinct from native speed-cap integration. Storage proxy is not receiving capacity; no signal or advisory authority grant. Fix01 addresses native bootstrap RESYNC with retained validated layout, staged readiness and reconnect diagnostics. Full two-app 1000-vehicle benchmark pending E/F.
+
+
+GD2-D2 candidate: disconnected residual components retained explicitly; balanced frontier trades more native cut edges for more balanced eligible lane counts. No inferred movement flow or receiving flow; boundary endpoint visibility limited and proxy only. GraphService shared, full two-GUI performance still pending E/F. No actuation or physical station delivery claim.

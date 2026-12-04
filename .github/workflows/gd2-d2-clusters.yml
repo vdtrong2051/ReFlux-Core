@@ -1,0 +1,32 @@
+name: GD2 D2 traffic clusters and boundary exchange
+on:
+  pull_request:
+    paths:
+      - 'shared/clusters/**'
+      - 'shared/graphs/**'
+      - 'shared/perception/**'
+      - 'shared/infrastructure/**'
+      - 'shared/geospatial/**'
+      - 'config/infrastructure/**'
+      - 'scenarios/**'
+      - 'apps/command-center/backend/cc_backend/**'
+      - 'apps/urban-simulator/backend/geometry_pipeline/**'
+      - 'scripts/verify_gd2d*.py'
+      - 'scripts/gd2b*.py'
+      - 'tests/unit/test_gd2*.py'
+      - '.github/workflows/gd2-d2-clusters.yml'
+  push:
+    branches: ['gd2/**', main]
+permissions:
+  contents: read
+jobs:
+  clusters-static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests/unit -p 'test_gd2*.py' -v
+      - run: python scripts/verify_gd2d2.py --mode static --out "$RUNNER_TEMP/gd2d2-clusters"
+      - run: python -m py_compile scripts/verify_gd2d2.py apps/command-center/backend/cc_backend/cluster_api.py apps/command-center/backend/cc_backend/graph_api.py apps/command-center/backend/cc_backend/api.py

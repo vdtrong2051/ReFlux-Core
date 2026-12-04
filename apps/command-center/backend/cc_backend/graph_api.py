@@ -64,3 +64,4 @@ def install_graph_routes(app,model,*,loader=load_graph):
     @app.get('/api/v1/graphs/criticality')
     async def criticality():
         t,p=await get();return dict(**header(p),criticality=p['criticality'] if p else None)
+    return service
