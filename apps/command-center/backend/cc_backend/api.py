@@ -17,6 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from shared.contracts.observer_v1 import encode, encode_wire, MAX_BYTES
 from .storage import Store
 from .telemetry import ReadModel, follow
+from .perception_api import PerceptionReadModel, follow_perception, install_perception_routes
 
 LOG=logging.getLogger(__name__)
 ID=Annotated[str,StringConstraints(min_length=1,max_length=80,pattern=r'^[A-Za-z0-9_.:-]+$')]
@@ -85,12 +86,14 @@ class TelemetryWire:
 
 def create_app(settings:Settings):
     model=ReadModel()
+    perception=PerceptionReadModel()
     @contextlib.asynccontextmanager
     async def lifespan(app):
         app.state.store=Store(settings.db)
         app.state.model=model
         app.state.store.event('service.start','local backend')
         task=asyncio.create_task(follow(model,f'ws://127.0.0.1:{settings.observer_port}/observe/v1'))
+        perception_task=asyncio.create_task(follow_perception(perception,f'ws://127.0.0.1:{settings.observer_port}/perception/v1'))
         async def record():
             previous=None
             while True:
@@ -104,8 +107,8 @@ def create_app(settings:Settings):
         heartbeat=asyncio.create_task(heartbeat_loop())
         try:yield
         finally:
-            for t in (task,monitor,heartbeat):t.cancel()
-            await asyncio.gather(task,monitor,heartbeat,return_exceptions=True)
+            for t in (task,monitor,heartbeat,perception_task):t.cancel()
+            await asyncio.gather(task,monitor,heartbeat,perception_task,return_exceptions=True)
             app.state.store.event('service.stop','local backend')
     app=FastAPI(title='ReFlux Command Center',version='0.1.0',lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
@@ -119,7 +122,10 @@ def create_app(settings:Settings):
                 if request.headers.get('content-type','').split(';')[0]!='application/json':return JSONResponse({'error':{'code':'content_type','message':'JSON required'}},415)
                 size=request.headers.get('content-length')
                 if size is None or not size.isdecimal() or int(size)>32768:return JSONResponse({'error':{'code':'body_size','message':'bounded JSON required'}},413)
-        return await call_next(request)
+        response=await call_next(request)
+        if request.url.path in ('/api/v1/status','/api/v1/map','/api/v1/snapshot','/api/v1/metrics'):
+            response.headers['X-ReFlux-Data-Mode']='LEGACY_DIAGNOSTIC'
+        return response
     @app.exception_handler(RequestValidationError)
     async def validation(_request,exc):
         return JSONResponse({'error':{'code':'validation','message':'invalid request','fields':[{'loc':e['loc'],'msg':e['msg']} for e in exc.errors()]}},422)
@@ -206,4 +212,5 @@ def create_app(settings:Settings):
             reader.cancel();await asyncio.gather(reader,return_exceptions=True);clients-=1
     from .command_service import install_routes
     install_routes(app,settings)
+    install_perception_routes(app,perception,settings)
     return app

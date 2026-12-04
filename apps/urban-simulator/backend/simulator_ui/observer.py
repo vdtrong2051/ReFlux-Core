@@ -6,6 +6,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from shared.contracts.observer_v1 import encode_wire, MAX_BYTES
+from shared.perception.live import SensorWorker
 
 LOG = logging.getLogger(__name__)
 
@@ -13,6 +14,7 @@ LOG = logging.getLogger(__name__)
 class Observer:
     def __init__(self):
         self.session_id = uuid.uuid4().hex
+        self.perception = SensorWorker(self.session_id)
         self.seq = 0
         self.latest = None
         self.map = None
@@ -62,6 +64,10 @@ class Observer:
 
     def safe_publish(self, controller):
         try:
+            self.perception.from_controller(controller)
+        except Exception:
+            LOG.exception('perception handoff failed; owner unaffected')
+        try:
             self.publish(controller)
         except Exception:
             # Observation failures never acquire or close simulator ownership.
@@ -69,6 +75,9 @@ class Observer:
             self.latest = None
 
     async def handler(self, ws):
+        if ws.request.path == '/perception/v1':
+            await self.perception.handler(ws)
+            return
         if ws.request.path != '/observe/v1' or ws.request.headers.get('Origin') is not None or self.clients >= 8:
             await ws.close(1008, 'local read-only observer'); return
         self.clients += 1
@@ -108,7 +117,11 @@ class Observer:
             yield None
             return
         from websockets.asyncio.server import serve
-        async with serve(self.handler, '127.0.0.1', port, max_size=1024,
-                         max_queue=1, write_limit=32768, compression=None,
-                         close_timeout=1, ping_interval=2, ping_timeout=2) as server:
-            yield server.sockets[0].getsockname()[1]
+        self.perception.start()
+        try:
+            async with serve(self.handler, '127.0.0.1', port, max_size=1024,
+                             max_queue=1, write_limit=32768, compression=None,
+                             close_timeout=1, ping_interval=2, ping_timeout=2) as server:
+                yield server.sockets[0].getsockname()[1]
+        finally:
+            await asyncio.to_thread(self.perception.close)
