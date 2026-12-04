@@ -53,3 +53,6 @@ GD2-B2 candidate: geometry FOV/range/grade model and explicit masks are modeled,
 
 
 GD2-C candidate: aggregate-only fusion is conservative, partial overlap cannot be exactly split without identity/association; no global SUMO IDs. Latest-only transport does not guarantee every intermediate fault event. Actual physical device heartbeat and field accuracy not established. Existing GUI uses legacy diagnostic until E2; new operational API separate. Native owner + CC acceptance pending.
+
+
+GD2-D1 candidate: modeled road notices derived from approved local GD1-C2 plan and explicit native scheduler phase, not independent road sensing. Class closure replay is distinct from native speed-cap integration. Storage proxy is not receiving capacity; no signal or advisory authority grant. Fix01 addresses native bootstrap RESYNC with retained validated layout, staged readiness and reconnect diagnostics. Full two-app 1000-vehicle benchmark pending E/F.

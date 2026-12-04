@@ -33,6 +33,8 @@ class Layout:
     coverage: dict
     lane_lengths: dict
     profile_hash: str
+    graph_network: object = None
+    graph_folder: object = None
     def __post_init__(self):
         need(set(self.identity)==set(IDENTITY_KEYS),'layout identity')
         need(set(self.cameras)==set(self.coverage),'camera coverage mismatch')
@@ -41,7 +43,7 @@ class Layout:
     @property
     def stations(self): return sorted(k for k,r in self.devices.items() if r['subtype']=='EDGE_STATION')
 
-def load_layout(identity):
+def load_layout(identity, *, retain_network=False):
     # Local canonical/config only, independently recomputed on each map/run bootstrap.
     from scripts.gd2b2_coverage import load
     from scripts.gd2b1_catalog import MAPS
@@ -51,10 +53,10 @@ def load_layout(identity):
     folder,s,n,d,index,cams,cov,focus=load(key)
     need(all(d['map_identity'][k]==identity[k] for k in ('map_id','map_revision','map_hash','geometry_hash')) and d['config_hash']==identity['config_hash'],'layout differs from local baseline')
     engine=SensorEngine(index=index,cameras=cams,coverage=cov,identity=identity)
-    return Layout(dict(identity),{r['device_id']:r for r in d['devices']},{c.device_id:c for c in cams},cov,{lid:l.geometry.stations()[-1] for lid,l in index.lanes.items()},engine.profile_hash),engine
+    return Layout(dict(identity),{r['device_id']:r for r in d['devices']},{c.device_id:c for c in cams},cov,{lid:l.geometry.stations()[-1] for lid,l in index.lanes.items()},engine.profile_hash,n if retain_network else None,folder if retain_network else None),engine
 
 def validate_wire(w):
-    need(isinstance(w,dict) and set(w)==WIRE_FIELDS and type(w['schema_version']) is int and w['schema_version']==1 and w['kind']=='perception_latest','perception envelope')
+    need(isinstance(w,dict) and set(w) in (WIRE_FIELDS,WIRE_FIELDS|{'road_notice'}) and type(w['schema_version']) is int and w['schema_version']==1 and w['kind']=='perception_latest','perception envelope')
     need(isinstance(w['session_id'],str) and 0<len(w['session_id'])<=128 and integer(w['seq']) and w['status'] in STATUSES,'perception status')
     need(isinstance(w['packets'],list) and len(w['packets'])<=100 and isinstance(w['faults'],dict) and len(w['faults'])<=1000 and isinstance(w['tls'],dict) and len(w['tls'])<=1000 and isinstance(w['vms'],dict) and len(w['vms'])<=1000,'perception bounds')
     need(isinstance(w['worker'],dict) and set(w['worker'])==WORKER_KEYS and all(integer(v) for v in w['worker'].values()),'worker counters')
@@ -62,6 +64,9 @@ def validate_wire(w):
     if active:
         i=w['identity'];need(isinstance(i,dict) and set(i)==set(IDENTITY_KEYS) and all(isinstance(v,str) and 0<len(v)<=256 for v in i.values()) and i['session_id']==w['session_id'] and integer(w['tick']) and isinstance(w['profile_hash'],str) and len(w['profile_hash'])==64,'run identity')
     else:need(w['identity'] is None and w['tick'] is None and w['profile_hash'] is None and not any(w[k] for k in ('packets','faults','tls','vms')),'inactive payload')
+    if 'road_notice' in w:
+        from shared.graphs.model import notice_shape
+        need(active,'notice on inactive stream');notice_shape(w['road_notice'])
     need(len(canonical(w).encode('utf-8'))<=MAX_WIRE,'wire size')
     return w
 
@@ -193,4 +198,5 @@ class PerceptionReadModel:
             if did in l.cameras or station_id is not None and not (did==station_id or d['parent_id']==station_id or d['parent_id'] in l.devices and l.devices[d['parent_id']]['parent_id']==station_id):continue
             fault=self.faults.get(did) or self.faults.get(d['parent_id']);readback=(w['tls'].get(did) or w['vms'].get(did)) if live and not fault else None
             result['devices'].append(dict(device_id=did,station_id=d['parent_id'],subtype=d['subtype'],link_state='UNKNOWN' if not live or d['subtype'] in UAV else 'OFFLINE' if fault=='LINK_OFFLINE' else 'UNKNOWN' if fault=='RECOVERING' else 'ONLINE',hardware_state='FAULT' if live and fault=='HARDWARE_FAULT' else 'UNKNOWN',observation_state='OBSERVED' if readback is not None else 'UNKNOWN',active_capabilities=[],deployment_state=d['deployment_state'],readback=readback,reason=fault or 'NO_ACTUATION_GRANT'))
+        if station_id is None and live and 'road_notice' in w:result['road_notice']=dict(w['road_notice'])
         return result

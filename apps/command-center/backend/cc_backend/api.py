@@ -213,4 +213,6 @@ def create_app(settings:Settings):
     from .command_service import install_routes
     install_routes(app,settings)
     install_perception_routes(app,perception,settings)
+    from .graph_api import install_graph_routes
+    install_graph_routes(app,perception)
     return app
