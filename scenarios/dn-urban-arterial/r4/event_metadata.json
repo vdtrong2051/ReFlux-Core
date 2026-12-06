@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "revision": "r4",
+  "network_sha256": "734a3b674952376689c466f587a359b3706862700847bdf6fc651275fc28669c",
+  "events": {
+    "demo": {
+      "plan_sha256": "0b559f3c7180534aa107264d4fb136597cc708e7b93115705bd510499fe804c3",
+      "target_lanes": [
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_0",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_1",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_2",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_3",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_0",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_1",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_2",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_3",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_0",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_1",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_2",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_3",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_0",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_1",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_2",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_3",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_0",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_1",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_2",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_3",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_0",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_1",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_2",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_3"
+      ],
+      "scope": "Synthetic R3 scenario; reused native-admitted pair from MRB2, not measured traffic or current field event"
+    },
+    "urban": {
+      "plan_sha256": "9c4258cdf6aa565e383d3b3d0399a5a168c65d22886bce646420871883d3a0be",
+      "target_lanes": [
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_0",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_1",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_2",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_3",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_0",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_1",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_2",
+        "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_3",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_0",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_1",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_2",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_3",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_0",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_1",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_2",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_3",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_0",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_1",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_2",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_3",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_0",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_1",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_2",
+        "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_3"
+      ],
+      "scope": "Synthetic R3 scenario; reused native-admitted pair from MRB2, not measured traffic or current field event"
+    }
+  },
+  "named_anchor_ways": {},
+  "scope": "SYNTHETIC_REBOUND_R4_NOT_FIELD_EVENTS"
+}

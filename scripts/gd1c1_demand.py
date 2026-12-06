@@ -225,14 +225,18 @@ def build(pkg,out):
 
 def resolve(scenario,root=ROOT):
     """Returns only a hash-verified local route variant. Never accepts user paths."""
+    if getattr(scenario,'map_revision',None)=='r4':
+        from geometry_pipeline.r4_packages import resolve as resolve_r4
+        return resolve_r4(scenario)
     name=scenario.demand_profile;req(isinstance(name,str) and name in set(PROFILES)|{'pilot','probe','stress200','stress500','stress1000','stress2000'},'unknown C1 profile');pkg=Path(scenario.config_file).parent;req(scenario.map_id in MAPS.values() and pkg.resolve()==(Path(root)/'scenarios'/scenario.map_id/'r2').resolve() and Path(scenario.config_file).name=='simulation.sumocfg','C1 profile requires repository R2 package');net=Network(pkg);req((scenario.map_id,scenario.map_revision,scenario.step_ms,scenario.seed)==(net.meta['map_id'],'r2',100,SEED),'scenario identity or seed differs');folder=Path(root)/'scenarios/_c1_demand'/net.key;req(not folder.is_symlink() and folder.resolve().is_relative_to(Path(root).resolve()),'unsafe C1 path');m=read(folder/'profiles.json');req(m['schema_version']==1 and (m['map_id'],m['revision'],m['map_key'])==(net.meta['map_id'],'r2',net.key),'C1 manifest identity');req(m['map_manifest_sha256']==sha(pkg/'manifest.json') and m['network_sha256']==sha(pkg/'network.net.xml') and m['restriction_sha256']==sha(pkg/'restrictions.json'),'C1 map mismatch');req(sha(folder/'od.json')==m['od_sha256'] and sha(folder/'b0.json')==m['b0_sha256'],'C1 metadata digest');req(name in m['profiles'],'profile unavailable on map');p=folder/(name+'.rou.xml');req(p.is_file() and not p.is_symlink() and p.stat().st_size<8*1024*1024 and sha(p)==m['profiles'][name]['sha256'],'demand digest');v=validate_routes(net,xml(p,'routes'));req(all(m['profiles'][name][k]==v[k] for k in v),'profile inventory differs');return p.resolve()
 
 def extend_profiles(catalog):
     from dataclasses import replace
     for k in MAPS:
         if k not in catalog:continue
-        s,n=catalog[k];req(s.map_revision=='r2','expected R2')
-        for name in PROFILES:
+        s,n=catalog[k];req(s.map_revision in ('r2','r4'),'expected R2/R4')
+        names=read(s.config_file.parent/'PROFILES.json') if s.map_revision=='r4' else PROFILES
+        for name in names:
             key=k+'-'+name;req(key not in catalog,'duplicate C1 scenario');catalog[key]=(replace(s,demand_profile=name),n)
     return catalog
 

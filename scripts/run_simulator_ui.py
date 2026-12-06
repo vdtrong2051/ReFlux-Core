@@ -11,6 +11,7 @@ from traffic_engine.sumo_adapter import SumoInstallation, SumoAdapter
 from simulator_ui.controller import WorkspaceController
 from simulator_ui.observer import Observer
 from shared.visualization.scene import load_scene,visual_health,validate_fault
+from shared.contracts.map_transfer import send_owner_payload
 from urban_world.world import write_fixture, asset_check
 from urban_world.live import mixed_routes, make_urban_load, CATALOG, signal_vector
 from benchmark_c3c2 import preflight_load, ProcessSampler
@@ -55,6 +56,17 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
         from reflux_process import ManagedGuiControl
         control=ManagedGuiControl(out/'managed-control')
     controller=WorkspaceController(catalog,lambda s,n:SumoAdapter(s,install,out/f'sumo-{n}.log'),initial)
+    # Static R4 sensor/graph preparation belongs to map loading, before the GUI
+    # starts its connection deadline. Reuse the same validated immutable template
+    # once; later selections keep the existing bounded selection workflow.
+    prepared_scenes={}
+    if observer_port is not None and mode=='manual' and catalog[initial][0].map_revision=='r4':
+        unique={n.map.map_id:n for s,n in catalog.values() if s.map_revision=='r4'}
+        if len(unique)>4:raise ValueError('R4 prelaunch cache exceeds four-map inventory')
+        for mid,n in unique.items():
+            prep_at=time.perf_counter()
+            prepared_scenes[mid]=await asyncio.to_thread(load_scene,n,prepare_worker=True)
+            print('[GD2] prelaunch preparation',mid,'ms',round((time.perf_counter()-prep_at)*1000,3),flush=True)
     observer=Observer()
     if observer_port is not None:observer.safe_publish(controller)
     token=secrets.token_urlsafe(24); active=False; events=[]; steps=[]; counts=[]; failures=[]; clients=0; signal_trace={}; types_seen=set(); sampler=ProcessSampler(); godot_pid=None; owner_identity={}
@@ -81,13 +93,16 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
             if observer_port is not None and data.get('kind') in ('map','state','render_snapshot'):observer.safe_publish(controller)
             if command_control is not None and data.get('kind') in ('state','render_snapshot'):
                 data={**data,'d3_control':command_control.display()}
-            await asyncio.wait_for(ws.send(json.dumps(data,separators=(',',':'),allow_nan=False)),3)
+            await send_owner_payload(ws,data)
             if gd2_enabled and data.get('kind')=='map':
                 # Only on map selection, never in a running owner tick. One scene per active map.
                 observer.perception.loader=observer.perception._load
                 try:
                     prep_at=time.perf_counter()
-                    gd2_scene,prepared=await asyncio.to_thread(load_scene,controller.catalog[controller.key][1],prepare_worker=True)
+                    mid=controller.catalog[controller.key][1].map.map_id
+                    if mid in prepared_scenes:
+                        gd2_scene,prepared=prepared_scenes.pop(mid)
+                    else:gd2_scene,prepared=await asyncio.to_thread(load_scene,controller.catalog[controller.key][1],prepare_worker=True)
                     if prepared is not None:observer.perception.loader=prepared
                     print('[GD2] map preparation',controller.key,'ms',round((time.perf_counter()-prep_at)*1000,3),'prepared',prepared is not None,flush=True)
                 except Exception as exc:
@@ -283,7 +298,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
     write(out/'server.json',report);return report
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--manual',action='store_true');p.add_argument('--size',default='1280x720');p.add_argument('--world',action='store_true');p.add_argument('--world-check',action='store_true');p.add_argument('--observer-port',type=int,default=8766);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p.add_argument('--manual',action='store_true');p.add_argument('--size',default='1280x720');p.add_argument('--world',action='store_true');p.add_argument('--world-check',action='store_true');p.add_argument('--observer-port',type=int,default=8766);p.add_argument('--revision',choices=('r1','r2','r4'));a=p.parse_args()
     if not 1<=a.observer_port<=65535:p.error('invalid observer port')
     out=a.output.resolve()
     if out.is_relative_to(ROOT):raise ValueError('output must be outside repository')
@@ -301,12 +316,13 @@ def main():
             if any(x in (out/'import.log').read_text(encoding='utf-8',errors='replace') for x in ('SCRIPT ERROR','Parse Error','Failed to load resource')):raise RuntimeError('Godot import failed')
             if a.manual:
                 from geometry_pipeline.map_packages import extend_catalog
-                extend_catalog(catalog)
+                extend_catalog(catalog,revision=a.revision,use_activation=True)
                 from scripts.gd1c1_demand import extend_profiles
                 extend_profiles(catalog)
                 from scripts.gd1c2_events import extend_events
                 extend_events(catalog)
-                asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual','sandbox' if a.world else 'cross',a.size,a.observer_port));r={'status':'MANUAL_COMPLETE'}
+                initial='m01' if a.revision=='r4' else ('sandbox' if a.world else 'cross')
+                asyncio.run(serve_session(out/'manual',project,godot,install,catalog,'manual',initial,a.size,a.observer_port));r={'status':'MANUAL_COMPLETE'}
             elif a.world_check:
                 smoke=asyncio.run(serve_session(out/'smoke',project,godot,install,catalog,'smoke','cross','1280x720'))
                 urban=asyncio.run(serve_session(out/'urban',project,godot,install,catalog,'worldcheck','sandbox',a.size))

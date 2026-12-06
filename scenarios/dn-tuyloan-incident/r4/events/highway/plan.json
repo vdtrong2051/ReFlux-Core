@@ -1,0 +1,61 @@
+{
+  "actions": [
+    {
+      "kind": "speed_cap",
+      "speed_mps": 0.35,
+      "lane_id": "72852a67-5e8b-4985-9946-187a21f1e3b4.0.f_0"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 0.35,
+      "lane_id": "72852a67-5e8b-4985-9946-187a21f1e3b4.0.f_1"
+    }
+  ],
+  "case": "highway",
+  "diverted_vehicle_ids": [],
+  "end_s": 2500,
+  "full_closed_edges": [],
+  "horizon_s": 3600,
+  "inventory": {
+    "vehicles": 2400,
+    "diverted": 0,
+    "targets": 2,
+    "queue_corridor_m": 9482.34,
+    "baseline_target_exposure": 2400,
+    "baseline_classes": {
+      "truck": 480,
+      "passenger": 1920
+    },
+    "event_classes": {
+      "truck": 480,
+      "passenger": 1920
+    }
+  },
+  "map_id": "dn-tuyloan-incident",
+  "map_key": "m04",
+  "network_sha256": "95ceb79f979ccd001a558525f0e334eb251ebffd1ad9531a4eda5050ff13f4d6",
+  "preclosure_vehicle_ids": [],
+  "queue_corridor": [
+    "57ad55f6-54c6-44b2-9953-6919b6b50efe.6.f",
+    "57ad55f6-54c6-44b2-9953-6919b6b50efe.7.f",
+    "57ad55f6-54c6-44b2-9953-6919b6b50efe.8.f",
+    "57ad55f6-54c6-44b2-9953-6919b6b50efe.9.f",
+    "57ad55f6-54c6-44b2-9953-6919b6b50efe.10.f",
+    "63e193c6-a1d7-4ba0-9517-07ebc7f1e5d7.0.f",
+    "63e193c6-a1d7-4ba0-9517-07ebc7f1e5d7.1.f",
+    "63e193c6-a1d7-4ba0-9517-07ebc7f1e5d7.2.f",
+    "1e81fb0f-b16f-4c10-b59a-64c5fcb3963e.0.f"
+  ],
+  "revision": "r4",
+  "route_sha256": {
+    "b0": "b0986039b1699360e6c747b512df97def807399e7de8bcece121eff9e04b0223",
+    "event": "b0986039b1699360e6c747b512df97def807399e7de8bcece121eff9e04b0223"
+  },
+  "schema_version": 1,
+  "scope": "Synthetic R3 scenario; reused native-admitted pair from MRB2, not measured traffic or current field event",
+  "seed": 101,
+  "start_s": 120,
+  "step_ms": 100,
+  "teleport_wait_s": -1,
+  "origin": "R3_SYNTHETIC_WORKLOAD_REBOUND_AND_VALIDATED_R4"
+}

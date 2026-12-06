@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "revision": "r4",
+  "network_sha256": "4e1e0868886e8370dfb07013bbef6c2c8469b5e4c70bf1f7fd8993e247e2e2ef",
+  "events": {
+    "diff": {
+      "plan_sha256": "d22ec167e76822fa2b458c80405106e5870d99eb4b3ed6928ac7011721e042b6",
+      "target_lanes": [
+        "183027b1-c027-466d-aaff-acef2cd85752.1.b_0",
+        "183027b1-c027-466d-aaff-acef2cd85752.1.b_1",
+        "183027b1-c027-466d-aaff-acef2cd85752.1.f_0",
+        "183027b1-c027-466d-aaff-acef2cd85752.1.f_1"
+      ],
+      "scope": "UNCALIBRATED_SYNTHETIC_R3; paired same OD/class/departure; Synthetic closure of both native bridge directions; not an official DIFF schedule"
+    },
+    "flood": {
+      "plan_sha256": "3f2573b00235a560c8a3d3bd334447c411dc673489e146aba2880a0113f6dc9d",
+      "target_lanes": [
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.0.f_0",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.0.f_1",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.0.f_2",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.1.f_0",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.1.f_1",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.1.f_2",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.2.f_0",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.2.f_1",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.2.f_2",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.3.f_0",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.3.f_1",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.3.f_2",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.4.f_0",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.4.f_1",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.4.f_2",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.5.f_0",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.5.f_1",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.5.f_2",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.6.f_0",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.6.f_1",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.6.f_2",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.7.f_0",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.7.f_1",
+        "4d9807f1-c8ee-4005-8ac2-e5c82bbc7dd8.7.f_2"
+      ],
+      "scope": "Synthetic R3 scenario; reused native-admitted pair from MRB2, not measured traffic or current field event"
+    }
+  },
+  "named_anchor_ways": {},
+  "scope": "SYNTHETIC_REBOUND_R4_NOT_FIELD_EVENTS"
+}

@@ -5,6 +5,7 @@ from render_stream.frames import FrameEncoder
 from geometry_pipeline.mesh import build_geometry
 from geometry_pipeline.map_packages import real_metadata, compact_geometry, check_observer, verify_selected_package
 from shared.contracts.observer_v1 import MAX_BYTES, encode_wire
+from shared.contracts.map_transfer import validate_payload
 
 ALLOWED = {'NEW': {'start','select'}, 'STOPPED': {'start','select','reset'},
            'RUNNING': {'pause','reset','stop'}, 'PAUSED': {'resume','reset','stop'},
@@ -39,7 +40,7 @@ class WorkspaceController:
             heads=signal_heads(scenario.config_file.parent/'network.net.xml',network.map.georeference)
             check_observer(network,heads)
             probe=dict(kind='map',scenario=key,geometry=geometry,urban=urban,signal_heads=heads,vehicle_catalog=CATALOG,catalog=self.catalog_message())
-            if len(encode_wire(probe).encode('utf-8'))>MAX_BYTES:raise ValueError('Godot map message exceeds buffer')
+            validate_payload(probe)
         # Commit only after successful preparation; selection cannot partially replace the owner.
         self.key=key;self.geometry=geometry;self.urban=urban;self.heads=heads
         self.encoder = FrameEncoder(network)

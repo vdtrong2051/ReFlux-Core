@@ -50,7 +50,7 @@ def load_layout(identity, *, retain_network=False):
     from .engine import SensorEngine
     key=next((k for k,v in MAPS.items() if v==identity['map_id']),None)
     need(key is not None,'unsupported map')
-    folder,s,n,d,index,cams,cov,focus=load(key)
+    folder,s,n,d,index,cams,cov,focus=load(key,identity['map_revision'])
     need(all(d['map_identity'][k]==identity[k] for k in ('map_id','map_revision','map_hash','geometry_hash')) and d['config_hash']==identity['config_hash'],'layout differs from local baseline')
     engine=SensorEngine(index=index,cameras=cams,coverage=cov,identity=identity)
     return Layout(dict(identity),{r['device_id']:r for r in d['devices']},{c.device_id:c for c in cams},cov,{lid:l.geometry.stations()[-1] for lid,l in index.lanes.items()},engine.profile_hash,n if retain_network else None,folder if retain_network else None),engine

@@ -1,0 +1,155 @@
+{
+  "default": {
+    "vehicles": 15,
+    "classes": {
+      "passenger": 4,
+      "motorcycle": 4,
+      "truck": 4,
+      "bus": 3
+    },
+    "distinct_paths": 15,
+    "last_depart_s": 70.0,
+    "stress_lanes": 0,
+    "sha256": "cd400a2b6ab59fbb49fc21bbbb852270e7245e8e72cc6d0ee39dc8787cec9fb1",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 15
+  },
+  "low": {
+    "vehicles": 450,
+    "classes": {
+      "motorcycle": 279,
+      "passenger": 135,
+      "bus": 9,
+      "truck": 27
+    },
+    "distinct_paths": 92,
+    "last_depart_s": 898.0,
+    "stress_lanes": 0,
+    "sha256": "93f7189d8084537ef935c31610c412345d6e9943f75641ebe21e7c91ee4e3785",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 450
+  },
+  "normal": {
+    "vehicles": 720,
+    "classes": {
+      "passenger": 216,
+      "truck": 43,
+      "motorcycle": 447,
+      "bus": 14
+    },
+    "distinct_paths": 98,
+    "last_depart_s": 898.75,
+    "stress_lanes": 0,
+    "sha256": "1244b1ca705a21982435b465337cd1e0332c0a821b9798f453f5e0c4dc326a0b",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 720
+  },
+  "peak": {
+    "vehicles": 900,
+    "classes": {
+      "motorcycle": 558,
+      "passenger": 270,
+      "truck": 54,
+      "bus": 18
+    },
+    "distinct_paths": 102,
+    "last_depart_s": 899.0,
+    "stress_lanes": 0,
+    "sha256": "340572e4e5075a6487c36917e75ae93c8bc3e19ca8f82ba0c7b2ce0cdcd0faf3",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 900
+  },
+  "pilot": {
+    "vehicles": 96,
+    "classes": {
+      "motorcycle": 59,
+      "truck": 6,
+      "passenger": 29,
+      "bus": 2
+    },
+    "distinct_paths": 64,
+    "last_depart_s": 95.0,
+    "stress_lanes": 0,
+    "sha256": "678f4ffd2631eb11beb28f672b8c9b456e02e2cc667517fb6679d6610e663967",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 96
+  },
+  "probe": {
+    "vehicles": 5,
+    "classes": {
+      "passenger": 2,
+      "motorcycle": 1,
+      "truck": 1,
+      "bus": 1
+    },
+    "distinct_paths": 5,
+    "last_depart_s": 20.0,
+    "stress_lanes": 0,
+    "sha256": "de1a764a79795b3753be7ba94a3edc64731ab460e1410b6afffb41299d4e9945",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 5
+  },
+  "saturated": {
+    "vehicles": 1080,
+    "classes": {
+      "passenger": 324,
+      "motorcycle": 670,
+      "truck": 65,
+      "bus": 21
+    },
+    "distinct_paths": 105,
+    "last_depart_s": 899.167,
+    "stress_lanes": 0,
+    "sha256": "997da41306d4e710ca15d4b1f5eeec6ddf44211088485018bb6465d81f3618e6",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 1080
+  },
+  "stress1000": {
+    "vehicles": 1000,
+    "classes": {
+      "passenger": 1000
+    },
+    "distinct_paths": 24,
+    "last_depart_s": 0.0,
+    "stress_lanes": 24,
+    "sha256": "9668c318dcdfffc5278265a7328b4fe0694c10640ae2dd2128262d9614ec6447",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 1000
+  },
+  "stress200": {
+    "vehicles": 200,
+    "classes": {
+      "passenger": 200
+    },
+    "distinct_paths": 3,
+    "last_depart_s": 0.0,
+    "stress_lanes": 3,
+    "sha256": "6663aba975d9f9a8280f309d1ed481f1fcd7652fef65aabc11dcd569935703dc",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 200
+  },
+  "stress2000": {
+    "vehicles": 2000,
+    "classes": {
+      "passenger": 2000
+    },
+    "distinct_paths": 70,
+    "last_depart_s": 0.0,
+    "stress_lanes": 70,
+    "sha256": "10430a2474b2b52672c2b31cd7432c2e783748e5c4e91fc87b8f1a9858740eb0",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 2000
+  },
+  "stress500": {
+    "vehicles": 500,
+    "classes": {
+      "passenger": 500
+    },
+    "distinct_paths": 10,
+    "last_depart_s": 0.0,
+    "stress_lanes": 10,
+    "sha256": "c6cbb88358f8d249798ede9890b5e024b720c46d5f1127a8c93255a66043061b",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 500
+  }
+}

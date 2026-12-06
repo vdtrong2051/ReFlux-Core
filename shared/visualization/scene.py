@@ -54,7 +54,7 @@ def overlap_intervals(coverage):
 def build_scene(n,t,c):
     ref=n.map.georeference;devices=[];cameras={};clusters=[];boundary=[];nominal=union_by_lane(t.coverage);overlap=overlap_intervals(t.coverage)
     for did,d in sorted(t.devices.items()):
-        subtype=d['subtype'];p=xyz(ref,d['position_xyz_m']);off=OFFSETS.get(subtype,(0.,0.,0.));display=[round(x+y,5) for x,y in zip(p,off)]
+        subtype=d['subtype'];p=xyz(ref,d['position_xyz_m']);off=(0.,0.,0.) if getattr(n.map,'revision',None)=='r4' else OFFSETS.get(subtype,(0.,0.,0.));display=[round(x+y,5) for x,y in zip(p,off)]
         a=d.get('anchor');height=a['height_m'] if a else 0.;ground=[p[0],round(p[1]-height,5),p[2]]
         row=dict(device_id=did,subtype=subtype,parent_id=d['parent_id'],position=p,display_position=display,ground_position=ground,display_offset=list(off),heading_deg=d['heading_deg'],pitch_deg=d['pitch_deg'],fov_h_deg=d['fov_h_deg'],range_m=d['range_m'],sample_period_ms=d['sample_period_ms'],capability_set=d['capability_set'],deployment_state=d['deployment_state'],native_tls_id=d['native_tls_id'],faultable=subtype in FAULTABLE,cluster_ids=sorted({c.membership[r['lane_id']] for r in t.links if r['resource_id']==did}|{r['cluster_id'] for r in c.station_mapping if r['station_id']==did}))
         if subtype=='CCTV_CAMERA':
@@ -107,10 +107,13 @@ def load_scene(network, *, prepare_worker=False):
     from shared.graphs.loader import load_graph
     from shared.clusters.model import ClusterTopology
     mi=map_identity(network);key=next((k for k,v in MAPS.items() if v==mi['map_id']),None)
-    if key is None or mi['map_revision']!='r2':
+    if key is None or mi['map_revision'] not in ('r2','r4'):
         unsupported=dict(schema_version=1,kind='gd2_scene',identity=None,scope='UNSUPPORTED_FIXTURE')
         return (unsupported,None) if prepare_worker else unsupported
-    d=read_json(OUT/(key+'.json'));need(d['map_identity']==mi,'scene/owner map mismatch');ident={k:mi[k] for k in MAP_KEYS};ident.update(config_hash=d['config_hash'],session_id='scene-static',run_id='scene-static')
+    from pathlib import Path
+    from scripts.gd2b1_catalog import ROOT
+    config=ROOT/'scenarios'/mi['map_id']/'r4'/'infrastructure.json' if mi['map_revision']=='r4' else OUT/(key+'.json')
+    d=read_json(config);need(d['map_identity']==mi,'scene/owner map mismatch');ident={k:mi[k] for k in MAP_KEYS};ident.update(config_hash=d['config_hash'],session_id='scene-static',run_id='scene-static')
     from shared.perception.station import load_layout
     layout,engine=load_layout(ident,retain_network=True)
     t=load_graph(ident,layout);c=ClusterTopology(t);scene=build_scene(network,t,c)

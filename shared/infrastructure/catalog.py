@@ -75,7 +75,7 @@ def inputs(folder,n):
             if probe[rid] or way_id(rid) in ways:eligible.append(lid)
     return native,dict(tls),probe,ways,sorted(eligible)
 
-def compile_catalog(n,key,native,tls,probe,ways,eligible,budget=None):
+def compile_catalog(n,key,native,tls,probe,ways,eligible,budget=None,registry=None):
     stations,cameras,vms=budget or BUDGET[key];m=n.map;prefix=key+'-';controlled={l for ids in tls.values() for l in ids}
     # Rank focus lanes by event, probe and native signal; avoid one street monopolizing placement.
     def score(lid):
@@ -125,18 +125,25 @@ def compile_catalog(n,key,native,tls,probe,ways,eligible,budget=None):
         need(refs,'TLS has no nonzero target geometry')
         add(prefix+'tls-'+sha256(ident.encode()).hexdigest()[:20],'TRAFFIC_LIGHT',owner(p),p,refs,native_tls_id=ident)
     d=dict(schema_version=1,map_identity=map_identity(n),config_revision='gd2-b1-r1',devices=sorted(rows,key=lambda r:r['device_id']),clusters=[],service_links=sorted([dict(resource_id=r['device_id'],capability=c,target=ref) for r in rows for c in r['capability_set'] for ref in r['lane_segment_refs']],key=canonical))
+    if registry is not None:
+        from .registry import bind_catalog
+        bind_catalog(d,n,registry)
     d['config_hash']=digest(d);validate_catalog(d,n,native,tls);return d
 
 def validate_catalog(d,n,native,tls):
-    need(set(d)=={'schema_version','map_identity','config_revision','devices','clusters','service_links','config_hash'},'sidecar fields')
-    need(type(d['schema_version']) is int and d['schema_version']==1 and d['config_revision']=='gd2-b1-r1','schema/revision')
+    r4=d.get('config_revision')=='gd2-b1-r4'
+    fields_base={'schema_version','map_identity','config_revision','devices','clusters','service_links','config_hash'}
+    need(set(d)==fields_base|({'geographic_registry'} if r4 else set()),'sidecar fields')
+    need(type(d['schema_version']) is int and (d['schema_version'],d['config_revision']) in ((1,'gd2-b1-r1'),(2,'gd2-b1-r4')),'schema/revision')
+    need((n.map.revision=='r4')==r4,'R4 requires a geographic registry catalog; R2 retains its original schema')
     need(d['map_identity']==map_identity(n),'wrong map identity');need(d['config_hash']==digest({k:v for k,v in d.items() if k!='config_hash'}),'config hash')
     need(d['clusters']==[],'clusters deferred D2');need(isinstance(d['devices'],list) and 0<len(d['devices'])<=10000,'device count')
     by={};found_tls=set(); m=n.map
     fields={'device_id','subtype','parent_id','position_xyz_m','heading_deg','pitch_deg','fov_h_deg','range_m','sample_period_ms','lane_segment_refs','blind_mask_refs','capability_set','config_enabled','provenance','deployment_state','native_tls_id','vms','anchor','registry_id'}
     for r in d['devices']:
         need(isinstance(r,dict) and set(r)==fields,'device fields');i=r['device_id'];k=r['subtype'];need(isinstance(i,str) and re.fullmatch(r'[A-Za-z0-9_.:-]{1,80}',i) and i not in by,'duplicate/invalid device ID');by[i]=r
-        need(k in CAPS and r['capability_set']==list(CAPS[k]),'unsupported role/capability');need(type(r['config_enabled']) is bool and r['provenance']=='MODELED_GD2_NOT_SURVEYED' and r['registry_id'] is None,'invalid config provenance')
+        need(k in CAPS and r['capability_set']==list(CAPS[k]),'unsupported role/capability')
+        need(type(r['config_enabled']) is bool and ((not r4 and r['provenance']=='MODELED_GD2_NOT_SURVEYED' and r['registry_id'] is None) or (r4 and r['provenance'] in ('MODELED_GD2_NOT_SURVEYED','OPEN_DATA_POSITION_INFERRED_MOUNT') and r['registry_id'] in d['geographic_registry']['devices'])),'invalid config provenance')
         need(r['deployment_state']==('NOT_DEPLOYED' if k in UAV else 'CONFIGURED_ONLY'),'invalid deployment');need(r['blind_mask_refs']==[],'blind masks deferred B2')
         p=r['position_xyz_m'];need(isinstance(p,list) and len(p)==3 and all(number(x) and abs(x)<=1e8 for x in p),'position')
         need(number(r['heading_deg']) and 0<=r['heading_deg']<360 and number(r['pitch_deg']) and -90<=r['pitch_deg']<=90,'orientation')
@@ -149,8 +156,11 @@ def validate_catalog(d,n,native,tls):
         else:need(all(r[x] is None for x in ('fov_h_deg','range_m','sample_period_ms')),'unexpected sensor config')
         if r['anchor'] is not None:
             a=r['anchor'];need(set(a)=={'lane_id','station_m','height_m','lateral_m'} and a['lane_id'] in m.lane_index and all(number(a[x]) for x in ('station_m','height_m','lateral_m')) and 0<=a['height_m']<=20 and abs(a['lateral_m'])<=20,'anchor')
-            lane=m.lane_index[a['lane_id']];need(math.dist(p,anchor(lane,min(a['station_m'],lane_length(lane)),a['height_m'],a['lateral_m']))<1e-4 and 0<=a['station_m']<=lane_length(lane)+1e-6,'position/anchor mismatch')
-        elif k in SENSORS or k in ('VARIABLE_MESSAGE_SIGN','EDGE_STATION','CONTROL_CABINET'):raise ValueError('required placement anchor')
+            lane=m.lane_index[a['lane_id']]
+            need(0<=a['station_m']<=lane_length(lane)+1e-6,'anchor station bounds')
+            if not (r4 and r['provenance']=='OPEN_DATA_POSITION_INFERRED_MOUNT'):
+                need(math.dist(p,anchor(lane,min(a['station_m'],lane_length(lane)),a['height_m'],a['lateral_m']))<1e-4,'position/anchor mismatch')
+        elif (k in SENSORS or k in ('VARIABLE_MESSAGE_SIGN','EDGE_STATION','CONTROL_CABINET')) and not (r4 and r['provenance']=='OPEN_DATA_POSITION_INFERRED_MOUNT'):raise ValueError('required placement anchor')
         if k=='TRAFFIC_LIGHT':
             ident=r['native_tls_id'];need(ident in native and ident not in found_tls,'invented/duplicate TLS');found_tls.add(ident)
             need({x['lane_id'] for x in refs}=={x for x in tls[ident] if lane_length(m.lane_index[x])>0},'TLS target mismatch')
@@ -166,6 +176,9 @@ def validate_catalog(d,n,native,tls):
             if k in UAV:need(r['position_xyz_m']==by[p]['position_xyz_m'],'un-deployed UAV must be at parent anchor')
     expected=sorted([dict(resource_id=r['device_id'],capability=c,target=ref) for r in by.values() for c in r['capability_set'] for ref in r['lane_segment_refs']],key=canonical)
     need(d['service_links']==expected,'service link mismatch')
+    if r4:
+        from .registry_validation import validate_registry
+        validate_registry(d,n)
     return by
 
 def report(d,n,eligible):

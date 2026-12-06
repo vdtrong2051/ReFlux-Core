@@ -28,6 +28,11 @@ const StaticWorld = preload("res://urban_world/static_world.gd")
 var urban_world: Variant
 var world_stats: Dictionary = {}
 var peer := WebSocketPeer.new()
+const MAP_PAGE_BYTES: int=1048576
+const MAP_TRANSFER_LIMIT: int=134217728
+var map_transfer: Dictionary={}
+var map_parts: Array[PackedByteArray]=[]
+var map_transfer_started: int=0
 var url := ""
 var mode := "manual"
 var managed_dir := ""
@@ -279,8 +284,56 @@ func _ready() -> void:
 
 func show_help() -> void:
     var dialog:=AcceptDialog.new();dialog.title="Hướng dẫn sử dụng";dialog.dialog_text="Chọn kịch bản rồi Bắt đầu. Tạm dừng để xem trạng thái.\nCuộn chuột để thu phóng; kéo chuột giữa để di chuyển; chuột phải để xoay.\nNhấp xe để xem thông tin; nhấp đúp hoặc F để theo dõi.\nHome: toàn cảnh. Esc: bỏ chọn hoặc thoát trình diễn.\nĐặt lại tạo phiên SUMO mới. Kết thúc đóng phiên hiện tại.";dialog.ok_button_text="Đóng";add_child(dialog);Design.style_dialog(dialog,theme);dialog.confirmed.connect(dialog.queue_free);dialog.canceled.connect(dialog.queue_free);dialog.popup_centered(Vector2i(580,310))
+func reject_map_transfer(reason: String) -> Variant:
+    map_transfer.clear();map_parts.clear();fail_test(reason)
+    peer.close(1008,"invalid static map transfer")
+    return null
+
+func acknowledge_map_page(data: Dictionary) -> void:
+    var ack: Dictionary={"schema_version":1,"kind":"map_page_ack","transfer_id":data["transfer_id"],"index":int(data["index"])}
+    if peer.send_text(JSON.stringify(ack))!=OK:reject_map_transfer("map page acknowledgement failed")
+
+func accept_map_page(data: Dictionary) -> Variant:
+    if data.get("kind")!="map_page":
+        if not map_transfer.is_empty():return reject_map_transfer("interleaved map transfer")
+        return data
+    if data.size()!=8 or data.get("schema_version")!=1 or not ["map","observer_map","gd2_scene"].has(data.get("transfer_kind")):
+        return reject_map_transfer("map page fields")
+    for key in ["index","count","total_bytes"]:
+        if not data.has(key) or not (data[key] is float or data[key] is int) or not is_finite(float(data[key])) or float(data[key])!=floorf(float(data[key])):
+            return reject_map_transfer("map page integer")
+    var index: int=int(data["index"]);var count: int=int(data["count"]);var total: int=int(data["total_bytes"])
+    if index<0 or index>=count or count>128 or total<=8388608 or total>MAP_TRANSFER_LIMIT or count!=int(ceil(float(total)/float(MAP_PAGE_BYTES))):
+        return reject_map_transfer("map page bounds")
+    if not data.get("transfer_id") is String or str(data["transfer_id"]).length()!=64 or not data.get("payload") is String or str(data["payload"]).length()>1398104:
+        return reject_map_transfer("map page identity/payload")
+    if map_transfer.is_empty():
+        if index!=0:return reject_map_transfer("map transfer must start at zero")
+        map_transfer={"transfer_id":data["transfer_id"],"count":count,"total_bytes":total,"transfer_kind":data["transfer_kind"]};map_transfer_started=Time.get_ticks_msec()
+    if map_transfer["transfer_id"]!=data["transfer_id"] or int(map_transfer["count"])!=count or int(map_transfer["total_bytes"])!=total or map_transfer["transfer_kind"]!=data["transfer_kind"] or index!=map_parts.size() or Time.get_ticks_msec()-map_transfer_started>30000:
+        return reject_map_transfer("map page sequence/timeout")
+    var bytes: PackedByteArray=Marshalls.base64_to_raw(str(data["payload"]))
+    var wanted: int=MAP_PAGE_BYTES if index<count-1 else total-MAP_PAGE_BYTES*(count-1)
+    if bytes.size()!=wanted:return reject_map_transfer("map page length")
+    map_parts.append(bytes)
+    if map_parts.size()<count:
+        acknowledge_map_page(data)
+        return null
+    var payload: PackedByteArray=PackedByteArray()
+    for part in map_parts:payload.append_array(part)
+    var hasher:=HashingContext.new();hasher.start(HashingContext.HASH_SHA256);hasher.update(payload)
+    if payload.size()!=total or hasher.finish().hex_encode()!=str(map_transfer["transfer_id"]):
+        return reject_map_transfer("map transfer checksum")
+    var complete: Variant=JSON.parse_string(payload.get_string_from_utf8())
+    if not complete is Dictionary or complete.get("kind")!=map_transfer["transfer_kind"]:
+        return reject_map_transfer("map transfer payload kind")
+    acknowledge_map_page(data)
+    map_transfer.clear();map_parts.clear()
+    return complete
+
 func connect_peer() -> void:
     if closing or connected:return
+    map_transfer.clear();map_parts.clear()
     peer=WebSocketPeer.new();peer.inbound_buffer_size=8388608
     status="CONNECTING";started_at=Time.get_ticks_msec();pending="";feedback.text="Đang kết nối dịch vụ mô phỏng…"
     if peer.connect_to_url(url)!=OK:status="DISCONNECTED"
@@ -443,7 +496,9 @@ func receive(data: Dictionary) -> void:
             for i in range(choice.item_count):
                 if choice.get_item_metadata(i)==scenario:choice.select(i)
         "state":
+            var was_connecting: bool=status=="CONNECTING"
             status=str(data["status"]);allowed=data["allowed"]
+            if was_connecting and status=="NEW":feedback.text="Map đã sẵn sàng. Chọn Bắt đầu để mô phỏng."
             d3_control=data.get("d3_control",{})
             if status in ["STOPPED","NEW","FAILED"] and (not targets.is_empty() or not run_id.is_empty()):clear_state()
             refresh_controls()
@@ -600,7 +655,9 @@ func _process(_dt: float) -> void:
         connected=true
         while peer.get_available_packet_count()>0:
             var d: Variant=JSON.parse_string(peer.get_packet().get_string_from_utf8())
-            if d is Dictionary:receive(d)
+            if d is Dictionary:
+                var complete: Variant=accept_map_page(d)
+                if complete is Dictionary:receive(complete)
             else:fail_test("invalid protocol message")
     elif peer.get_ready_state()==WebSocketPeer.STATE_CLOSED or (status=="CONNECTING" and now-started_at>15000):
         if status!="DISCONNECTED":
@@ -1039,7 +1096,7 @@ func gd1c2_automated() -> void:
 
 # GD2 panel is separate from the existing layout; no extra tall sidebar.
 func gd2_init_panel() -> void:
-    gd2_panel=PopupPanel.new();add_child(gd2_panel)
+    gd2_panel=PopupPanel.new();gd2_panel.theme=theme;add_child(gd2_panel)
     var margin:=MarginContainer.new();margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     for key in ["margin_left","margin_right","margin_top","margin_bottom"]:margin.add_theme_constant_override(key,14)
     gd2_panel.add_child(margin)
@@ -1063,7 +1120,7 @@ func gd2_init_panel() -> void:
     )
     gd2_device=OptionButton.new();gd2_device.custom_minimum_size=Vector2(450,42);gd2_device.clip_text=true;column.add_child(gd2_device)
     gd2_device.item_selected.connect(func(i: int):gd2_select(str(gd2_device.get_item_metadata(i))))
-    gd2_info=label("Chờ cấu hình map R2.",15,true);column.add_child(gd2_info)
+    gd2_info=label("Chờ cấu hình bản đồ.",15,true);column.add_child(gd2_info)
     button(column,"Đến thiết bị đã chọn",gd2_focus)
     column.add_child(label("Tạo lỗi cục bộ — chỉ thế giới mô phỏng",14,true))
     var actions:=HBoxContainer.new();column.add_child(actions)
@@ -1119,7 +1176,7 @@ func gd2_refresh() -> void:
     var enabled: bool=is_instance_valid(gd2_scene) and not gd2_scene.selected_id.is_empty()
     var editable: bool=enabled and connected and pending.is_empty() and status in ["RUNNING","PAUSED"] and bool(gd2_scene.device_rows[gd2_scene.selected_id]["faultable"])
     for key in gd2_fault_buttons:gd2_fault_buttons[key].disabled=not editable
-    if not is_instance_valid(gd2_scene):gd2_info.text="Map không có cấu hình GD2 R2.";return
+    if not is_instance_valid(gd2_scene):gd2_info.text="Bản đồ không có cấu hình GD2.";return
     var total: float=float(gd2_scene.scene_data["nominal_m"]);var current: float=float(gd2_scene.health.get("available_m",0.0))
     gd2_info.text="Phủ khả dụng: %.1f / %.1f m làn\n%s"%[current,total,gd2_scene.describe()]
 
@@ -1144,14 +1201,44 @@ func gd2_phase(key: String,rows: Array) -> bool:
     if not check(is_instance_valid(gd2_scene),key+" scene present"):return false
     var data: Dictionary=gd2_scene.scene_data
     var expected: Dictionary={"m01":[313,41,18,11,281,8861],"m02":[244,28,12,14,195,6537],"m03":[236,28,12,18,124,5238],"m04":[23,23,8,5,60,1610]}
-    var e: Array=expected[key];var cnt: Dictionary=data["counts"]
-    if not check([int(cnt["devices"]),gd2_scene.device_nodes.size(),int(cnt["cameras"]),int(cnt["clusters"]),int(cnt["boundaries"]),int(cnt["lanes"])]==e,key+" exact scene counts"):return false
+    var locked: Dictionary={}
+    if FileAccess.file_exists("res://gd2-acceptance.json"):
+        var fixture: Variant=JSON.parse_string(FileAccess.get_file_as_string("res://gd2-acceptance.json"))
+        if not check(fixture is Dictionary and fixture.has(key),key+" immutable fixture"):return false
+        locked=fixture[key]
+        if not check(locked.get("map_hash")==data["identity"]["map_hash"] and locked.get("config_hash")==data["identity"]["config_hash"] and locked.get("cluster_hash")==data["cluster_hash"],key+" fixture identity"):return false
+        expected[key]=locked["counts"]
+    var e: Array=[]
+    for value in expected[key]:e.append(int(value))
+    var cnt: Dictionary=data["counts"]
+    var actual_counts: Array=[int(cnt["devices"]),gd2_scene.device_nodes.size(),int(cnt["cameras"]),int(cnt["clusters"]),int(cnt["boundaries"]),int(cnt["lanes"])]
+    if not check(actual_counts==e,key+" exact scene counts actual="+str(actual_counts)+" expected="+str(e)):return false
     for id in gd2_scene.device_nodes:
         if not check(gd2_scene.device_nodes[id].position.distance_to(gd2_scene.v(gd2_scene.device_rows[id]["display_position"]))<0.01,key+" placement "+id):return false
     gd2_layers["clusters"].button_pressed=true;gd2_layers["boundaries"].button_pressed=true
     await settle_layout()
     if not check(gd2_scene.overlay_roots["clusters"].visible and gd2_scene.overlay_roots["boundaries"].visible,key+" layers on"):return false
     if not check(await capture_layout("gd2-"+key+"-clusters"),key+" cluster screenshot"):return false
+    if not locked.is_empty():
+        gd2_layers["clusters"].button_pressed=false;gd2_layers["boundaries"].button_pressed=false
+        var before_pan: Vector3=camera_target
+        var pan_event:=InputEventMouseMotion.new();pan_event.button_mask=MOUSE_BUTTON_MASK_MIDDLE;pan_event.relative=Vector2(12,8);camera_input(pan_event)
+        if not check(camera_target.distance_to(before_pan)>0.01,key+" native pan input"):return false
+        var before_zoom: float=camera.size
+        var zoom_event:=InputEventMouseButton.new();zoom_event.button_index=MOUSE_BUTTON_WHEEL_UP;zoom_event.pressed=true;camera_input(zoom_event)
+        if not check(camera.size<before_zoom,key+" native zoom input"):return false
+        var before_yaw: float=yaw
+        var rotate_event:=InputEventMouseMotion.new();rotate_event.button_mask=MOUSE_BUTTON_MASK_RIGHT;rotate_event.relative=Vector2(20,10);camera_input(rotate_event)
+        if not check(absf(yaw-before_yaw)>0.01 and view_mode=="3d",key+" native orbit input"):return false
+        var locations: Array=locked.get("key_locations",[])
+        if not check(locations.size()>=20,key+" locked review inventory"):return false
+        for i in range(locations.size()):
+            auto_fit=false;following=false;camera_target=vec(locations[i]["position"]);camera.size=220.0
+            view_mode="3d";pitch=0.9;yaw=0.6;update_camera();await settle_layout()
+            if not check(await capture_layout("gd2-"+key+"-anchor-%02d"%i),key+" anchor capture "+str(i)):return false
+        top_camera();await settle_layout()
+        if not check(view_mode=="top" and await capture_layout("gd2-"+key+"-top"),key+" top down"):return false
+        view_mode="3d";pitch=0.9;yaw=0.6;update_camera()
     gd2_cluster.select(1);gd2_cluster.item_selected.emit(1)
     if not check(not gd2_scene.selected_cluster.is_empty(),key+" cluster selection"):return false
     gd2_cluster.select(0);gd2_cluster.item_selected.emit(0)
@@ -1161,7 +1248,7 @@ func gd2_phase(key: String,rows: Array) -> bool:
     if not check(await gd2_wait_health("","",true,20.0),key+" fresh camera coverage"):return false
     var base: float=float(gd2_scene.health["available_m"])
     if not check(absf(base-float(data["nominal_m"]))<0.01,key+" coverage conservation"):return false
-    var cid: String="m01-cam-017" if key=="m01" else str(data["cameras"].keys()[0])
+    var cid: String=str(locked["camera"]) if not locked.is_empty() else ("m01-cam-017" if key=="m01" else str(data["cameras"].keys()[0]))
     for i in range(gd2_device.item_count):
         if gd2_device.get_item_metadata(i)==cid:gd2_device.select(i);gd2_device.item_selected.emit(i);break
     if not check(gd2_scene.selected_id==cid and gd2_scene.selected_node.get_child_count()>=3,key+" camera inspector and FOV"):return false
@@ -1178,8 +1265,9 @@ func gd2_phase(key: String,rows: Array) -> bool:
         gd2_fault_buttons["RESTORE"].pressed.emit()
         if not check(await gd2_wait_health("","",true,15.0),"camera fresh recovery"):return false
         if not check(absf(float(gd2_scene.health["available_m"])-base)<0.01,"camera restoration coverage"):return false
-        gd2_select("m01-station-01");gd2_fault_buttons["HARDWARE_FAULT"].pressed.emit()
-        if not check(await gd2_wait_health("m01-station-01","HARDWARE_FAULT"),"station fault UI readback"):return false
+        var station_id: String=str(locked["station"]) if not locked.is_empty() else "m01-station-01"
+        gd2_select(station_id);gd2_fault_buttons["HARDWARE_FAULT"].pressed.emit()
+        if not check(await gd2_wait_health(station_id,"HARDWARE_FAULT"),"station fault UI readback"):return false
         record["station_loss_m"]=base-float(gd2_scene.health["available_m"])
         if not check(float(record["station_loss_m"])>float(record["camera_loss_m"]),"station dependency loss"):return false
         gd2_open();await settle_layout()
@@ -1188,12 +1276,21 @@ func gd2_phase(key: String,rows: Array) -> bool:
         if not check(await gd2_wait_health("","",true,15.0),"station fresh recovery"):return false
         if not check(absf(float(gd2_scene.health["available_m"])-base)<0.01,"station restoration coverage"):return false
         gd2_select(cid);gd2_focus();await settle_layout()
-        var samples: Array[float]=[];var until: int=Time.get_ticks_msec()+5000;var prior_us: int=Time.get_ticks_usec()
+    if key=="m01" or not locked.is_empty():
+        var samples: Array[float]=[];var draws: Array[float]=[];var memory: Array[float]=[]
+        var duration: int=int(locked.get("benchmark_seconds",5))
+        var until: int=Time.get_ticks_msec()+duration*1000;var prior_us: int=Time.get_ticks_usec()
         while Time.get_ticks_msec()<until:
             await get_tree().process_frame
             var now_us: int=Time.get_ticks_usec();samples.append(float(now_us-prior_us)/1000.0);prior_us=now_us
-        record["frame_ms"]=samples
-    rows.append(record);gd2_layers["available"].button_pressed=false
+            draws.append(float(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+            memory.append(float(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)))
+        record["frame_ms"]=samples;record["draw_calls"]=draws;record["video_memory"]=memory
+        record["window"]=[get_window().size.x,get_window().size.y];record["benchmark_seconds"]=duration
+    rows.append(record)
+    var progress:=FileAccess.open(report_path.get_base_dir().path_join("gd2-scene-progress.json"),FileAccess.WRITE)
+    if progress!=null:progress.store_string(JSON.stringify({"status":"PARTIAL","maps":rows,"checks":checks}));progress.close()
+    gd2_layers["available"].button_pressed=false
     send_control("stop")
     if not check(await wait_state("STOPPED",0,15.0),key+" native stop"):return false
     return true

@@ -1,0 +1,107 @@
+{
+  "default": {
+    "vehicles": 8,
+    "classes": {
+      "passenger": 2,
+      "motorcycle": 2,
+      "truck": 2,
+      "bus": 2
+    },
+    "distinct_paths": 8,
+    "last_depart_s": 35.0,
+    "stress_lanes": 0,
+    "sha256": "f31ccfed0c0f8bdf5273c124fd7c930d44de17bb7bae16cf50cdeaa926486893",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 8
+  },
+  "low": {
+    "vehicles": 300,
+    "classes": {
+      "passenger": 147,
+      "truck": 105,
+      "bus": 9,
+      "motorcycle": 39
+    },
+    "distinct_paths": 93,
+    "last_depart_s": 897.0,
+    "stress_lanes": 0,
+    "sha256": "9d7e34a4cbf8d55444d9ca27c8a3efc89f99c336f1ffc8c1e93b81cf922cf140",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 300
+  },
+  "normal": {
+    "vehicles": 480,
+    "classes": {
+      "motorcycle": 63,
+      "passenger": 235,
+      "truck": 168,
+      "bus": 14
+    },
+    "distinct_paths": 98,
+    "last_depart_s": 898.125,
+    "stress_lanes": 0,
+    "sha256": "f2f0b3664542cd75f72f012d028022f15ade57d3ed49be4c604c1a4295ce7a2a",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 480
+  },
+  "peak": {
+    "vehicles": 600,
+    "classes": {
+      "truck": 210,
+      "passenger": 294,
+      "motorcycle": 78,
+      "bus": 18
+    },
+    "distinct_paths": 102,
+    "last_depart_s": 898.5,
+    "stress_lanes": 0,
+    "sha256": "c62037eae9b86df00167ed3fd6d03993124641e33ccacdb6e655c2bc1ad5df76",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 600
+  },
+  "pilot": {
+    "vehicles": 64,
+    "classes": {
+      "bus": 2,
+      "passenger": 31,
+      "truck": 23,
+      "motorcycle": 8
+    },
+    "distinct_paths": 61,
+    "last_depart_s": 94.5,
+    "stress_lanes": 0,
+    "sha256": "2981bbde807b0d11339dba6231c922df3f9a88084e89901b22d53a5d5dc17cfd",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 64
+  },
+  "probe": {
+    "vehicles": 6,
+    "classes": {
+      "passenger": 2,
+      "motorcycle": 2,
+      "truck": 1,
+      "bus": 1
+    },
+    "distinct_paths": 6,
+    "last_depart_s": 25.0,
+    "stress_lanes": 0,
+    "sha256": "9e8a4b2f557715c14a76ffd8a3b3a991d6a19dd1681d6f72d14f4c40a153365c",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 6
+  },
+  "saturated": {
+    "vehicles": 720,
+    "classes": {
+      "passenger": 353,
+      "truck": 252,
+      "motorcycle": 94,
+      "bus": 21
+    },
+    "distinct_paths": 105,
+    "last_depart_s": 898.75,
+    "stress_lanes": 0,
+    "sha256": "a02edd60f83cab40052656e5d3ad606f9f45f0eccae84e8d8415e91faf802951",
+    "origin": "NEW_SYNTHETIC_R3",
+    "legacy_count_only": 720
+  }
+}

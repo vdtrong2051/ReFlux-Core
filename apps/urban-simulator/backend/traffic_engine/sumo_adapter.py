@@ -49,6 +49,7 @@ class SumoAdapter:
         self.proc=None;self.conn=None;self.log=None;self.subs=None;self.version=None;self.exit_code=None;self.forced_shutdown=False;self.signal_subs=None;self.event_engine=None;self.simulation_subs=None;self.last_step_profile={};self.last_simulation_s=0.0
     def open(self):
         if self.proc is not None: raise RuntimeError('SUMO already opened')
+        self._guard_route_history={}
         traci,tc=self.installation.api()
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
@@ -109,7 +110,7 @@ class SumoAdapter:
                 try:self.conn.close(wait=False)
                 except Exception as exc:error=exc
         finally:
-            self.conn=None;self.subs=None;self.signal_subs=None;self.event_engine=None;self.simulation_subs=None
+            self.conn=None;self.subs=None;self.signal_subs=None;self.event_engine=None;self.simulation_subs=None;self._guard_route_history={}
             try:
                 if self.proc is not None:
                     try:self.proc.wait(timeout=8)
@@ -121,3 +122,63 @@ class SumoAdapter:
                 if self.log is not None:self.log.close();self.log=None
         if error is not None:raise RuntimeError('TraCI close failed') from error
         if self.forced_shutdown or self.exit_code not in (None,0):raise RuntimeError(f'SUMO shutdown not clean: {self.exit_code}')
+
+    def set_route_guarded(self,vehicle_id,route):
+        """R4 route mutation stays on the owner and validates driven history."""
+        if self.scenario.map_revision!='r4' or self.conn is None:raise RuntimeError('R4 live owner required')
+        from geometry_pipeline.r4_packages import verify,route_context
+        folder=self.scenario.config_file.parent;meta,_=verify(folder)
+        _,guard,edges,pairs=route_context(str(folder.resolve()),meta['files']['source_graph.json'],meta['files']['network.net.xml'])
+        c=self.conn;old,index,history=self._guarded_route_history(vehicle_id)
+        cls=c.vehicle.getVehicleClass(vehicle_id);route=list(route)
+        if not route or route[0]!=old[index] or not guard.legal(cls,history+route):raise ValueError('route violates source history')
+        allows,movement=self._live_route_permissions(cls,edges,pairs)
+        if any(not any(allows(l.get('id')) for l in edges[k].findall('lane')) for k in route):raise ValueError('route violates live lane permissions')
+        if any(not movement(x,y) for x,y in zip(route,route[1:])):raise ValueError('route has no live movement')
+        c.vehicle.setRoute(vehicle_id,route)
+        actual=list(c.vehicle.getRoute(vehicle_id));actual_index=c.vehicle.getRouteIndex(vehicle_id)
+        # SUMO can retain the driven prefix. Compare the remaining route at its
+        # native index, then anchor stored history there rather than duplicating it.
+        if actual_index<0 or actual[actual_index:]!=route:raise RuntimeError('route native readback mismatch')
+        self._guard_route_history[vehicle_id]=(history,tuple(actual),actual_index)
+        return route
+
+    def _guarded_route_history(self,vehicle_id):
+        c=self.conn;old=list(c.vehicle.getRoute(vehicle_id));index=c.vehicle.getRouteIndex(vehicle_id)
+        if index<0 or index>=len(old):raise ValueError('vehicle has not departed or route index invalid')
+        if c.vehicle.getRoadID(vehicle_id).startswith(':'):raise ValueError('route mutation inside native junction is unavailable')
+        if not hasattr(self,'_guard_route_history'):self._guard_route_history={}
+        past,expected,anchor=self._guard_route_history.get(vehicle_id,([],tuple(old),0))
+        if tuple(old)!=expected:raise ValueError('route changed outside guarded owner')
+        if index<anchor:raise ValueError('native route index regressed')
+        return old,index,list(past)+old[anchor:index]
+
+    def _live_route_permissions(self,cls,edges,pairs):
+        # Cache only inside one mutation, never across ticks/events. Search touches
+        # reachable candidates instead of issuing 20k+ TraCI calls for every map.
+        c=self.conn;cache={};movement_cache={}
+        def permits(allowed,denied):
+            return (not allowed or cls in allowed or 'all' in allowed) and cls not in denied and 'all' not in denied
+        def allows(lid):
+            if lid not in cache:cache[lid]=permits(c.lane.getAllowed(lid),c.lane.getDisallowed(lid))
+            return cache[lid]
+        def movement(left,right):
+            key=(left,right)
+            if key not in movement_cache:
+                movement_cache[key]=any(permits(connection.get('allow','').split(),connection.get('disallow','').split()) and
+                    allows(a.get('id')) and allows(b.get('id')) and
+                    (not connection.get('via') or allows(connection.get('via')))
+                    for a,b,connection in pairs.get(key,()))
+            return movement_cache[key]
+        return allows,movement
+
+    def reroute_guarded(self,vehicle_id):
+        if self.scenario.map_revision!='r4' or self.conn is None:raise RuntimeError('R4 live owner required')
+        from geometry_pipeline.r4_packages import verify,route_context
+        folder=self.scenario.config_file.parent;meta,_=verify(folder)
+        _,guard,edges,pairs=route_context(str(folder.resolve()),meta['files']['source_graph.json'],meta['files']['network.net.xml'])
+        c=self.conn;old,index,history=self._guarded_route_history(vehicle_id);cls=c.vehicle.getVehicleClass(vehicle_id)
+        allowed,movement=self._live_route_permissions(cls,edges,pairs)
+        route=guard.path(cls,history+[old[index]],old[-1],edge_allowed=lambda k:any(allowed(l.get('id')) for l in edges[k].findall('lane')),movement_allowed=movement)
+        if route is None:raise ValueError('no legal live reroute')
+        return self.set_route_guarded(vehicle_id,route)

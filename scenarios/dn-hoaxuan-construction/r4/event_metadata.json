@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "revision": "r4",
+  "network_sha256": "5d759e9c4172e47ac8263698cd999d834aa6fbbc878d536a50f071e1e5934a3d",
+  "events": {
+    "construction": {
+      "plan_sha256": "c285797afb5839de06600737a3661125c14d00862c22c59fbb2090c9131a4217",
+      "target_lanes": [
+        "9430b180-27af-4e08-97a1-44fa207e0003.4.f_0",
+        "9430b180-27af-4e08-97a1-44fa207e0003.4.f_1",
+        "9430b180-27af-4e08-97a1-44fa207e0003.4.f_2"
+      ],
+      "scope": "UNCALIBRATED_SYNTHETIC_R3; paired same OD/class/departure; Synthetic CMT8 approach roadwork near Hòa Xuân, NOT bridge closure"
+    }
+  },
+  "named_anchor_ways": {},
+  "scope": "SYNTHETIC_REBOUND_R4_NOT_FIELD_EVENTS"
+}

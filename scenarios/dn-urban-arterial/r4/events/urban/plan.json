@@ -1,0 +1,163 @@
+{
+  "actions": [
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_0"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_1"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_2"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.0.f_3"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_0"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_1"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_2"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "0fc17274-f094-4f3e-bfe3-0c4dac756b3c.1.f_3"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_0"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_1"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_2"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.0.f_3"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_0"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_1"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_2"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.1.f_3"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_0"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_1"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_2"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.2.f_3"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_0"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_1"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_2"
+    },
+    {
+      "kind": "speed_cap",
+      "speed_mps": 2.0,
+      "lane_id": "6b96ac95-fe12-450f-9047-a0849e4be31f.3.f_3"
+    }
+  ],
+  "case": "urban",
+  "diverted_vehicle_ids": [],
+  "end_s": 210,
+  "full_closed_edges": [],
+  "horizon_s": 600,
+  "inventory": {
+    "vehicles": 90,
+    "diverted": 0,
+    "targets": 24,
+    "queue_corridor_m": 0,
+    "baseline_target_exposure": 90,
+    "baseline_classes": {
+      "passenger": 30,
+      "motorcycle": 30,
+      "truck": 30
+    },
+    "event_classes": {
+      "passenger": 30,
+      "motorcycle": 30,
+      "truck": 30
+    }
+  },
+  "map_id": "dn-urban-arterial",
+  "map_key": "m01",
+  "network_sha256": "734a3b674952376689c466f587a359b3706862700847bdf6fc651275fc28669c",
+  "preclosure_vehicle_ids": [],
+  "queue_corridor": [],
+  "revision": "r4",
+  "route_sha256": {
+    "b0": "1f298397378c3dfece8cafeca9a46aef6bc8d93dc9216b03e19d33cd1308379f",
+    "event": "1f298397378c3dfece8cafeca9a46aef6bc8d93dc9216b03e19d33cd1308379f"
+  },
+  "schema_version": 1,
+  "scope": "Synthetic R3 scenario; reused native-admitted pair from MRB2, not measured traffic or current field event",
+  "seed": 101,
+  "start_s": 60,
+  "step_ms": 100,
+  "teleport_wait_s": 300,
+  "origin": "R3_SYNTHETIC_WORKLOAD_REBOUND_AND_VALIDATED_R4"
+}

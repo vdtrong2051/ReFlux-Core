@@ -14,16 +14,20 @@ def write(p,obj):
     p.parent.mkdir(parents=True,exist_ok=True)
     p.write_bytes((json.dumps(obj,sort_keys=True,ensure_ascii=False,allow_nan=False,indent=2)+'\n').encode('utf-8'))
 
-def run(mode,report_dir=None):
+def run(mode,report_dir=None,revision='r2'):
     from geometry_pipeline.map_packages import load_package
     summaries={}
     for key,name in MAPS.items():
-        start=time.monotonic();folder=ROOT/'scenarios'/name/'r2';meta,s,n=load_package(folder);before=map_identity(n)
-        need(meta['key']==key and meta['map_id']==name and meta['revision']=='r2','map package identity')
+        need(revision in ('r2','r4'),'unsupported infrastructure revision')
+        start=time.monotonic();folder=ROOT/'scenarios'/name/revision;meta,s,n=load_package(folder);before=map_identity(n)
+        need(meta['key']==key and meta['map_id']==name and meta['revision']==revision,'map package identity')
         native,tls,probe,ways,eligible=inputs(folder,n)
-        if key=='m04':need(not native,'M04 native TLS must remain absent')
-        d=compile_catalog(n,key,native,tls,probe,ways,eligible)
-        p=OUT/(key+'.json')
+        if key=='m04' and revision=='r2':need(not native,'R2 M04 native TLS must remain absent')
+        if revision=='r4':
+            need(mode=='check','R4 packages are immutable; rebuild with scripts/r4/run.py --final')
+            p=folder/'infrastructure.json';d=read_json(p)
+        else:
+            d=compile_catalog(n,key,native,tls,probe,ways,eligible);p=OUT/(key+'.json')
         if mode=='write':
             if p.exists():need(read_json(p)==d,'existing sidecar differs: '+str(p))
             else:write(p,d)
@@ -37,4 +41,4 @@ def run(mode,report_dir=None):
     return summaries
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group(required=True);g.add_argument('--write',action='store_true');g.add_argument('--check',action='store_true');p.add_argument('--report-dir',type=Path);a=p.parse_args();run('write' if a.write else 'check',a.report_dir)
+    p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group(required=True);g.add_argument('--write',action='store_true');g.add_argument('--check',action='store_true');p.add_argument('--report-dir',type=Path);p.add_argument('--revision',choices=('r2','r4'),default='r2');a=p.parse_args();run('write' if a.write else 'check',a.report_dir,a.revision)

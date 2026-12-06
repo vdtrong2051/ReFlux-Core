@@ -33,7 +33,11 @@ func open_package(map_data: Dictionary, urban: Dictionary) -> bool:
     var mid: String = str(map_data.get("map_id", ""))
     if mid.is_empty() or mid.contains("/") or mid.contains(".."):
         error="invalid visual map id";return false
+    var revision: String=str(map_data.get("map_revision","r2"))
+    if not ["r1","r2","r4"].has(revision):
+        error="unsupported visual revision";return false
     base_path="res://gis/"+mid
+    if revision=="r4":base_path=base_path.path_join(revision)
     var path: String=base_path.path_join("manifest.json")
     if not FileAccess.file_exists(path):
         error="visual package missing";return false
@@ -41,7 +45,7 @@ func open_package(map_data: Dictionary, urban: Dictionary) -> bool:
     if not raw is Dictionary:
         error="invalid visual manifest";return false
     manifest=raw
-    if int(manifest.get("schema_version",0))!=1 or manifest.get("map_id")!=mid or manifest.get("revision")!="r2" or manifest.get("map_hash")!=map_data.get("map_hash") or manifest.get("geometry_hash")!=map_data.get("geometry_hash") or manifest.get("network_sha256")!=urban.get("source_hash"):
+    if int(manifest.get("schema_version",0))!=1 or manifest.get("map_id")!=mid or manifest.get("revision")!=revision or manifest.get("map_hash")!=map_data.get("map_hash") or manifest.get("geometry_hash")!=map_data.get("geometry_hash") or manifest.get("network_sha256")!=urban.get("source_hash"):
         error="visual package identity mismatch";return false
     var tiles: Array=manifest.get("tiles",[])
     if tiles.is_empty() or tiles.size()>3000:

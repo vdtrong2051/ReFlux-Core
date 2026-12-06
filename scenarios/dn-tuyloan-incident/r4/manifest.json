@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "map_id": "dn-tuyloan-incident",
+  "revision": "r4",
+  "key": "m04",
+  "label": "M04 · Đà Nẵng R4",
+  "quality": "RECONSTRUCTED",
+  "files": {
+    "contract.json": "ad9300d34f57f78f6f57bae52b4de35175e25a657462027bffda0d9a6f7900e0",
+    "demand.rou.xml": "f31ccfed0c0f8bdf5273c124fd7c930d44de17bb7bae16cf50cdeaa926486893",
+    "devices_registry.json": "77cb74488a6e284f623df29267e4ae74100d4f3fd599df55289c109afc85db47",
+    "event_metadata.json": "86ac29f73378891ae92e7d457ad1fa45a5c20824f0aee6717aaa52d93cb979b1",
+    "events/highway/b0.rou.xml": "b0986039b1699360e6c747b512df97def807399e7de8bcece121eff9e04b0223",
+    "events/highway/event.rou.xml": "b0986039b1699360e6c747b512df97def807399e7de8bcece121eff9e04b0223",
+    "events/highway/plan.json": "e74eeddf15c6027938c1e7a408ba888d602ed9b83c2cb973d8e53ebb8b93605b",
+    "infrastructure.json": "2aaf2439a1f06ec81137c611257e274c643fe0b885be63820488963c88c8e84a",
+    "LICENSE.md": "6621b4fdf93f19a96f41993ef8ea50c5decc75ecc623c7d2453f1ab65daae7ea",
+    "network.net.xml": "95ceb79f979ccd001a558525f0e334eb251ebffd1ad9531a4eda5050ff13f4d6",
+    "profiles/default.rou.xml": "f31ccfed0c0f8bdf5273c124fd7c930d44de17bb7bae16cf50cdeaa926486893",
+    "profiles/low.rou.xml": "9d7e34a4cbf8d55444d9ca27c8a3efc89f99c336f1ffc8c1e93b81cf922cf140",
+    "profiles/normal.rou.xml": "f2f0b3664542cd75f72f012d028022f15ade57d3ed49be4c604c1a4295ce7a2a",
+    "profiles/peak.rou.xml": "c62037eae9b86df00167ed3fd6d03993124641e33ccacdb6e655c2bc1ad5df76",
+    "profiles/pilot.rou.xml": "2981bbde807b0d11339dba6231c922df3f9a88084e89901b22d53a5d5dc17cfd",
+    "profiles/probe.rou.xml": "9e8a4b2f557715c14a76ffd8a3b3a991d6a19dd1681d6f72d14f4c40a153365c",
+    "profiles/saturated.rou.xml": "a02edd60f83cab40052656e5d3ad606f9f45f0eccae84e8d8415e91faf802951",
+    "PROFILES.json": "c6ddccf7ee4331697b7231403536f7f3a53acb8783fc513dda1f445bee8fcfef",
+    "scenario.json": "16801b593d5e638a6d68d83e5ccec86d74bc0c2a3c600cad5e5236800200fde8",
+    "simulation.sumocfg": "f7b4b1e17258b7f690a84a703a5830fae1f5ee0a1029089bd83e6f66a94f9a86",
+    "source_graph.json": "9d8747aa3097a34dab70d6f18f98cda7ab01111cfdb0cb4a0436f7d7df06a52f"
+  },
+  "source": {
+    "license": "ODbL 1.0",
+    "native_evidence_sha256": "218091f0f0935abda531eda539077dd4abb5c27bda07c65c5f0cde67ed8122d8",
+    "confidence": "ATTRIBUTE_PROVENANCE_IN_CONTRACT",
+    "vertical_datum": "RELATIVE_MODEL_NOT_DTM"
+  },
+  "scope": "confidence-aware-reconstruction-local-simulation"
+}

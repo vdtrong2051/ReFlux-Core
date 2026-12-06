@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "map_id": "dn-hoaxuan-construction",
+  "revision": "r4",
+  "key": "m02",
+  "label": "M02 · Đà Nẵng R4",
+  "quality": "RECONSTRUCTED",
+  "files": {
+    "contract.json": "bca6a30b649fd1fafc3610e1813979505231fedfe46d15a65a765f5f819985b5",
+    "demand.rou.xml": "6d137650efbd055003368133cabb54557c5c4bf9f301e7fafaf410d09e9f8a57",
+    "devices_registry.json": "3c1e239c552bf120c5e4807e49ce4d10c7945d2f3bad7ebcc9f88db3a08c4e39",
+    "event_metadata.json": "c05659fa53bd70e04e51255f386bdab86d77e4733041a6226892a19f6c438a61",
+    "events/construction/b0.rou.xml": "90a0dc545d985019d943c37d4ce09e477b7ac8760bb44d25db1e1953ad16f43d",
+    "events/construction/event.rou.xml": "bd9149f20aa6c38836e9641822a2fe3303c93dbd21e4b8093c4ca48ccd2f3e64",
+    "events/construction/plan.json": "c285797afb5839de06600737a3661125c14d00862c22c59fbb2090c9131a4217",
+    "infrastructure.json": "86d6ca08da4ffeb8a5245d851453664c93707562f69b363293369f7d9bda7b50",
+    "LICENSE.md": "6621b4fdf93f19a96f41993ef8ea50c5decc75ecc623c7d2453f1ab65daae7ea",
+    "network.net.xml": "5d759e9c4172e47ac8263698cd999d834aa6fbbc878d536a50f071e1e5934a3d",
+    "profiles/default.rou.xml": "6d137650efbd055003368133cabb54557c5c4bf9f301e7fafaf410d09e9f8a57",
+    "profiles/low.rou.xml": "88cede31a61fdd1dca6666a87ffb37343ed439bdb5a07728d1fe8b5c8ff81849",
+    "profiles/normal.rou.xml": "1b6f15a980448ba141a855a544d3e04df6586f909ef33cc3f4ed030885415838",
+    "profiles/peak.rou.xml": "5729c90907b71c2158abb28cb163b332f8073ab85a1c93a42b816e9f0d1dfc5e",
+    "profiles/pilot.rou.xml": "6221ff00b65a2621edc2c78ba9d701751908bd20671cef5ea741e8ce63615301",
+    "profiles/probe.rou.xml": "2e5e9459dffe4ce341ac4a5dd9034fa9530c47b3cf6170f888134074ece23c37",
+    "profiles/saturated.rou.xml": "d0c792345e12c316567fc63113dfe7dcc5316c243851971d3b56f73b9d27a5bd",
+    "PROFILES.json": "5bba7700e04c4c7e8e27978ebe1a0eeb45e0423a124c560f258d9f5807998237",
+    "scenario.json": "7ce06a6d08b43c66db6abae58c2a9736d04e20116339bc959e6fe3e92d156cad",
+    "simulation.sumocfg": "f7b4b1e17258b7f690a84a703a5830fae1f5ee0a1029089bd83e6f66a94f9a86",
+    "source_graph.json": "2486cfd96ec6ca8b1a6d1472991a2d707d48dfd94364a83184c2aa24b05602e2"
+  },
+  "source": {
+    "license": "ODbL 1.0",
+    "native_evidence_sha256": "218091f0f0935abda531eda539077dd4abb5c27bda07c65c5f0cde67ed8122d8",
+    "confidence": "ATTRIBUTE_PROVENANCE_IN_CONTRACT",
+    "vertical_datum": "RELATIVE_MODEL_NOT_DTM"
+  },
+  "scope": "confidence-aware-reconstruction-local-simulation"
+}

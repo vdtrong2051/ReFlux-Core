@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "revision": "r4",
+  "network_sha256": "95ceb79f979ccd001a558525f0e334eb251ebffd1ad9531a4eda5050ff13f4d6",
+  "events": {
+    "highway": {
+      "plan_sha256": "e74eeddf15c6027938c1e7a408ba888d602ed9b83c2cb973d8e53ebb8b93605b",
+      "target_lanes": [
+        "72852a67-5e8b-4985-9946-187a21f1e3b4.0.f_0",
+        "72852a67-5e8b-4985-9946-187a21f1e3b4.0.f_1"
+      ],
+      "scope": "Synthetic R3 scenario; reused native-admitted pair from MRB2, not measured traffic or current field event"
+    }
+  },
+  "named_anchor_ways": {},
+  "scope": "SYNTHETIC_REBOUND_R4_NOT_FIELD_EVENTS"
+}

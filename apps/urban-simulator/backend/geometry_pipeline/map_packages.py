@@ -66,6 +66,9 @@ def validate_routes(net,rou,restrictions):
     return len(vehicles)
 
 def load_package(folder):
+    if Path(folder).name=='r4':
+        from geometry_pipeline.r4_packages import load
+        return load(folder)
     folder=Path(folder);require(folder.is_dir() and not folder.is_symlink(),'invalid package folder')
     mp=folder/'manifest.json';require(mp.is_file() and not mp.is_symlink() and mp.stat().st_size<=65536,'invalid manifest')
     m=json.loads(mp.read_text(encoding='utf-8'));require(set(m)=={'schema_version','map_id','revision','key','label','quality','files','source','scope'},'manifest fields')
@@ -126,17 +129,31 @@ def load_package(folder):
         n=repair_network(n,json.loads((folder/'render_junction_repairs.json').read_text(encoding='utf-8')))
     return m,scenario,n
 
-def extend_catalog(catalog,root=MAPS):
+def extend_catalog(catalog,root=MAPS,*,revision=None,use_activation=False):
     """Called by product launch only; legacy test fixture factory remains unchanged."""
     # r1 is retained for reproducibility; r2 takes precedence for the same map only.
     # Unknown revisions or duplicate keys across map IDs remain errors.
+    activation=Path(root)/'r4_activation.json'
+    active=None
+    if activation.is_file() and (use_activation or revision=='r4'):
+        active=json.loads(activation.read_text(encoding='utf-8'))
+        require(active.get('revision')=='r4' and set(active.get('maps',{}))=={'m01','m02','m03','m04'},'invalid R4 activation')
+        if revision is None and use_activation:revision='r4'
+    require(revision in (None,'r1','r2','r4'),'unsupported requested revision')
     groups={}
     for path in sorted(Path(root).glob('*/*/manifest.json')):
         require(not path.parent.parent.is_symlink(),'map directory symlink')
-        rev=path.parent.name;require(rev in ('r1','r2'),'unsupported map revision')
+        rev=path.parent.name;require(rev in ('r1','r2','r4'),'unsupported map revision')
         groups.setdefault(path.parent.parent.name,{})[rev]=path.parent
     for map_id,revisions in sorted(groups.items()):
-        m,s,n=load_package(revisions.get('r2') or revisions['r1']);require(m['key'] not in catalog,'duplicate scenario key');catalog[m['key']]=(s,n)
+        if revision is not None:
+            require(revision in revisions,'requested revision missing '+map_id)
+            selected=revisions[revision]
+        else:selected=revisions.get('r2') or revisions['r1']
+        m,s,n=load_package(selected)
+        if revision=='r4' and active is not None:
+            require(active['maps'][m['key']]==digest(selected/'manifest.json'),'R4 activation manifest drift')
+        require(m['key'] not in catalog,'duplicate scenario key');catalog[m['key']]=(s,n)
     return catalog
 
 def real_metadata(scenario):
@@ -155,12 +172,19 @@ def compact_geometry(geometry):
 
 def check_observer(n,heads):
     m=n.map;wire=dict(schema_version=1,kind='observer_map',session_id='f'*32,map_id=m.map_id,map_revision=m.revision,map_hash=m.content_hash(),geometry_hash=n.geometry_hash(),canonical=m.to_dict(),signal_heads=heads)
-    size=len(encode_wire(wire).encode('utf-8'));require(size<=MAX_BYTES,'observer map exceeds limit');return size
+    from shared.contracts.map_transfer import validate_payload
+    return validate_payload(wire)
 
 
 def verify_selected_package(scenario,network):
     meta=real_metadata(scenario)
     if meta is None:return
+    if meta['revision']=='r4':
+        from geometry_pipeline.r4_packages import verify
+        from dataclasses import replace
+        m,s=verify(scenario.config_file.parent)
+        require(m['files']['network.net.xml']==network.raw_sha256 and replace(scenario,demand_profile=None)==s,'R4 selected package changed')
+        return
     folder=scenario.config_file.parent
     require(set(meta['files'])==package_files(meta),'package inventory changed')
     for name,h in meta['files'].items():require(digest(safe_file(folder,name))==h,'package changed after load '+name)

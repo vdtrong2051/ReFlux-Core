@@ -1,0 +1,10 @@
+{
+  "revision": "r4",
+  "status": "TECHNICAL_CANDIDATE_NOT_PHYSICALLY_ACCEPTED",
+  "maps": {
+    "m01": "ebe0d834a0b7401d4b865806a926967ffd7de3ba2c1c246c9f6c094c80404a5e",
+    "m02": "9a9be3ce81eaaee09be386ec2486f30428c606a988da450e2f02b2ccfcb0349f",
+    "m03": "f89dc05eb07067387811dbcf0d6b309ddb2a87b0d0fc1c5ba5630faa649ba06c",
+    "m04": "d5c348148aac93394739ae8340d850e79cef75f4fd854c87aa46ac483414fe8d"
+  }
+}

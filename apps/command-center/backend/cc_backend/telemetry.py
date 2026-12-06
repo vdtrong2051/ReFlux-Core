@@ -4,6 +4,7 @@ import collections
 import logging
 import time
 from shared.contracts.observer_v1 import decode, digest, identity, integer, number, require, MAX_BYTES, MAX_VEHICLES, STARTUP_TIMEOUT_S
+from shared.contracts.map_transfer import MapAssembler
 
 LOG = logging.getLogger(__name__)
 
@@ -182,9 +183,11 @@ async def follow(model, uri):
         try:
             async with connect(uri,open_timeout=1,close_timeout=1,max_size=MAX_BYTES,max_queue=1,compression=None,proxy=None) as ws:
                 model.connect()
+                assembler=MapAssembler()
                 while True:
                     raw=await asyncio.wait_for(ws.recv(),3)
-                    model.accept(decode(raw))
+                    message=assembler.accept(raw)
+                    if message is not None:model.accept(message)
         except asyncio.CancelledError:
             model.disconnect();raise
         except Exception as exc:

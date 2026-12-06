@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf8'?>
+<configuration><input><net-file value="network.net.xml" /><route-files value="demand.rou.xml" /></input></configuration>

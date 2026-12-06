@@ -10,13 +10,79 @@ from shared.visualization.scene import load_scene,MAX_SCENE_BYTES
 EXPECTED={'m01':(313,41,18,11,281,8861),'m02':(244,28,12,14,195,6537),'m03':(236,28,12,18,124,5238),'m04':(23,23,8,5,60,1610)}
 FIELDS=('devices','rendered_devices','cameras','clusters','boundaries','lanes')
 NATIVE_CHECKS={'four_map_native_scene','native_godot_import','identity_and_counts','coverage_readback','camera_loss_restore','station_loss_restore','screen_capture','short_render_budget','native_owner_budget','owned_clean_shutdown'}
+REVISION='r2'
+BENCHMARK_SECONDS=5
+PROFILE=None
+EXPECTATION_CACHE=None
+EXPECTATION_SHA256=None
+
+def locked_expectations(catalog,out):
+    """Freeze expectations before native UI execution, independently of UI output.
+    Count conservation comes from package catalog/canonical lanes; fault losses
+    are geometric unions of validated immutable camera coverage.
+    """
+    from shared.perception.station import load_layout,union_by_lane,length
+    from shared.graphs.loader import load_graph
+    from shared.clusters.model import ClusterTopology
+    from shared.infrastructure.catalog import map_identity,read_json
+    if EXPECTATION_CACHE is not None:
+        import hashlib
+        need(hashlib.sha256(EXPECTATION_CACHE.read_bytes()).hexdigest()==EXPECTATION_SHA256,'locked fixture checksum')
+        need(subprocess.run(['git','diff','--quiet','--','shared/graphs/model.py','shared/clusters/model.py','shared/perception/coverage.py','shared/perception/engine.py'],cwd=ROOT).returncode==0,'source algorithms changed; recompute fixture')
+        rows=read(EXPECTATION_CACHE);need(set(rows)==set(EXPECTED),'locked fixture maps')
+        for key,(s,n) in catalog.items():
+            d=read_json(s.config_file.parent/'infrastructure.json');r=rows[key]
+            counts=r['counts']
+            need(r['map_hash']==n.map.content_hash() and r['config_hash']==d['config_hash'] and r['benchmark_seconds']==BENCHMARK_SECONDS and r['profile']==s.demand_profile,'locked fixture source/profile identity')
+            need([counts[0],counts[1],counts[2],counts[5]]==[len(d['devices']),sum(x['subtype']!='TRAFFIC_LIGHT' for x in d['devices']),sum(x['subtype']=='CCTV_CAMERA' for x in d['devices']),len(n.map.lanes)],'fixture canonical inventory')
+        write(out/'immutable-expectations.json',rows)
+        write(out/'expectation-reuse.json',{'source':str(EXPECTATION_CACHE),'sha256':EXPECTATION_SHA256,'scope':'PREVIOUS_SOURCE_DERIVED_FIXTURE_NOT_UI_ACTUAL','algorithms_unchanged_from_HEAD':True})
+        return rows
+    rows={}
+    for key,(s,n) in catalog.items():
+        if key not in EXPECTED:continue
+        d=read_json(s.config_file.parent/'infrastructure.json')
+        ident={k:v for k,v in map_identity(n).items() if k!='network_sha256'}
+        ident.update(config_hash=d['config_hash'],session_id='scene-static',run_id='scene-static')
+        layout,_=load_layout(ident,retain_network=True);topology=load_graph(ident,layout);clusters=ClusterTopology(topology)
+        coverage=layout.coverage;total=sum(length(v) for v in union_by_lane(coverage).values())
+        def loss(excluded):return total-sum(length(v) for v in union_by_lane({c:v for c,v in coverage.items() if c not in excluded}).values())
+        camera=max(coverage,key=lambda c:(loss({c}),c));station=layout.devices[camera]['parent_id']
+        graph=read(s.config_file.parent/'source_graph.json');edges=graph['edges']
+        event_edges=set()
+        for plan_path in (s.config_file.parent/'events').glob('*/plan.json'):
+            event_edges.update(a['lane_id'].rsplit('_',1)[0] for a in read(plan_path)['actions'])
+        priority_names=('2 Tháng 9','2/9','Nguyễn Hữu Thọ','Duy Tân','Huế','Trần Thị Lý','Hòa Xuân','Sông Hàn','Túy Loan','Hòa Cầm')
+        ordered=sorted(edges,key=lambda k:(-int(k in event_edges),-int(any(t in edges[k]['name'] for t in priority_names)),-int(any(f in edges[k]['flags'] for f in ('is_bridge','is_tunnel'))),-edges[k]['length'],k))
+        locations=[];seen=set()
+        for edge in ordered:
+            item=edges[edge];group=(item['name'],item['segment'])
+            if group in seen:continue
+            candidates=[l for l in n.map.lanes if l.road_id==edge]
+            if not candidates:continue
+            lane=candidates[0];point=n.map.georeference.sumo_to_godot(lane.geometry.sample(lane.geometry.stations()[-1]/2))
+            if any(math.dist(point,x['position'])<120 for x in locations):continue
+            seen.add(group);locations.append({'edge':edge,'name':item['name'],'flags':item['flags'],'position':list(point),'confidence':'SOURCE_NAME_RELATIVE_ELEVATION_NOT_SURVEYED','event_target':edge in event_edges})
+            if len(locations)==24:break
+        need(len(locations)>=20,'insufficient locked key locations')
+        rows[key]={'counts':[len(d['devices']),sum(r['subtype']!='TRAFFIC_LIGHT' for r in d['devices']),len(layout.cameras),len(clusters.clusters),len(clusters.boundaries),len(n.map.lanes)],
+                   'camera':camera,'station':station,'camera_loss_m':loss({camera}),
+                   'station_loss_m':loss({c for c in coverage if layout.devices[c]['parent_id']==station}),
+                   'config_hash':d['config_hash'],'map_hash':n.map.content_hash(),'cluster_hash':clusters.cluster_hash,
+                   'benchmark_seconds':BENCHMARK_SECONDS,'profile':s.demand_profile,'key_locations':locations,
+                   'key_location_scope':'24_SAMPLED_SOURCE_AND_EVENT_ANCHORS_NOT_EXHAUSTIVE_STRUCTURE_FIELD_REVIEW'}
+        need(sum(c['lane_count'] for c in clusters.clusters.values())==len(n.map.lanes),'prelocked lane conservation')
+    write(out/'immutable-expectations.json',rows)
+    return rows
 def write(p,x):p.write_text(json.dumps(x,ensure_ascii=False,allow_nan=False,indent=2)+'\n',encoding='utf-8')
 def read(p):return json.loads(p.read_text(encoding='utf-8'))
 def percentile(xs,p):return sorted(xs)[max(0,math.ceil(p*len(xs))-1)]
 def static(out):
     from geometry_pipeline.map_packages import extend_catalog
-    out.mkdir(parents=True,exist_ok=False);catalog=extend_catalog({});rows={}
-    for key,expected in EXPECTED.items():
+    out.mkdir(parents=True,exist_ok=False);catalog=extend_catalog({},revision=REVISION);rows={}
+    expected_rows=locked_expectations(catalog,out) if REVISION=='r4' else {}
+    for key,legacy_expected in EXPECTED.items():
+        expected=tuple(expected_rows[key]['counts']) if REVISION=='r4' else legacy_expected
         start=time.monotonic();s,n=catalog[key];data=load_scene(n);cnt=data['counts'];need(tuple(cnt[k] for k in FIELDS)==expected,'scene count '+key)
         need(data['identity']['map_hash']==n.map.content_hash() and data['identity']['geometry_hash']==n.geometry_hash(),'scene identity')
         need(len({x['device_id'] for x in data['devices']})==cnt['devices'],'device identity')
@@ -39,27 +105,36 @@ async def native(out):
     def gate(name,ok):need(ok,name);checks[name]='PASS';print('[PASS]',name,flush=True)
     for k in ('REFLUX_D1_ACCESS','REFLUX_D2_POLICY'):os.environ.pop(k,None)
     godot=Path(os.environ['REFLUX_GODOT_CONSOLE']).resolve();version=subprocess.check_output([str(godot),'--version'],text=True,encoding='utf-8',timeout=15).splitlines()[0].strip();need(version=='4.7.2.stable.official.ed1daf0bf','Godot lock mismatch '+version)
-    install=SumoInstallation.from_environment();asset_check();catalog=extend_catalog({});catalog={k:catalog[k] for k in EXPECTED}
+    install=SumoInstallation.from_environment();asset_check();catalog=extend_catalog({},revision=REVISION);catalog={k:catalog[k] for k in EXPECTED}
+    if PROFILE:
+        from dataclasses import replace
+        catalog={k:(replace(s,demand_profile=PROFILE),n) for k,(s,n) in catalog.items()}
+    expectations=locked_expectations(catalog,out) if REVISION=='r4' else None
     # Project import occurs outside Git and outside evidence. Only evidence reports/images retained.
     with tempfile.TemporaryDirectory(prefix='gd2e1-godot-') as tmp:
         project=Path(tmp)/'project';shutil.copytree(ROOT/'apps/urban-simulator/godot/rendering',project,ignore=shutil.ignore_patterns('.godot'))
+        if expectations:write(project/'gd2-acceptance.json',expectations)
         with (out/'godot-import.log').open('w',encoding='utf-8') as log:
             subprocess.run([str(godot),'--headless','--editor','--path',str(project),'--import'],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=120)
         gate('native_godot_import',not any(x in (out/'godot-import.log').read_text(encoding='utf-8',errors='replace') for x in ('SCRIPT ERROR','Parse Error','Failed to load resource')))
         previous_profile=os.environ.get('REFLUX_D1R_PROFILE');os.environ['REFLUX_D1R_PROFILE']='1'
         try:
-            server=await asyncio.wait_for(serve_session(out/'session',project,godot,install,catalog,'manual','m01','1280x720',0,gui_mode='gd2e1'),timeout=240)
+            server=await asyncio.wait_for(serve_session(out/'session',project,godot,install,catalog,'manual','m01','1280x720',0,gui_mode='gd2e1'),timeout=600)
         finally:
             if previous_profile is None:os.environ.pop('REFLUX_D1R_PROFILE',None)
             else:os.environ['REFLUX_D1R_PROFILE']=previous_profile
     session=out/'session';ui=read(session/'gd2-scene-report.json');gate('four_map_native_scene',ui['status']=='PASS' and [r['map'] for r in ui['maps']]==list(EXPECTED))
-    rows=ui['maps'];gate('identity_and_counts',len({r['run_id'] for r in rows})==4 and all(r['run_id'] and r['tick']>0 and tuple(r['counts'][k] for k in FIELDS)==EXPECTED[r['map']] and r['identity']['map_hash']==catalog[r['map']][1].map.content_hash() and r['identity']['geometry_hash']==catalog[r['map']][1].geometry_hash() for r in rows))
+    expected_counts={k:tuple(v['counts']) for k,v in expectations.items()} if expectations else EXPECTED
+    rows=ui['maps'];gate('identity_and_counts',len({r['run_id'] for r in rows})==4 and all(r['run_id'] and r['tick']>0 and tuple(r['counts'][k] for k in FIELDS)==expected_counts[r['map']] and r['identity']['map_hash']==catalog[r['map']][1].map.content_hash() and r['identity']['geometry_hash']==catalog[r['map']][1].geometry_hash() for r in rows))
     gate('coverage_readback',all(abs(r['available_m']-r['nominal_m'])<0.01 and r['available_m']>0 for r in rows))
-    events=[r for r in server['events'] if r.get('ok') and r['action']=='gd2_fault'];m=rows[0];gate('camera_loss_restore',abs(m['camera_loss_m']-465.77)<.1 and [(x['device_id'],x['fault']) for x in events[:2]]==[('m01-cam-017','LINK_OFFLINE'),('m01-cam-017',None)])
-    gate('station_loss_restore',abs(m['station_loss_m']-3140.84)<.1 and [(x['device_id'],x['fault']) for x in events[2:]]==[('m01-station-01','HARDWARE_FAULT'),('m01-station-01',None)])
+    events=[r for r in server['events'] if r.get('ok') and r['action']=='gd2_fault'];m=rows[0]
+    ex=expectations['m01'] if expectations else {'camera':'m01-cam-017','station':'m01-station-01','camera_loss_m':465.77,'station_loss_m':3140.84}
+    gate('camera_loss_restore',abs(m['camera_loss_m']-ex['camera_loss_m'])<.1 and [(x['device_id'],x['fault']) for x in events[:2]]==[(ex['camera'],'LINK_OFFLINE'),(ex['camera'],None)])
+    gate('station_loss_restore',abs(m['station_loss_m']-ex['station_loss_m'])<.1 and [(x['device_id'],x['fault']) for x in events[2:]]==[(ex['station'],'HARDWARE_FAULT'),(ex['station'],None)])
     tags=[f'gd2-{k}-{kind}' for k in EXPECTED for kind in ('clusters','camera')]+['gd2-m01-fault'];screens=[session/('layout-'+k+'.png') for k in tags];gate('screen_capture',all(p.is_file() and p.stat().st_size>1024 and p.read_bytes()[:8]==b'\x89PNG\r\n\x1a\n' for p in screens))
     fs=m['frame_ms'];need(len(fs)>=60 and all(isinstance(x,(int,float)) and x>0 and math.isfinite(x) for x in fs),'missing render samples');fps=1000/statistics.median(fs);p95=percentile(fs,.95);steps=server['steps_ms'];need(steps,'missing owner steps');owner=percentile(steps,.95)
-    write(out/'performance.json',dict(scope='M01_SHORT_LIGHT_NATIVE_SELECTED_CAMERA_NOT_1000_VEHICLE_TWO_GUI',frames=len(fs),fps_median=fps,frame_p95_ms=p95,owner_step_p95_ms=owner,peak_vehicle_count=max(server['counts']),elapsed_s=time.monotonic()-start))
+    render_by_map={r['map']:dict(frames=len(r.get('frame_ms',[])),fps_median=1000/statistics.median(r['frame_ms']),frame_p95_ms=percentile(r['frame_ms'],.95),window=r.get('window'),draw_calls_median=statistics.median(r.get('draw_calls',[0])),video_memory_peak_bytes=max(r.get('video_memory',[0]))) for r in rows if r.get('frame_ms')}
+    write(out/'performance.json',dict(scope='FOUR_R4_MAPS_NORMAL_60S_ONE_GUI_NOT_1000_SIMULTANEOUS' if REVISION=='r4' else 'M01_SHORT_LIGHT_NATIVE_SELECTED_CAMERA_NOT_1000_VEHICLE_TWO_GUI',profile=PROFILE,benchmark_seconds=BENCHMARK_SECONDS,render_by_map=render_by_map,frames=len(fs),fps_median=fps,frame_p95_ms=p95,owner_step_p95_ms=owner,peak_vehicle_count=max(server['counts']),elapsed_s=time.monotonic()-start))
     # Report all owner samples, including map startup; no warm-up exclusion.
     stops=[r for r in server['events'] if r.get('ok') and r['action']=='stop'];profiles=read(session/'d1r-profile.json');per_map={};offset=0
     need(len(stops)==4 and len(profiles)==len(steps),'owner profile sample inventory')
@@ -70,9 +145,9 @@ async def native(out):
     need(offset==len(steps) and set(per_map)==set(EXPECTED),'all owner samples accounted for')
     write(out/'owner-performance-by-map.json',per_map)
     print('[OWNER]',json.dumps(per_map),flush=True)
-    gate('short_render_budget',fps>=30 and p95<=50);gate('native_owner_budget',owner<=100)
+    gate('short_render_budget',all(r['fps_median']>=30 and r['frame_p95_ms']<=50 for r in render_by_map.values()) and (len(render_by_map)==4 if REVISION=='r4' else True));gate('native_owner_budget',owner<=100)
     gate('owned_clean_shutdown',len(server['adapters'])==4 and all(a['exit']==0 and not a['forced'] and a['process_closed'] for a in server['adapters']) and server['godot_exit']==0 and not server['failures'])
     need(set(checks)==NATIVE_CHECKS,'incomplete E1 native check inventory')
-    write(out/'native-summary.json',dict(status='PASS',checks=checks,maps=[r['map'] for r in rows],version=version,elapsed_s=round(time.monotonic()-start,3),scope='NATIVE_GODOT_FOUR_R2_MAPS_SHORT_LIGHT_SMOKE_NOT_E2_F_LOAD'))
+    write(out/'native-summary.json',dict(status='PASS',checks=checks,maps=[r['map'] for r in rows],version=version,elapsed_s=round(time.monotonic()-start,3),scope='NATIVE_GODOT_FOUR_'+REVISION.upper()+'_MAPS_NOT_E2_F_TWO_GUI_LOAD'))
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=['static','native'],required=True);a=p.parse_args();need(not a.out.resolve().is_relative_to(ROOT),'external evidence required');static(a.out) if a.mode=='static' else asyncio.run(native(a.out))
+    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=['static','native'],required=True);p.add_argument('--revision',choices=('r2','r4'),default='r2');p.add_argument('--profile',default=None);p.add_argument('--benchmark-seconds',type=int,default=5);p.add_argument('--expectations',type=Path);p.add_argument('--expectations-sha256');a=p.parse_args();REVISION=a.revision;PROFILE=a.profile;BENCHMARK_SECONDS=a.benchmark_seconds;EXPECTATION_CACHE=a.expectations;EXPECTATION_SHA256=a.expectations_sha256;need(5<=BENCHMARK_SECONDS<=60,'benchmark duration');need(not a.out.resolve().is_relative_to(ROOT),'external evidence required');static(a.out) if a.mode=='static' else asyncio.run(native(a.out))

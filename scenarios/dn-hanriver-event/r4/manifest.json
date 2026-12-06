@@ -1,0 +1,41 @@
+{
+  "schema_version": 2,
+  "map_id": "dn-hanriver-event",
+  "revision": "r4",
+  "key": "m03",
+  "label": "M03 · Đà Nẵng R4",
+  "quality": "RECONSTRUCTED",
+  "files": {
+    "contract.json": "46d8015c623ba7cef302c4b63ad3847c5f9160ca3317bb4d16b936d9403bbfb7",
+    "demand.rou.xml": "93aaab8c311b892cb29d47920b76093ede37772fedf8a35441313c039a1b98cf",
+    "devices_registry.json": "7b505886f901e00fda8b619d45d4c4e873f8b148f1950c68bef4dafdc2626d62",
+    "event_metadata.json": "20aaca33f71522e944a61fbb5f8a9d290c8f5b931fff6507b89de3c599c2b083",
+    "events/diff/b0.rou.xml": "e19b63b4b6bad1bf703634767a7e2cf5abd5930a4f3f92716845e317b7c67126",
+    "events/diff/event.rou.xml": "b01e336bfc89529c8c5c6de5c66c8d7e692b8bc5d3837fd8db3098e509cb17e5",
+    "events/diff/plan.json": "d22ec167e76822fa2b458c80405106e5870d99eb4b3ed6928ac7011721e042b6",
+    "events/flood/b0.rou.xml": "df207e412ad36a72419da38b7b22cc1f58c4d8bcde26ee39c8a10f6d1d2c9c03",
+    "events/flood/event.rou.xml": "df207e412ad36a72419da38b7b22cc1f58c4d8bcde26ee39c8a10f6d1d2c9c03",
+    "events/flood/plan.json": "3f2573b00235a560c8a3d3bd334447c411dc673489e146aba2880a0113f6dc9d",
+    "infrastructure.json": "f8ed2e10f5ff78016d0c3c6e9ba13a3e5b5a1ba9259dafc4b1f5244831158c2e",
+    "LICENSE.md": "6621b4fdf93f19a96f41993ef8ea50c5decc75ecc623c7d2453f1ab65daae7ea",
+    "network.net.xml": "4e1e0868886e8370dfb07013bbef6c2c8469b5e4c70bf1f7fd8993e247e2e2ef",
+    "profiles/default.rou.xml": "93aaab8c311b892cb29d47920b76093ede37772fedf8a35441313c039a1b98cf",
+    "profiles/low.rou.xml": "3a2fec1ef714e28b700e5380680452ec6b32ecd63cca08ae174e551b0602b904",
+    "profiles/normal.rou.xml": "e53290ff94170001bda97016fcc1854c6b288efb9a832e1902a2f9fde4a08979",
+    "profiles/peak.rou.xml": "dab22cf7b45e05e4da1d7aae5c70a46bbacc2e586e7df9639b9647825f2c8063",
+    "profiles/pilot.rou.xml": "5ea2b3f937449fc8a66f45e6fda3e6becd736d79775b351ac6cd027b732ef628",
+    "profiles/probe.rou.xml": "581b7eba227f2a018b534b5d3fcc979a29b5e003b948ed46a6399c47ca1e73cd",
+    "profiles/saturated.rou.xml": "7f4e318504bcdca605c9d92b1888ef6711df5f3c737a2decd4639f9f9fca566c",
+    "PROFILES.json": "ff5d16d1b4271fe6885fe44785f8bae1cf3d0d718b8f007d571b56da81332df2",
+    "scenario.json": "68e4f0a6fcbe4bd49dc5d8819bc7b10096679951043d4eda144f93fd90e2b04f",
+    "simulation.sumocfg": "f7b4b1e17258b7f690a84a703a5830fae1f5ee0a1029089bd83e6f66a94f9a86",
+    "source_graph.json": "3fd4f593b79bc88cadb5f4a3e3fb02213783cb637bbc1ee3c7995e0a755a03b7"
+  },
+  "source": {
+    "license": "ODbL 1.0",
+    "native_evidence_sha256": "218091f0f0935abda531eda539077dd4abb5c27bda07c65c5f0cde67ed8122d8",
+    "confidence": "ATTRIBUTE_PROVENANCE_IN_CONTRACT",
+    "vertical_datum": "RELATIVE_MODEL_NOT_DTM"
+  },
+  "scope": "confidence-aware-reconstruction-local-simulation"
+}

@@ -125,11 +125,14 @@ def create(net,case,out):
 def profile_name(case,arm):return 'c2-'+case+'-'+arm
 
 def resolve(scenario,root=ROOT):
+    if getattr(scenario,'map_revision',None)=='r4':
+        from geometry_pipeline.r4_packages import resolve as resolve_r4
+        return resolve_r4(scenario,event=True)
     profile=getattr(scenario,'demand_profile',None);d.req(isinstance(profile,str) and profile.startswith('c2-'),'not C2 profile');parts=profile.split('-');d.req(len(parts)==3 and parts[1] in CASES and parts[2] in ('b0','event'),'unknown C2 profile');case,arm=parts[1:];pkg=Path(scenario.config_file).parent;root=Path(root).resolve();d.req(pkg.resolve()==(root/'scenarios'/d.MAPS[CASES[case]]/'r2').resolve() and scenario.config_file.name=='simulation.sumocfg','C2 package path');net=d.Network(pkg);d.req((scenario.map_id,scenario.map_revision,scenario.step_ms,scenario.seed)==(net.meta['map_id'],'r2',100,d.SEED),'C2 scenario identity');folder=root/'scenarios/_c2_events'/case;d.req(folder.is_dir() and not folder.is_symlink() and folder.resolve().is_relative_to(root),'C2 folder');plan=d.read(folder/'plan.json');d.req(plan['map_id']==scenario.map_id,'C2 map ID');files={a:folder/(a+'.rou.xml') for a in ('b0','event')};d.req(all(p.is_file() and not p.is_symlink() and p.stat().st_size<8*1024*1024 and d.sha(p)==plan['route_sha256'][a] for a,p in files.items()),'C2 route hash');d.req(valid_input(net,case,plan,d.xml(files['b0'],'routes'),d.xml(files['event'],'routes'))==plan['inventory'],'C2 plan inventory');return files[arm].resolve(),plan,arm
 
 def extend_events(catalog):
     for case,k in CASES.items():
-        if k not in catalog or case=='demo':continue
+        if k not in catalog or (case=='demo' and catalog[k][0].map_revision!='r4'):continue
         s,n=catalog[k]
         for arm in ('b0','event'):
             key=k+'-'+profile_name(case,arm);d.req(key not in catalog,'duplicate C2 profile');catalog[key]=(replace(s,demand_profile=profile_name(case,arm)),n)

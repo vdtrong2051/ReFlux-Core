@@ -22,7 +22,14 @@ def validate_tile(path,row):
     return n
 
 def validate_map(folder,identity,deep=True):
-    m=read(folder/'manifest.json');req(m['schema_version']==1 and all(m[k]==v for k,v in identity.items()),'visual identity differs');req(m['terrain_clearance_violations']==0,'terrain intersects road clearance');req(m['counts']['buildings']>0,'building coverage empty');req(m['tile_count']==len(m['tiles']) and 0<len(m['tiles'])<=3000,'tile count');req({t['level'] for t in m['tiles']}=={'detail','overview'},'missing LOD');ids=set();ranges=[];verts=0;layers=set();pack=folder/'tiles.d1pack';req(pack.is_file() and not pack.is_symlink(),'missing visual pack');req(m['files']=={'tiles.d1pack':sha(pack)},'visual pack hash');req({p.name for p in folder.iterdir() if p.is_file()}=={'tiles.d1pack','manifest.json'},'unexpected package file')
+    m=read(folder/'manifest.json');req(m['schema_version']==1 and all(m[k]==v for k,v in identity.items()),'visual identity differs');req(m['terrain_clearance_violations']==0,'terrain intersects road clearance');req(m['counts']['buildings']>0,'building coverage empty');req(m['tile_count']==len(m['tiles']) and 0<len(m['tiles'])<=3000,'tile count');req({t['level'] for t in m['tiles']}=={'detail','overview'},'missing LOD');ids=set();ranges=[];verts=0;layers=set();pack=folder/'tiles.d1pack';req(pack.is_file() and not pack.is_symlink(),'missing visual pack')
+    allowed={'tiles.d1pack','building_conflicts.json'} if identity['revision']=='r4' else {'tiles.d1pack'}
+    req('tiles.d1pack' in m['files'] and set(m['files'])<=allowed,'visual file inventory')
+    for name,h in m['files'].items():
+        file=folder/name;req(file.is_file() and not file.is_symlink() and sha(file)==h,'visual file hash '+name)
+    req({p.name for p in folder.iterdir() if p.is_file()}==set(m['files'])|{'manifest.json'},'unexpected package file')
+    if 'building_conflicts.json' in m['files']:
+        conflicts=read(folder/'building_conflicts.json');req(isinstance(conflicts,list) and len(conflicts)==m['building_conflict_count'],'building conflict ledger count')
     for t in m['tiles']:
         req(t['id'] not in ids and t['level'] in ('overview','detail'),'duplicate tile');ids.add(t['id']);req(t['size']==(512 if t['level']=='detail' else 2048),'tile spacing');req(len(t['trees'])<=90,'tree budget')
         for row in t['meshes']:
@@ -37,5 +44,5 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,default=ROOT);p.add_argument('--identities',type=Path);p.add_argument('--visual',type=Path);p.add_argument('--output',type=Path);a=p.parse_args();ids=identities(a.repo)
     if a.identities:write(a.identities,ids)
     if a.visual:
-        result={k:validate_map(a.visual/mid,ids[k]) for k,mid in MAPS.items()};req(len({r['source_pbf_sha256'] for r in result.values()})==1,'inconsistent GIS snapshot');write(a.output,result);print(json.dumps(result,ensure_ascii=False,indent=2))
+        result={k:validate_map(a.visual/mid/'r4' if ids[k]['revision']=='r4' else a.visual/mid,ids[k]) for k,mid in MAPS.items()};req(len({r['source_pbf_sha256'] for r in result.values()})==1,'inconsistent GIS snapshot');write(a.output,result);print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

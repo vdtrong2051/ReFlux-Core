@@ -65,6 +65,10 @@ static func build() -> Theme:
         t.set_icon("close","Window",close_texture)
         t.set_icon("close_pressed","Window",close_texture)
     t.set_stylebox("panel","PopupMenu",box("ffffff","cbd5e1",7,true))
+    # PopupPanel is its own Window-derived theme type. A PanelContainer style
+    # does not provide its background, leaving dark engine defaults behind
+    # the workspace's dark text unless this style is explicitly assigned.
+    t.set_stylebox("panel","PopupPanel",box("ffffff","cbd5e1",8,true))
     t.set_stylebox("hover","PopupMenu",box("eaf2ff","93b9f7",5))
     t.set_color("font_color","PopupMenu",Color("172b4d"))
     t.set_color("font_hover_color","PopupMenu",Color("172b4d"))
@@ -115,3 +119,7 @@ static func dialog_readable(dialog: AcceptDialog) -> bool:
     var bg := dialog.get_theme_stylebox("panel","AcceptDialog") as StyleBoxFlat
     var frame := dialog.get_theme_stylebox("embedded_border","Window") as StyleBoxFlat
     return bg!=null and frame!=null and luminance(bg.bg_color)>0.8 and contrast(dialog.get_label().get_theme_color("font_color"),bg.bg_color)>=4.5 and contrast(dialog.get_theme_color("title_color","Window"),frame.bg_color)>=4.5 and button_readable(dialog.get_ok_button())
+
+static func popup_readable(popup: PopupPanel) -> bool:
+    var bg := popup.get_theme_stylebox("panel","PopupPanel") as StyleBoxFlat
+    return bg!=null and bg.bg_color.a>=0.999 and luminance(bg.bg_color)>0.8 and contrast(popup.get_theme_color("font_color","Label"),bg.bg_color)>=4.5

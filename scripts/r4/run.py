@@ -7,6 +7,9 @@ from pathlib import Path
 from spatial_reconcile import read,write,sha,extract,process
 
 def main():
+ if '--final' in sys.argv:
+  from final_execution import main as execute_final
+  return execute_final([x for x in sys.argv[1:] if x!='--final'])
  a=argparse.ArgumentParser();a.add_argument('--inputs',type=Path,required=True);a.add_argument('--phase',type=Path,required=True);a.add_argument('--resume-evidence',type=Path,required=True);a.add_argument('--contract-dir',type=Path);a.add_argument('--sumo-home',type=Path);a.add_argument('--r3-evidence',type=Path);x=a.parse_args();out=x.phase/'R4'/'Evidence'/('R4A_RECONCILED_'+datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'));out.mkdir(parents=True);result={};rc=2
  try:
   with tempfile.TemporaryDirectory(dir=out.parent) as tmp:

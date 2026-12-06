@@ -6,6 +6,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from shared.contracts.observer_v1 import encode_wire, MAX_BYTES
+from shared.contracts.map_transfer import encode_messages
 from shared.perception.live import SensorWorker
 
 LOG = logging.getLogger(__name__)
@@ -23,14 +24,14 @@ class Observer:
         self.clients = 0
         self._wire_map = self._wire_current = None
         self._map_text = self._current_prefix = None
+        self._map_pages = None
 
     def wire(self, current, map_data, heartbeat_ms):
         # One serialization per immutable latest object, shared by all clients.
         # Cache only one map + one observation, never a per-client history.
         if map_data is not self._wire_map:
             raw = encode_wire(map_data)
-            if len(raw.encode('utf-8')) > MAX_BYTES:
-                raise ValueError('observer map exceeds bound')
+            self._map_pages = encode_messages(map_data)
             self._wire_map, self._map_text = map_data, raw
         if current is not self._wire_current:
             raw = encode_wire(current)
@@ -94,7 +95,8 @@ class Observer:
                 if current is not None:
                     map_text, raw = self.wire(current, map_data, time.time_ns()/1e6)
                     if map_data is not last_map:
-                        await send(map_text)
+                        for part in self._map_pages:
+                            await send(part)
                         last_map = map_data
                     await send(raw)
                 try:

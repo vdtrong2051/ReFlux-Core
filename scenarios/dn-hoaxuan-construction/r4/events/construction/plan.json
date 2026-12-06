@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "case": "construction",
+  "map_key": "m02",
+  "map_id": "dn-hoaxuan-construction",
+  "revision": "r4",
+  "seed": 101,
+  "step_ms": 100,
+  "start_s": 240,
+  "end_s": 360,
+  "horizon_s": 1200,
+  "actions": [
+    {
+      "kind": "class_close",
+      "classes": [
+        "passenger",
+        "motorcycle",
+        "truck",
+        "bus"
+      ],
+      "lane_id": "9430b180-27af-4e08-97a1-44fa207e0003.4.f_0"
+    },
+    {
+      "kind": "class_close",
+      "classes": [
+        "passenger",
+        "motorcycle",
+        "truck",
+        "bus"
+      ],
+      "lane_id": "9430b180-27af-4e08-97a1-44fa207e0003.4.f_1"
+    },
+    {
+      "kind": "class_close",
+      "classes": [
+        "passenger",
+        "motorcycle",
+        "truck",
+        "bus"
+      ],
+      "lane_id": "9430b180-27af-4e08-97a1-44fa207e0003.4.f_2"
+    }
+  ],
+  "queue_corridor": [],
+  "diverted_vehicle_ids": [
+    "E00002",
+    "E00003",
+    "E00004",
+    "E00005",
+    "E00006",
+    "E00007",
+    "E00008",
+    "E00009",
+    "E00010",
+    "E00011",
+    "E00012",
+    "E00013",
+    "E00014",
+    "E00015",
+    "E00016",
+    "E00017",
+    "E00018",
+    "E00019",
+    "E00020",
+    "E00021",
+    "E00022",
+    "E00023",
+    "E00024",
+    "E00025"
+  ],
+  "teleport_wait_s": 300,
+  "full_closed_edges": [
+    "9430b180-27af-4e08-97a1-44fa207e0003.4.f"
+  ],
+  "preclosure_vehicle_ids": [],
+  "scope": "UNCALIBRATED_SYNTHETIC_R3; paired same OD/class/departure; Synthetic CMT8 approach roadwork near Hòa Xuân, NOT bridge closure",
+  "anchor": {
+    "anchor": "Đường Cách Mạng Tháng Tám",
+    "distance_to_bridge_sample_m": 284.84,
+    "scope": "Synthetic CMT8 approach roadwork near Hòa Xuân, NOT bridge closure",
+    "unverified_bridge_edges": [
+      "d7dee53e-70fd-4311-916c-72d518592b92.0.f",
+      "e4bbabb0-e77d-44d6-b224-86a0c74f1849.1.f"
+    ]
+  },
+  "origin": "R3_SYNTHETIC_WORKLOAD_REBOUND_AND_VALIDATED_R4",
+  "network_sha256": "5d759e9c4172e47ac8263698cd999d834aa6fbbc878d536a50f071e1e5934a3d",
+  "route_sha256": {
+    "b0": "90a0dc545d985019d943c37d4ce09e477b7ac8760bb44d25db1e1953ad16f43d",
+    "event": "bd9149f20aa6c38836e9641822a2fe3303c93dbd21e4b8093c4ca48ccd2f3e64"
+  },
+  "inventory": {
+    "vehicles": 34,
+    "diverted": 24,
+    "targets": 3,
+    "queue_corridor_m": 0,
+    "baseline_target_exposure": 32,
+    "baseline_classes": {
+      "passenger": 9,
+      "motorcycle": 9,
+      "truck": 8,
+      "bus": 8
+    },
+    "event_classes": {
+      "passenger": 9,
+      "motorcycle": 9,
+      "truck": 8,
+      "bus": 8
+    }
+  }
+}

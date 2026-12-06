@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "case": "diff",
+  "map_key": "m03",
+  "map_id": "dn-hanriver-event",
+  "revision": "r4",
+  "seed": 101,
+  "step_ms": 100,
+  "start_s": 240,
+  "end_s": 360,
+  "horizon_s": 1200,
+  "actions": [
+    {
+      "kind": "class_close",
+      "classes": [
+        "passenger",
+        "motorcycle",
+        "truck",
+        "bus"
+      ],
+      "lane_id": "183027b1-c027-466d-aaff-acef2cd85752.1.b_0"
+    },
+    {
+      "kind": "class_close",
+      "classes": [
+        "passenger",
+        "motorcycle",
+        "truck",
+        "bus"
+      ],
+      "lane_id": "183027b1-c027-466d-aaff-acef2cd85752.1.b_1"
+    },
+    {
+      "kind": "class_close",
+      "classes": [
+        "passenger",
+        "motorcycle",
+        "truck",
+        "bus"
+      ],
+      "lane_id": "183027b1-c027-466d-aaff-acef2cd85752.1.f_0"
+    },
+    {
+      "kind": "class_close",
+      "classes": [
+        "passenger",
+        "motorcycle",
+        "truck",
+        "bus"
+      ],
+      "lane_id": "183027b1-c027-466d-aaff-acef2cd85752.1.f_1"
+    }
+  ],
+  "queue_corridor": [],
+  "diverted_vehicle_ids": [
+    "E00002",
+    "E00003",
+    "E00004",
+    "E00005",
+    "E00006",
+    "E00007",
+    "E00008",
+    "E00009",
+    "E00010",
+    "E00011",
+    "E00012",
+    "E00013",
+    "E00014",
+    "E00015",
+    "E00016",
+    "E00017",
+    "E00018",
+    "E00019",
+    "E00020",
+    "E00021",
+    "E00022",
+    "E00023",
+    "E00024",
+    "E00025"
+  ],
+  "teleport_wait_s": 300,
+  "full_closed_edges": [
+    "183027b1-c027-466d-aaff-acef2cd85752.1.b",
+    "183027b1-c027-466d-aaff-acef2cd85752.1.f"
+  ],
+  "preclosure_vehicle_ids": [],
+  "scope": "UNCALIBRATED_SYNTHETIC_R3; paired same OD/class/departure; Synthetic closure of both native bridge directions; not an official DIFF schedule",
+  "anchor": {
+    "anchor": "Cầu Sông Hàn",
+    "scope": "Synthetic closure of both native bridge directions; not an official DIFF schedule"
+  },
+  "origin": "R3_SYNTHETIC_WORKLOAD_REBOUND_AND_VALIDATED_R4",
+  "network_sha256": "4e1e0868886e8370dfb07013bbef6c2c8469b5e4c70bf1f7fd8993e247e2e2ef",
+  "route_sha256": {
+    "b0": "e19b63b4b6bad1bf703634767a7e2cf5abd5930a4f3f92716845e317b7c67126",
+    "event": "b01e336bfc89529c8c5c6de5c66c8d7e692b8bc5d3837fd8db3098e509cb17e5"
+  },
+  "inventory": {
+    "vehicles": 34,
+    "diverted": 24,
+    "targets": 4,
+    "queue_corridor_m": 0,
+    "baseline_target_exposure": 32,
+    "baseline_classes": {
+      "passenger": 12,
+      "motorcycle": 11,
+      "bus": 11
+    },
+    "event_classes": {
+      "passenger": 12,
+      "motorcycle": 11,
+      "bus": 11
+    }
+  }
+}

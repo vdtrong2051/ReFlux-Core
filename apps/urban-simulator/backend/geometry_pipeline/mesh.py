@@ -8,11 +8,56 @@ from shared.foundation.validation import require
 
 def cross2(a,b,c): return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
 
-def bounded_bevel_strip(points, width, normals):
+def union_flat_triangles(triangles):
+    """Union a small flat bevel strip without a GIS runtime dependency.
+
+    Split triangle boundaries at intersections, remove interior subsegments,
+    cancel paired internal boundaries, then ear-clip the exterior. Limited to
+    one simply connected planar short bend; never edits canonical native data.
+    """
+    polys=[tuple(t if cross2(*t)>0 else (t[0],t[2],t[1])) for t in triangles if abs(cross2(*t))>1e-8]
+    edges=[(a,b) for p in polys for a,b in zip(p,p[1:]+p[:1])]
+    boundary={};vertices={};eps=1e-9
+    def key(p):return (round(p[0],8),round(p[1],8))
+    for a,b in edges:
+        ux,uy=b[0]-a[0],b[1]-a[1];length2=ux*ux+uy*uy;cuts=[0.,1.]
+        for c,d in edges:
+            vx,vy=d[0]-c[0],d[1]-c[1];den=ux*vy-uy*vx;wx,wy=c[0]-a[0],c[1]-a[1]
+            if abs(den)>1e-10:
+                t=(wx*vy-wy*vx)/den;s=(wx*uy-wy*ux)/den
+                if -eps<=t<=1+eps and -eps<=s<=1+eps:cuts.append(max(0.,min(1.,t)))
+            elif abs(wx*uy-wy*ux)<=1e-8:
+                for p in (c,d):
+                    t=((p[0]-a[0])*ux+(p[1]-a[1])*uy)/length2
+                    if -eps<=t<=1+eps:cuts.append(max(0.,min(1.,t)))
+        cuts=sorted(set(round(t,12) for t in cuts))
+        for lo,hi in zip(cuts,cuts[1:]):
+            if hi-lo<=eps:continue
+            mid=(a[0]+ux*(lo+hi)/2,a[1]+uy*(lo+hi)/2)
+            if any(all(cross2(p[i],p[(i+1)%3],mid)>1e-8 for i in range(3)) for p in polys):continue
+            p=(a[0]+ux*lo,a[1]+uy*lo,a[2]);q=(a[0]+ux*hi,a[1]+uy*hi,a[2]);pk,qk=key(p),key(q)
+            if pk==qk:continue
+            vertices.setdefault(pk,p);vertices.setdefault(qk,q)
+            if (qk,pk) in boundary:boundary.pop((qk,pk))
+            else:boundary[pk,qk]=True
+    successors={}
+    for a,b in boundary:
+        require(a not in successors,'Ambiguous flat strip union boundary');successors[a]=b
+    require(bool(successors),'Empty flat strip union')
+    start=min(successors);ring=[];cur=start
+    for _ in range(len(successors)):
+        require(cur in successors,'Open flat strip union boundary');ring.append(vertices[cur]);cur=successors[cur]
+        if cur==start:break
+    require(cur==start and len(ring)==len(successors),'Disconnected flat strip union boundary')
+    return polygon_triangles(ring)
+
+
+def bounded_bevel_strip(points, width, normals, *, union_overlap=False):
     """Render-only fallback for pathological native lane bends.
     Segment quads and bounded bevels stay within the half-width of the source
     centreline; no miter spikes or modifications to canonical lane geometry.
-    A near reversal can overlap its own asphalt; this is not a topology repair.
+    Flat short reversals are unioned to avoid double asphalt. This is not a
+    topology repair and does not certify the native offset as physical geometry.
     """
     require(width>0 and len(normals)==len(points)-1,'Invalid bevel input')
     h=width/2
@@ -28,10 +73,12 @@ def bounded_bevel_strip(points, width, normals):
         l,r=offset(p,a,sign),offset(p,b,sign)
         # Exactly reversed segments already meet at their cross section.
         if abs(cross2(p,l,r))>1e-8:tris.append((p,l,r))
+    if union_overlap and len(points)==3 and max(p[2] for p in points)-min(p[2] for p in points)<=1e-9:
+        return union_flat_triangles(tris)
     return tris
 
 
-def strip(points, width, *, bounded_joins=False):
+def strip(points, width, *, bounded_joins=False, union_overlap=False):
     normals=[]
     for a,b in zip(points,points[1:]):
         dx,dy=b[0]-a[0],b[1]-a[1];d=hypot(dx,dy);require(d>1e-9,'Zero-length lane segment');normals.append((-dy/d,dx/d))
@@ -39,10 +86,10 @@ def strip(points, width, *, bounded_joins=False):
     for i,p in enumerate(points):
         n=normals[min(i,len(normals)-1)];a=normals[max(0,i-1)]
         sx,sy=n[0]+a[0],n[1]+a[1];d=hypot(sx,sy)
-        if bounded_joins and d<=1e-6:return bounded_bevel_strip(points,width,normals)
+        if bounded_joins and d<=1e-6:return bounded_bevel_strip(points,width,normals,union_overlap=union_overlap)
         require(d>1e-6,'Reversal requires lane geometry repair')
         mx,my=sx/d,sy/d;den=mx*n[0]+my*n[1]
-        if bounded_joins and den<=0.25:return bounded_bevel_strip(points,width,normals)
+        if bounded_joins and den<=0.25:return bounded_bevel_strip(points,width,normals,union_overlap=union_overlap)
         require(den>0.25,'Sharp join requires lane geometry repair')
         h=width/2/den
         pairs.append(((p[0]+mx*h,p[1]+my*h,p[2]),(p[0]-mx*h,p[1]-my*h,p[2])))
@@ -90,15 +137,28 @@ def surface(kind, id_, triangles, ref):
 
 
 def build_geometry(network):
-    m=network.map;ref=m.georeference;surfaces=[];skipped=[]
+    m=network.map;ref=m.georeference;surfaces=[];skipped=[];repairs=[]
     for l in m.lanes:
-        if not m.road_index[l.road_id].internal:surfaces.append(surface('lane',l.lane_id,strip(l.geometry.points,l.width_m,bounded_joins=m.revision=='r2'),ref))
+        # R4 imports native shapes too: the same bounded render repair as R2
+        # is necessary for short SUMO lane offsets at nearly reversing bends.
+        # Canonical centreline, connectivity and native lengths stay untouched.
+        if not m.road_index[l.road_id].internal:surfaces.append(surface('lane',l.lane_id,strip(l.geometry.points,l.width_m,bounded_joins=m.revision in ('r2','r4'),union_overlap=m.revision=='r4'),ref))
     for jid,p in network.junction_shapes:
+        if m.revision=='r4':
+            # Reuse the audited R2 boundary untangling rule, retaining every
+            # native XYZ vertex. Never use a convex hull or infer movements.
+            from scripts.gd1b2_render_geometry import inspect_ring
+            row,_=inspect_ring(p)
+            if row is not None:
+                repairs.append(dict(junction_id=jid,**row))
+                p=tuple(p[i] for i in row['permutation'])
         tris=polygon_triangles(p)
         if tris:surfaces.append(surface('junction',jid,tris,ref))
         else:skipped.append(jid)
     require(bool(surfaces),'No road surfaces')
-    return dict(schema_version=1,map_id=m.map_id,map_hash=m.content_hash(),geometry_hash=network.geometry_hash(),surfaces=surfaces,skipped_degenerate_junctions=skipped)
+    result=dict(schema_version=1,map_id=m.map_id,map_hash=m.content_hash(),geometry_hash=network.geometry_hash(),surfaces=surfaces,skipped_degenerate_junctions=skipped)
+    if m.revision=='r4':result.update(render_junction_repairs=repairs,map_revision=m.revision)
+    return result
 
 
 def lane_distance(point, polyline):

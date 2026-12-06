@@ -20,11 +20,12 @@ def eligible_lanes(folder,n):
             if 'all' not in deny and permitted-deny and n.map.lane_index[l.get('id')].geometry.stations()[-1]>0:out.append(l.get('id'))
     return sorted(out)
 
-def load(key):
+def load(key,revision='r2'):
     from geometry_pipeline.map_packages import load_package
-    folder=ROOT/'scenarios'/MAPS[key]/'r2';meta,scenario,n=load_package(folder);before=map_identity(n)
-    need(meta['key']==key and meta['revision']=='r2','map key/revision')
-    native,tls,probe,ways,focus=inputs(folder,n);d=read_json(OUT/(key+'.json'));validate_catalog(d,n,native,tls)
+    need(revision in ('r2','r4'),'unsupported coverage revision')
+    folder=ROOT/'scenarios'/MAPS[key]/revision;meta,scenario,n=load_package(folder);before=map_identity(n)
+    need(meta['key']==key and meta['revision']==revision,'map key/revision')
+    native,tls,probe,ways,focus=inputs(folder,n);d=read_json(folder/'infrastructure.json' if revision=='r4' else OUT/(key+'.json'));validate_catalog(d,n,native,tls)
     index=LaneIndex(n,eligible_lanes(folder,n));cams=[Camera.from_row(r) for r in d['devices'] if r['subtype']=='CCTV_CAMERA' and r['config_enabled']]
     coverage=compile_coverage(index,cams);need(map_identity(n)==before,'canonical mutation')
     need(len(cams)>0 and all(coverage[c.device_id] for c in cams),'camera with no eligible visible segment: '+str([c.device_id for c in cams if not coverage[c.device_id]]))
@@ -43,10 +44,10 @@ def controlled(index,cams,coverage,focus):
     need(r2['union_m']+1e-5>=r0['union_m'] and pair_overlap>0,'controlled overlap not demonstrated')
     return dict(scope='RESEARCH_ONLY_CO_MOUNTED_NOT_IN_B1_NO_INDEPENDENT_POWER_CLAIM',primary=c.device_id,mask_lane=lid,mask_start_m=mid-half,mask_end_m=mid+half,masked_primary_delta_m=base_length-masked_length,base_union_m=r['union_m'],base_overlap_m=r['overlap_m'],primary_removed_union_m=r0['union_m'],extra_camera=duplicate.__dict__,augmented_union_m=r1['union_m'],augmented_overlap_m=r1['overlap_m'],primary_redundant_pair_overlap_m=pair_overlap,augmented_primary_removed_union_m=r2['union_m'],base_loss_m=r['union_m']-r0['union_m'],redundant_loss_m=r1['union_m']-r2['union_m'])
 
-def run(out):
+def run(out,revision='r2'):
     summaries={}
     for key in MAPS:
-        t=time.monotonic();folder,s,n,d,index,cams,cov,focus=load(key);r=coverage_report(index,cov,focus);r.update(map_identity=d['map_identity'],b1_config_hash=d['config_hash'],coverage_hash=digest(cov),controlled=controlled(index,cams,cov,focus),elapsed_s=round(time.monotonic()-t,3))
+        t=time.monotonic();folder,s,n,d,index,cams,cov,focus=load(key,revision);r=coverage_report(index,cov,focus);r.update(map_identity=d['map_identity'],b1_config_hash=d['config_hash'],coverage_hash=digest(cov),controlled=controlled(index,cams,cov,focus),elapsed_s=round(time.monotonic()-t,3))
         need(0<r['union_m']<=r['eligible_length_m']+1e-5 and 0<=r['overlap_m']<=r['union_m']+1e-5,'coverage union')
         # Separate complete external-lane denominator for comparability with B1.
         r['external_lane_length_m']=sum(l.geometry.stations()[-1] for l in n.map.lanes if not n.map.road_index[l.road_id].internal)
@@ -54,4 +55,4 @@ def run(out):
         print(f'[PASS] {key}: {len(cams)} cameras; union {r["union_m"]:.2f}m, overlap {r["overlap_m"]:.2f}m, focus {r["focus_fraction"]:.4%}',flush=True)
     write(out/'coverage-summary.json',summaries);return summaries
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--report-dir',type=Path,required=True);run(p.parse_args().report_dir)
+    p=argparse.ArgumentParser();p.add_argument('--report-dir',type=Path,required=True);p.add_argument('--revision',choices=('r2','r4'),default='r2');a=p.parse_args();run(a.report_dir,a.revision)

@@ -44,7 +44,8 @@ def event_rebuild(z,m,case,g,E,pairs,d,net):
   p=d/(arm+'.rou.xml');p.write_bytes(z.read(prefix+p.name));verify_routes(g,E,pairs,xml(p,'routes'),plan['inventory']['vehicles'])
  plan.update(actions=actions,revision='r4',origin='R3_SYNTHETIC_WORKLOAD_REBOUND_AND_VALIDATED_R4',network_sha256=sha(net),route_sha256={a:sha(d/(a+'.rou.xml')) for a in ('b0','event')});plan['inventory']=validate_event(g,E,pairs,d,plan);smoke(g,E,pairs,d,plan);write(d/'plan.json',plan);config(d/'b0.sumocfg','../../network.net.xml','b0.rou.xml');return plan['inventory']
 
-def compile_all(src,contracts,out,inputs,home,r3):
+def compile_all(src,contracts,out,inputs,home,r3,compiler=None):
+ compiler = compiler or native_compile
  # Preflight all maps before native compilation. No partial product installation.
  gmap={};cmap={}
  for m in MAPS:
@@ -55,7 +56,7 @@ def compile_all(src,contracts,out,inputs,home,r3):
   ix=json.loads(z.read('checksums.json'))
   for n,h in ix.items():req(hashlib.sha256(z.read(n)).hexdigest()==h,'MRB3 evidence mismatch '+n)
   for m in MAPS:
-   g=gmap[m];c=cmap[m];d=out/'R4'/m;d.mkdir(parents=True);net=d/'network.net.xml';E=native_compile(g,c,features,d,home);pairs,n=native_connections(g,net,E,c)
+   g=gmap[m];c=cmap[m];d=out/'R4'/m;d.mkdir(parents=True);net=d/'network.net.xml';E=compiler(g,c,features,d,home);pairs,n=native_connections(g,net,E,c)
    p=json.loads(z.read(f'R3/{m}/PROFILES.json'));inventory=[{'path':k+'.rou.xml','audited_route_count':v['vehicles']} for k,v in p.items()];ps=profiles(m,g,E,pairs,d,inventory);events={}
    for key in ps:config(d/'profiles'/(key+'.sumocfg'),'../network.net.xml',key+'.rou.xml')
    shutil.copyfile(d/'profiles'/'default.rou.xml',d/'demand.rou.xml');config(d/'simulation.sumocfg','network.net.xml','demand.rou.xml')

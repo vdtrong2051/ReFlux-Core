@@ -175,7 +175,7 @@ class Terrain:
     Grid corner caps cover every road-buffer-intersecting cell, guaranteeing
     the visual ground remains below each R2 lane in that cell.
     """
-    def __init__(self,bounds,roads,waters,dem,inv,step):
+    def __init__(self,bounds,roads,waters,dem,inv,step,cuts=()):
         self.step=step;self.x0=math.floor(bounds[0]/step)*step;self.y0=math.floor(bounds[1]/step)*step
         self.nx=math.ceil((bounds[2]-self.x0)/step)+1;self.ny=math.ceil((bounds[3]-self.y0)/step)+1
         req(self.nx*self.ny<800000,'terrain grid too large')
@@ -201,6 +201,7 @@ class Terrain:
                 if g.intersects(box(self.x0+i*step,self.y0+j*step,self.x0+(i+1)*step,self.y0+(j+1)*step)):
                     self.caps[j:j+2,i:i+2]=np.minimum(self.caps[j:j+2,i:i+2],self.water_level-.7);self.water_cells+=1
         self.values=np.minimum(self.values,self.caps)
+        self.cuts=list(cuts);self.cut_index=STRtree(self.cuts) if self.cuts else None
         req(np.isfinite(self.values).all(),'terrain finite')
     def cells(self,b):
         s=self.step
@@ -218,6 +219,15 @@ class Terrain:
             for i in range(self.nx-1):
                 x=self.x0+i*self.step;y=self.y0+j*self.step;s=self.step;v=self.values
                 a=(x,y,float(v[j,i]));b=(x+s,y,float(v[j,i+1]));c=(x,y+s,float(v[j+1,i]));d=(x+s,y+s,float(v[j+1,i+1]));k=tilekey(x+s/2,y+s/2);o=tilekey(x+s/2,y+s/2,OVERVIEW)
+                if self.cut_index is not None:
+                    cell=box(x,y,x+s,y+s);ids=self.cut_index.query(cell,predicate='intersects')
+                    if len(ids):
+                        # Exact XY cutaway, rather than a coarse lowered terrain
+                        # cell concealing the underground native road surface.
+                        part=cell.difference(unary_union([self.cuts[i] for i in ids]))
+                        col=COL['park'] if index is not None and len(index.query(Point(x+s/2,y+s/2),predicate='within')) else COL['land']
+                        m.flat(k,'ground',part,self.at,col);m.flat(o,'ground',part,self.at,col,'overview')
+                        continue
                 col=COL['park'] if index is not None and len(index.query(Point(x+s/2,y+s/2),predicate='within')) else COL['land'];m.tri(k,'ground',[a,b,c],col);m.tri(k,'ground',[b,d,c],col);m.tri(o,'ground',[a,b,c],col,'overview');m.tri(o,'ground',[b,d,c],col,'overview')
 
 class Dem:
@@ -252,11 +262,12 @@ def dem_files(cache,allow_download):
         if p.is_file():paths.append(p)
     return paths,errors
 
-def parse_network(pkg):
+def parse_network(pkg,cutaway_edges=()):
     net=ET.parse(pkg/'network.net.xml').getroot();loc=net.find('location');proj=Transformer.from_crs('EPSG:4326',CRS.from_proj4(loc.get('projParameter')),always_xy=True);inv0=Transformer.from_crs(CRS.from_proj4(loc.get('projParameter')),'EPSG:4326',always_xy=True);ox,oy=map(float,loc.get('netOffset').split(','))
     def forward(x,y):a,b=proj.transform(x,y);return np.asarray(a)+ox,np.asarray(b)+oy
     def inverse(x,y):return inv0.transform(np.asarray(x)-ox,np.asarray(y)-oy)
-    lanes=[];roadbuf=[];caps=[];edges={};stops=set((c.get('from'),c.get('fromLane')) for c in net.findall('connection') if c.get('tl'))
+    lanes=[];roadbuf=[];caps=[];edges={};stops=set((c.get('from'),c.get('fromLane')) for c in net.findall('connection') if c.get('tl'));cutaway_edges=set(cutaway_edges)
+    cutaway_junctions={e.get(k) for e in net.findall('edge') if e.get('id') in cutaway_edges for k in ('from','to')}
     for e in net.findall('edge'):
         if e.get('id').startswith(':') or e.get('function','normal')!='normal':continue
         es=[]
@@ -266,17 +277,60 @@ def parse_network(pkg):
             # Buffer exact lane width + tiny clearance. Junction polygons included below.
             b=line.buffer(w/2+.25,cap_style=2,join_style=2,mitre_limit=2);roadbuf.append(b)
             for a,c in zip(pts,pts[1:]):
-                if a[:2]!=c[:2]:caps.append((LineString([a[:2],c[:2]]).buffer(w/2+.35,cap_style=3),min(a[2],c[2])))
+                if a[:2]!=c[:2] and e.get('id') not in cutaway_edges:caps.append((LineString([a[:2],c[:2]]).buffer(w/2+.35,cap_style=3),min(a[2],c[2])))
             row=(e.get('id'),l.get('id'),int(l.get('index')),w,pts,line,(e.get('id'),l.get('index')) in stops);es.append(row);lanes.append(row)
         edges[e.get('id')]=es
     for j in net.findall('junction'):
         if j.get('type')=='internal' or not j.get('shape'):continue
         pts=[tuple(map(float,p.split(','))) for p in j.get('shape').split()];p=sh.make_valid(Polygon([p[:2] for p in pts])) if len(pts)>=3 else None
-        if p is not None and not p.is_empty:roadbuf.append(p.buffer(.15));caps.append((p.buffer(.2),min([x[2] if len(x)>2 else float(j.get('z',0)) for x in pts])))
+        if p is not None and not p.is_empty:
+            roadbuf.append(p.buffer(.15))
+            if j.get('id') not in cutaway_junctions:caps.append((p.buffer(.2),min([x[2] if len(x)>2 else float(j.get('z',0)) for x in pts])))
     return forward,inverse,lanes,edges,roadbuf,caps,tuple(map(float,loc.get('convBoundary').split(',')))
 
+def emit_tunnel_cutaway(mesh,lanes,terrain,edge_id,structure_id):
+    """Explicitly modeled open-cutaway walls and portal frames, never a survey.
+
+    Floor and plan alignment follow authoritative native lane XYZ. Clearance,
+    wall thickness and frame depth are disclosed visual assumptions only; they
+    are not written back into SUMO, a design standard, or physical acceptance.
+    """
+    clearance=5.;thickness=.35;depth=.60;wall_segments=0
+    def quad(a,b,c,d):
+        k=tilekey((a[0]+b[0])/2,(a[1]+b[1])/2)
+        mesh.tri(k,'infrastructure',[a,b,c],COL['bridge']);mesh.tri(k,'infrastructure',[b,d,c],COL['bridge'])
+    def prism(cx,cy,z0,z1,dx,dy,halfwidth,halfdepth):
+        # Cross section width is perpendicular to the native travel tangent.
+        ring=[(cx-dy*w+dx*d,cy+dx*w+dy*d) for w,d in [(-halfwidth,-halfdepth),(halfwidth,-halfdepth),(halfwidth,halfdepth),(-halfwidth,halfdepth)]]
+        lo=[(x,y,z0) for x,y in ring];hi=[(x,y,z1) for x,y in ring]
+        quad(lo[0],lo[1],lo[3],lo[2]);quad(hi[0],hi[1],hi[3],hi[2])
+        for i in range(4):j=(i+1)%4;quad(lo[i],lo[j],hi[i],hi[j])
+    for lane,sign in ((lanes[0],-1),(lanes[-1],1)):
+        width,points=lane[3],lane[4]
+        for a,b in zip(points,points[1:]):
+            dx,dy=b[0]-a[0],b[1]-a[1];length=math.hypot(dx,dy)
+            if length<.03:continue
+            off=sign*(width/2+1.);aa=(a[0]-dy/length*off,a[1]+dx/length*off,a[2]-.15);bb=(b[0]-dy/length*off,b[1]+dx/length*off,b[2]-.15)
+            cc=(aa[0],aa[1],max(aa[2]+.2,terrain.at(*aa[:2])));dd=(bb[0],bb[1],max(bb[2]+.2,terrain.at(*bb[:2])))
+            quad(aa,bb,cc,dd);wall_segments+=1
+    portals=[]
+    for endpoint in (0,-1):
+        sides=[];tangents=[]
+        for lane,sign in ((lanes[0],-1),(lanes[-1],1)):
+            width,points=lane[3],lane[4];p=points[endpoint];a,b=points[:2] if endpoint==0 else points[-2:]
+            dx,dy=b[0]-a[0],b[1]-a[1];length=math.hypot(dx,dy)
+            if length<1e-8:continue
+            dx/=length;dy/=length;off=sign*(width/2+1.)
+            sides.append((p[0]-dy*off,p[1]+dx*off,p[2]));tangents.append((dx,dy))
+        if len(sides)!=2:continue
+        left,right=sides;dx,dy=tangents[0];beam_z=max(p[2] for p in sides)+clearance
+        for p in sides:prism(p[0],p[1],p[2]-.15,beam_z+thickness,dx,dy,thickness/2,depth/2)
+        prism((left[0]+right[0])/2,(left[1]+right[1])/2,beam_z,beam_z+thickness,dx,dy,math.dist(left[:2],right[:2])/2+thickness/2,depth/2)
+        portals.append({'endpoint':'start' if endpoint==0 else 'end','outer_sides_xyz_m':sides,'modeled_soffit_z_m':beam_z})
+    return {'edge_id':edge_id,'structure_id':structure_id,'source':'SOURCE_GRAPH_IS_TUNNEL_AND_NATIVE_LANE_XYZ','confidence':'INFERRED_RELATIVE_VISUAL_MODEL','physical_status':'NOT_MEASURABLE','clearance_assumption_m':clearance,'frame_thickness_assumption_m':thickness,'portal_depth_assumption_m':depth,'cut_margin_assumption_m':1.,'portals':len(portals),'portal_geometry':portals,'retaining_wall_segments':wall_segments,'native_geometry_changed':False}
+
 def compile_map(pkg,identity,source,dem,out):
-    out.mkdir(parents=True,exist_ok=False);m=Meshes();fwd,inv,lanes,edges,roadbuf,caps,b=parse_network(pkg);bounds=(b[0]-PAD,b[1]-PAD,b[2]+PAD,b[3]+PAD);extent=box(*bounds);geo=bbox_of(pkg);geo=(geo[0]-.002,geo[1]-.002,geo[2]+.002,geo[3]+.002);counts=collections.Counter();labels=[];trees=collections.defaultdict(list);water=[];greens=[];buildings=[];visuals=[]
+    out.mkdir(parents=True,exist_ok=False);m=Meshes();source_graph=read(pkg/'source_graph.json')['edges'] if (pkg/'source_graph.json').is_file() else {};tunnel_ids={k for k,e in source_graph.items() if 'is_tunnel' in e.get('flags',[])} if identity.get('revision')=='r4' else set();fwd,inv,lanes,edges,roadbuf,caps,b=parse_network(pkg,tunnel_ids);bounds=(b[0]-PAD,b[1]-PAD,b[2]+PAD,b[3]+PAD);extent=box(*bounds);geo=bbox_of(pkg);geo=(geo[0]-.002,geo[1]-.002,geo[2]+.002,geo[3]+.002);counts=collections.Counter();labels=[];trees=collections.defaultdict(list);water=[];greens=[];buildings=[];visuals=[]
     def project_ring(r):x,y=fwd(*zip(*r));return list(zip(x,y))
     for a in source['areas']:
         rings=a['rings'];xs,ys=zip(*rings[0]);bb=(min(xs),min(ys),max(xs),max(ys))
@@ -288,7 +342,8 @@ def compile_map(pkg,identity,source,dem,out):
             elif a['kind']=='water':water.append(poly)
             else:greens.append(poly)
     # Mask buildings/trees against real lanes and all visual roads.
-    for r in read(pkg/'visual_roads.json')['roads']:
+    visual_file=pkg/'visual_roads.json'
+    for r in read(visual_file)['roads'] if visual_file.is_file() else []:
         pts=project_ring(r['lonlat']);line=LineString(pts)
         if line.length<1 or not line.intersects(extent):continue
         width={'motorway':8,'trunk':7,'primary':6,'secondary':5.5,'tertiary':5,'residential':3.5,'unclassified':3.5,'service':2.3,'living_street':2.5}.get(r['highway'],1.5)
@@ -296,7 +351,8 @@ def compile_map(pkg,identity,source,dem,out):
         if r.get('name'):q=line.interpolate(.5,normalized=True);labels.append([r['name'],q.x,q.y,'road'])
     index=STRtree(roadbuf);windex=STRtree(water) if water else None
     # Terrain caps use small actual segments, not the entire long edge bounding box.
-    terrain=Terrain(bounds,caps,water,dem,inv,32 if identity['map_id']!=MAPS['m04'] else 64);terrain.emit(m,greens)
+    tunnel_cuts=[row[5].buffer(row[3]/2+1.,cap_style=2,join_style=2,mitre_limit=2) for eid in sorted(tunnel_ids) for row in edges.get(eid,[])]
+    terrain=Terrain(bounds,caps,water,dem,inv,32 if identity['map_id']!=MAPS['m04'] else 64,tunnel_cuts);terrain.emit(m,greens)
     def visible_polys(g,step=TILE):
         b=g.bounds
         for x in range(math.floor(b[0]/step),math.floor(b[2]/step)+1):
@@ -320,14 +376,21 @@ def compile_map(pkg,identity,source,dem,out):
         if r['highway'] in ('primary','secondary','tertiary','trunk','motorway','residential') and not p.is_empty:
             for k,part in visible_polys(p,OVERVIEW):m.flat(k,'infrastructure',part,lambda x,y:terrain.at(x,y)+.065,COL['road'],'overview')
         counts['visual_roads']+=1
-    building_polys=[];per_tile=collections.Counter();height_sources=collections.Counter()
+    building_polys=[];per_tile=collections.Counter();height_sources=collections.Counter();building_conflicts=[]
     for a,p in sorted(buildings,key=lambda q:(-q[1].area,q[0]['id'])):
         if p.area<6:counts['building_small_skipped']+=1;continue
         q=p.representative_point();k=tilekey(q.x,q.y);o=tilekey(q.x,q.y,OVERVIEW)
-        if per_tile[k]>=350:counts['building_budget_skipped']+=1;continue
+        if identity.get('revision')!='r4' and per_tile[k]>=350:counts['building_budget_skipped']+=1;continue
         ids=index.query(p,predicate='intersects')
-        if len(ids) and any(p.intersection(roadbuf[i]).area>max(.1,p.area*.025) for i in ids):counts['building_road_conflict_skipped']+=1;continue
-        if windex is not None and len(windex.query(p,predicate='intersects')):counts['building_water_conflict_skipped']+=1;continue
+        overlaps=[p.intersection(roadbuf[i]).area for i in ids]
+        if overlaps and max(overlaps)>max(.1,p.area*.025):
+            counts['building_road_conflict_skipped']+=1
+            building_conflicts.append({'source_id':a['id'],'footprint_area_m2':p.area,'maximum_road_overlap_m2':max(overlaps),'classification':'FOOTPRINT_INTERSECTS_NATIVE_ROAD_BUFFER','status':'UNRESOLVED_SOURCE_CONFLICT','render_action':'EXCLUDED_FROM_RENDER_ONLY','source_geometry_deleted':False})
+            continue
+        if windex is not None and len(windex.query(p,predicate='intersects')):
+            counts['building_water_conflict_skipped']+=1
+            building_conflicts.append({'source_id':a['id'],'footprint_area_m2':p.area,'classification':'FOOTPRINT_INTERSECTS_SOURCED_WATER','status':'UNRESOLVED_SOURCE_CONFLICT','render_action':'EXCLUDED_FROM_RENDER_ONLY','source_geometry_deleted':False})
+            continue
         h,src=height(a['tags']);z=min(terrain.at(x,y) for x,y in p.exterior.coords);height_sources[src]+=1;per_tile[k]+=1;building_polys.append(p);counts['buildings']+=1
         # vary colours deterministically using OSM identity (not random spatial geometry)
         variant=(int(hashlib.sha256(a['id'].encode()).hexdigest()[:4],16)%7-3)*.025;wall=tuple(max(.2,min(.95,c+variant)) for c in COL['wall']);roof=tuple(max(.15,min(.95,c+variant)) for c in COL['roof'])
@@ -371,10 +434,15 @@ def compile_map(pkg,identity,source,dem,out):
         if stop and line.length>3:stripe(lane_at(pts,line,line.length-1.8),lane_at(pts,line,line.length-1.45),0,w*.85,COL['mark']);counts['stop_marks']+=1
         # Approximate sidewalk only where explicitly tagged in OSM; avoid bridge/highway guesses.
     focus_options=[];focus_name={MAPS['m01']:'Cầu vượt Ngã ba Huế',MAPS['m02']:'Cầu Hòa Xuân',MAPS['m03']:'Cầu Sông Hàn',MAPS['m04']:'Cầu Đỏ - Túy Loan'}[identity['map_id']]
-    waytags={w.get('id'):{t.get('k'):t.get('v') for t in w.findall('tag')} for w in ET.parse(pkg/'source.osm').getroot().findall('way')}
+    osm=pkg/'source.osm'
+    waytags={w.get('id'):{t.get('k'):t.get('v') for t in w.findall('tag')} for w in ET.parse(osm).getroot().findall('way')} if osm.is_file() else {}
+    structure_models=[]
     for eid,es in edges.items():
         if not es:continue
-        tags=waytags.get(eid.lstrip('-').split('#')[0],{});name=tags.get('name','')
+        tags=waytags.get(eid.lstrip('-').split('#')[0],{})
+        if eid in source_graph:
+            row=source_graph[eid];tags={**tags,'name':row.get('name',''),'highway':row.get('class',''),'bridge':'yes' if 'is_bridge' in row.get('flags',[]) else 'no','tunnel':'yes' if 'is_tunnel' in row.get('flags',[]) else 'no'}
+        name=tags.get('name','')
         if name==focus_name:
             lane=es[0];p=lane_at(lane[4],lane[5],lane[5].length/2);focus_options.append((lane[5].length,eid,[p[0],p[2],-p[1]],name))
         if name and tags.get('highway') in ('trunk','primary','secondary','tertiary','motorway'):
@@ -386,6 +454,10 @@ def compile_map(pkg,identity,source,dem,out):
                     dx,dy=b[0]-a[0],b[1]-a[1];l=math.hypot(dx,dy)
                     if l<.03:continue
                     off=sign*w/2;aa=(a[0]-dy/l*off,a[1]+dx/l*off,a[2]-.025);bb=(b[0]-dy/l*off,b[1]+dx/l*off,b[2]-.025);cc=(aa[0],aa[1],aa[2]-.55);dd=(bb[0],bb[1],bb[2]-.55);k=tilekey(aa[0],aa[1]);m.tri(k,'infrastructure',[aa,bb,cc],COL['bridge']);m.tri(k,'infrastructure',[bb,dd,cc],COL['bridge']);counts['bridge_fascia_segments']+=1
+        if eid in tunnel_ids:
+            model=emit_tunnel_cutaway(m,es,terrain,eid,source_graph[eid].get('segment',eid))
+            structure_models.append(model)
+            counts['modeled_tunnel_portals']+=model['portals'];counts['retaining_wall_segments']+=model['retaining_wall_segments']
         if tags.get('sidewalk') not in ('both','left','right','yes') or tags.get('bridge') not in (None,'no'):continue
         # Outer edge of the outermost lane, per explicit sidewalk side.
         for row,sign in [(es[0],-1),(es[-1],1)]:
@@ -407,18 +479,24 @@ def compile_map(pkg,identity,source,dem,out):
         if name and extent.covers(Point(x,y)):dedup.setdefault((name,int(x/180),int(y/180)),[name[:100],round(x,2),round(terrain.at(x,y)+3,2),round(-y,2),typ])
     focus=max(focus_options,default=(0,'',[(bounds[0]+bounds[2])/2,0,-(bounds[1]+bounds[3])/2],'Map centre'))
     result={'schema_version':SCHEMA,**identity,'focus':{'edge_id':focus[1],'position':focus[2],'name':focus[3]},'source_pbf_sha256':source['identity']['pbf_sha256'],'source':'OSM / Geofabrik ODbL 1.0; Copernicus DSM when available','terrain_status':terrain.dem_status,'dem_coverage':terrain.dem_coverage,'dem_tiles':[{'file':p.name,'sha256':sha(p)} for p in dem.paths] if dem is not None else [],'dem_vertical_offset_m':terrain.offset,'terrain_grid_step_m':terrain.step,'terrain_clearance_violations':violations,'terrain3d':'NOT_ACTIVE_ROAD_CONSTRAINED_MESH','counts':dict(counts),'height_sources':dict(height_sources),'source_extraction_counts':source['counts'],'tile_count':len(tiles),'triangles':{f'{k[0]}_{k[1]}':v for k,v in m.triangles.items()},'labels':list(dedup.values()),'tiles':tiles,'files':inventory,'scope':'visual only; estimated heights and procedural tree placement marked; unchanged R2 topology'}
+    result['scope']='visual only; estimated heights and procedural trees marked; native topology unchanged'
+    result['building_conflict_count']=len(building_conflicts)
+    if structure_models:
+        result['tunnel_visualization']={'mode':'OPEN_CUTAWAY_RELATIVE_MODEL_NOT_SURVEYED','terrain_cut_area_m2':unary_union(tunnel_cuts).area,'native_geometry_changed':False,'models':structure_models}
+    if building_conflicts and identity.get('revision')=='r4':
+        write(out/'building_conflicts.json',building_conflicts);result['files']['building_conflicts.json']=sha(out/'building_conflicts.json')
     req(counts['buildings']>0 or source.get('fixture'),'no buildings in real-map extent; check source');write(out/'manifest.json',result);return result
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--pbf',type=Path,required=True);p.add_argument('--identities',type=Path,required=True);p.add_argument('--cache',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--no-dem-download',action='store_true');a=p.parse_args();a.cache.mkdir(parents=True,exist_ok=True);a.output.mkdir(parents=True,exist_ok=True)
-    identities=read(a.identities);boxes=[bbox_of(a.repo/'scenarios'/mid/'r2') for mid in MAPS.values()];source=extract(a.pbf,boxes,a.cache/'osm-context.json.gz');paths,errors=dem_files(a.cache/'dem',not a.no_dem_download);dem=None
+    p=argparse.ArgumentParser();p.add_argument('--repo',type=Path,required=True);p.add_argument('--pbf',type=Path,required=True);p.add_argument('--identities',type=Path,required=True);p.add_argument('--cache',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--revision',choices=('r2','r4'),default='r2');p.add_argument('--no-dem-download',action='store_true');a=p.parse_args();a.cache.mkdir(parents=True,exist_ok=True);a.output.mkdir(parents=True,exist_ok=True)
+    identities=read(a.identities);boxes=[bbox_of(a.repo/'scenarios'/mid/a.revision) for mid in MAPS.values()];source=extract(a.pbf,boxes,a.cache/'osm-context.json.gz');paths,errors=dem_files(a.cache/'dem',not a.no_dem_download);dem=None
     try:
         if paths:dem=Dem(paths)
     except Exception as exc:errors.append({'error':str(exc)});dem=None
     try:
         reports={}
         for key,mid in MAPS.items():
-            pkg=a.repo/'scenarios'/mid/'r2';identity=identities[key];target=a.output/mid;print('[D1 compile]',key,flush=True);req(sha(pkg/'network.net.xml')==identity['network_sha256'],'network changed')
+            pkg=a.repo/'scenarios'/mid/a.revision;identity=identities[key];target=a.output/mid if a.revision=='r2' else a.output/mid/a.revision;target.parent.mkdir(parents=True,exist_ok=True);print('[D1 compile]',key,flush=True);req(identity['revision']==a.revision and sha(pkg/'network.net.xml')==identity['network_sha256'],'network/revision changed')
             if target.exists():
                 r=read(target/'manifest.json');req(all(r[k]==v for k,v in identity.items()) and r['source_pbf_sha256']==source['identity']['pbf_sha256'] and all(sha(target/k)==h for k,h in r['files'].items()),'cached visual asset differs');print('[D1 compile] cached',key,flush=True)
             else:
