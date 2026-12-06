@@ -1,4 +1,5 @@
 extends Node3D
+const VisualV2 = preload("res://visual_v2/visual_assets.gd")
 ## Render-only scene. Existing native TLS renderer is authoritative; no duplicate lights.
 const COLORS = [Color("2563eb"),Color("0f766e"),Color("d97706"),Color("9333ea"),Color("db2777"),Color("0891b2"),Color("65a30d"),Color("475569")]
 const DEVICE_COLORS = {"IOC":Color("1d4ed8"),"EDGE_STATION":Color("0e7490"),"CCTV_CAMERA":Color("334155"),"VARIABLE_MESSAGE_SIGN":Color("334155"),"CONTROL_CABINET":Color("64748b"),"COMMAND_UAV":Color("1d4ed8"),"SIGNAL_UAV":Color("dc2626"),"GUIDE_UAV":Color("d97706"),"SCOUT_UAV":Color("0f766e")}
@@ -7,6 +8,7 @@ var scene_data: Dictionary={}
 var device_rows: Dictionary={}
 var device_nodes: Dictionary={}
 var markers: Dictionary={}
+var role_labels: Dictionary={}
 var overlay_roots: Dictionary={}
 var coverage_nodes: Dictionary={}
 var cluster_nodes: Dictionary={}
@@ -51,21 +53,25 @@ func make_model(d: Dictionary) -> void:
     var col: Color=DEVICE_COLORS.get(k,Color("64748b"));var dark:=Color("172554");var white:=Color("e2e8f0")
     match k:
         "IOC":
-            part(node,box,Vector3(0,2,0),Vector3(6,4,5),col)
-            part(node,box,Vector3(0,4.25,0),Vector3(6.4,0.5,5.4),white)
-            part(node,box,Vector3(0,2.5,-2.51),Vector3(4,0.8,0.12),white)
+            if not VisualV2.v3_enabled() or not VisualV2.attach(node,"shop",Vector3(6,4,5),Vector3.ZERO):
+                part(node,box,Vector3(0,2,0),Vector3(6,4,5),col)
+                part(node,box,Vector3(0,4.25,0),Vector3(6.4,0.5,5.4),white)
+            part(node,box,Vector3(0,2.5,-2.51),Vector3(4,0.8,0.12),col)
             part(node,cylinder,Vector3(0,5.2,0),Vector3(0.12,1.4,0.12),dark)
         "EDGE_STATION":
-            part(node,box,Vector3(0,1.1,0),Vector3(3,2.2,2.6),col)
-            part(node,box,Vector3(0,2.35,0),Vector3(3.4,0.25,3),white)
+            if not VisualV2.v3_enabled() or not VisualV2.attach(node,"house",Vector3(3,2.2,2.6),Vector3.ZERO):
+                part(node,box,Vector3(0,1.1,0),Vector3(3,2.2,2.6),col)
+                part(node,box,Vector3(0,2.35,0),Vector3(3.4,0.25,3),white)
+            part(node,box,Vector3(0,1.7,-1.31),Vector3(1.8,.45,.08),col)
             part(node,cylinder,Vector3(0.8,3.5,0),Vector3(0.10,2,0.10),dark)
             part(node,sphere,Vector3(0.8,4.6,0),Vector3(0.35,0.35,0.35),white)
         "CCTV_CAMERA":
             var h: float=maxf(0.2,float(d["position"][1])-float(d["ground_position"][1]))
             part(node,cylinder,Vector3(0,-h/2,0),Vector3(0.15,h,0.15),white)
             var head:=Node3D.new();node.add_child(head);head.rotation.x=-deg_to_rad(float(d["pitch_deg"]))
-            part(head,box,Vector3(0,0,-0.28),Vector3(0.48,0.34,0.9),white)
-            part(head,box,Vector3(0,0,-0.75),Vector3(0.34,0.25,0.12),dark)
+            if not VisualV2.enabled() or not VisualV2.attach(head,"camera",Vector3(.48,.34,.90),Vector3(0,0,-.28),true):
+                part(head,box,Vector3(0,0,-0.28),Vector3(0.48,0.34,0.9),white)
+                part(head,box,Vector3(0,0,-0.75),Vector3(0.34,0.25,0.12),dark)
         "VARIABLE_MESSAGE_SIGN":
             var h: float=maxf(0.2,float(d["position"][1])-float(d["ground_position"][1]))
             part(node,cylinder,Vector3(0,-h/2,0),Vector3(0.18,h,0.18),white)
@@ -78,18 +84,25 @@ func make_model(d: Dictionary) -> void:
         _:
             # Parked role-specific silhouettes: platform, cross frame, and different mission payloads.
             part(node,box,Vector3(0,0.06,0),Vector3(2.4,0.12,2.4),Color("475569"))
-            part(node,box,Vector3(0,0.48,0),Vector3(0.8,0.32,0.9),col)
-            part(node,box,Vector3(0,0.48,0),Vector3(1.9,0.10,0.20),dark)
-            part(node,box,Vector3(0,0.48,0),Vector3(0.20,0.10,1.9),dark)
-            for at in [Vector3(-0.85,0.54,0),Vector3(0.85,0.54,0),Vector3(0,0.54,-0.85),Vector3(0,0.54,0.85)]:
-                part(node,cylinder,at,Vector3(0.48,0.04,0.48),white)
+            if not VisualV2.enabled() or not VisualV2.attach(node,"uav",Vector3(1.9,.55,1.9),Vector3(0,.13,0)):
+                part(node,box,Vector3(0,0.48,0),Vector3(0.8,0.32,0.9),col)
+                part(node,box,Vector3(0,0.48,0),Vector3(1.9,0.10,0.20),dark)
+                part(node,box,Vector3(0,0.48,0),Vector3(0.20,0.10,1.9),dark)
+                for at in [Vector3(-0.85,0.54,0),Vector3(0.85,0.54,0),Vector3(0,0.54,-0.85),Vector3(0,0.54,0.85)]:
+                    part(node,cylinder,at,Vector3(0.48,0.04,0.48),white)
             match k:
                 "COMMAND_UAV":part(node,cylinder,Vector3(0,0.85,0),Vector3(0.12,0.55,0.12),white)
                 "SIGNAL_UAV":
-                    for i in range(3):part(node,sphere,Vector3(float(i-1)*0.28,0.42,-0.53),Vector3(0.22,0.22,0.22),[Color.RED,Color.YELLOW,Color.GREEN][i])
+                    for i in range(3):part(node,sphere,Vector3(float(i-1)*0.28,0.42,-0.53),Vector3(0.22,0.22,0.22),Color("46505a"))
                 "GUIDE_UAV":part(node,box,Vector3(0,0.82,-0.15),Vector3(1.0,0.5,0.13),Color("fbbf24"))
                 "SCOUT_UAV":part(node,sphere,Vector3(0,0.33,-0.53),Vector3(0.38,0.38,0.38),Color("0f172a"))
-    var marker:=MeshInstance3D.new();marker.mesh=sphere;marker.position=v(d["display_position"])+Vector3.UP*2.0;marker.material_override=mat(STATE_COLORS["UNKNOWN"]);marker.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;overlay_roots["devices"].add_child(marker);markers[ident]=marker
+    var badge:=Label3D.new();badge.font_size=26;badge.outline_size=5;badge.pixel_size=.025
+    badge.billboard=BaseMaterial3D.BILLBOARD_ENABLED;badge.modulate=Color("f5fbff")
+    var role: String={"IOC":"IOC","EDGE_STATION":"STATION","CCTV_CAMERA":"CCTV","VARIABLE_MESSAGE_SIGN":"VMS","CONTROL_CABINET":"TỦ ĐIỀU KHIỂN","COMMAND_UAV":"COMMAND UAV","SIGNAL_UAV":"SIGNAL UAV","GUIDE_UAV":"GUIDE UAV","SCOUT_UAV":"SCOUT UAV"}.get(k,k)
+    badge.text=role+(" · ĐỖ" if k.ends_with("_UAV") else "")
+    badge.position=Vector3.UP*float({"IOC":6.2,"EDGE_STATION":5.4,"CCTV_CAMERA":.8,"VARIABLE_MESSAGE_SIGN":1.1,"CONTROL_CABINET":1.9}.get(k,1.5))
+    badge.visible=false;node.add_child(badge);role_labels[ident]=badge
+    var marker:=MeshInstance3D.new();marker.mesh=sphere;marker.position=v(d["display_position"])+Vector3.UP*float({"IOC":6.5,"EDGE_STATION":5.7,"CCTV_CAMERA":1.0,"VARIABLE_MESSAGE_SIGN":1.35,"CONTROL_CABINET":2.0}.get(k,1.8));marker.material_override=mat(STATE_COLORS["UNKNOWN"]);marker.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;overlay_roots["devices"].add_child(marker);markers[ident]=marker
 
 func append_line(vertices: PackedVector3Array, points: Array, height: float, width: float) -> PackedVector3Array:
     # One batched strip per category, no lane/segment MeshInstance explosion.
@@ -180,7 +193,10 @@ func set_view(target: Vector3,view_size: float) -> void:
         var near: bool=close and Vector2(p.x-target.x,p.z-target.z).length()<maxf(70.0,view_size*1.2)
         device_nodes[id].visible=near or id==selected_id and close
         markers[id].visible=true
-        var s: float=0.7 if near else clampf(view_size*0.009,2.2,40.0);markers[id].scale=Vector3(s,s,s)
+        var s: float=0.28 if near else clampf(view_size*0.009,2.2,40.0);markers[id].scale=Vector3(s,s,s)
+        var lab: Label3D=role_labels[id]
+        lab.visible=near and (id==selected_id or (view_size<=65.0 and Vector2(p.x-target.x,p.z-target.z).length()<14.0))
+        lab.pixel_size=clampf(view_size/720.0*.65,.008,.10)
 
 func apply_health(row: Dictionary) -> void:
     health=row
@@ -223,6 +239,29 @@ func pick(camera: Camera3D,at: Vector2) -> String:
         var delta: float=camera.unproject_position(p).distance_to(at)
         if delta<distance:best=id;distance=delta
     return best
+
+func closure_inventory() -> Dictionary:
+    var counts: Dictionary={};var meshes: Dictionary={};var assets: Dictionary={};var ids: Array=[];var tls: Array=[];var invalid: Array=[]
+    for id in device_rows:
+        var d: Dictionary=device_rows[id];var k: String=str(d["subtype"]);ids.append(str(id));counts[k]=int(counts.get(k,0))+1
+        if k=="TRAFFIC_LIGHT":
+            tls.append(str(d.get("native_tls_id","")))
+            if device_nodes.has(id):invalid.append(str(id)+":duplicate TLS device mesh")
+            continue
+        if not device_nodes.has(id):invalid.append(str(id)+":no model");continue
+        var node: Node3D=device_nodes[id];var amount: int=0;var imported: bool=false
+        for c in node.find_children("*","MeshInstance3D",true,false):
+            var mi: MeshInstance3D=c as MeshInstance3D
+            if mi!=null and mi.mesh!=null:
+                amount+=1
+                if mi.has_meta("visual_v2_asset"):imported=true
+        meshes[k]=int(meshes.get(k,0))+amount
+        if imported:assets[k]=int(assets.get(k,0))+1
+        if amount==0 or not role_labels.has(id):invalid.append(str(id)+":missing visual")
+        if k in ["IOC","EDGE_STATION","CCTV_CAMERA","COMMAND_UAV","SIGNAL_UAV","GUIDE_UAV","SCOUT_UAV"] and not imported:invalid.append(str(id)+":asset fallback")
+        if node.position.distance_to(v(d["display_position"]))>=.01:invalid.append(str(id)+":anchor")
+    ids.sort();tls.sort()
+    return {"subtypes":counts,"device_ids":ids,"native_tls_ids":tls,"rendered":device_nodes.size(),"mesh_parts_by_type":meshes,"imported_by_type":assets,"invalid":invalid,"uav_scope":"CONFIGURED_PARKED_NOT_DEPLOYED"}
 
 func describe() -> String:
     if selected_id.is_empty():return "Chọn thiết bị ReFlux trên bản đồ hoặc danh sách."

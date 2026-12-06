@@ -1,0 +1,91 @@
+{
+  "baseline": "08b41caae2dcf1a6ba937d3f60e9937729fdad57",
+  "head": "08b41caae2dcf1a6ba937d3f60e9937729fdad57",
+  "installed_sha256": {
+    "urban_world/gis_environment.gd": "becab8bc715d83bc61e2e49a8950087d4794cf431091fa47ffee49dcc0a59214",
+    "ui/workspace.gd": "578f2a31c9049323009ab478c6603614e7ef5a2951fe2701160d04b04a118aff",
+    "visual_v2/visual_assets.gd": "b3f4f6b3e242ef85c2afebdc808b2f7465c42fdb4669d9bb34f6c0c4b4b8c5d5",
+    "assets/visual_v3/house.glb": "22c3481f29f56725ac54aca37133396603e18b2981108dc2c331ade3b177a109",
+    "assets/visual_v3/townhouse.glb": "e08dafe0b03e44d6824a298ca1fd68a47864bc1812e3737cd55d822ab21c7144",
+    "assets/visual_v3/shop.glb": "8832e636e7bbd26ce42be0dc74a0dca4ceedfdf4a6a43ba15e1248e58f673192",
+    "assets/visual_v3/hotel.glb": "c27495cff99ac7a376c37e6ddb1068194f822400a75f54bab81761216be1fdf9",
+    "assets/visual_v3/apartment.glb": "48a6f55f03d1e2884bd371108ac5f3e270553cc38d54314f07699218a1ea4aa9",
+    "assets/visual_v3/tower.glb": "47a0efdbaace00545c919848f76fdc8b345a6646a566bfbed1b16e493c43d805",
+    "assets/visual_v3/streetlamp.glb": "6187c15c04bc8d4883bd1a27a1d9789d98aa7c2599531dca77b9b58e7bf3d61f",
+    "assets/visual_v3/bench.glb": "72e923e6de5a3558a32e3203d2885213ba39f1c5dbbcc049f7b64fcb38b0b32e",
+    "visual_v3/review_v3.gd": "1bcc529e3512b849d41bdac4b80f3e6220c45bc49d8ea895d089dd8cbb75be4e",
+    "visual_v3/scene_upgrade.gd": "718cfd0cea5a393777fc640879f7a3acd3d24f722ab484781e5bc8ceeb231ef3",
+    "visual_v3/urban_material_v3.gdshader": "bd383a90c4e42d6a976743762ecccfddbe62951e9bdf82baeb70acbc9b8efa9e",
+    "visual_v3/scene_data/dn-hanriver-event.json": "38beb59167415fe52f0a70007139383f4f8c5a19a41bbd156c29d01c51fa9028",
+    "visual_v3/scene_data/dn-hoaxuan-construction.json": "be32462da8d4da034add9a626754c407a114783f85b9bfb9510d34d17ddbea5c",
+    "visual_v3/scene_data/dn-tuyloan-incident.json": "797f4a9ed4111f08bdb804d3a851898319ee6e913e4c4c91a8c235cc47d1d079",
+    "visual_v3/scene_data/dn-urban-arterial.json": "aa4235e8f7f9d1ed581200c64c075c4d54faf7d7580403bf68bad31355f34603"
+  },
+  "assets": {
+    "house.glb": {
+      "path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/residencial/casa_simples.glb",
+      "bytes": 44148,
+      "sha256": "22c3481f29f56725ac54aca37133396603e18b2981108dc2c331ade3b177a109",
+      "license": "CC0-1.0",
+      "source": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "author": "kayquer"
+    },
+    "townhouse.glb": {
+      "path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/residencial/casa_sobrado.glb",
+      "bytes": 43820,
+      "sha256": "e08dafe0b03e44d6824a298ca1fd68a47864bc1812e3737cd55d822ab21c7144",
+      "license": "CC0-1.0",
+      "source": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "author": "kayquer"
+    },
+    "shop.glb": {
+      "path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/comercial/loja_esquina.glb",
+      "bytes": 47128,
+      "sha256": "8832e636e7bbd26ce42be0dc74a0dca4ceedfdf4a6a43ba15e1248e58f673192",
+      "license": "CC0-1.0",
+      "source": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "author": "kayquer"
+    },
+    "hotel.glb": {
+      "path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/comercial/hotel.glb",
+      "bytes": 46952,
+      "sha256": "c27495cff99ac7a376c37e6ddb1068194f822400a75f54bab81761216be1fdf9",
+      "license": "CC0-1.0",
+      "source": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "author": "kayquer"
+    },
+    "apartment.glb": {
+      "path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/residencial/predio_apartamentos.glb",
+      "bytes": 77680,
+      "sha256": "48a6f55f03d1e2884bd371108ac5f3e270553cc38d54314f07699218a1ea4aa9",
+      "license": "CC0-1.0",
+      "source": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "author": "kayquer"
+    },
+    "tower.glb": {
+      "path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/residencial/predio_alto.glb",
+      "bytes": 67640,
+      "sha256": "47a0efdbaace00545c919848f76fdc8b345a6646a566bfbed1b16e493c43d805",
+      "license": "CC0-1.0",
+      "source": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "author": "kayquer"
+    },
+    "streetlamp.glb": {
+      "path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/mobiliario/poste_luz.glb",
+      "bytes": 16072,
+      "sha256": "6187c15c04bc8d4883bd1a27a1d9789d98aa7c2599531dca77b9b58e7bf3d61f",
+      "license": "CC0-1.0",
+      "source": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "author": "kayquer"
+    },
+    "bench.glb": {
+      "path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/mobiliario/banco_praca.glb",
+      "bytes": 26272,
+      "sha256": "72e923e6de5a3558a32e3203d2885213ba39f1c5dbbcc049f7b64fcb38b0b32e",
+      "license": "CC0-1.0",
+      "source": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "author": "kayquer"
+    }
+  },
+  "scope": "visual-only; modeled infill separate; no SUMO mutation"
+}

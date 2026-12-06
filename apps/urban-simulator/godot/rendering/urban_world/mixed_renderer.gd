@@ -1,4 +1,5 @@
 extends Node3D
+const VisualV2 = preload("res://visual_v2/visual_assets.gd")
 const Model = preload("res://urban_world/vehicle_model.gd")
 var models: Dictionary={}
 var catalog: Dictionary={}
@@ -37,7 +38,11 @@ func configure_catalog(specs: Dictionary,lo: float,hi: float) -> bool:
             if not model.configure_class(kind,catalog[kind],detail,lo,hi):return false
             models[kind+":"+("near" if detail else "far")]=model
         detail_by_type[kind]=false
-    return models.size()==8
+    if VisualV2.enabled():
+        var mid=Model.new();add_child(mid)
+        if not mid.configure_class("motorcycle",catalog["motorcycle"],true,lo,hi,false):return false
+        models["motorcycle:mid"]=mid
+    return models.size()==(9 if VisualV2.enabled() else 8)
 
 func self_test() -> bool:
     # Reuse exact C3-C2 packed-transform test on the imported sedan.
@@ -53,6 +58,7 @@ func render_poses(poses: Dictionary) -> void:
         var pixels:=float(catalog[kind]["length"])*pixel_height/camera_size
         detail_by_type[kind]=pixels>=7.0 if not bool(detail_by_type[kind]) else pixels>=5.0
     lod_detail=0;lod_far=0
+    var scooter_detail_count: int=0
     for id in poses:
         var row: Dictionary=poses[id];var kind:=str(row.get("type_id",""))
         if not catalog.has(kind):invalid=true;continue
@@ -61,6 +67,11 @@ func render_poses(poses: Dictionary) -> void:
             var p2: Vector3=row["p"]
             detail=Vector2(p2.x-gis_target.x,p2.z-gis_target.z).length_squared()<=gis_detail_radius*gis_detail_radius
         var key:=kind+":"+("near" if detail else "far")
+        # Keep the ~20k-triangle scooter within a strict draw budget. Medium LOD uses the original detailed mesh.
+        if kind=="motorcycle" and detail and models.has("motorcycle:mid"):
+            var pixels: float=float(catalog[kind]["length"])*pixel_height/camera_size
+            if pixels<20.0 or scooter_detail_count>=32:key="motorcycle:mid"
+            else:scooter_detail_count+=1
         bins[key][id]=row
         var p: Vector3=row["p"];var chunk:=Vector2i(floori(p.x/128.0),floori(p.z/128.0))
         if previous_chunks.has(id) and previous_chunks[id]!=chunk:transfers+=1

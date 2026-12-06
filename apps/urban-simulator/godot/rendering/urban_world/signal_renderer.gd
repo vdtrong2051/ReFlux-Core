@@ -1,4 +1,5 @@
 extends Node3D
+const VisualV2 = preload("res://visual_v2/visual_assets.gd")
 ## One head per controlled movement; raw SUMO linkIndex is the sole authority.
 var heads: Array=[]
 var states: Dictionary={}
@@ -21,6 +22,8 @@ func build(rows: Array) -> bool:
     if heads.is_empty():return true
     var dark_mat:=StandardMaterial3D.new();dark_mat.albedo_color=Color("263649")
     var support_mat:=StandardMaterial3D.new();support_mat.albedo_color=Color("8998a9")
+    if VisualV2.enabled():
+        dark_mat.roughness=.55;support_mat.metallic=.48;support_mat.roughness=.42
     var lamp_mat:=StandardMaterial3D.new();lamp_mat.vertex_color_use_as_albedo=true;lamp_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
     var box:=BoxMesh.new();box.size=Vector3(.62,1.48,.62)
     var housing:=multimesh(box,heads.size(),dark_mat)
@@ -77,6 +80,22 @@ func sample() -> Dictionary:
             var actual:=lamps.get_instance_color(i*3+j);var expected:=color_for(code,j)
             if absf(actual.r-expected.r)>.04 or absf(actual.g-expected.g)>.04 or absf(actual.b-expected.b)>.04:mismatch+=1
     return states.duplicate()
+func closure_readback() -> Dictionary:
+    var controllers: Dictionary={};var errors: Array=[];var observed: Dictionary={}
+    for i in range(heads.size()):
+        var h: Dictionary=heads[i];var tls: String=str(h["tls"]);var id: String=str(h["id"]);var idx: int=int(h["index"])
+        controllers[tls]=true
+        if not source.has(tls):errors.append(id+":missing controller state");continue
+        var raw: String=str(source[tls]["state"])
+        if idx<0 or idx>=raw.length():errors.append(id+":linkIndex");continue
+        var code: String=raw.substr(idx,1);observed[code]=int(observed.get(code,0))+1
+        if states.get(id,"?")!=code:errors.append(id+":state mismatch")
+        for j in range(3):
+            var actual: Color=lamps.get_instance_color(i*3+j);var wanted: Color=color_for(code,j)
+            if absf(actual.r-wanted.r)>.04 or absf(actual.g-wanted.g)>.04 or absf(actual.b-wanted.b)>.04:errors.append(id+":lamp mismatch")
+    var ids: Array=controllers.keys();ids.sort();var live: Array=source.keys();live.sort()
+    return {"head_count":heads.size(),"controller_ids":ids,"live_controller_ids":live,"codes":observed,"errors":errors,"mismatch_counter":mismatch}
+
 func pick(camera: Camera3D,at: Vector2) -> String:
     if not visible:return ""
     var best:="";var distance:=18.0

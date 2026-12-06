@@ -1,4 +1,5 @@
 extends Node3D
+const VisualV2 = preload("res://visual_v2/visual_assets.gd")
 ## Read-only static scene assembly. Each mesh/material group is bounded spatially.
 const CHUNK := 128.0
 var chunk_size: float=CHUNK
@@ -23,7 +24,8 @@ func chunk(p: Vector3) -> Vector2i:
     return Vector2i(floori(p.x/chunk_size),floori(p.z/chunk_size))
 func origin(k: Vector2i) -> Vector3:
     return Vector3(k.x*chunk_size,0,k.y*chunk_size)
-func material(kind: String) -> StandardMaterial3D:
+func material(kind: String) -> Material:
+    if kind=="road" and VisualV2.enabled():return VisualV2.material(4)
     if not materials.has(kind):
         var mat := StandardMaterial3D.new()
         mat.albedo_color=Color(COLORS.get(kind,"d8d7cc"))

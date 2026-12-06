@@ -1,4 +1,9 @@
 extends Node3D
+const VisualV2 = preload("res://visual_v2/visual_assets.gd")
+const VisualV3 = preload("res://visual_v3/scene_upgrade.gd")
+var v3_scene: Dictionary={}
+var v3_landmark: Dictionary={}
+var v3_landmark_root: Node3D
 ## D1 read-only visual tiles. No GIS dependency or additional observer payload.
 const MAX_VERTICES: int = 1200000
 const LAYERS := ["ground","water","buildings","greenery","infrastructure"]
@@ -20,6 +25,7 @@ var current_size: float = 0.0
 var last_update: int = 0
 var labels_root: Node3D
 var last_label_pos := Vector3(INF,0,INF)
+var closure_label_tick: int=0
 var error: String = ""
 var high_water: int = 0
 var loaded_vertices: int = 0
@@ -90,6 +96,10 @@ void fragment(){
     crown_mesh=SphereMesh.new();crown_mesh.radius=0.5;crown_mesh.height=1.0;crown_mesh.radial_segments=8;crown_mesh.rings=3
     trunk_mesh=CylinderMesh.new();trunk_mesh.top_radius=0.08;trunk_mesh.bottom_radius=0.12;trunk_mesh.height=1.0;trunk_mesh.radial_segments=6
     labels_root=Node3D.new();add_child(labels_root)
+    v3_scene=VisualV3.open_scene(mid,map_data,urban)
+    if not v3_scene.is_empty():
+        v3_landmark_root=Node3D.new();add_child(v3_landmark_root)
+        v3_landmark=VisualV3.landmark(v3_landmark_root,v3_scene.get("landmark"))
     return true
 
 func set_layer(key: String,on: bool) -> void:
@@ -100,19 +110,30 @@ func set_layer(key: String,on: bool) -> void:
             var node: Node3D=row["layers"][layer]
             node.visible=layer_visible(layer)
     if is_instance_valid(labels_root):labels_root.visible=layer_state.get("infrastructure",true) and preset!=0
+    if is_instance_valid(v3_landmark_root):v3_landmark_root.visible=layer_visible("infrastructure")
 
 func layer_visible(layer: String) -> bool:
     if layer=="infrastructure":return layer_state.get("roads",true) and layer_state.get("infrastructure",true)
     return layer_state.get(layer,true)
 
+func v2_layer_material(layer: String,level: String,id: String="") -> Material:
+    if VisualV2.enabled() and preset>0:
+        if layer=="water":return VisualV2.material(3)
+        if level=="detail":
+            if layer=="ground":return VisualV2.material(0,v3_scene.get("map_id","")!="dn-tuyloan-incident" and v3_scene.get("tiles",{}).has(id))
+            if layer=="infrastructure":return VisualV2.material(1)
+            if layer=="buildings":return VisualV2.material(2)
+    if layer=="buildings" and level=="detail" and preset>0:return facade_material
+    return material
+
 func set_preset(value: int) -> void:
     preset=clampi(value,0,2);last_update=0
     for id: String in loaded:
         var layers: Dictionary=loaded[id]["layers"]
-        if layers.has("buildings"):
-            for child in layers["buildings"].get_children():
+        for layer: String in layers:
+            for child in layers[layer].get_children():
                 if child is MeshInstance3D:
-                    child.material_override=facade_material if id.begins_with("detail_") and preset>0 else material
+                    child.material_override=v2_layer_material(layer,"detail" if id.begins_with("detail_") else "overview",id)
     if current_size>0.0:set_view(current_target,current_size,true)
 
 func set_view(target: Vector3,size: float,force: bool=false) -> void:
@@ -161,11 +182,40 @@ func rebuild_labels(target: Vector3,size: float) -> void:
         var row: Array=entry["row"];var name_text: String=str(row[0])
         if used.has(name_text):continue
         used[name_text]=true
-        var lab:=Label3D.new();lab.text=name_text;lab.font_size=42;lab.outline_size=9;lab.pixel_size=0.085;lab.billboard=BaseMaterial3D.BILLBOARD_ENABLED;lab.modulate=Color("fff8e8");lab.position=entry["position"];labels_root.add_child(lab)
-        if used.size()>=12:break
+        var lab:=Label3D.new();lab.text=name_text;lab.font_size=24;lab.outline_size=4;lab.pixel_size=0.025;lab.billboard=BaseMaterial3D.BILLBOARD_ENABLED;lab.modulate=Color("fff8e8");lab.position=entry["position"];labels_root.add_child(lab)
+        if used.size()>=10:break
     labels_root.visible=layer_state.get("infrastructure",true)
 
-func read_mesh(row: Dictionary,level: String) -> MeshInstance3D:
+func _process(_dt: float) -> void:
+    # Labels are screen-space limited even while the product camera is moving in perspective.
+    var now: int=Time.get_ticks_msec()
+    if now-closure_label_tick<120 or not is_instance_valid(labels_root):return
+    closure_label_tick=now
+    var cam: Camera3D=get_viewport().get_camera_3d()
+    if cam==null:return
+    var viewport_size: Vector2=get_viewport().get_visible_rect().size
+    if viewport_size.y<1:return
+    var boxes: Array[Rect2]=[]
+    for child in labels_root.get_children():
+        var lab: Label3D=child as Label3D
+        if lab==null:continue
+        lab.visible=false
+        if current_size>650.0 or cam.is_position_behind(lab.global_position):continue
+        var at: Vector2=cam.unproject_position(lab.global_position)
+        if not Rect2(Vector2(12,12),viewport_size-Vector2(24,24)).has_point(at):continue
+        var depth: float=maxf(0.1,-cam.to_local(lab.global_position).z)
+        var mpp: float=cam.size/viewport_size.y if cam.projection==Camera3D.PROJECTION_ORTHOGONAL else 2.0*depth*tan(deg_to_rad(cam.fov*.5))/viewport_size.y
+        if cam.projection==Camera3D.PROJECTION_PERSPECTIVE and depth>220.0:continue
+        lab.pixel_size=clampf(mpp*.67,.001,1.0)
+        var w: float=minf(240.0,maxf(55.0,float(lab.text.length())*9.0))
+        var rect:=Rect2(at-Vector2(w*.5,13.0),Vector2(w,26.0))
+        var clear: bool=true
+        for previous: Rect2 in boxes:
+            if previous.intersects(rect.grow(8.0)):clear=false;break
+        if not clear or boxes.size()>=5:continue
+        boxes.append(rect);lab.visible=true
+
+func read_mesh(row: Dictionary,level: String,id: String="",remove: Array=[]) -> MeshInstance3D:
     var path: String=base_path.path_join(str(row["file"]));var f:=FileAccess.open(path,FileAccess.READ)
     if f==null:error="tile missing: "+path;return null
     var n: int=int(row["vertices"])
@@ -188,14 +238,27 @@ func read_mesh(row: Dictionary,level: String) -> MeshInstance3D:
         # Surface orientation does not alter road geometry. Keep roof normals upward.
         if normal.y<0:normal=-normal
         ns[i]=normal;ns[i+1]=normal;ns[i+2]=normal
+    if not remove.is_empty():
+        var skip: Dictionary={}
+        for k in remove:
+            var tri: int=int(k)
+            if tri<0 or tri>=n/3:error="V3 replacement index invalid";return null
+            skip[tri]=true
+        var v2:=PackedVector3Array();var n2:=PackedVector3Array();var c2:=PackedColorArray()
+        for i in range(0,n,3):
+            if skip.has(int(i/3)):continue
+            for j in range(3):v2.append(vs[i+j]);n2.append(ns[i+j]);c2.append(cs[i+j])
+        vs=v2;ns=n2;cs=c2
+    if vs.is_empty():return MeshInstance3D.new()
     var arrays: Array=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=vs;arrays[Mesh.ARRAY_NORMAL]=ns;arrays[Mesh.ARRAY_COLOR]=cs
     var mesh:=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-    var node:=MeshInstance3D.new();node.mesh=mesh;node.material_override=facade_material if row["layer"]=="buildings" and level=="detail" and preset>0 else material
-    node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var node:=MeshInstance3D.new();node.mesh=mesh;node.material_override=v2_layer_material(str(row["layer"]),level,id)
+    node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if VisualV2.enabled() and level=="detail" and row["layer"]=="buildings" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     return node
 
-func trees_into(root: Node3D,rows: Array) -> void:
+func trees_into(root: Node3D,rows: Array,detail: bool=false) -> void:
     if rows.is_empty():return
+    if VisualV2.enabled() and detail and preset>0 and VisualV2.tree_instances(root,rows):return
     for part in range(2):
         var mm:=MultiMesh.new();mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=trunk_mesh if part==0 else crown_mesh;mm.instance_count=rows.size()
         for i in range(rows.size()):
@@ -205,16 +268,29 @@ func trees_into(root: Node3D,rows: Array) -> void:
 
 func load_tile(row: Dictionary) -> bool:
     var id: String=str(row["id"]);var root:=Node3D.new();root.position=vec(row["origin"]);var layers: Dictionary={};var count: int=0
+    var overlay: Dictionary=VisualV3.tile(v3_scene,id) if row["level"]=="detail" else {}
     for item: Dictionary in row["meshes"]:
         var layer: String=str(item["layer"])
         if not layers.has(layer):
             var group:=Node3D.new();root.add_child(group);layers[layer]=group;group.visible=layer_visible(layer)
-        var node: MeshInstance3D=read_mesh(item,str(row["level"]))
+        var node: MeshInstance3D=read_mesh(item,str(row["level"]),id,overlay.get("remove",[]) if layer=="buildings" else [])
         if node==null:root.free();return false
         layers[layer].add_child(node);count+=int(item["vertices"])
+    var replacements: int=0;var infill: int=0;var props: int=0
+    if not overlay.is_empty():
+        if not layers.has("buildings"):
+            var group:=Node3D.new();root.add_child(group);layers["buildings"]=group;group.visible=layer_visible("buildings")
+        replacements=VisualV3.attach_rows(layers["buildings"],overlay.get("placements",[]),"replacement")
+        if replacements!=overlay.get("placements",[]).size():error="V3 asset replacement failed";root.free();return false
+        if VisualV3.modeled_enabled():
+            infill=VisualV3.attach_rows(layers["buildings"],overlay.get("infill",[]),"modeled_infill")
+            if not layers.has("infrastructure"):
+                var props_group:=Node3D.new();root.add_child(props_group);layers["infrastructure"]=props_group;props_group.visible=layer_visible("infrastructure")
+            props=VisualV3.attach_rows(layers["infrastructure"],overlay.get("props",[]),"modeled_props")
+            if infill!=overlay.get("infill",[]).size() or props!=overlay.get("props",[]).size():error="Closure modeled asset envelope failed";root.free();return false
     if not row.get("trees",[]).is_empty():
-        var tree_group:=Node3D.new();root.add_child(tree_group);layers["greenery"]=tree_group;tree_group.visible=layer_visible("greenery");trees_into(tree_group,row["trees"])
-    add_child(root);loaded[id]={"node":root,"layers":layers,"vertices":count};loaded_vertices+=count;high_water=maxi(high_water,loaded_vertices);load_count+=1
+        var tree_group:=Node3D.new();root.add_child(tree_group);layers["greenery"]=tree_group;tree_group.visible=layer_visible("greenery");trees_into(tree_group,VisualV3.filtered_trees(row["trees"],overlay),str(row["level"])=="detail")
+    add_child(root);loaded[id]={"node":root,"layers":layers,"vertices":count,"v3_replacements":replacements,"v3_infill":infill,"v3_props":props};loaded_vertices+=count;high_water=maxi(high_water,loaded_vertices);load_count+=1
     return true
 
 func pump() -> void:
@@ -227,4 +303,7 @@ func ready_for_capture() -> bool:
     return error.is_empty() and pending.is_empty() and not loaded.is_empty()
 
 func stats() -> Dictionary:
-    return {"terrain_status":manifest.get("terrain_status",""),"counts":manifest.get("counts",{}),"height_sources":manifest.get("height_sources",{}),"total_tiles":manifest.get("tile_count",0),"loaded_tiles":loaded.size(),"pending_tiles":pending.size(),"loaded_vertices":loaded_vertices,"high_water_vertices":high_water,"loads":load_count,"unloads":unload_count,"preset":preset,"error":error}
+    var replacements: int=0;var infill: int=0;var props: int=0
+    for id: String in loaded:
+        replacements+=int(loaded[id].get("v3_replacements",0));infill+=int(loaded[id].get("v3_infill",0));props+=int(loaded[id].get("v3_props",0))
+    return {"v3_registered":not v3_scene.is_empty(),"v3_replacements":replacements,"v3_modeled_infill":infill,"v3_modeled_props":props,"v3_landmark":v3_landmark,"terrain_status":manifest.get("terrain_status",""),"counts":manifest.get("counts",{}),"height_sources":manifest.get("height_sources",{}),"total_tiles":manifest.get("tile_count",0),"loaded_tiles":loaded.size(),"pending_tiles":pending.size(),"loaded_vertices":loaded_vertices,"high_water_vertices":high_water,"loads":load_count,"unloads":unload_count,"preset":preset,"error":error}

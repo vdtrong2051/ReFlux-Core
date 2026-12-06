@@ -1,0 +1,195 @@
+{
+  "baseline": "08b41caae2dcf1a6ba937d3f60e9937729fdad57",
+  "patched_sha256": {
+    "urban_world/gis_environment.gd": "d4155afdd0e03866c187c89adf82a61ff03581aab0dd8f14fd4c9e320addf809",
+    "urban_world/vehicle_model.gd": "2b81248d59a76394895f059face03c7b788ecb608206fc9f4906bc8c7b4b24e3",
+    "urban_world/gd2_scene.gd": "f332d27d1c2764ab671ab48e9c53382c706bb41efd3b3419e4fe49ab4e28a830",
+    "urban_world/static_world.gd": "e4a996e486a5777197455b4a8281ba4012f32ceba69c2c9621322f402ed9f988",
+    "urban_world/signal_renderer.gd": "713721e7889a1160a24e0907ddac49ff7fcc1db288d2ab9dac3170ab31522649",
+    "ui/workspace.gd": "8fba586bd9c8e510c3d70b3e641ecd52a8d18acf8a21f7ef229e9c2bfd6d60e7",
+    "urban_world/mixed_renderer.gd": "8cc94b4968a608fb6269afe7b60e2d61721d4c53cdfda5c6d597c4b59c2e2554"
+  },
+  "assets": {
+    "bus.glb": {
+      "source": "cidade_glb",
+      "source_path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/veiculos/onibus.glb",
+      "source_url": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "license": "CC0-1.0",
+      "author": "kayquer",
+      "sha256": "68e48d3d9a555033a0713ee2ce024ab55f66ddb88c672f7e56f84732c05a980e",
+      "bytes": 39956
+    },
+    "truck.glb": {
+      "source": "cidade_glb",
+      "source_path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/veiculos/caminhao.glb",
+      "source_url": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "license": "CC0-1.0",
+      "author": "kayquer",
+      "sha256": "2c6204ddbfd19dcc358622ded1405c4e575bd6725f252318055e2c183ebc9e2c",
+      "bytes": 41708
+    },
+    "palm.glb": {
+      "source": "cidade_glb",
+      "source_path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/vegetacao/buriti.glb",
+      "source_url": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "license": "CC0-1.0",
+      "author": "kayquer",
+      "sha256": "8ff94a6b8309c57c228756e5dd33618c4ff963cff9598928677345bcff3eacab",
+      "bytes": 38764
+    },
+    "tree.glb": {
+      "source": "cidade_glb",
+      "source_path": "kit-cidade-lowpoly-54e61f6a26ab61f72dab6753ae66aa9b5da51a9e/models/vegetacao/ipe_amarelo.glb",
+      "source_url": "https://github.com/kayquer/kit-cidade-lowpoly",
+      "license": "CC0-1.0",
+      "author": "kayquer",
+      "sha256": "523116f74ffbcae9a40690fad988f5d72ba683284f19a89a8c379d290eadc337",
+      "bytes": 28400
+    },
+    "scooter.glb": {
+      "source": "scooter",
+      "source_path": "scooter.glb",
+      "source_url": "https://mint.gg/free-3d-models/low-poly-scooter",
+      "license": "CC0-1.0",
+      "author": "Mint Modeler",
+      "sha256": "ea7ccb1804ce41b3703e76da7df9774f2276e5c4fcd5148af5303562bad9612c",
+      "bytes": 1339312
+    },
+    "quadcopter.glb": {
+      "source": "quadcopter",
+      "source_path": "quadcopter.glb",
+      "source_url": "https://mint.gg/free-3d-models/quadcopter-drone",
+      "license": "CC0-1.0",
+      "author": "Mint Modeler",
+      "sha256": "dc4883f0099edb965c38d5a6963f1028b0234594d260a27e409635b3e205dbd0",
+      "bytes": 1491348
+    },
+    "cctv.glb": {
+      "source": "cctv",
+      "source_path": "cctv.glb",
+      "source_url": "https://mint.gg/free-3d-models/security-surveillance-camera",
+      "license": "CC0-1.0",
+      "author": "Mint Modeler",
+      "sha256": "4a21658242ca3c14bb2a9ca076fb4f55c7c88deed2dc1c93900d384caa1fe2c7",
+      "bytes": 1427996
+    },
+    "dragon_bridge.glb": {
+      "source": "danang_dragon_bridge",
+      "source_path": "danang_dragon_bridge.glb",
+      "source_url": "https://3dmr.eu/model/22",
+      "license": "CC0-1.0",
+      "author": "-karlos-; revision 2 Tordanik",
+      "sha256": "805e590dc20c1ca317e5e5fc1db74cbb766f51947200e80d4272374e891e57ec",
+      "bytes": 4959556
+    },
+    "asphalt_color.jpg": {
+      "source": "asphalt",
+      "source_path": "Road015A_1K-JPG_Color.jpg",
+      "source_url": "https://ambientcg.com/view?id=Road015A",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "04b175ff60e49ab88f0fcd088c7db5bfa89a1b63a9134ee28bf684c0aa2e5f39",
+      "bytes": 831563
+    },
+    "asphalt_normal.jpg": {
+      "source": "asphalt",
+      "source_path": "Road015A_1K-JPG_NormalGL.jpg",
+      "source_url": "https://ambientcg.com/view?id=Road015A",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "2a08a401d76d3b1f0d97b954acdf10d5083dda3edbedfc7ec45580cd2e2217be",
+      "bytes": 1900325
+    },
+    "asphalt_rough.jpg": {
+      "source": "asphalt",
+      "source_path": "Road015A_1K-JPG_Roughness.jpg",
+      "source_url": "https://ambientcg.com/view?id=Road015A",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "0f9552bb03bb9c27f685d385e8e3bfb20c9482bc08206b86d4d84020f5ab9340",
+      "bytes": 688739
+    },
+    "concrete_color.jpg": {
+      "source": "concrete",
+      "source_path": "Concrete034_1K-JPG_Color.jpg",
+      "source_url": "https://ambientcg.com/view?id=Concrete034",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "8ceb9186d990b31fce785e06fdc6974c160f1d27c43f6160266f164deba713aa",
+      "bytes": 269501
+    },
+    "concrete_normal.jpg": {
+      "source": "concrete",
+      "source_path": "Concrete034_1K-JPG_NormalGL.jpg",
+      "source_url": "https://ambientcg.com/view?id=Concrete034",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "e509eb9dfa978e780fbebfd2acacc2ce158b5b7ced722ddc0759039dd51e18ca",
+      "bytes": 821681
+    },
+    "concrete_rough.jpg": {
+      "source": "concrete",
+      "source_path": "Concrete034_1K-JPG_Roughness.jpg",
+      "source_url": "https://ambientcg.com/view?id=Concrete034",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "a4a9e39857a19afd23a778e5abf44fcdf6bd7f93918f1cf6878b41933e553511",
+      "bytes": 217708
+    },
+    "paving_color.jpg": {
+      "source": "paving",
+      "source_path": "PavingStones036_1K-JPG_Color.jpg",
+      "source_url": "https://ambientcg.com/view?id=PavingStones036",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "065dad4ad95ee74992a6d3cbeb0efb107d3b18a0a3425487bf41452dce12c533",
+      "bytes": 1796007
+    },
+    "paving_normal.jpg": {
+      "source": "paving",
+      "source_path": "PavingStones036_1K-JPG_NormalGL.jpg",
+      "source_url": "https://ambientcg.com/view?id=PavingStones036",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "7e86034b299d5628bb072c74ed30364dbab5da21f55e17c675ccbef15b209543",
+      "bytes": 2139484
+    },
+    "paving_rough.jpg": {
+      "source": "paving",
+      "source_path": "PavingStones036_1K-JPG_Roughness.jpg",
+      "source_url": "https://ambientcg.com/view?id=PavingStones036",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "d97ddc1b344edf9e799d5a63b497c5bafabf3afe189bca565bbd155c79f269a1",
+      "bytes": 688711
+    },
+    "grass_color.jpg": {
+      "source": "grass",
+      "source_path": "Grass004_1K-JPG_Color.jpg",
+      "source_url": "https://ambientcg.com/view?id=Grass004",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "9e1c60da44b34a9738b1256ba827541f097dc583521b1d281e61b5f4b4217bc5",
+      "bytes": 1985561
+    },
+    "grass_normal.jpg": {
+      "source": "grass",
+      "source_path": "Grass004_1K-JPG_NormalGL.jpg",
+      "source_url": "https://ambientcg.com/view?id=Grass004",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "8014a81d896a5c589b60612a769bc39eb1213e48d96f6146f485ea36e9e9610f",
+      "bytes": 2339612
+    },
+    "grass_rough.jpg": {
+      "source": "grass",
+      "source_path": "Grass004_1K-JPG_Roughness.jpg",
+      "source_url": "https://ambientcg.com/view?id=Grass004",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "sha256": "706580983860f942e141acdd68c4128dd683be50fcc5d85b7c67a9a3a8c7bac0",
+      "bytes": 851664
+    }
+  },
+  "scope": "VISUAL_ONLY; landmark copied for separate preview, not registered; generic assets not surveyed; no SUMO mutation"
+}

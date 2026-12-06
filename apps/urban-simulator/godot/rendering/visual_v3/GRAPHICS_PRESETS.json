@@ -1,0 +1,18 @@
+{
+  "Performance": "gl_compatibility",
+  "Balanced": "mobile",
+  "Presentation": "forward_plus",
+  "native_active": "forward_plus",
+  "static_qualified": [
+    "forward_plus",
+    "mobile",
+    "gl_compatibility"
+  ],
+  "modeled_presentation_env": {
+    "REFLUX_VISUAL_INFILL": "1"
+  },
+  "strict_geographic_env": {
+    "REFLUX_VISUAL_INFILL": "0"
+  },
+  "closure_native_status": "PASS"
+}

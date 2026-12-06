@@ -1,4 +1,5 @@
 extends Control
+const VisualV2 = preload("res://visual_v2/visual_assets.gd")
 const Design = preload("res://ui/design.gd")
 const GD2Scene = preload("res://urban_world/gd2_scene.gd")
 var gd2_scene: Variant
@@ -97,6 +98,7 @@ var missing_data := 0
 var left_hidden := false
 var right_hidden := false
 var view_mode := "3d"
+var v3_perspective: bool=false
 var camera_target := Vector3.ZERO
 var overview_center := Vector3.ZERO
 var overview_size := 200.0
@@ -374,6 +376,7 @@ func create_world() -> void:
     roads=Node3D.new();world.add_child(roads)
     var env:=WorldEnvironment.new();env.environment=Environment.new();env.environment.background_mode=Environment.BG_COLOR;env.environment.background_color=Color("adc7d7");env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.environment.ambient_light_color=Color.WHITE;env.environment.ambient_light_energy=0.62;world.add_child(env)
     var sun:=DirectionalLight3D.new();sun.rotation_degrees=Vector3(-48,-35,0);sun.light_energy=1.08;world.add_child(sun)
+    if VisualV2.enabled():VisualV2.lighting(env.environment,sun)
     camera=Camera3D.new();world.add_child(camera);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.keep_aspect=Camera3D.KEEP_HEIGHT;camera.far=20000;camera.current=true
     selected_marker=MeshInstance3D.new();var ring:=TorusMesh.new();ring.inner_radius=1.8;ring.outer_radius=2.0;selected_marker.mesh=ring
     var highlight:=StandardMaterial3D.new();highlight.albedo_color=Color("06b6d4");highlight.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;selected_marker.material_override=highlight;world.add_child(selected_marker);selected_marker.visible=false
@@ -511,8 +514,10 @@ func receive(data: Dictionary) -> void:
         "gd2_health":gd2_accept_health(data)
 func update_camera() -> void:
     if not is_instance_valid(camera):return
+    camera.projection=Camera3D.PROJECTION_PERSPECTIVE if v3_perspective and not auto_fit and view_mode!="top" else Camera3D.PROJECTION_ORTHOGONAL
+    camera.fov=37.0
     var direction:=Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))
-    var distance: float=maxf(camera.size,30.0)*1.5
+    var distance: float=maxf(camera.size,8.0 if v3_perspective else 30.0)*1.5
     # Compute conservative depth interval from the complete road AABB, not a fixed 20km.
     var half: Vector3=overview_bounds.size*0.5
     var radius: float=absf(direction.x)*half.x+absf(direction.y)*half.y+absf(direction.z)*half.z
@@ -542,7 +547,7 @@ func overview_yaw() -> float:
     return 0.785398
 func reset_camera() -> void:
     if not is_instance_valid(camera):return
-    following=false;auto_fit=true;view_mode="3d";yaw=overview_yaw();pitch=0.9;camera_target=overview_center;camera.size=maxf(overview_size,10.0);fit_camera();refresh_controls()
+    v3_perspective=false;following=false;auto_fit=true;view_mode="3d";yaw=overview_yaw();pitch=0.9;camera_target=overview_center;camera.size=maxf(overview_size,10.0);fit_camera();refresh_controls()
 func top_camera() -> void:
     following=false;view_mode="top";pitch=1.569; yaw=overview_yaw() if auto_fit else 0.0
     if auto_fit:fit_camera()
@@ -593,11 +598,17 @@ func camera_input(event: InputEvent) -> void:
             var right_axis:=camera.global_transform.basis.x;var forward_axis:=Vector3(-sin(yaw),0,-cos(yaw))
             camera_target-=right_axis*event.relative.x*scale;camera_target-=forward_axis*event.relative.y*scale;update_camera()
         elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
-            following=false;auto_fit=false;view_mode="3d";yaw-=event.relative.x*0.007;pitch=clampf(pitch+event.relative.y*0.007,0.25,1.52);update_camera()
+            following=false;auto_fit=false;view_mode="3d";yaw-=event.relative.x*0.007;pitch=clampf(pitch+event.relative.y*0.007,0.055 if v3_perspective else 0.25,1.52);update_camera()
 func _unhandled_key_input(event: InputEvent) -> void:
     if not event is InputEventKey or not event.pressed or event.echo:return
     match event.keycode:
         KEY_HOME:reset_camera()
+        KEY_P:
+            if is_instance_valid(camera):
+                v3_perspective=not v3_perspective;auto_fit=false;view_mode="3d";following=false;update_camera()
+        KEY_G:
+            if is_instance_valid(camera):
+                v3_perspective=true;auto_fit=false;view_mode="3d";following=false;pitch=.10;camera.size=35.0;update_camera()
         KEY_F:
             if not following:toggle_follow()
         KEY_ESCAPE:
@@ -684,9 +695,11 @@ func _process(_dt: float) -> void:
         if selected_marker.visible:selected_marker.position=poses[selected]["p"]+Vector3.UP*0.06
         if canvas.get_global_rect().has_point(get_global_mouse_position()) and not confirmation.visible:
             var move:=Vector2((1.0 if Input.is_physical_key_pressed(KEY_D) else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_A) else 0.0),(1.0 if Input.is_physical_key_pressed(KEY_S) else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_W) else 0.0))
-            if move.length_squared()>0.0:
+            var lift: float=(1.0 if Input.is_physical_key_pressed(KEY_E) else 0.0)-(1.0 if Input.is_physical_key_pressed(KEY_Q) else 0.0) if v3_perspective else 0.0
+            if move.length_squared()>0.0 or absf(lift)>0.0:
                 following=false;auto_fit=false;camera_target+=Vector3(cos(yaw),0,-sin(yaw))*move.x*camera.size*_dt
-                camera_target+=Vector3(sin(yaw),0,cos(yaw))*move.y*camera.size*_dt;update_camera()
+                camera_target+=Vector3(sin(yaw),0,cos(yaw))*move.y*camera.size*_dt
+                camera_target.y+=lift*maxf(5.0,camera.size*.4)*_dt;update_camera()
     var us:=Time.get_ticks_usec()
     if mode=="bench" and status=="RUNNING" and tick>=10 and last_frame_us>0:
         var ms:=float(us-last_frame_us)/1000.0;frames.append(ms)
@@ -1197,6 +1210,64 @@ func gd2_wait_health(id: String,wanted: String,all_active: bool=false,limit: flo
         await get_tree().process_frame
     return false
 
+func closure_wait_tiles(limit: float=25.0) -> bool:
+    var deadline: int=Time.get_ticks_msec()+int(limit*1000.0)
+    while Time.get_ticks_msec()<deadline:
+        if not is_instance_valid(d1_scene) or not d1_scene.error.is_empty():return false
+        if d1_scene.ready_for_capture():
+            await settle_layout();return d1_scene.ready_for_capture()
+        await get_tree().process_frame
+    return false
+
+func closure_native(key: String) -> Dictionary:
+    var path: String="res://visual_v3/E1_DEVICE_EXPECTATIONS.json"
+    var fixture: Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+    if not check(fixture is Dictionary and fixture.has(key),key+" Closure registry fixture"):return {}
+    var ex: Dictionary=fixture[key];var inv: Dictionary=gd2_scene.closure_inventory()
+    var subtype_match: bool=inv["subtypes"].size()==ex["subtypes"].size()
+    for subtype in ex["subtypes"]:
+        subtype_match=subtype_match and int(inv["subtypes"].get(subtype,-1))==int(ex["subtypes"][subtype])
+    if not check(inv["invalid"].is_empty() and subtype_match and inv["device_ids"]==ex["device_ids"] and inv["rendered"]==int(ex["rendered"]) and inv["native_tls_ids"]==ex["native_tls_ids"],key+" Closure exact registry and imported device models"):return {}
+    if not check(signal_renderer!=null,key+" Closure native signal renderer"):return {}
+    var tls: Dictionary=signal_renderer.closure_readback()
+    if not check(tls["errors"].is_empty() and int(tls["head_count"])==int(ex["native_head_count"]) and tls["controller_ids"]==ex["native_tls_ids"] and tls["live_controller_ids"]==ex["native_tls_ids"] and int(tls["mismatch_counter"])==0,key+" Closure raw TLS linkIndex/lamp readback"):return {}
+    var captures: Array=[];var chosen: Dictionary={};var first: Dictionary={}
+    for id in gd2_scene.device_rows:
+        var kind: String=str(gd2_scene.device_rows[id]["subtype"])
+        if not first.has(kind):first[kind]=str(id)
+    gd2_layers["devices"].button_pressed=true
+    var kinds: Array=["IOC","EDGE_STATION","COMMAND_UAV"]
+    if key=="m01":kinds.append_array(["SIGNAL_UAV","GUIDE_UAV","SCOUT_UAV","VARIABLE_MESSAGE_SIGN","CONTROL_CABINET"])
+    for kind in kinds:
+        if not check(first.has(kind),key+" Closure required subtype "+str(kind)):return {}
+        var id: String=first[kind];gd2_select(id);gd2_focus();v3_perspective=true;camera.size=18.0;pitch=.42;yaw=.8;update_camera()
+        if not check(await closure_wait_tiles(),key+" Closure device tiles "+str(kind)):return {}
+        if not check(gd2_scene.device_nodes[id].is_visible_in_tree() and gd2_scene.role_labels[id].is_visible_in_tree(),key+" Closure visible selected model "+str(kind)):return {}
+        var tag: String="closure-"+key+"-"+str(kind).to_lower()
+        if not check(await capture_layout(tag),tag):return {}
+        captures.append(tag);chosen[kind]=id
+    if not signal_renderer.heads.is_empty():
+        gd2_select("");camera_target=vec(signal_renderer.heads[0]["position"]);camera.size=28.0;auto_fit=false;following=false;v3_perspective=true;view_mode="3d";pitch=.35;update_camera()
+        layers["signals"].button_pressed=true
+        if not check(await closure_wait_tiles(),key+" Closure TLS tiles"):return {}
+        if not check(signal_renderer.visible and await capture_layout("closure-"+key+"-tls"),key+" Closure TLS screenshot"):return {}
+        captures.append("closure-"+key+"-tls")
+    # Drive the actual workspace key handlers; both modes must be reachable and tiles reload.
+    v3_perspective=false;update_camera();var input:=InputEventKey.new();input.keycode=KEY_P;input.pressed=true;_unhandled_key_input(input)
+    if not check(camera.projection==Camera3D.PROJECTION_PERSPECTIVE,key+" Closure P perspective"):return {}
+    input.keycode=KEY_G;_unhandled_key_input(input)
+    if not check(camera.projection==Camera3D.PROJECTION_PERSPECTIVE and absf(camera.size-35.0)<.01,key+" Closure G low view"):return {}
+    if not check(await closure_wait_tiles(),key+" Closure street tiles"):return {}
+    if not check(await capture_layout("closure-"+key+"-street"),key+" Closure perspective capture"):return {}
+    captures.append("closure-"+key+"-street")
+    input.keycode=KEY_P;_unhandled_key_input(input)
+    if not check(camera.projection==Camera3D.PROJECTION_ORTHOGONAL,key+" Closure P orthographic"):return {}
+    var old_loads: int=d1_scene.load_count
+    reset_camera()
+    if not check(await closure_wait_tiles(),key+" Closure overview stream"):return {}
+    if not check(d1_scene.load_count>old_loads and d1_scene.unload_count>0,key+" Closure tile load/unload"):return {}
+    return {"inventory":inv,"signals":tls,"capture_tags":captures,"selected_ids":chosen,"camera":"P_G_ORTHO_PASS","streaming":d1_scene.stats()}
+
 func gd2_phase(key: String,rows: Array) -> bool:
     if not check(is_instance_valid(gd2_scene),key+" scene present"):return false
     var data: Dictionary=gd2_scene.scene_data
@@ -1248,6 +1319,10 @@ func gd2_phase(key: String,rows: Array) -> bool:
     if not check(await gd2_wait_health("","",true,20.0),key+" fresh camera coverage"):return false
     var base: float=float(gd2_scene.health["available_m"])
     if not check(absf(base-float(data["nominal_m"]))<0.01,key+" coverage conservation"):return false
+    var closure: Dictionary={}
+    if OS.get_environment("REFLUX_E1_CLOSURE")=="1":
+        closure=await closure_native(key)
+        if closure.is_empty():return false
     var cid: String=str(locked["camera"]) if not locked.is_empty() else ("m01-cam-017" if key=="m01" else str(data["cameras"].keys()[0]))
     for i in range(gd2_device.item_count):
         if gd2_device.get_item_metadata(i)==cid:gd2_device.select(i);gd2_device.item_selected.emit(i);break
@@ -1256,6 +1331,7 @@ func gd2_phase(key: String,rows: Array) -> bool:
     await settle_layout()
     if not check(await capture_layout("gd2-"+key+"-camera"),key+" camera screenshot"):return false
     var record: Dictionary={"map":key,"identity":data["identity"],"cluster_hash":data["cluster_hash"],"topology_hash":data["topology_hash"],"counts":cnt,"nominal_m":data["nominal_m"],"available_m":base,"run_id":run_id,"tick":tick,"selected_camera":cid}
+    if not closure.is_empty():record["closure"]=closure
     if key=="m01":
         gd2_fault_buttons["LINK_OFFLINE"].pressed.emit()
         if not check(await gd2_wait_health(cid,"LINK_OFFLINE"),"camera offline UI readback"):return false
@@ -1287,6 +1363,11 @@ func gd2_phase(key: String,rows: Array) -> bool:
             memory.append(float(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)))
         record["frame_ms"]=samples;record["draw_calls"]=draws;record["video_memory"]=memory
         record["window"]=[get_window().size.x,get_window().size.y];record["benchmark_seconds"]=duration
+    if not closure.is_empty():
+        var post: Dictionary=signal_renderer.closure_readback()
+        if not check(post["errors"].is_empty() and post["controller_ids"]==closure["signals"]["controller_ids"] and post["live_controller_ids"]==closure["signals"]["live_controller_ids"] and int(post["mismatch_counter"])==0,key+" Closure post-benchmark TLS readback"):return false
+        record["closure"]["signals_after_benchmark"]=post
+        record["closure"]["rendered_vehicle_types"]=render_classes.keys()
     rows.append(record)
     var progress:=FileAccess.open(report_path.get_base_dir().path_join("gd2-scene-progress.json"),FileAccess.WRITE)
     if progress!=null:progress.store_string(JSON.stringify({"status":"PARTIAL","maps":rows,"checks":checks}));progress.close()

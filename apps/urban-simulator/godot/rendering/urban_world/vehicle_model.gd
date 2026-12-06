@@ -1,4 +1,5 @@
 extends "res://chunked_renderer.gd"
+const VisualV2 = preload("res://visual_v2/visual_assets.gd")
 ## Original procedural low-poly models, one mesh/material per class, forward -Z.
 var physical_size := Vector3.ONE
 var empty_age: Dictionary = {}
@@ -21,11 +22,26 @@ func wheel(st: SurfaceTool,radius: float,width: float,at: Vector3,color: Color) 
     var mesh:=CylinderMesh.new();mesh.top_radius=radius;mesh.bottom_radius=radius;mesh.height=width;mesh.radial_segments=10;mesh.rings=1
     append_mesh(st,mesh,at,color,Basis(Vector3.BACK,PI/2))
 
-func configure_class(kind: String, spec: Dictionary, detail: bool, height_min: float, height_max: float) -> bool:
+func configure_class(kind: String, spec: Dictionary, detail: bool, height_min: float, height_max: float, use_asset: bool=true) -> bool:
     if kind=="car" and detail:return configure("kenney",height_min,height_max)
     low_y=height_min;high_y=height_max
     var w:=float(spec["width"]);var h:=float(spec["height"]);var l:=float(spec["length"])
     physical_size=Vector3(w,h,l)
+    if detail and use_asset and VisualV2.enabled() and kind in ["bus","truck","motorcycle"]:
+        var entry: Dictionary=VisualV2.entry(kind)
+        if not entry.is_empty():
+            var bounds: AABB=entry["bounds"]
+            # Cidade bus/truck headlights are at negative Z. Scooter axis is inferred from its bounds.
+            var yaw: float=0.0
+            if kind=="motorcycle":
+                yaw=PI/2.0 if bounds.size.x>bounds.size.z else 0.0
+                var override_yaw: String=OS.get_environment("REFLUX_SCOOTER_YAW_DEG")
+                if override_yaw.is_valid_float():yaw=deg_to_rad(float(override_yaw))
+            var facing:=Transform3D(Basis(Vector3.UP,yaw),Vector3.ZERO)
+            var fit: Transform3D=VisualV2.fit(facing*bounds,physical_size)*facing
+            for p: Dictionary in entry["parts"]:parts.append({"mesh":p["mesh"],"pose":fit*p["pose"],"material":p["material"]})
+            asset_bounds=AABB(Vector3(-w/2,0,-l/2),physical_size)
+            return not parts.is_empty()
     var color:=Color(str(spec["color"]));var dark:=Color("263649");var glass:=Color("9ccad8")
     var st:=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
     if not detail:
@@ -57,7 +73,7 @@ func configure_class(kind: String, spec: Dictionary, detail: bool, height_min: f
 
 func normalized_pose(part: Dictionary,length_m: float) -> Transform3D:
     if asset_yaw_correction!=0.0:return super.normalized_pose(part,length_m)
-    return Transform3D(Basis.from_scale(Vector3(1,1,length_m/physical_size.z)),Vector3.ZERO)
+    return Transform3D(Basis.from_scale(Vector3(1,1,length_m/physical_size.z)),Vector3.ZERO)*part["pose"]
 
 func evict_empty() -> void:
     # Keep short-lived empty groups for reuse, release groups that remain empty.
