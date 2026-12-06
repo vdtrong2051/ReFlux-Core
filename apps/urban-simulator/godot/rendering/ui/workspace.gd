@@ -1,5 +1,14 @@
 extends Control
 const Design = preload("res://ui/design.gd")
+const GD2Scene = preload("res://urban_world/gd2_scene.gd")
+var gd2_scene: Variant
+var gd2_panel: PopupPanel
+var gd2_device: OptionButton
+var gd2_cluster: OptionButton
+var gd2_info: Label
+var gd2_layers: Dictionary={}
+var gd2_fault_buttons: Dictionary={}
+var gd2_health_at: int=0
 const Renderer = preload("res://chunked_renderer.gd")
 const MixedRenderer = preload("res://urban_world/mixed_renderer.gd")
 const Signals = preload("res://urban_world/signal_renderer.gd")
@@ -199,6 +208,7 @@ func _ready() -> void:
     var h := HBoxContainer.new();hp.add_child(h);header_row=h
     hp.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
     h.add_child(label("ReFlux",24,false,false));h.add_child(label("/  Mô phỏng đô thị",18,true,false));spacer(h)
+    button(h,"ReFlux GD2",gd2_open)
     button(h,"Trợ giúp",show_help)
     buttons["present"]=button(h,"Trình diễn",toggle_presentation)
     button(h,"Thoát",request_exit)
@@ -262,7 +272,7 @@ func _ready() -> void:
     footer=label("Đang kết nối • SUMO chưa chạy",15,true,false);footer.clip_text=true;stack.add_child(footer)
     confirmation=ConfirmationDialog.new();confirmation.title="Xác nhận thao tác";confirmation.ok_button_text="Xác nhận";confirmation.cancel_button_text="Hủy";confirmation.confirmed.connect(func(): send_control(queued_action));add_child(confirmation)
     Design.style_dialog(confirmation,theme)
-    create_world();connect_peer();refresh_controls()
+    gd2_init_panel();create_world();connect_peer();refresh_controls()
     if mode=="bench" and initial=="1000" and DisplayServer.screen_get_size().x>=1920 and DisplayServer.screen_get_size().y>=1080:
         get_window().mode=Window.MODE_FULLSCREEN
     if mode!="manual":call_deferred("automated")
@@ -300,10 +310,11 @@ func refresh_controls() -> void:
     choice.disabled=not (ready and "select" in allowed)
     reconnect.disabled=connected or status=="CONNECTING"
     buttons["follow"].disabled=selected.is_empty()
-    buttons["clear"].disabled=selected.is_empty() and signal_selected.is_empty()
+    buttons["clear"].disabled=selected.is_empty() and signal_selected.is_empty() and (not is_instance_valid(gd2_scene) or gd2_scene.selected_id.is_empty())
     buttons["follow"].text="Ngừng theo dõi" if following else "Theo dõi phương tiện"
 func create_world() -> void:
     if is_instance_valid(world):world.free()
+    gd2_scene=null;gd2_health_at=0
     d1_scene=null;d1_status="L1"
     urban_world=null;signal_renderer=null;world_stats={};signal_selected=""
     world=Node3D.new();viewport.add_child(world)
@@ -366,6 +377,8 @@ func load_map(g: Dictionary, urban: Variant = null, signal_heads: Array = [], sp
     reset_camera()
     roads.visible=layers["roads"].button_pressed;renderer.visible=layers["vehicles"].button_pressed
 func clear_state() -> void:
+    if is_instance_valid(gd2_scene):gd2_scene.apply_health({})
+    gd2_health_at=0
     d3_control.clear();d3_seen.clear()
     set_c2_event({})
     targets.clear();prior.clear();poses.clear();metadata.clear();run_id="";tick=0;signal_count=0;clear_selection()
@@ -439,6 +452,8 @@ func receive(data: Dictionary) -> void:
                 pending="";last_ack=bool(data.get("ok",false));feedback.text="Đã cập nhật phiên mô phỏng." if last_ack else "Không thể thực hiện. Kiểm tra trạng thái phiên và nhật ký."
                 refresh_controls()
         "render_snapshot":frame(data)
+        "gd2_scene":gd2_load(data)
+        "gd2_health":gd2_accept_health(data)
 func update_camera() -> void:
     if not is_instance_valid(camera):return
     var direction:=Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))
@@ -485,7 +500,10 @@ func zoom(factor: float) -> void:
     auto_fit=false
     camera.size=clampf(camera.size*factor,8.0,maxf(overview_size*3,100.0));update_camera()
 func clear_selection() -> void:
-    selected="";signal_selected="";following=false;refresh_controls()
+    selected="";signal_selected="";following=false
+    if is_instance_valid(gd2_scene):gd2_scene.select_device("")
+    if is_instance_valid(gd2_device) and gd2_device.item_count>0:gd2_device.select(0)
+    refresh_controls()
 func toggle_follow() -> void:
     if not poses.has(selected):return
     following=not following
@@ -506,6 +524,10 @@ func camera_input(event: InputEvent) -> void:
             MOUSE_BUTTON_WHEEL_UP:zoom(0.85)
             MOUSE_BUTTON_WHEEL_DOWN:zoom(1.18)
             MOUSE_BUTTON_LEFT:
+                if is_instance_valid(gd2_scene):
+                    var gd2_id: String=gd2_scene.pick(camera,event.position)
+                    if not gd2_id.is_empty():gd2_select(gd2_id);return
+                    gd2_scene.select_device("")
                 selected=pick(event.position);following=false;signal_selected=""
                 if selected.is_empty() and signal_renderer!=null:signal_selected=signal_renderer.pick(camera,event.position)
                 if event.double_click and not selected.is_empty():toggle_follow()
@@ -586,6 +608,9 @@ func _process(_dt: float) -> void:
     if not pending.is_empty() and now-pending_at>15000:
         feedback.text="Yêu cầu quá thời gian. Kết nối lại để kiểm tra trạng thái.";peer.close(1000,"request timeout")
     d1r_render_budget()
+    if is_instance_valid(gd2_scene):
+        gd2_scene.set_view(camera_target,camera.size)
+        if gd2_health_at>0 and now-gd2_health_at>3000:gd2_scene.apply_health({});gd2_health_at=0
     if renderer!=null:
         blend(now)
         if signal_renderer!=null:
@@ -635,7 +660,10 @@ func _process(_dt: float) -> void:
         if d1r_heavy:performance.text+="\nNgân sách hiển thị: 40 FPS"
         if not world_stats.is_empty():performance.text+="\nCông trình: %d\nNhóm tĩnh: %d"%[world_stats["buildings"],world_stats["batches"]]
         if signal_renderer!=null:performance.text+="\nChi tiết / giản lược: %d / %d"%[renderer.lod_detail,renderer.lod_far]
-        if not signal_selected.is_empty() and signal_renderer!=null:
+        gd2_refresh()
+        if is_instance_valid(gd2_scene) and not gd2_scene.selected_id.is_empty():
+            inspector.text=gd2_scene.describe()
+        elif not signal_selected.is_empty() and signal_renderer!=null:
             inspector.text=signal_renderer.describe(signal_selected)
         elif metadata.has(selected):
             var row: Dictionary=metadata[selected];inspector.text="%s\nLoại: %s\nTốc độ: %.1f km/h\nLàn: %s"%[selected,vehicle_catalog.get(str(row["type_id"]),{}).get("label",row["type_id"]),float(row["speed_mps"])*3.6,row["lane_id"]]
@@ -717,6 +745,9 @@ func automated() -> void:
     if mode=="autostart":
         buttons["start"].pressed.emit()
         if not check(await wait_state("RUNNING",10,40.0),"managed local start"):return
+        return
+    if mode=="gd2e1":
+        await gd2_automated()
         return
     if mode=="gd1b1":
         await gd1b1_automated()
@@ -1005,3 +1036,178 @@ func gd1c2_automated() -> void:
     send_control("stop")
     if not check(await wait_state("STOPPED"),"C2 clean stop"):return
     write_report(true);request_exit()
+
+# GD2 panel is separate from the existing layout; no extra tall sidebar.
+func gd2_init_panel() -> void:
+    gd2_panel=PopupPanel.new();add_child(gd2_panel)
+    var margin:=MarginContainer.new();margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    for key in ["margin_left","margin_right","margin_top","margin_bottom"]:margin.add_theme_constant_override(key,14)
+    gd2_panel.add_child(margin)
+    var column:=VBoxContainer.new();margin.add_child(column)
+    column.add_child(label("ReFlux GD2 · Hạ tầng mô phỏng",20))
+    column.add_child(label("Màu làn: cụm · lam: phủ hình học · xanh: khả dụng\nTím: chồng lấn danh định · xám: điểm mù · cam: biên",14,true))
+    var grid:=GridContainer.new();grid.columns=2;column.add_child(grid)
+    for key in ["devices","nominal","available","overlap","blind","clusters","boundaries","selected"]:
+        var cb:=CheckBox.new();cb.text={"devices":"Thiết bị ReFlux","nominal":"Phủ hình học","available":"Phủ khả dụng","overlap":"Chồng lấn danh định","blind":"Điểm mù danh định","clusters":"Cụm giao thông","boundaries":"Biên có hướng","selected":"Phạm vi đã chọn"}[key]
+        cb.button_pressed=key in ["devices","selected"]
+        cb.toggled.connect(func(on: bool):
+            if is_instance_valid(gd2_scene):gd2_scene.set_layer(key,on)
+        )
+        gd2_layers[key]=cb;grid.add_child(cb)
+    gd2_cluster=OptionButton.new();gd2_cluster.custom_minimum_size=Vector2(450,32);gd2_cluster.clip_text=true;column.add_child(gd2_cluster)
+    gd2_cluster.item_selected.connect(func(i: int):
+        if is_instance_valid(gd2_scene):
+            gd2_scene.select_cluster(str(gd2_cluster.get_item_metadata(i)))
+            gd2_layers["clusters"].button_pressed=true
+            gd2_layers["boundaries"].button_pressed=true
+    )
+    gd2_device=OptionButton.new();gd2_device.custom_minimum_size=Vector2(450,42);gd2_device.clip_text=true;column.add_child(gd2_device)
+    gd2_device.item_selected.connect(func(i: int):gd2_select(str(gd2_device.get_item_metadata(i))))
+    gd2_info=label("Chờ cấu hình map R2.",15,true);column.add_child(gd2_info)
+    button(column,"Đến thiết bị đã chọn",gd2_focus)
+    column.add_child(label("Tạo lỗi cục bộ — chỉ thế giới mô phỏng",14,true))
+    var actions:=HBoxContainer.new();column.add_child(actions)
+    gd2_fault_buttons["LINK_OFFLINE"]=button(actions,"Mất kết nối",func():gd2_send_fault("LINK_OFFLINE"))
+    gd2_fault_buttons["HARDWARE_FAULT"]=button(actions,"Lỗi thiết bị",func():gd2_send_fault("HARDWARE_FAULT"))
+    gd2_fault_buttons["RESTORE"]=button(actions,"Khôi phục",func():gd2_send_fault(null))
+    button(column,"Đóng",func():gd2_panel.hide())
+
+func gd2_open() -> void:
+    gd2_refresh()
+    gd2_panel.popup_centered(Vector2i(550,580))
+
+func gd2_load(data: Dictionary) -> void:
+    if is_instance_valid(gd2_scene):gd2_scene.free()
+    gd2_scene=null;gd2_device.clear();gd2_device.add_item("Chọn thiết bị");gd2_device.set_item_metadata(0,"");gd2_device.select(0)
+    gd2_cluster.clear();gd2_cluster.add_item("Tất cả cụm");gd2_cluster.set_item_metadata(0,"");gd2_cluster.select(0)
+    if data.get("identity")==null:gd2_refresh();return
+    var ident: Dictionary=data["identity"]
+    if ident.get("map_hash")!=geometry.get("map_hash") or ident.get("geometry_hash")!=geometry.get("geometry_hash"):
+        fail_test("GD2 scene map mismatch");return
+    gd2_scene=GD2Scene.new();world.add_child(gd2_scene)
+    if not gd2_scene.build(data):fail_test("GD2 scene inventory mismatch");return
+    for key in gd2_layers:gd2_scene.set_layer(key,gd2_layers[key].button_pressed)
+    for row: Dictionary in data["clusters"]:
+        gd2_cluster.add_item(str(row["cluster_id"])+" · "+str(row["member_count"])+" làn");gd2_cluster.set_item_metadata(gd2_cluster.item_count-1,row["cluster_id"])
+    for row: Dictionary in data["devices"]:
+        # Native TLS geometry stays in the existing signal renderer; still selectable in list.
+        gd2_device.add_item(str(row["device_id"])+" · "+str(row["subtype"]));gd2_device.set_item_metadata(gd2_device.item_count-1,row["device_id"])
+    gd2_scene.set_view(camera_target,camera.size);gd2_refresh()
+
+func gd2_select(id: String) -> void:
+    if not is_instance_valid(gd2_scene):return
+    selected="";signal_selected="";following=false;gd2_scene.select_device(id)
+    for i in range(gd2_device.item_count):
+        if str(gd2_device.get_item_metadata(i))==gd2_scene.selected_id:gd2_device.select(i);break
+    gd2_refresh();refresh_controls()
+
+func gd2_focus() -> void:
+    if not is_instance_valid(gd2_scene) or gd2_scene.selected_id.is_empty():return
+    camera_target=gd2_scene.v(gd2_scene.device_rows[gd2_scene.selected_id]["display_position"]);camera.size=65.0;auto_fit=false;following=false;view_mode="3d";update_camera();gd2_panel.hide()
+
+func gd2_send_fault(fault: Variant) -> void:
+    if not is_instance_valid(gd2_scene) or not connected or not pending.is_empty() or status not in ["RUNNING","PAUSED"]:return
+    var id: String=gd2_scene.selected_id
+    if id.is_empty() or not bool(gd2_scene.device_rows[id]["faultable"]) or run_id.is_empty():return
+    request_no+=1;pending=str(request_no);pending_at=Time.get_ticks_msec();last_ack=false
+    var msg: Dictionary={"kind":"gd2_fault","request_id":pending,"device_id":id,"fault":fault,"run_id":run_id,"map_hash":geometry["map_hash"]}
+    if peer.send_text(JSON.stringify(msg))!=OK:pending="";feedback.text="Không gửi được yêu cầu lỗi mô phỏng."
+    refresh_controls();gd2_refresh()
+
+func gd2_refresh() -> void:
+    if not is_instance_valid(gd2_info):return
+    var enabled: bool=is_instance_valid(gd2_scene) and not gd2_scene.selected_id.is_empty()
+    var editable: bool=enabled and connected and pending.is_empty() and status in ["RUNNING","PAUSED"] and bool(gd2_scene.device_rows[gd2_scene.selected_id]["faultable"])
+    for key in gd2_fault_buttons:gd2_fault_buttons[key].disabled=not editable
+    if not is_instance_valid(gd2_scene):gd2_info.text="Map không có cấu hình GD2 R2.";return
+    var total: float=float(gd2_scene.scene_data["nominal_m"]);var current: float=float(gd2_scene.health.get("available_m",0.0))
+    gd2_info.text="Phủ khả dụng: %.1f / %.1f m làn\n%s"%[current,total,gd2_scene.describe()]
+
+func gd2_accept_health(data: Dictionary) -> void:
+    if not is_instance_valid(gd2_scene):return
+    if data.get("identity")!=gd2_scene.scene_data["identity"]:return
+    if data.get("run_id","")!=run_id or int(data.get("tick",-1))>tick:return
+    gd2_scene.apply_health(data);gd2_health_at=Time.get_ticks_msec();gd2_refresh()
+
+func gd2_wait_health(id: String,wanted: String,all_active: bool=false,limit: float=15.0) -> bool:
+    var deadline: int=Time.get_ticks_msec()+int(limit*1000.0)
+    while Time.get_ticks_msec()<deadline and test_error.is_empty():
+        if is_instance_valid(gd2_scene) and not gd2_scene.health.is_empty():
+            var row: Dictionary=gd2_scene.health.get("devices",{}).get(id,{})
+            if all_active:
+                if gd2_scene.health.get("active_cameras",[]).size()==int(gd2_scene.scene_data["counts"]["cameras"]):return true
+            elif str(row.get("state","UNKNOWN"))==wanted:return true
+        await get_tree().process_frame
+    return false
+
+func gd2_phase(key: String,rows: Array) -> bool:
+    if not check(is_instance_valid(gd2_scene),key+" scene present"):return false
+    var data: Dictionary=gd2_scene.scene_data
+    var expected: Dictionary={"m01":[313,41,18,11,281,8861],"m02":[244,28,12,14,195,6537],"m03":[236,28,12,18,124,5238],"m04":[23,23,8,5,60,1610]}
+    var e: Array=expected[key];var cnt: Dictionary=data["counts"]
+    if not check([int(cnt["devices"]),gd2_scene.device_nodes.size(),int(cnt["cameras"]),int(cnt["clusters"]),int(cnt["boundaries"]),int(cnt["lanes"])]==e,key+" exact scene counts"):return false
+    for id in gd2_scene.device_nodes:
+        if not check(gd2_scene.device_nodes[id].position.distance_to(gd2_scene.v(gd2_scene.device_rows[id]["display_position"]))<0.01,key+" placement "+id):return false
+    gd2_layers["clusters"].button_pressed=true;gd2_layers["boundaries"].button_pressed=true
+    await settle_layout()
+    if not check(gd2_scene.overlay_roots["clusters"].visible and gd2_scene.overlay_roots["boundaries"].visible,key+" layers on"):return false
+    if not check(await capture_layout("gd2-"+key+"-clusters"),key+" cluster screenshot"):return false
+    gd2_cluster.select(1);gd2_cluster.item_selected.emit(1)
+    if not check(not gd2_scene.selected_cluster.is_empty(),key+" cluster selection"):return false
+    gd2_cluster.select(0);gd2_cluster.item_selected.emit(0)
+    gd2_layers["clusters"].button_pressed=false;gd2_layers["boundaries"].button_pressed=false
+    buttons["start"].pressed.emit()
+    if not check(await wait_state("RUNNING",10,25.0),key+" native start"):return false
+    if not check(await gd2_wait_health("","",true,20.0),key+" fresh camera coverage"):return false
+    var base: float=float(gd2_scene.health["available_m"])
+    if not check(absf(base-float(data["nominal_m"]))<0.01,key+" coverage conservation"):return false
+    var cid: String="m01-cam-017" if key=="m01" else str(data["cameras"].keys()[0])
+    for i in range(gd2_device.item_count):
+        if gd2_device.get_item_metadata(i)==cid:gd2_device.select(i);gd2_device.item_selected.emit(i);break
+    if not check(gd2_scene.selected_id==cid and gd2_scene.selected_node.get_child_count()>=3,key+" camera inspector and FOV"):return false
+    gd2_focus();gd2_layers["available"].button_pressed=true
+    await settle_layout()
+    if not check(await capture_layout("gd2-"+key+"-camera"),key+" camera screenshot"):return false
+    var record: Dictionary={"map":key,"identity":data["identity"],"cluster_hash":data["cluster_hash"],"topology_hash":data["topology_hash"],"counts":cnt,"nominal_m":data["nominal_m"],"available_m":base,"run_id":run_id,"tick":tick,"selected_camera":cid}
+    if key=="m01":
+        gd2_fault_buttons["LINK_OFFLINE"].pressed.emit()
+        if not check(await gd2_wait_health(cid,"LINK_OFFLINE"),"camera offline UI readback"):return false
+        var lost: float=float(gd2_scene.health["available_m"])
+        if not check(base-lost>1.0 and not gd2_scene.coverage_nodes[cid].visible,"camera loss removes available overlay"):return false
+        record["camera_loss_m"]=base-lost
+        gd2_fault_buttons["RESTORE"].pressed.emit()
+        if not check(await gd2_wait_health("","",true,15.0),"camera fresh recovery"):return false
+        if not check(absf(float(gd2_scene.health["available_m"])-base)<0.01,"camera restoration coverage"):return false
+        gd2_select("m01-station-01");gd2_fault_buttons["HARDWARE_FAULT"].pressed.emit()
+        if not check(await gd2_wait_health("m01-station-01","HARDWARE_FAULT"),"station fault UI readback"):return false
+        record["station_loss_m"]=base-float(gd2_scene.health["available_m"])
+        if not check(float(record["station_loss_m"])>float(record["camera_loss_m"]),"station dependency loss"):return false
+        gd2_open();await settle_layout()
+        if not check(await capture_layout("gd2-m01-fault"),"fault panel screenshot"):return false
+        gd2_fault_buttons["RESTORE"].pressed.emit();gd2_panel.hide()
+        if not check(await gd2_wait_health("","",true,15.0),"station fresh recovery"):return false
+        if not check(absf(float(gd2_scene.health["available_m"])-base)<0.01,"station restoration coverage"):return false
+        gd2_select(cid);gd2_focus();await settle_layout()
+        var samples: Array[float]=[];var until: int=Time.get_ticks_msec()+5000;var prior_us: int=Time.get_ticks_usec()
+        while Time.get_ticks_msec()<until:
+            await get_tree().process_frame
+            var now_us: int=Time.get_ticks_usec();samples.append(float(now_us-prior_us)/1000.0);prior_us=now_us
+        record["frame_ms"]=samples
+    rows.append(record);gd2_layers["available"].button_pressed=false
+    send_control("stop")
+    if not check(await wait_state("STOPPED",0,15.0),key+" native stop"):return false
+    return true
+
+func gd2_automated() -> void:
+    var rows: Array=[]
+    for key in ["m01","m02","m03","m04"]:
+        if key!=scenario:
+            var found: bool=false
+            for i in range(choice.item_count):
+                if str(choice.get_item_metadata(i))==key:choice.select(i);choice.item_selected.emit(i);found=true;break
+            if not check(found,key+" selector"):return
+            if not check(await wait_state("NEW",0,30.0),key+" switch"):return
+        if not (await gd2_phase(key,rows)):return
+    var f:=FileAccess.open(report_path.get_base_dir().path_join("gd2-scene-report.json"),FileAccess.WRITE)
+    if f==null:fail_test("GD2 evidence file unavailable");return
+    f.store_string(JSON.stringify({"status":"PASS","maps":rows,"checks":checks}));f.close();write_report(true);request_exit()

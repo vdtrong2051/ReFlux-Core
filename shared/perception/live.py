@@ -26,7 +26,7 @@ class Job:
 
 class SensorWorker:
     def __init__(self,session_id,loader=None):
-        self.session_id=session_id;self.loader=loader or self._load;self.cv=Condition();self.thread=None;self.closed=False;self.slot=None;self.generation=0;self.key=None;self.latest=None;self.drops=0;self.seq=0;self.faults={};self.known={};self.last_input=None;self.last_job=None;self.fault_version=0;self.clients=0
+        self.session_id=session_id;self.loader=loader or self._load;self.cv=Condition();self.thread=None;self.closed=False;self.slot=None;self.generation=0;self.key=None;self.latest=None;self.visual_wire=None;self.drops=0;self.seq=0;self.faults={};self.known={};self.last_input=None;self.last_job=None;self.fault_version=0;self.clients=0
     @staticmethod
     def _load(job,session):
         from scripts.gd2b1_catalog import MAPS,OUT
@@ -39,7 +39,7 @@ class SensorWorker:
             if self.thread is not None:return
             need(not self.closed,'worker closed');self.thread=Thread(target=self._loop,name='reflux-perception',daemon=True);self.thread.start()
     def close(self):
-        with self.cv:self.closed=True;self.slot=None;self.latest=None;self.cv.notify_all()
+        with self.cv:self.closed=True;self.slot=None;self.latest=None;self.visual_wire=None;self.cv.notify_all()
         if self.thread is not None:
             self.thread.join(10)
             need(not self.thread.is_alive(),'perception worker did not stop')
@@ -47,7 +47,7 @@ class SensorWorker:
         with self.cv:
             if self.closed:return
             if job.key!=self.key:
-                self.key=job.key;self.generation+=1;self.latest=None;self.slot=None;self.faults={};self.known={};self.last_input=None
+                self.key=job.key;self.generation+=1;self.latest=None;self.visual_wire=None;self.slot=None;self.faults={};self.known={};self.last_input=None
             marker=(job.key,job.status,job.tick,self.fault_version)
             if marker==self.last_input:return
             self.last_input=marker;self.last_job=job
@@ -75,7 +75,7 @@ class SensorWorker:
                 if self.known[device_id]['subtype'] in ('CCTV_CAMERA','EDGE_STATION'):self.faults[device_id]='RECOVERING'
                 else:self.faults.pop(device_id,None)
             else:self.faults[device_id]=fault
-            self.fault_version+=1;self.latest=None
+            self.fault_version+=1;self.latest=None;self.visual_wire=None
             if self.last_job:self.slot=(self.generation,self.last_job,dict(self.faults),self.fault_version);self.cv.notify()
     def _wire(self,job,layout,engine,packets,faults,processing_us):
         self.seq+=1;stats={k:0 for k in WORKER_KEYS};stats['mailbox_drops']=self.drops;stats['processing_us']=processing_us
@@ -137,13 +137,13 @@ class SensorWorker:
                     if self.closed:return
                     if gen!=self.generation or fv!=self.fault_version:
                         prior=dict(faults);continue
-                    self.faults=dict(faults);self.known={} if layout is None else layout.devices;self.latest=raw
+                    self.faults=dict(faults);self.known={} if layout is None else layout.devices;self.latest=raw;self.visual_wire=wire
                 last_wire_tick=job.tick;last_status=job.status;last_notice=job.notice;prior=dict(faults)
             except Exception:
                 LOG.exception('perception worker failed; owner unaffected');failed=True
                 wire=self._wire(Job('ERROR'),None,None,{}, {},0)
                 with self.cv:
-                    if gen==self.generation and not self.closed:self.latest=canonical(wire)
+                    if gen==self.generation and not self.closed:self.latest=canonical(wire);self.visual_wire=None
     async def handler(self,ws):
         if ws.request.headers.get('Origin') is not None or self.clients>=4:
             await ws.close(1008,'local read-only perception');return

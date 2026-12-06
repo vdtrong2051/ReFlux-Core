@@ -10,6 +10,7 @@ from geometry_pipeline.network import read_network
 from traffic_engine.sumo_adapter import SumoInstallation, SumoAdapter
 from simulator_ui.controller import WorkspaceController
 from simulator_ui.observer import Observer
+from shared.visualization.scene import load_scene,visual_health,validate_fault
 from urban_world.world import write_fixture, asset_check
 from urban_world.live import mixed_routes, make_urban_load, CATALOG, signal_vector
 from benchmark_c3c2 import preflight_load, ProcessSampler
@@ -73,11 +74,33 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
         if ws.request.path!='/'+token or active:
             await ws.close(1008,'local workspace only'); return
         active=True;clients+=1
+        gd2_enabled=observer_port is not None and mode=='manual'
+        gd2_scene=None;gd2_health_at=0.;gd2_status=None
         async def send(data):
+            nonlocal gd2_scene,gd2_health_at,gd2_status
             if observer_port is not None and data.get('kind') in ('map','state','render_snapshot'):observer.safe_publish(controller)
             if command_control is not None and data.get('kind') in ('state','render_snapshot'):
                 data={**data,'d3_control':command_control.display()}
             await asyncio.wait_for(ws.send(json.dumps(data,separators=(',',':'),allow_nan=False)),3)
+            if gd2_enabled and data.get('kind')=='map':
+                # Only on map selection, never in a running owner tick. One scene per active map.
+                observer.perception.loader=observer.perception._load
+                try:
+                    prep_at=time.perf_counter()
+                    gd2_scene,prepared=await asyncio.to_thread(load_scene,controller.catalog[controller.key][1],prepare_worker=True)
+                    if prepared is not None:observer.perception.loader=prepared
+                    print('[GD2] map preparation',controller.key,'ms',round((time.perf_counter()-prep_at)*1000,3),'prepared',prepared is not None,flush=True)
+                except Exception as exc:
+                    print('[GD2] scene unavailable:',type(exc).__name__,str(exc),flush=True)
+                    gd2_scene=dict(schema_version=1,kind='gd2_scene',identity=None,scope='SCENE_ERROR')
+                gd2_health_at=0.;gd2_status=None
+                await asyncio.wait_for(ws.send(json.dumps(gd2_scene,separators=(',',':'),allow_nan=False)),5)
+            if gd2_enabled and gd2_scene and gd2_scene.get('identity') and data.get('kind') in ('state','render_snapshot'):
+                now=time.monotonic();current=controller.state();mark=(current['run_id'],current['status'])
+                if mark!=gd2_status or now-gd2_health_at>=.5:
+                    row=visual_health(gd2_scene,observer.perception.visual_wire,current)
+                    await asyncio.wait_for(ws.send(json.dumps(row,separators=(',',':'),allow_nan=False)),2)
+                    gd2_health_at=now;gd2_status=mark
         async def state(): await send(controller.state())
         next_step=time.monotonic()
         seen=set()
@@ -122,6 +145,13 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
                     if not isinstance(req,str) or req in seen: raise ValueError('duplicate/invalid request ID')
                     seen.add(req)
                     if len(seen)>10000: raise ValueError('command budget exhausted; reconnect')
+                    if msg.get('kind')=='gd2_fault':
+                        if not gd2_enabled or gd2_scene is None:raise ValueError('GD2 simulation fault unavailable')
+                        did,fault=validate_fault(msg,controller.state(),gd2_scene)
+                        observer.perception.set_fault(did,fault)
+                        events.append(dict(action='gd2_fault',ok=True,device_id=did,fault=fault,**controller.state()))
+                        gd2_health_at=0.
+                        await send(dict(kind='ack',request_id=req,ok=True));await state();continue
                     action=msg.get('action')
                     # Do not change GC for invalid commands issued while running.
                     if action=='select' and controller.status in ('NEW','STOPPED'):

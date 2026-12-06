@@ -38,3 +38,7 @@ C PR #28 merged `8c85344000070aaedf4a5450fcb8ece710084cd5`; B1/B2/C postmerge CI
 
 ## GD2-D1 merged / D2 candidate
 D1 PR #29 merged `73ef1b258cdd69de38eff9237a443b374f306b5f`; Windows Fix01 131/131 regression, 4/4 maps, 19/19 native and postmerge CI success. D2 candidate: deterministic topology clusters, explicit directed cuts, scoped endpoint exchange and cluster API. Windows D2 and CI pending. E1/E2 remain deferred.
+
+
+## GD2-D2 merged / E1 candidate
+D2 PR #30 merged `132006b60ed3dfecca4bac6cfe7a36749b39b021`; Windows 169/169 regression, 4/4 maps, 20/20 native and five postmerge workflows successful. E1 candidate: Godot GD2 device meshes, geometry overlays, local modeled fault controls and native readback. Windows GUI smoke and CI pending; E2 operational frontend and F two-GUI stress remain deferred.

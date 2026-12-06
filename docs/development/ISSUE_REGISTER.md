@@ -59,3 +59,8 @@ GD2-D1 candidate: modeled road notices derived from approved local GD1-C2 plan a
 
 
 GD2-D2 candidate: disconnected residual components retained explicitly; balanced frontier trades more native cut edges for more balanced eligible lane counts. No inferred movement flow or receiving flow; boundary endpoint visibility limited and proxy only. GraphService shared, full two-GUI performance still pending E/F. No actuation or physical station delivery claim.
+
+
+GD2-E1 candidate: visual offsets for co-located configured assets are display-only; no field accuracy, ray-traced occlusion or deployed UAV claim. VMS blank modeled readback; no message/vehicle behavior actuation. New local simulation fault envelope on private owner socket only. Native Godot smoke pending; camera optical view optional deferred; E2/F own full two-GUI performance and operational data isolation.
+
+E1 Fix02: Fix01 native functional/render checks passed; owner step P95 131.663 ms exceeds 100 ms. Prepared layout reuse before Start and per-map profiling added; cause not conclusively established, Windows retest pending.

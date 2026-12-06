@@ -1,0 +1,30 @@
+name: GD2 E1 scene adapter
+on:
+  pull_request:
+    paths:
+      - 'shared/visualization/**'
+      - 'shared/perception/**'
+      - 'shared/graphs/**'
+      - 'shared/clusters/**'
+      - 'config/infrastructure/**'
+      - 'scenarios/**'
+      - 'apps/urban-simulator/**'
+      - 'scripts/run_simulator_ui.py'
+      - 'scripts/verify_gd2e1.py'
+      - 'tests/unit/test_gd2*.py'
+      - '.github/workflows/gd2-e1-scene.yml'
+  push:
+    branches: ['gd2/**', main]
+permissions:
+  contents: read
+jobs:
+  scene-static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests/unit -p 'test_gd2*.py' -v
+      - run: python scripts/verify_gd2e1.py --mode static --out "$RUNNER_TEMP/gd2e1-scenes"
+      - run: python -m py_compile scripts/run_simulator_ui.py scripts/verify_gd2e1.py shared/perception/live.py shared/visualization/scene.py
