@@ -58,11 +58,11 @@ class SumoAdapter:
             args=[str(self.installation.sumo),'-c',str(s.config_file),'--remote-port',str(port),'--seed',str(s.seed),'--step-length',str(s.step_ms/1000),'--no-step-log','true']
             event_plan=None
             if (getattr(s,'demand_profile',None) or '').startswith('c2-'):
-                from scripts.gd1c2_events import resolve
+                from maps.compiler.packages import resolve_event as resolve
                 route,event_plan,arm=resolve(s)
                 args.extend(['--route-files',str(route),'--time-to-teleport',str(event_plan['teleport_wait_s'])])
             elif getattr(s,'demand_profile',None) is not None:
-                from scripts.gd1c1_demand import resolve
+                from maps.compiler.packages import resolve_profile as resolve
                 args.extend(['--route-files',str(resolve(s))])
             self.proc=subprocess.Popen(args,cwd=s.config_file.parent,stdout=self.log,stderr=subprocess.STDOUT)
             self.conn=traci.connect(port=port,host='127.0.0.1',numRetries=30,proc=self.proc,waitBetweenRetries=.25)
@@ -74,7 +74,7 @@ class SumoAdapter:
             from .simulation_counters import SimulationCounters
             self.simulation_subs=SimulationCounters(self.conn.simulation,tc)
             if event_plan is not None:
-                from scripts.gd1c2_events import EventEngine
+                from maps.compiler.event_engine import EventEngine
                 self.event_engine=EventEngine(self.conn,event_plan,arm)
             return self._collect(initial=True)
         except BaseException as exc:

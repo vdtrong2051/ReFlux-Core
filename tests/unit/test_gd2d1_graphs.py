@@ -89,7 +89,7 @@ class BootstrapTests(unittest.TestCase):
             def forbidden(*args):raise AssertionError('duplicate map load')
             mod.load=forbidden
             from shared.graphs.loader import load_graph
-            with patch.dict(sys.modules,{'scripts.gd2b2_coverage':mod}):
+            with patch('shared.graphs.loader.load',forbidden):
                 result=load_graph(layout.identity,layout)
                 self.assertEqual(set(result.lanes),set(g.lanes))
                 with self.assertRaises(ValueError):load_graph(dict(layout.identity,run_id='other'),layout)

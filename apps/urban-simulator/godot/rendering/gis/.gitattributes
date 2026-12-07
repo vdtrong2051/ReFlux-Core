@@ -1,3 +1,0 @@
-# Visual packages bind exact bytes; generated packs must never be text converted.
-*.d1pack -text
-**/manifest.json -text

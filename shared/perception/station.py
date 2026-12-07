@@ -45,8 +45,9 @@ class Layout:
 
 def load_layout(identity, *, retain_network=False):
     # Local canonical/config only, independently recomputed on each map/run bootstrap.
-    from scripts.gd2b2_coverage import load
-    from scripts.gd2b1_catalog import MAPS
+    from maps.compiler.infrastructure import load
+    from maps.compiler.common import REGIONS
+    MAPS={k:v["id"] for k,v in REGIONS.items()}
     from .engine import SensorEngine
     key=next((k for k,v in MAPS.items() if v==identity['map_id']),None)
     need(key is not None,'unsupported map')

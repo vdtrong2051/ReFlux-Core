@@ -41,3 +41,14 @@ outputs/
 GD0B*_evidence_*.zip
 GD0C*_evidence_*.zip
 .reflux-local/
+
+# Rebuild data/cache
+*.osm.pbf
+*.osm.pbf.md5
+*.d1pack
+*.tiles
+.cache/
+cache/
+evidence/
+logs/
+dist/

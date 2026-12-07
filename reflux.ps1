@@ -1,5 +1,5 @@
-# ReFlux developer CLI; all runtime data is external to Git.
-$ErrorActionPreference = 'Stop'
-$env:PYTHONUTF8 = '1'
-& py -3.12 (Join-Path $PSScriptRoot 'scripts\reflux.py') @args
+$ErrorActionPreference='Stop'
+$root=$PSScriptRoot
+if (-not $env:REFLUX_PYTHON) {throw 'Set REFLUX_PYTHON to the REBUILD-A venv python.exe printed by run.ps1.'}
+& $env:REFLUX_PYTHON (Join-Path $root 'scripts\reflux.py') @args
 exit $LASTEXITCODE

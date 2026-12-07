@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "map_id": "dn-hanriver-event",
-  "map_revision": "r2",
-  "config_file": "simulation.sumocfg",
-  "step_ms": 100,
-  "seed": 101
-}

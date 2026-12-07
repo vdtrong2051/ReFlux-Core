@@ -29,10 +29,10 @@ class SensorWorker:
         self.session_id=session_id;self.loader=loader or self._load;self.cv=Condition();self.thread=None;self.closed=False;self.slot=None;self.generation=0;self.key=None;self.latest=None;self.drops=0;self.seq=0;self.faults={};self.known={};self.last_input=None;self.last_job=None;self.fault_version=0;self.clients=0
     @staticmethod
     def _load(job,session):
-        from scripts.gd2b1_catalog import MAPS,OUT
-        key=next((k for k,v in MAPS.items() if v==job.map_id),None)
-        if key is None or job.revision!='r2':return None
-        config=read_json(OUT/(key+'.json'))
+        from maps.compiler.common import REV
+        from maps.compiler.infrastructure import config_for
+        if job.revision!=REV:return None
+        config=config_for(job.map_id)
         return load_layout(dict(map_id=job.map_id,map_revision=job.revision,map_hash=job.map_hash,geometry_hash=job.geometry_hash,config_hash=config['config_hash'],session_id=session,run_id=job.run_id))
     def start(self):
         with self.cv:

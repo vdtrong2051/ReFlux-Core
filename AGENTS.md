@@ -1,2 +1,10 @@
-# ReFlux agent instructions
-Read docs/development/CURRENT_STATE.md, WORKFLOW.md, QUALITY_GATES.md, ISSUE_REGISTER.md and relevant ADR before modifying files. Verify exact HEAD and branch, read current code. ChatGPT primary; local operator executes runtime; Codex reserved for cross-module audit/refactoring, max two attempts per blocker then report. No Codex in C1. Declare tasks by actor before execution. No direct main changes for phase implementation; no force push, reset --hard, clean -fd, silent stash, unreviewed dependency changes, fake PASS or out-of-scope refactor. Never treat docs-only as executable software. Test with evidence and report NOT RUN where unavailable. Protect public repo: no credentials, raw local logs, proprietary data, or unlicensed source. Existing GD0-A docs are historical; GD0-C architecture addendum governs new code where explicitly superseded. Keep SUMO authoritative, independent app boundaries, map-driven rendering, no real traffic commands in S1. Update CURRENT_STATE and ISSUE_REGISTER at each accepted checkpoint.
+# ReFlux — active rebuild instructions
+
+Read docs/development/REBUILD_A_EXECUTION.md and the current source before changing
+the repository. Base D2 at 132006b; historical E1/Fix01 preserved at 6f007ad.
+SUMO remains authoritative; all maps must derive from the verified fresh PBF.
+Prioritize road shape, continuity, grade separation and vehicle alignment.
+No Godot dependency in the active product. No E2 frontend expansion during A–C.
+Preserve algorithmic invariants and replace obsolete tests with functional tests.
+Do not mark native or visual gates passed without evidence. No automatic push
+or destructive Git reset. Update current state and issue register after acceptance.

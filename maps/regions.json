@@ -1,0 +1,105 @@
+{
+  "m01": {
+    "id": "dn-urban-arterial",
+    "bbox": [
+      108.158,
+      16.015,
+      108.235,
+      16.087
+    ],
+    "focus": [
+      108.184,
+      16.066
+    ],
+    "roads": [
+      "Điện Biên Phủ",
+      "Tôn Đức Thắng",
+      "Trường Chinh",
+      "Hoàng Thị Loan"
+    ],
+    "events": {
+      "urban": [
+        "Điện Biên Phủ",
+        "Tôn Đức Thắng"
+      ]
+    }
+  },
+  "m02": {
+    "id": "dn-hoaxuan-construction",
+    "bbox": [
+      108.151,
+      15.981,
+      108.259,
+      16.072
+    ],
+    "focus": [
+      108.22,
+      16.017
+    ],
+    "roads": [
+      "Nguyễn Tri Phương",
+      "Cách Mạng Tháng Tám",
+      "Cầu Hòa Xuân"
+    ],
+    "events": {
+      "construction": [
+        "Cầu Hòa Xuân",
+        "Hòa Xuân",
+        "Nguyễn Tri Phương"
+      ]
+    }
+  },
+  "m03": {
+    "id": "dn-hanriver-event",
+    "bbox": [
+      108.185,
+      16.041,
+      108.253,
+      16.104
+    ],
+    "focus": [
+      108.224,
+      16.063
+    ],
+    "roads": [
+      "Hoàng Văn Thụ",
+      "Trần Phú",
+      "Hoàng Diệu",
+      "Nguyễn Văn Linh",
+      "Cầu Rồng",
+      "Cầu Sông Hàn"
+    ],
+    "events": {
+      "diff": [
+        "Cầu Sông Hàn",
+        "Sông Hàn",
+        "Lê Duẩn"
+      ],
+      "flood": [
+        "Trần Hưng Đạo",
+        "Bạch Đằng"
+      ]
+    }
+  },
+  "m04": {
+    "id": "dn-tuyloan-incident",
+    "bbox": [
+      108.055,
+      15.923,
+      108.209,
+      16.083
+    ],
+    "focus": [
+      108.125,
+      16.006
+    ],
+    "roads": [],
+    "events": {
+      "highway": [
+        "Quốc lộ 14B",
+        "QL14B",
+        "Cao tốc Đà Nẵng"
+      ]
+    }
+  }
+}
