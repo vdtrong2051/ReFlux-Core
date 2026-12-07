@@ -130,7 +130,7 @@ def read_attestation(marker,deadline,alive,retry_stats=None):
 
 
 class Owned:
-    def __init__(self, python, script, args, log, env=None):
+    def __init__(self, python, script, args, log, env=None, *, isolate_console=False):
         self.job=Job();self.proc=None;self.log=None;self.attestation=None;self.job_verified=False
         try:
             log=Path(log).resolve();marker=log.with_name(log.name+'.job.json')
@@ -143,7 +143,7 @@ class Owned:
             child_env['REFLUX_CHILD_ATTESTATION']=str(marker)
             self.log=handoff_io(lambda:log.open('wb'),time.monotonic()+5,'owned console open')
             # No managed code runs until explicit Job assignment AND PID/env attestation.
-            self.proc=subprocess.Popen([str(executable),str(Path(__file__).with_name('reflux_child.py')),str(script),*map(str,args)],stdin=subprocess.PIPE,stdout=self.log,stderr=subprocess.STDOUT,env=child_env,**({'start_new_session':True} if os.name!='nt' else {}))
+            self.proc=subprocess.Popen([str(executable),str(Path(__file__).with_name('reflux_child.py')),str(script),*map(str,args)],stdin=subprocess.PIPE,stdout=self.log,stderr=subprocess.STDOUT,env=child_env,**({'start_new_session':True} if os.name!='nt' else ({'creationflags':subprocess.CREATE_NEW_PROCESS_GROUP} if isolate_console else {})))
             self.job.assign(self.proc)
             self.proc.stdin.write(b'GO\n');self.proc.stdin.flush()
             retries={}

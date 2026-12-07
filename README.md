@@ -11,3 +11,6 @@ Set REFLUX_PYTHON and REFLUX_MAP_ROOT as printed by the installer.
 Commands: `./reflux.ps1 doctor`, `./reflux.ps1 build-maps --pbf ... --out ...`,
 `./reflux.ps1 test`, `./reflux.ps1 verify-maps --out ...`.
 Command Center retains its existing frontend/API during A; no E2 redesign.
+
+## REBUILD-B
+Load the external REBUILD-B/environment.ps1 and run `./reflux.ps1 simulator`. See docs/development/REBUILD_B_EXECUTION.md.

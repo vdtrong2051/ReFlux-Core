@@ -132,7 +132,7 @@ def center(rest):
         row=sup.stop_one('backend')
         if row is not None and not row['clean']:raise RuntimeError('backend shutdown not clean: '+str(row))
 def main():
-    p=argparse.ArgumentParser();p.add_argument('command',choices=['doctor','build-maps','test','verify-maps','command-center']);a,rest=p.parse_known_args()
+    p=argparse.ArgumentParser();p.add_argument('command',choices=['doctor','build-maps','test','verify-maps','command-center','simulator']);a,rest=p.parse_known_args()
     if a.command=='doctor':
         from maps.compiler.common import sumo_home,binary
         from importlib.metadata import version
@@ -141,6 +141,9 @@ def main():
         for n in ('osmium','numpy','scipy','shapely','pyproj','networkx','matplotlib','fastapi','websockets'):print(n,version(n))
         return 0
     if a.command=='command-center':return center(rest)
+    if a.command=='simulator':
+        from run_urban_simulator import main as urban_main
+        return urban_main(rest)
     if a.command=='build-maps':cmd=['-m','maps.compiler.build',*rest]
     elif a.command=='verify-maps':cmd=['-m','maps.compiler.integration',*rest]
     else:cmd=['-m','unittest','discover','-s','tests/unit','-p','test_*.py','-v']

@@ -52,3 +52,8 @@ cache/
 evidence/
 logs/
 dist/
+
+# REBUILD-B
+/apps/urban-simulator/frontend/public/vendor/
+/apps/urban-simulator/frontend/dist/
+/apps/urban-simulator/frontend/node_modules/
