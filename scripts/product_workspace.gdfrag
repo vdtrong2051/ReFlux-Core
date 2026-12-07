@@ -1,0 +1,125 @@
+# Product-only selection and local static package transport. The developer workspace is unchanged.
+var product_catalog: Array=[]
+var product_name: Label
+var product_dialog: AcceptDialog
+var product_map_box: OptionButton
+var product_profile_box: OptionButton
+var product_event_box: OptionButton
+var product_test_started: bool=false
+var product_timing: Array=[]
+
+func product_is_ready() -> bool:
+    return connected and pending.is_empty() and test_error.is_empty() and not geometry.is_empty() and is_instance_valid(gd2_scene) and is_instance_valid(d1_scene) and d1_scene.ready_for_capture() and status in ["NEW","STOPPED","RUNNING","PAUSED"]
+
+func product_label_update() -> void:
+    for row: Dictionary in product_catalog:
+        if str(row["key"])==scenario:
+            product_name.text=str(row["label"]);return
+
+func product_static(data: Dictionary) -> void:
+    var begin: int=Time.get_ticks_msec()
+    var key: String=str(data.get("package",""));var file_name: String=str(data.get("file",""));var expected: String=str(data.get("sha256",""))
+    var hex:=RegEx.new();hex.compile("^[0-9a-f]{64}$")
+    if hex.search(key)==null or hex.search(expected)==null or not file_name in ["render.json","scene.json"]:
+        fail_test("invalid product static reference");return
+    var root: String=OS.get_environment("REFLUX_PRODUCT_PACKAGE_ROOT")
+    if root.is_empty():fail_test("product static root missing");return
+    var same: bool=bool(data.get("reuse",false)) and geometry.get("map_hash")==data.get("map_hash") and geometry.get("geometry_hash")==data.get("geometry_hash")
+    if file_name=="render.json":
+        product_catalog=data.get("catalog",[])
+        if same and is_instance_valid(gd2_scene) and is_instance_valid(d1_scene):
+            scenario=str(data["scenario"]);clear_state();product_label_update();product_timing.append({"file":file_name,"reuse":true,"ms":Time.get_ticks_msec()-begin});return
+    elif same and is_instance_valid(gd2_scene):
+        gd2_scene.apply_health({});gd2_health_at=0;product_timing.append({"file":file_name,"reuse":true,"ms":Time.get_ticks_msec()-begin});return
+    var path: String=root.path_join(key).path_join(file_name)
+    var f:=FileAccess.open(path,FileAccess.READ)
+    if f==null:fail_test("product static package missing");return
+    if f.get_length()<=0 or f.get_length()>MAP_TRANSFER_LIMIT:fail_test("product static package size");return
+    var raw: PackedByteArray=f.get_buffer(f.get_length());f.close()
+    var hash_ctx:=HashingContext.new();hash_ctx.start(HashingContext.HASH_SHA256);hash_ctx.update(raw)
+    if hash_ctx.finish().hex_encode()!=expected:fail_test("product static digest differs");return
+    var parsed: Variant=JSON.parse_string(raw.get_string_from_utf8())
+    if not parsed is Dictionary:fail_test("invalid product static JSON");return
+    var decode_ms: int=Time.get_ticks_msec()-begin
+    if file_name=="render.json":
+        if parsed.get("kind")!="map" or parsed.get("geometry",{}).get("map_hash")!=data.get("map_hash") or parsed.get("geometry",{}).get("geometry_hash")!=data.get("geometry_hash"):
+            fail_test("product map identity differs");return
+        parsed["scenario"]=data["scenario"];parsed["catalog"]=product_catalog
+        receive(parsed);product_label_update()
+    else:
+        if parsed.get("kind")!="gd2_scene" or parsed.get("identity",{}).get("map_hash")!=data.get("map_hash") or parsed.get("identity",{}).get("geometry_hash")!=data.get("geometry_hash"):
+            fail_test("product scene identity differs");return
+        receive(parsed)
+    product_timing.append({"file":file_name,"reuse":false,"decode_ms":decode_ms,"apply_ms":Time.get_ticks_msec()-begin-decode_ms})
+
+func product_update_map(_i: int=0) -> void:
+    product_event_box.clear();product_event_box.add_item("Không có sự kiện");product_event_box.set_item_metadata(0,"none")
+    var mid: String=str(product_map_box.get_selected_metadata());var seen: Dictionary={}
+    for row: Dictionary in product_catalog:
+        if row["map"]==mid and row["event"]!="none" and not seen.has(row["event"]):
+            seen[row["event"]]=true;product_event_box.add_item(str(row["event_label"]));product_event_box.set_item_metadata(product_event_box.item_count-1,row["event"])
+    product_event_box.select(0);product_update_event()
+
+func product_update_event(_i: int=0) -> void:
+    product_profile_box.clear()
+    var mid: String=str(product_map_box.get_selected_metadata());var ev: String=str(product_event_box.get_selected_metadata())
+    for row: Dictionary in product_catalog:
+        if row["map"]==mid and row["event"]==ev:
+            product_profile_box.add_item(str(row["profile_label"]));product_profile_box.set_item_metadata(product_profile_box.item_count-1,row["key"])
+    if product_profile_box.item_count>0:product_profile_box.select(0)
+    product_profile_box.disabled=ev!="none"
+
+func product_open() -> void:
+    if not product_is_ready() or not "select" in allowed:
+        feedback.text="Dừng phiên giao thông trước khi đổi bản đồ hoặc kịch bản.";return
+    if not is_instance_valid(product_dialog):
+        product_dialog=AcceptDialog.new();product_dialog.title="Chọn môi trường mô phỏng";product_dialog.ok_button_text="Áp dụng";add_child(product_dialog)
+        var body:=VBoxContainer.new();product_dialog.add_child(body);body.custom_minimum_size=Vector2(440,180)
+        for title: String in ["Bản đồ","Sự kiện","Lưu lượng"]:
+            body.add_child(label(title,16));var option:=OptionButton.new();body.add_child(option)
+            if title=="Bản đồ":product_map_box=option
+            elif title=="Sự kiện":product_event_box=option
+            else:product_profile_box=option
+        product_map_box.item_selected.connect(product_update_map);product_event_box.item_selected.connect(product_update_event)
+        product_dialog.confirmed.connect(func():
+            if product_profile_box.item_count>0:send_control("select",str(product_profile_box.get_selected_metadata())))
+    product_map_box.clear();var seen: Dictionary={};var current_map: String=scenario.substr(0,3)
+    for row: Dictionary in product_catalog:
+        if not seen.has(row["map"]):
+            seen[row["map"]]=true;product_map_box.add_item(str(row["map_label"]));product_map_box.set_item_metadata(product_map_box.item_count-1,row["map"])
+            if row["map"]==current_map:product_map_box.select(product_map_box.item_count-1)
+    if product_map_box.selected<0:product_map_box.select(0)
+    product_update_map();product_dialog.popup_centered(Vector2i(480,240))
+
+func product_wait(key: String, seconds: float=90.0) -> bool:
+    var until: int=Time.get_ticks_msec()+int(seconds*1000)
+    while Time.get_ticks_msec()<until and test_error.is_empty():
+        if scenario==key and status=="NEW" and last_ack and product_is_ready():return true
+        await get_tree().process_frame
+    return false
+
+func product_test() -> void:
+    var plan: Variant=JSON.parse_string(OS.get_environment("REFLUX_PRODUCT_TEST_PLAN"))
+    if not plan is Array:return
+    var runs: Array=[];var good: bool=true
+    # Native smoke on the initial map and every distinct destination. No long scenarios.
+    if plan.size()>0:
+        send_control("start");good=await wait_state("RUNNING",10,90.0)
+        if good:send_control("stop");good=await wait_state("STOPPED",0,30.0)
+    for key: String in plan:
+        if not good:break
+        var from_key: String=scenario;var begin: int=Time.get_ticks_msec()
+        send_control("select",key);good=await product_wait(key)
+        runs.append({"from":from_key,"to":key,"seconds":float(Time.get_ticks_msec()-begin)/1000.0,"ok":good,"pid":OS.get_process_id(),"map_hash":geometry.get("map_hash"),"geometry_hash":geometry.get("geometry_hash")})
+        if good and from_key.substr(0,3)!=key.substr(0,3):
+            send_control("start");good=await wait_state("RUNNING",10,90.0)
+            if good:send_control("stop");good=await wait_state("STOPPED",0,30.0)
+    var f:=FileAccess.open(report_path.get_base_dir().path_join("product-switch.json"),FileAccess.WRITE)
+    if f!=null:f.store_string(JSON.stringify({"status":"PASS" if good else "FAIL","runs":runs,"pid":OS.get_process_id(),"timings":product_timing}));f.close()
+    if not good:fail_test("product switch/native smoke failed")
+    request_exit()
+
+func product_write_ready() -> void:
+    var f:=FileAccess.open(report_path.get_base_dir().path_join("product-ready.json"),FileAccess.WRITE)
+    if f!=null:
+        f.store_string(JSON.stringify({"pid":OS.get_process_id(),"map_hash":geometry.get("map_hash"),"geometry_hash":geometry.get("geometry_hash"),"scenario":scenario,"timings":product_timing,"tiles":d1_scene.stats()}));f.close()

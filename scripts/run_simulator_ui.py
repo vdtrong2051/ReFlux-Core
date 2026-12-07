@@ -48,19 +48,20 @@ def validate_layout_report(ui,mode):
     required={'initial','restored','presentation','presentation-restored'} if mode=='smoke' else {'initial','benchmark-end'}
     if not required<=tags:raise RuntimeError('layout evidence incomplete')
 
-async def serve_session(out,project,godot,install,catalog,mode,initial,size,observer_port=None,*,before_owner=None,window_position=None,shutdown_event=None,on_ready=None,gui_mode=None):
+async def serve_session(out,project,godot,install,catalog,mode,initial,size,observer_port=None,*,before_owner=None,window_position=None,shutdown_event=None,on_ready=None,gui_mode=None,product=None):
     from websockets.asyncio.server import serve
     out.mkdir(parents=True,exist_ok=False)
     control=None
     if shutdown_event is not None or on_ready is not None:
         from reflux_process import ManagedGuiControl
         control=ManagedGuiControl(out/'managed-control')
-    controller=WorkspaceController(catalog,lambda s,n:SumoAdapter(s,install,out/f'sumo-{n}.log'),initial)
+    factory=lambda s,n:SumoAdapter(s,install,out/f'sumo-{n}.log')
+    controller=product.controller(catalog,factory,initial) if product is not None else WorkspaceController(catalog,factory,initial)
     # Static R4 sensor/graph preparation belongs to map loading, before the GUI
     # starts its connection deadline. Reuse the same validated immutable template
     # once; later selections keep the existing bounded selection workflow.
     prepared_scenes={}
-    if observer_port is not None and mode=='manual' and catalog[initial][0].map_revision=='r4':
+    if product is None and observer_port is not None and mode=='manual' and catalog[initial][0].map_revision=='r4':
         unique={n.map.map_id:n for s,n in catalog.values() if s.map_revision=='r4'}
         if len(unique)>4:raise ValueError('R4 prelaunch cache exceeds four-map inventory')
         for mid,n in unique.items():
@@ -86,6 +87,7 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
         if ws.request.path!='/'+token or active:
             await ws.close(1008,'local workspace only'); return
         active=True;clients+=1
+        if product is not None:product.reconnect()
         gd2_enabled=observer_port is not None and mode=='manual'
         gd2_scene=None;gd2_health_at=0.;gd2_status=None
         async def send(data):
@@ -93,14 +95,16 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
             if observer_port is not None and data.get('kind') in ('map','state','render_snapshot'):observer.safe_publish(controller)
             if command_control is not None and data.get('kind') in ('state','render_snapshot'):
                 data={**data,'d3_control':command_control.display()}
-            await send_owner_payload(ws,data)
+            if product is not None and data.get('kind')=='map':await product.send_map(ws,controller,data)
+            else:await send_owner_payload(ws,data)
             if gd2_enabled and data.get('kind')=='map':
                 # Only on map selection, never in a running owner tick. One scene per active map.
                 observer.perception.loader=observer.perception._load
                 try:
                     prep_at=time.perf_counter()
                     mid=controller.catalog[controller.key][1].map.map_id
-                    if mid in prepared_scenes:
+                    if product is not None:gd2_scene,prepared=product.scene(controller)
+                    elif mid in prepared_scenes:
                         gd2_scene,prepared=prepared_scenes.pop(mid)
                     else:gd2_scene,prepared=await asyncio.to_thread(load_scene,controller.catalog[controller.key][1],prepare_worker=True)
                     if prepared is not None:observer.perception.loader=prepared
@@ -109,7 +113,10 @@ async def serve_session(out,project,godot,install,catalog,mode,initial,size,obse
                     print('[GD2] scene unavailable:',type(exc).__name__,str(exc),flush=True)
                     gd2_scene=dict(schema_version=1,kind='gd2_scene',identity=None,scope='SCENE_ERROR')
                 gd2_health_at=0.;gd2_status=None
-                await asyncio.wait_for(ws.send(json.dumps(gd2_scene,separators=(',',':'),allow_nan=False)),5)
+                if product is not None:
+                    if not gd2_scene.get('identity'):raise RuntimeError('product prepared scene missing')
+                    await product.send_scene(ws,controller)
+                else:await asyncio.wait_for(ws.send(json.dumps(gd2_scene,separators=(',',':'),allow_nan=False)),5)
             if gd2_enabled and gd2_scene and gd2_scene.get('identity') and data.get('kind') in ('state','render_snapshot'):
                 now=time.monotonic();current=controller.state();mark=(current['run_id'],current['status'])
                 if mark!=gd2_status or now-gd2_health_at>=.5:
