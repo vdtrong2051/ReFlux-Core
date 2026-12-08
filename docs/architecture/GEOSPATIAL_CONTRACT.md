@@ -1,3 +1,7 @@
+# Active compatibility note — GD2-E1
+
+C2 contract below is historical and retained for traffic frame compatibility. `sumo_to_godot`/`godot_to_sumo` name a legacy local-axis transform still used by Cesium adapters; they do not require Godot. R1–R5 physical GIS geometry is a separate source-backed model; never reinterpret lane shape as independently surveyed road boundary.
+
 # C2 map and coordinate contract v1
 The derived map is an immutable transport snapshot of SUMO network topology and separately sourced OSM footprints. SUMO stays authoritative; no runtime state is written into this map. Identity is scoped by (map_id, revision, entity type, source ID); source lane/edge IDs are not renamed. Revision is supplied by the publisher; content_hash is SHA256 of normalized deterministic JSON (not a cryptographic signature). A publisher must never reuse a revision for a changed hash. List order of entities is canonicalized; vertex and lane shape order remains significant.
 

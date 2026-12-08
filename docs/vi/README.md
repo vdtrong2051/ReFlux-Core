@@ -1,4 +1,4 @@
-# Tài liệu ReFlux — Tiếng Việt
+# Tài liệu ReFlux — Tiếng Việt (lịch sử GD0/GD1)
 
 Tài liệu hướng tới người đọc, người vận hành và developer. Bộ tài liệu cho nền tảng GĐ0 đã nghiệm thu Windows; dùng nhánh `main` để cài đặt bản phát hành và `GD0` để xem mốc nền tảng.
 
@@ -14,5 +14,7 @@ Tài liệu hướng tới người đọc, người vận hành và developer. 
 - [10. Kiểm thử và hiệu năng](10_KIEM_THU_VA_HIEU_NANG.md)
 - [11. Lộ trình phát triển](11_LO_TRINH_PHAT_TRIEN.md)
 - [12. Thuật ngữ](12_THUAT_NGU.md)
+
+**Lưu ý nhánh gd2/rebuild:** hướng dẫn Godot và lệnh CLI cũ trong bộ tài liệu này chỉ dành cho baseline lịch sử. Xem [README hiện hành](../../README.md) để chạy CesiumJS.
 
 Hồ sơ kỹ thuật lịch sử vẫn được lưu trong [development](../development/CURRENT_STATE.md).

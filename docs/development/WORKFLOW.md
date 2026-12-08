@@ -1,3 +1,7 @@
+# Active workflow — GD2-E1
+
+Work on `gd2/rebuild` from verified HEAD. Apply scoped patches; external backup and Evidence; no automatic push, stash, reset or clean. Preserve `main`, GD0/GD1, integration and old E1 checkpoints. Historical GD0 workflow follows for provenance, not branch creation guidance.
+
 # GitHub Flow — ReFlux
 Only main is permanent. GD0-C integration: gd0-c/integration; C1 feature: gd0-c/c1-foundation. Feature branches share prefix, not nested under a ref. Branch from current integration HEAD, small scoped commits, push checkpoints for backup, PR to integration for substantial changes; stage PR to main only after C6, owner approval, and known critical issues resolved. Squash phase PR if desired; verify merge before branch deletion; never force-delete unmerged changes. Merge current main into integration if hotfix arrives. No develop/staging branch. Docs-only main exception only when owner explicitly chooses. Use git fetch and ff-only for clean synchronization. No automatic merge/delete/tag by kit.
 

@@ -189,31 +189,3 @@ class Owned:
             self.job.close()
             if p.stdin and not p.stdin.closed:p.stdin.close()
             self.log.close()
-
-
-
-class ManagedGuiControl:
-    """Cooperative Godot control, scoped to a new private session directory.
-
-    Godot writes owner-ready after applying the initial state (or demo tick 10).
-    Python creates stop-request, Godot follows its normal WebSocket close path.
-    The caller still checks exit status, TraCI cleanup and the explicit Job count.
-    """
-    def __init__(self, directory):
-        self.directory=Path(directory).resolve()
-        self.directory.mkdir(exist_ok=False)
-        self.ready_path=self.directory/'owner-ready'
-        self.stop_path=self.directory/'stop-request'
-        self.ready_notified=False
-        self.stop_sent=False
-
-    def poll(self, stopping, on_ready=None):
-        if stopping and not self.stop_sent:
-            with self.stop_path.open('xb'):
-                pass
-            self.stop_sent=True
-            return True
-        if not stopping and not self.ready_notified and self.ready_path.is_file():
-            if on_ready is not None:on_ready()
-            self.ready_notified=True
-        return False

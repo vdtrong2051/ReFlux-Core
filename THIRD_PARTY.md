@@ -1,2 +1,5 @@
-# Third-party sources — planning only
-No third-party source or assets included in this documentation package. `third_party/REFERENCE_MANIFEST.json` records reference candidates, commits and license review status, not a list of integrated components. Preserve applicable notices at actual integration; confirm file-level license/dependency and asset terms before copying. See LICENSE_AUDIT.md and MODULE_EXTRACTION_PLAN.md in docs/development/GD0/GD0-A.
+# Third-party sources and assets
+
+Active Urban Simulator assets live under `apps/urban-simulator/frontend/public/assets/`. The car-kit manifest in `third_party/kenney-car-kit.json` points to the active directory and retains upstream SHA256 values. See `visual_v2/SOURCES.md`, `visual_v3/SOURCES.md`, and included notices for individual provenance and license terms. Node dependencies are specified by each application's package lock.
+
+`third_party/REFERENCE_MANIFEST.json`, `third_party/urban-world-assets.json`, and GD0/GD1 license audits are **historical provenance records**; their Godot paths describe older checkpoints, not current dependencies. Do not install Godot or try to restore those assets into the active product. Preserve historical manifests and notices unchanged. Review actual source license terms before adding or redistributing new GIS data or assets.

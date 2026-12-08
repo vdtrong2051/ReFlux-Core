@@ -1,3 +1,5 @@
+> Historical GD0/GD1 contract. Retained for regression and provenance, not an active Godot installation instruction. See [current architecture](SYSTEM_ARCHITECTURE.md).
+
 # GD0-C architecture baseline
 Supersedes GD0-A proposed map scope/stack status where this document differs. Preserve historical GĐ0-A reports. Main target S1: corridor approximately 5.4 km Ngã Ba Huế–Điện Biên Phủ–Nguyễn Tri Phương–Nguyễn Hữu Thọ and relevant rerouting branches; exact bounds, traffic demand, grade separation and geometry require GD1 validation. C3 uses small synthetic 3D regression fixture, not the real map. Development, corridor, showcase incrementally derived in GD1. No claim highest traffic without evidence.
 

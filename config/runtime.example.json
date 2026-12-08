@@ -1,9 +1,5 @@
 {
   "observer_port": 8766,
   "center_port": 8767,
-  "simulator_size": "1280x720",
-  "browser_size": "1150x680",
-  "godot": null,
-  "sumo_home": null,
-  "browser": null
+  "sumo_home": null
 }

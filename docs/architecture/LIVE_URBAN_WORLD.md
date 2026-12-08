@@ -1,3 +1,5 @@
+> Historical GD0/GD1 contract. Retained for regression and provenance, not an active Godot installation instruction. See [current architecture](SYSTEM_ARCHITECTURE.md).
+
 # C3-E2 live urban world
 
 ## Ownership

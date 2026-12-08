@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử GD0/GD1.** Không dùng hướng dẫn Godot hoặc CLI cũ trên nhánh gd2/rebuild. Xem [README hiện hành](../../README.md).
+
 # 03. Công nghệ và lý do lựa chọn
 
 | Thành phần | Công nghệ / phiên bản khóa B09 | Vai trò |

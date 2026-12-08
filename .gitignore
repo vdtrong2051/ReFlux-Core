@@ -5,7 +5,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
-# Godot
+# Legacy local editor cache (not a runtime dependency)
 .godot/
 # Node
 node_modules/
@@ -50,10 +50,14 @@ GD0C*_evidence_*.zip
 .cache/
 cache/
 evidence/
-logs/
-dist/
 
 # REBUILD-B
 /apps/urban-simulator/frontend/public/vendor/
-/apps/urban-simulator/frontend/dist/
-/apps/urban-simulator/frontend/node_modules/
+
+# Large runtime GIS outputs (keep outside the repository)
+*.gpkg
+*.gpkg-wal
+*.gpkg-shm
+*.parquet
+*.tif
+*.tiff

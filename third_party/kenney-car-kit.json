@@ -4,7 +4,7 @@
   "pack": "Car Kit 3.1",
   "license": "CC0-1.0",
   "source_dir": "05-assets/kenney/car-kit",
-  "destination": "apps/urban-simulator/godot/rendering/assets/car-kit",
+  "destination": "apps/urban-simulator/frontend/public/assets/car-kit",
   "files": [
     {
       "path": "Models/GLB format/sedan.glb",

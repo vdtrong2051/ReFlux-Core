@@ -1,4 +1,4 @@
-name: Command Center compatibility
+name: ReFlux web applications
 on: [push, pull_request]
 permissions:
   contents: read
@@ -14,3 +14,12 @@ jobs:
       - run: npm run --prefix apps/command-center/frontend test
       - run: npm run --prefix apps/command-center/frontend typecheck
       - run: npm run --prefix apps/command-center/frontend build
+  urban:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - run: npm ci --prefix apps/urban-simulator/frontend
+      - run: npm run --prefix apps/urban-simulator/frontend build

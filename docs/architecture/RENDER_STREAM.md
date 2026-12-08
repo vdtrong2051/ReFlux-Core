@@ -1,3 +1,5 @@
+> Historical GD0/GD1 contract. Retained for regression and provenance, not an active Godot installation instruction. See [current architecture](SYSTEM_ARCHITECTURE.md).
+
 # C3-C1 render stream and asset integration
 - Local read-only WebSocket, one viewer in acceptance harness; SUMO runtime owner remains C3-A. Full frames, one-slot mailbox; gaps allowed and measurable, no backlog. Not GD0-D control protocol.
 - Map ID/revision/hash and geometry hash bind frames to same C3-B mesh. Clock integer ms; run/tick identity. Front bumper and model centre both transmitted in Godot metric axes. Centre approximation uses planar heading, not exact pitch/curvature; later grade fixture must validate placement.

@@ -41,3 +41,7 @@ D1 PR #29 merged `73ef1b258cdd69de38eff9237a443b374f306b5f`; Windows Fix01 131/1
 
 ## REBUILD-A
 New map compiler and native package migration. This replaces the active R2/Godot path. E1 remains in progress; see REBUILD_A_EXECUTION.md.
+
+## GD2-E1 R0 / R1-A checkpoint (active)
+
+`gd2/rebuild` checkpoint `6cdcfd000535ee84f1e82eec5cb4048961603d49`: 31 files, Cesium frontend build PASS, 7/7 web backend unit tests PASS. R0 Fix03: 9/9 stages COMPLETED, conditional candidate-data acceptance; independent road boundaries, structure profiles, height evidence and footprint validation remain unresolved. R1-B/C/D next, then R1-E/F. Historical state entries above are not current execution instructions. See [repository audit](GD2/E1/REPOSITORY_AUDIT.md).

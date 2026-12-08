@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử GD0/GD1.** Không dùng hướng dẫn Godot hoặc CLI cũ trên nhánh gd2/rebuild. Xem [README hiện hành](../../README.md).
+
 # 06. Hướng dẫn sử dụng
 
 ## Khởi động

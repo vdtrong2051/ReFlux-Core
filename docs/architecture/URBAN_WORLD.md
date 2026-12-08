@@ -1,3 +1,5 @@
+> Historical GD0/GD1 contract. Retained for regression and provenance, not an active Godot installation instruction. See [current architecture](SYSTEM_ARCHITECTURE.md).
+
 # E1 — data-driven static urban world
 
 SUMO owns traffic topology, vehicles, signal state and time. World Definition v1 describes a **synthetic** 1 km × 1 km scenario (local metric coordinates, seed 42), not a survey of Da Nang. `world.json` defines explicit nodes, bidirectional links, route chains, elevation profiles through 3D edge shape points and node positions, support positions, and building placement rules. NetConvert writes the authoritative network; C2/C3-B read it and supply the exact road/lane geometry and geometry hash. World payload is tied to both map and geometry hashes and travels once on map selection (not per vehicle frame).

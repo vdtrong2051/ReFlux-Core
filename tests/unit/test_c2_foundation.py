@@ -1,7 +1,6 @@
 import copy, io, json, math, tempfile, unittest
 from pathlib import Path
 from shared.foundation.validation import ValidationError,decode
-from shared.foundation.configuration import EngineConfig
 from shared.foundation.session import SessionContext,validate_envelope
 from shared.foundation.logging_utils import make_logger
 from shared.geospatial.coordinates import GeoReference,sumo_heading_to_godot_yaw
@@ -124,16 +123,35 @@ class Foundation(unittest.TestCase):
     def test_log(self):
         stream=io.StringIO();make_logger('test',stream).info('ready')
         self.assertEqual(json.loads(stream.getvalue())['message'],'ready')
-    def test_config(self):
+    def test_runtime_config_defaults(self):
+        from scripts.reflux import config
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d);godot=root/'godot_console.exe';godot.touch();(root/'godot.exe').touch()
-            (root/'bin').mkdir();(root/'bin/sumo.exe').touch();(root/'tools/traci').mkdir(parents=True);(root/'tools/traci/__init__.py').touch()
-            config=json.loads((ROOT/'config/engine.example.json').read_text());p=root/'config.json';p.write_text(json.dumps(config))
-            cfg=EngineConfig.load(p,{'REFLUX_GODOT_CONSOLE':str(godot),'SUMO_HOME':str(root)})
-            self.assertEqual(cfg.engine_paths()['godot'],godot)
-            (root/'godot.exe').unlink()
-            with self.assertRaises(ValidationError):cfg.engine_paths()
-            config['host']='0.0.0.0';p.write_text(json.dumps(config))
-            with self.assertRaises(ValidationError):EngineConfig.load(p,{'REFLUX_GODOT_CONSOLE':str(godot),'SUMO_HOME':str(root)})
+            c,env=config(Path(d))
+            self.assertEqual(c,{'observer_port':8766,'center_port':8767})
+            self.assertEqual(env['PYTHONUTF8'],'1')
+            self.assertEqual(env['PYTHONUNBUFFERED'],'1')
+
+    def test_runtime_config_legacy_compat(self):
+        from scripts.reflux import config
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/'config.json').write_text(json.dumps({'observer_port':18766,'center_port':18767,'sumo_home':str(root),'godot':None,'browser':None,'simulator_size':'1280x720'}))
+            c,env=config(root)
+            self.assertEqual(c,{'observer_port':18766,'center_port':18767})
+            self.assertEqual(Path(env['SUMO_HOME']),root.resolve())
+
+    def test_runtime_config_rejects_invalid_ports(self):
+        from scripts.reflux import config
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for invalid in ({'observer_port':80},{'center_port':65536},{'center_port':True},{'center_port':8766},{'observer_port':'8766'}):
+                (root/'config.json').write_text(json.dumps(invalid))
+                with self.subTest(invalid=invalid), self.assertRaises(RuntimeError): config(root)
+
+    def test_runtime_config_rejects_invalid_object(self):
+        from scripts.reflux import config
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); (root/'config.json').write_text('[]')
+            with self.assertRaises(RuntimeError): config(root)
 
 if __name__=='__main__': unittest.main()

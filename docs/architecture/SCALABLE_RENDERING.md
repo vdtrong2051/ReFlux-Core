@@ -1,3 +1,5 @@
+> Historical GD0/GD1 contract. Retained for regression and provenance, not an active Godot installation instruction. See [current architecture](SYSTEM_ARCHITECTURE.md).
+
 # C3-C2 scalable rendering contract
 - C3-A owns simulation and C3-B owns map mesh. `FrameEncoder` and `LatestFrame` remain unchanged, schema v1 full snapshots 10 Hz. C3-C1 `main.gd` stays as the regression scene with the same model-local facing correction. `scalable.tscn` uses `scalable.gd` and `chunked_renderer.gd`. This is a candidate runtime implementation, not a release.
 - Each frame builds an ID-indexed set of render poses. Duplicate IDs, wrong run/map hash, nonmonotonic tick, wrong clock and unavailable state fail. For surviving IDs, lerp position and shortest-path yaw from last displayed pose to latest target, clamped to 100–200 ms; no extrapolation. New IDs appear at target; deleted IDs disappear. Render-only lag distinct from snapshot receipt latency. Interpolation can cut sharp turns in sparse frames; actual road geometry/vehicle pitch on slopes needs further validation.
