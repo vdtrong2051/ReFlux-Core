@@ -1,8 +1,10 @@
+import {R5Review} from './r5_review';
 import {useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {api,control} from './api';
 import {UrbanView,Manifest} from './viewer';
 import './theme.css';
+import {R1Review} from './r1_review';
 type MapRow={key:string;label:string;events:string[];profiles:string[]};
 const labels:Record<string,string>={NEW:'Chưa chạy',RUNNING:'Đang mô phỏng',PAUSED:'Đã tạm dừng',STOPPED:'Đã kết thúc',FAILED:'Lỗi mô phỏng'};
 const profiles:Record<string,string>={low:'Thấp điểm',normal:'Bình thường',peak:'Cao điểm',saturated:'Lưu lượng lớn'};
@@ -71,4 +73,4 @@ function App(){
   {help&&<div className="modal" role="dialog" aria-modal="true"><div><h2>Hướng dẫn sử dụng</h2><p>Chọn bản đồ, lưu lượng và sự kiện rồi Bắt đầu. Kiểm tra bản đồ không khởi động SUMO. Nhấp vào phương tiện để xem thông tin. Kết thúc phiên trước khi đổi bản đồ.</p><button className="primary" onClick={()=>setHelp(false)}>Đóng</button></div></div>}
  </main>
 }
-createRoot(document.getElementById('root')!).render(<App/>);
+createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('r5')?<R5Review/>:new URLSearchParams(location.search).has('r1')?<R1Review/>:<App/>);
