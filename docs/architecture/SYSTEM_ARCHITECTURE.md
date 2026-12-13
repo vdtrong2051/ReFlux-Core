@@ -1,27 +1,19 @@
-# ReFlux S1 — System architecture (proposed ADR)
-## Monorepo, hai ứng dụng độc lập
-Urban Simulator = Godot + Python runtime + SUMO subprocess/TraCI. Command Center = React/TS/Vite + FastAPI + SQLite. Cả hai khởi động riêng; command có thể hiển thị disconnected, simulator tiếp tục fixed-time khi mất kết nối. S2 không thuộc GD0–GD1.
-```mermaid
-flowchart LR
-  G[Godot renderer] <-->|local WebSocket| U[Simulator backend]
-  U <-->|TraCI| S[SUMO]
-  U <-->|Versioned telemetry / command / ACK| C[Command backend]
-  C <-->|REST / WebSocket| R[React UI]
-  C --> D[SQLite command log]
-```
-## Ownership
-- SUMO sở hữu xe, lane, TLS state, simulation step. Simulator backend là owner duy nhất của kết nối TraCI; queue command vào boundary của step. Godot chỉ render/interpolate, không điều khiển xe. Simulator backend sở hữu map version, event injection, safety interlock.
-- Command Center sở hữu ý định điều khiển, logs, trạng thái quan sát và policy. Không tự giả lập giao thông khi mất kết nối. IOC/trạm/Command UAV/member là role nghiệp vụ tương lai, không phải 4 service bắt buộc ở GD0.
-- SUMO lane geometry là nguồn hình học chính, addon chỉ renderer nếu đủ độ chính xác. Nếu không đạt, dùng mesh từ lane shapes tự xây. Map synthetic 4 nút, 2 cụm trước; OSM sau.
-## Clock & protocol
-- simulation time dạng integer milliseconds, tick + run_id, wall UTC riêng; pause/reset/speed thuộc simulator. Reset tạo run_id mới. Không dựa wall clock để tiến simulation. Schema version + message_id + seq + sender + target + run_id. Snapshot khi reconnect; delta optional sau đo tải; bỏ stale run/seq, gap buộc resync.
-- Command request có command_id, target, expected revision (nếu cần), expiry simulation ticks và deadline wall-clock khi cần; validate schema/target/run/expiry/authority; ACK accepted/rejected; result applied/failed; không đồng nhất ACK với applied. Retry dùng cùng command_id; duplicate không thực thi lại, replay kết quả. Lệnh cũ không replay qua reset. Queue command bounded, full trả reject; telemetry có thể coalesce/drop; ACK/result có đường ưu tiên và nhật ký. Khi reconnect đối chiếu kết quả; không claim exactly-once qua crash trước khi có persistent recovery.
-- Traffic signal request chỉ cho phase hợp lệ qua interlock, vàng/all-red và conflict matrix trong Simulator, không chuyển trực tiếp raw red/green. Tạm dùng loopback mặc định; LAN chỉ PoC có allowlist/token và không điều khiển hạ tầng thật.
-## Folder target
-```
-apps/urban-simulator/{godot,backend}
-apps/command-center/{frontend,backend}
-shared/{contracts,schemas,fixtures}
-scenarios/  experiments/  tests/  scripts/  docs/  third_party/
-```
-Shared là schema/contracts và fixtures, không shared mutable DB hoặc import runtime giữa 2 app. Reference folders nằm ngoài Git. Mọi asset/code được chọn phải đóng gói hoặc có acquisition script có pin và license.
+# S1 architecture — A2 candidate
+
+- `core/simulation/`: kernel, lifecycle, serialized owner service and bounded run-scoped events.
+- `core/traffic/`: relocated, characterized GD0 runtime, traffic model, scenario and SUMO adapter. No second SUMO implementation.
+- `core/authority/gateway.py`, `core/safety/executor.py`: existing guarded owner-loop ledger and control executor. `Kernel.command` binds the authenticated actor, run identity, approval digest, TTL, and durable journal before mutation. Readback comes from native SUMO. R2's legacy read-only guard is retained; native write tests use the local synthetic fixture. Broader R2 actuation is S1-C.
+- `core/{infrastructure,perception,graphs,clusters}/`: relocated prior functional logic and tests. Wiring the live sensor worker to the kernel and full station/graph projections belongs to A3; until then observation status is UNAVAILABLE, not a synthetic success.
+- `adapters/websocket/api.py`: authenticated local REST and WebSocket; two distinct audience tokens; only admin can control lifecycle. `SessionService` uses a dedicated owner thread. Clients receive bounded full snapshots and can reconnect without taking ownership.
+- `adapters/mqtt/transport.py`: injected MQTT publish interface for observation only; broker/device operation not in A2.
+- `shared/contracts/session_v1.{py,ts}`: versioned session, identity and projection. Legacy command/control/observer contracts retained; validated mission/UAV/station/experiment records are placeholders for D/F, not simulated missions.
+- Both frontend default entries are A2 session panels. The old CC workspace components and the Cesium viewer are reusable candidates. Final UI, 3D map, and product integration remain future work.
+- No changes to protected scenario, catalog, GIS or asset data. `maps/` legacy compiler remains an offline candidate; no runtime dependency on R6 reconciliation. The A2 migration manifest lists retained compatibility obligations explicitly.
+
+## Data and ownership
+
+Native SUMO snapshot → immutable truth → simulator/research audience. Virtual sensors → validated observation → station/graph/cluster → future optimization. Session events contain identity and status/command outcomes, not raw vehicle truth. All owner calls execute on the single serialized thread. Reset creates a new run and clears the event buffer and approval cache; terminal journal results are historical, never re-executed.
+
+## Known scope
+
+A2 removes old Godot scene/runtime files and disables standalone legacy launcher entry points. Compatibility helper definitions remain for behavior tests and A3 porting; no duplicate S1 owner is activated. A2_RESTRUCTURE.json records the retained paths and why they are kept. S1-B owns canonical map rebuild. No real infrastructure command is emitted.

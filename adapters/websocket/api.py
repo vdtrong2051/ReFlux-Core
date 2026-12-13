@@ -1,0 +1,147 @@
+"""Local simulation session REST/WS. No raw TraCI endpoint or physical control."""
+
+from contextlib import asynccontextmanager
+import asyncio
+import hmac
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
+from shared.contracts.session_v1 import identifier
+
+
+def create_app(service, tokens, *, root: Path | None = None):
+    # tokens: {secret: {'audience': ..., 'actor': ..., 'admin': bool}}
+    if not tokens or any(not isinstance(t, str) or len(t) < 16 for t in tokens):
+        raise ValueError("LOCAL_TOKEN_REQUIRED")
+    if any(
+        v["audience"] not in ("truth", "observation")
+        or not identifier(v["actor"])
+        or type(v["admin"]) is not bool
+        for v in tokens.values()
+    ):
+        raise ValueError("TOKEN_ROLE")
+
+    @asynccontextmanager
+    async def lifespan(_):
+        try:
+            await service.start()
+            yield
+        finally:
+            await service.close()
+
+    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    clients = set()
+
+    def principal(secret):
+        if isinstance(secret, str) and secret.isascii():
+            for key, val in tokens.items():
+                if hmac.compare_digest(secret, key):
+                    return val
+        return None
+
+    def auth(request, admin=False):
+        role = principal(request.headers.get("x-reflux-token"))
+        if role is None:
+            raise HTTPException(401, "TOKEN_REQUIRED")
+        if admin and not role["admin"]:
+            raise HTTPException(403, "ADMIN_REQUIRED")
+        return role
+
+    async def invoke(method, *args):
+        try:
+            return await service.call(method, *args)
+        except (ValueError, KeyError, TypeError) as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(503, str(exc)) from exc
+
+    @app.get("/health")
+    async def health():
+        return {"status": "READY" if service.error is None else "ERROR"}
+
+    @app.get("/api/v1/session")
+    async def session(request: Request):
+        role = auth(request)
+        return await invoke("view", role["audience"])
+
+    @app.post("/api/v1/session/{action}")
+    async def action(action: str, request: Request):
+        auth(request, True)
+        if action not in {"start", "pause", "resume", "reset", "step", "stop"}:
+            raise HTTPException(404, "UNKNOWN_ACTION")
+        return await invoke("action", action)
+
+    @app.post("/api/v1/command")
+    async def command(request: Request):
+        role = auth(request)
+        raw = await request.body()
+        from shared.contracts.command_v1 import decode
+
+        try:
+            cmd = decode(raw)
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(400, "INVALID_COMMAND") from exc
+        return await invoke("command", cmd, role["actor"])
+
+    @app.post("/api/v1/approval")
+    async def approval(request: Request):
+        role = auth(request, True)
+        from shared.contracts.command_v1 import decode
+
+        try:
+            cmd = decode(await request.body())
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(400, "INVALID_COMMAND") from exc
+        return await invoke("approve", cmd, role["actor"])
+
+    @app.post("/api/v1/heartbeat")
+    async def heartbeat(request: Request):
+        auth(request, True)
+        await invoke("heartbeat")
+        return {"status": "OK"}
+
+    @app.websocket("/ws/session")
+    async def stream(ws: WebSocket):
+        # Do not accept cross-site origins or an unbounded number of connections.
+        origin = ws.headers.get("origin")
+        host = ws.headers.get("host", "")
+        if origin is not None and origin not in ("http://" + host, "https://" + host):
+            await ws.close(1008)
+            return
+        if len(clients) >= 8:
+            await ws.close(1013)
+            return
+        await ws.accept()
+        clients.add(ws)
+        try:
+            raw = await asyncio.wait_for(ws.receive_json(), 3)
+            role = (
+                principal(raw.get("token"))
+                if isinstance(raw, dict) and set(raw) == {"token"}
+                else None
+            )
+            if role is None:
+                await ws.close(1008)
+                return
+            # Each frame is a full projection; no unbounded per-client event queue.
+            while True:
+                view = await service.call("view", role["audience"])
+                await asyncio.wait_for(ws.send_json(view), 2)
+                try:
+                    await asyncio.wait_for(ws.receive_text(), 0.2)
+                    await ws.close(1008)
+                    return
+                except asyncio.TimeoutError:
+                    pass
+        except (WebSocketDisconnect, TimeoutError, ValueError, RuntimeError):
+            pass
+        finally:
+            clients.discard(ws)
+
+    if root is not None:
+        for prefix, name in [("urban", "urban-simulator"), ("command", "command-center")]:
+            dist = root / "apps" / name / "frontend" / "dist"
+            if dist.is_dir():
+                app.mount("/" + prefix, StaticFiles(directory=dist, html=True), name=prefix)
+    return app

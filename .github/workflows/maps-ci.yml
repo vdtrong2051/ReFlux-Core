@@ -1,0 +1,16 @@
+name: Map data preservation
+on:
+  push:
+    branches: ['s1/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  data:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/s1/check_data.py

@@ -1,0 +1,26 @@
+name: Frontend and session contracts
+on:
+  push:
+    branches: ['s1/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        app: [command-center, urban-simulator]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/${{ matrix.app }}/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test --if-present
