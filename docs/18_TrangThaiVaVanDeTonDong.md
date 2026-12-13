@@ -14,3 +14,6 @@ Baseline A2: `f2a8fc8bed828fc4f5f8ea0cbebd510fdf61a166`. A1 và A2 đã nghiệm
 | Helper cũ còn dependency | Chỉ giữ phần cần cho chức năng/kiểm thử; thay tiếp theo phạm vi B/E |
 
 Không công bố kết quả thực địa hoặc hiệu quả chưa đo. Các quyết định còn hiệu lực được phản ánh trong tài liệu kiến trúc, dữ liệu và phân quyền; lịch sử truy xuất qua Git, không sao chép các báo cáo cũ vào docs.
+
+### Mốc G0 và B1
+G0 `e9e965bc5e83abe19bdf9ead7429e5ef8d0428a0` đã có CI xanh trên main và s1/restructure theo bàn giao 13/12/2026. Mã B1 thiết lập nền canonical; trạng thái nghiệm thu xác định bằng Evidence/S1/B1/LATEST.json và checkpoint, không suy từ việc mã tồn tại. Native compiler, geometry, remap hoàn chỉnh và UI thuộc B2–B5.

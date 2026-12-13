@@ -16,3 +16,5 @@
 | `tests/` | Kiểm thử theo chức năng |
 
 Không dùng tên phiên làm tên chức năng mới. Các helper còn được import để chạy regression hoặc kiểm chứng dữ liệu giữ lại đến khi có phương án thay thế; không có thư mục archive tài liệu.
+
+`maps/canonical/` định nghĩa dữ liệu nguồn canonical, chuẩn hóa và kiểm kê migration; độc lập runtime. `config/maps/canonical_*` chứa cấu hình vùng, override và schema version 1.

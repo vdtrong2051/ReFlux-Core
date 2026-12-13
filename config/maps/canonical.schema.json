@@ -1,0 +1,16 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:reflux:canonical:1",
+ "type":"object",
+ "required":["schema_version","map_id","map_key","source_sha256","crs","extent","nodes","ways","edges","junctions","restrictions","scene_ways","scene_relations","corrections","coverage","portal_way_candidates","issues","native_status"],
+ "properties":{
+   "schema_version":{"const":1},"map_id":{"type":"string"},"map_key":{"enum":["m01","m02","m03","m04"]},"source_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+   "native_status":{"const":"NOT_COMPILED"},"extent":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},
+   "crs":{"type":"object","required":["horizontal","axis_order","local_origin_lon_lat","vertical_datum","native_projection"],"properties":{"horizontal":{"const":"EPSG:4326"},"axis_order":{"const":["lon","lat"]}}},
+   "nodes":{"type":"object","additionalProperties":{"type":"object","required":["lon","lat","tags"],"properties":{"lon":{"type":"number","minimum":-180,"maximum":180},"lat":{"type":"number","minimum":-90,"maximum":90},"tags":{"type":"object"}}}},
+   "ways":{"type":"array","items":{"type":"object","required":["id","canonical_id","nodes","tags","directions","direction_provenance","structure","lanes","access_intent","edge_ids"]}},
+   "edges":{"type":"array","items":{"type":"object","required":["id","source_way","from_node","to_node","shape_nodes","direction","lane_count_intent","native_ids"],"properties":{"direction":{"enum":["forward","backward"]},"native_ids":{"const":[]}}}},
+   "junctions":{"type":"array","items":{"type":"object","required":["source_node","way_ids","state","connectors"],"properties":{"connectors":{"const":[]}}}},
+   "restrictions":{"type":"array"},"scene_ways":{"type":"array"},"scene_relations":{"type":"array"},"corrections":{"type":"array"},"coverage":{"type":"object"},"portal_way_candidates":{"type":"array"},"issues":{"type":"array"}
+ }
+}
