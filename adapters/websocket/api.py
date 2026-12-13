@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from shared.contracts.session_v1 import identifier
 
 
-def create_app(service, tokens, *, root: Path | None = None):
+def create_app(service, tokens, *, root: Path | None = None, shutdown=None):
     # tokens: {secret: {'audience': ..., 'actor': ..., 'admin': bool}}
     if not tokens or any(not isinstance(t, str) or len(t) < 16 for t in tokens):
         raise ValueError("LOCAL_TOKEN_REQUIRED")
@@ -65,6 +65,11 @@ def create_app(service, tokens, *, root: Path | None = None):
         role = auth(request)
         return await invoke("view", role["audience"])
 
+    @app.get("/api/v1/observation/{kind}")
+    async def observations(kind: str, request: Request, offset: int = 0, limit: int = 100):
+        auth(request)
+        return await invoke("observation_page", kind, offset, limit)
+
     @app.post("/api/v1/session/{action}")
     async def action(action: str, request: Request):
         auth(request, True)
@@ -100,6 +105,15 @@ def create_app(service, tokens, *, root: Path | None = None):
         auth(request, True)
         await invoke("heartbeat")
         return {"status": "OK"}
+
+    @app.post("/api/v1/shutdown")
+    async def stop_server(request: Request):
+        auth(request, True)
+        if shutdown is None:
+            raise HTTPException(404, "SHUTDOWN_UNAVAILABLE")
+        await invoke("action", "stop")
+        shutdown()
+        return {"status": "STOPPING"}
 
     @app.websocket("/ws/session")
     async def stream(ws: WebSocket):

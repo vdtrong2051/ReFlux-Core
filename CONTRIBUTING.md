@@ -1,2 +1,3 @@
-# Contributing
-Use docs/development/WORKFLOW.md. Work on a scoped feature branch from the current integration HEAD. Review diff and tests before checkpoint push. Each stage integration PR targets main only after final acceptance and owner approval. Use Conventional Commits and explicit staging paths. See AGENTS.md. Windows engine runtime evidence is mandatory for runtime claims; CI static checks are not substitutes.
+# Đóng góp
+
+Xem [hướng dẫn phát triển](docs/15_HuongDanPhatTrien.md) và [kiểm thử](docs/16_KiemThuVaNghiemThu.md). Mỗi commit có mục tiêu rõ; kiểm tra diff, lock, dữ liệu và test trước khi push. Không thay đổi main hoặc xóa lịch sử để dọn tài liệu.

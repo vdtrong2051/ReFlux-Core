@@ -24,7 +24,7 @@ function Panel(){
     catch(e){setError(String(e))}
   }
   return <main style={{maxWidth:1000,margin:'40px auto',fontFamily:'system-ui',padding:20}}>
-    <h1>ReFlux · Urban Simulator</h1><p>Kiểm tra kết nối Foundation S1-A2 · Không phải giao diện phát hành S1.</p>
+    <h1>ReFlux · Urban Simulator</h1><p>Kiểm tra kết nối Foundation S1-A3 · Không phải giao diện phát hành S1.</p>
     <label>Token phiên <input type="password" value={token} onChange={e=>setToken(e.target.value)} autoComplete="off"/></label>{' '}
     <button onClick={()=>{setView(null);setActive(token)}}>Kết nối</button>{' '}<button onClick={()=>{setActive('');setView(null)}}>Ngắt</button>
     {error&&<p role="alert">{error}</p>}
@@ -32,7 +32,7 @@ function Panel(){
       <p>Session: {view.session.session_id} · Run: {view.session.run_id??'—'}</p><p>Tick: {view.session.tick} · {(view.session.simulation_ms/1000).toFixed(1)} s</p>
       {'traffic' in view&&<p>Phương tiện: {view.traffic?.vehicles.length??0} · Tín hiệu: {view.traffic?.signals.length??0}</p>}
       {true&&<div>{['start','pause','resume','step','reset','stop'].map(a=><button key={a} onClick={()=>void act(a)} style={{marginRight:8}}>{a}</button>)}</div>}
-      <p>Observation: {view.observation.status}</p><pre>{JSON.stringify(view.events.slice(-5),null,2)}</pre></>}
+      <p>Quan sát: {view.observation.status}</p><pre>{JSON.stringify(view.events.slice(-5),null,2)}</pre></>}
   </main>
 }
 createRoot(document.getElementById('root')!).render(<Panel/>);

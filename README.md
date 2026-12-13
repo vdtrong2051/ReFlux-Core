@@ -1,13 +1,25 @@
-# ReFlux S1
+# ReFlux — Nền tảng mô phỏng và điều hành giao thông thích ứng
 
-ReFlux is a local traffic infrastructure simulation. SUMO owns native movement; the S1 session kernel serializes lifecycle and all actuation. Urban Simulator and Command Center connect to one service, with separate truth and observation views. This A2 foundation does not represent finished map rendering, sensor fusion, optimization or UAV flight.
+Nền tảng S1 sử dụng một kernel SUMO cho Urban Simulator và Command Center. Đây là mã nguồn phát triển, chưa phải bản phát hành thương mại.
 
-Windows: reuse the environment installed by S1-A1 at the external setup root. From the repository:
+## Tài liệu
+- [Tổng quan ReFlux](docs/01_TongQuan.md)
+- [Đặc tả hệ thống ReFlux S1](docs/02_DacTaHeThong.md)
+- [Kiến trúc hệ thống](docs/03_KienTrucHeThong.md)
+- [Cấu trúc mã nguồn](docs/04_CauTrucMaNguon.md)
+- [Công nghệ](docs/05_CongNghe.md)
+- [Lõi mô phỏng](docs/06_LoiMoPhong.md)
+- [Bản đồ và giao thông](docs/07_BanDoVaGiaoThong.md)
+- [Hạ tầng và cảm biến](docs/08_HaTangVaCamBien.md)
+- [Đồ thị và cụm điều phối](docs/09_DoThiVaCumDieuPhoi.md)
+- [Phân quyền và an toàn](docs/10_PhanQuyenVaAnToan.md)
+- [Giao thức và API](docs/11_GiaoThucVaAPI.md)
+- [Quản lý dữ liệu](docs/12_QuanLyDuLieu.md)
+- [Cài đặt môi trường](docs/13_CaiDatMoiTruong.md)
+- [Hướng dẫn vận hành](docs/14_HuongDanVanHanh.md)
+- [Hướng dẫn phát triển](docs/15_HuongDanPhatTrien.md)
+- [Kiểm thử và nghiệm thu](docs/16_KiemThuVaNghiemThu.md)
+- [Lộ trình phát triển](docs/17_LoTrinhPhatTrien.md)
+- [Trạng thái và vấn đề tồn đọng](docs/18_TrangThaiVaVanDeTonDong.md)
 
-```powershell
-.\reflux.ps1 -Map m02
-```
-
-The launcher prints distinct local tokens. Open `http://127.0.0.1:8767/urban/` and `/command/` with their respective tokens. The A2 panels expose session connectivity and controls, not final product UI. Run headless with `-Headless 600`. Do not use the previous Godot launcher as the S1 runtime. All run outputs live outside Git.
-
-See [S1 specification](docs/development/S1/MASTER_SPECIFICATION.md), [architecture](docs/architecture/SYSTEM_ARCHITECTURE.md), [testing](docs/development/TESTING.md), and [current state](docs/development/CURRENT_STATE.md). The A1 baseline and historic commits preserve prior development history. GIS and map algorithms are candidates for S1-B; do not use R6 geometry reconciliation in the S1 runtime.
+Chạy `reflux.ps1 doctor` rồi `reflux.ps1 start -Map m02 -Profile probe`. Xem hướng dẫn vận hành để kết nối hai client và dừng đúng cách.

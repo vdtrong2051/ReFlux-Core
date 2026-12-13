@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main():
     manifest = json.loads(
-        (ROOT / "docs/development/S1/DATA_MANIFEST.json").read_text(encoding="utf-8-sig")
+        (ROOT / "config/provenance/data_manifest.json").read_text(encoding="utf-8-sig")
     )
     rows = manifest["tracked_files"]
     if len(rows) != 188:

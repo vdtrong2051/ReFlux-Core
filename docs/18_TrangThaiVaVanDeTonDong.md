@@ -1,0 +1,16 @@
+# Trạng thái và vấn đề tồn đọng
+Baseline A2: `f2a8fc8bed828fc4f5f8ea0cbebd510fdf61a166`. A1 và A2 đã nghiệm thu local và push. A3 đã nghiệm thu local 36/36; log và kết quả chi tiết xem Evidence/S1/A3. G0 chưa đóng cho tới khi CI từ xa được xác minh đúng commit.
+
+| Hạng mục | Trạng thái / xử lý |
+|---|---|
+| Bốn map R2, 816 thiết bị mô hình | Dữ liệu nền; không phải map 3D cuối |
+| Pipeline quan sát, graph, cluster | Kiểm thử native A3 |
+| Policy mutation | Fixture; R2 giới hạn điều hành |
+| Hình học bản đồ, OSM/GIS/terrain | B |
+| Điều phối thích ứng | C |
+| UAV và mission | D |
+| UI sản phẩm | E |
+| License phân phối, hiệu năng, nghiên cứu | F |
+| Helper cũ còn dependency | Chỉ giữ phần cần cho chức năng/kiểm thử; thay tiếp theo phạm vi B/E |
+
+Không công bố kết quả thực địa hoặc hiệu quả chưa đo. Các quyết định còn hiệu lực được phản ánh trong tài liệu kiến trúc, dữ liệu và phân quyền; lịch sử truy xuất qua Git, không sao chép các báo cáo cũ vào docs.

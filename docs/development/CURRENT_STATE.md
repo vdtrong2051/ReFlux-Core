@@ -1,3 +1,0 @@
-# ReFlux S1 current state
-
-A1 accepted and committed: `50467d9c1fbc9f43080a1d204501a5c8d69c530a` (18 gates, 265 regression tests). A2 locally verified (32/32): unified session kernel, native owner and guarded command path, local session API, client panels, renamed modules/tests and documentation/CI consolidation. See A2_RESTRUCTURE.json for actual moved/deleted/retained paths. A2 local verification passed; checkpoint and remote CI pending. G0 is not closed until A3. Raw PBF, GIS and terrain recovery and canonical geometry remain S1-B. Historical evidence is available through pinned commits, not a required runtime directory.

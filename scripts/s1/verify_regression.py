@@ -30,6 +30,7 @@ ADDITIONAL = [
     "render_frame_encoding",
     "simulation_counters",
     "session_kernel",
+    "foundation_pipeline",
 ]
 
 
