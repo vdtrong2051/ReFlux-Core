@@ -10,3 +10,18 @@ locks/gd0-b/package.json -text
 "apps/urban-simulator/godot/rendering/assets/city-kit-commercial/License.txt" -text
 "apps/urban-simulator/godot/rendering/assets/prototype-kit/License.txt" -text
 tests/fixtures/c3e1/observed_zero_internal.net.xml -text
+
+# Preserve exact bytes of checksum-bound resources
+"apps/urban-simulator/godot/rendering/gis/.gitattributes" -text
+"apps/urban-simulator/godot/rendering/gis/README.md" -text
+"config/infrastructure/gd2-b1/m01.json" -text
+"config/infrastructure/gd2-b1/m02.json" -text
+"config/infrastructure/gd2-b1/m03.json" -text
+"config/infrastructure/gd2-b1/m04.json" -text
+"scenarios/README.md" -text
+"scenarios/c3a-cross/README.md" -text
+"scenarios/dn-hanriver-event/.gitattributes" -text
+"scenarios/dn-hoaxuan-construction/.gitattributes" -text
+"scenarios/dn-tuyloan-incident/.gitattributes" -text
+"scenarios/urban-sandbox-01/README.md" -text
+"scenarios/urban-sandbox-01/world.json" -text

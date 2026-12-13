@@ -1,7 +1,7 @@
 name: Frontend and session contracts
 on:
   push:
-    branches: ['s1/**']
+    branches: ['main', 's1/**']
   pull_request:
 permissions:
   contents: read
