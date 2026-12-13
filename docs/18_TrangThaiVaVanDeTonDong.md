@@ -20,3 +20,20 @@ G0 `e9e965bc5e83abe19bdf9ead7429e5ef8d0428a0` đã có CI xanh trên main và s1
 
 ### B1 và B2
 B1 local Verify 17/17 tại 20261213T070015698600Z, commit `33584182e0567ab327c4033c3c994696cb897156` CI 4/4 theo kiểm tra từ xa. B2 M01 native compiler và geometry export: trạng thái nghiệm thu xác định từ Evidence/S1/B2/LATEST.json. Không suy PASS từ việc tồn tại mã; B3 mesh, B4/B5 remap và các policy động vẫn theo roadmap.
+
+### B2 và B3
+B2 local 19/19 tại 20261213T090359878082Z, commit `a86dadf1eae1312aa17288fda292f140a20b58f4` CI 4/4. B3 scene M01 và preview: trạng thái xác định theo Evidence/S1/B3. Không coi replay probe là tích hợp live kernel; B4/B5 remap, E1 UI hoàn chỉnh và policy động tiếp tục theo roadmap.\n
+B3 run 20261213T092417604112Z technical PASS nhưng geometry bị người dùng từ chối. B3-R chỉ đóng sau duyệt ảnh cùng revision/hash. Không chuyển sang B4 trước visual acceptance.
+
+
+### S1-B3 checkpoint — CONDITIONAL PASS (visual debt accepted)
+
+- 14/14 technical gates; 110/110 source regression; 52 camera and 3 pose QA.
+- Native `native-m01-structure-9ed15d01ae5a47749c96` and scene `scene-m01-final-1d4b553df063e26f0313` are pinned in `scripts/s1/b3_final/README.md`.
+- SUMO smoke 33/33, zero collisions and teleports; 2,312 pose samples and
+  198,153 lane samples checked. The final pass reused the verified SUMO run.
+- Visual geometry is NOT certified: junction distortion, irregular
+  roundabouts, holes, rough road/ramp boundaries and fragmented mesh remain
+  as GEO-01 through GEO-05; presentation quality is GEO-06.
+- Proceed to B4 with these known limitations. No further B3 visual-only
+  rebuild is required. The original local evidence remains outside Git.

@@ -8,3 +8,7 @@ PBF/GIS/terrain thô chưa phục hồi; B1 chọn nguồn và snapshot, một b
 
 ### Native map package (B2)
 `Data/Compiled/native-m01-<id>/` chứa source, compile, smoke, geometry theo stage receipt; `Data/Manifests/` chỉ mục checksum. B1 manifest và 13 artifact giữ bất biến. Không lưu PBF, native XML lớn hoặc evidence vào Git. Verify kiểm tra hash và native QA, không chạy lại netconvert nếu stage còn hợp lệ.
+
+### Scene package (B3)
+`Data/Compiled/scene-m01-<id>/` lưu road, terrain, environment, replay theo receipt; `scene.json` và `manifest.json` pin B2 network/geometry hash. Tile nhị phân ECEF-relative có SHA-256. Browser QA và screenshot nằm Evidence, không commit artifact lớn. Asset provenance giữ nguồn ODbL, Copernicus và CC0. Hình học/DEM là mô hình, không phải khảo sát.\n
+B3-R tạo scene revision mới, giữ scene bị từ chối và FCD gốc bất biến; revalidate pose với bề mặt mới. Evidence chứa ảnh trước/sau, SVG đối chiếu và ledger. Technical PASS không phải visual acceptance.

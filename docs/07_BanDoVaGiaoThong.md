@@ -10,3 +10,8 @@ Dùng toàn bộ way ứng viên giao ROI, giữ nguyên node và restriction; b
 
 ### Compiler native (B2)
 M01 dùng revision canonical đã pin. Giữ đường ứng viên có chức năng; phân giải node khác tầng theo source incidence và ghi ledger. Cao độ tương đối mô hình, không phải khảo sát. Native import diễn giải lane tags và restriction, xuất Plain XML và compile lại, so sánh movement theo vClass. Dynamic/conditional, kích thước xe và relation phức tạp chưa xác minh đầy đủ phải có danh mục; B3 chỉ dùng lane/junction/connector native. Không dùng kết quả B2 thay R2 runtime trước gate tích hợp.
+
+### Hình học đô thị native (B3)
+Lane/connector native là chuẩn XYZ. Mặt đường dùng strip và bevel giới hạn, junction polygon bổ trợ. Cầu và hầm dùng kết cấu mô hình; DEM được thích ứng với cao độ native, không đổi SUMO. Nhà theo footprint nguồn, collision review được ghi lại. Cesium đọc tile ECEF-relative và replay FCD thực từ probe B2; không mở TraCI session mới. B4 tích hợp session/catalog/demand và route guard.\n
+### Geometry recovery
+Ưu tiên lane thường, connector và phần polygon junction chưa được phủ; loại vùng chồng cùng cao độ, không hợp nhất tầng khác. Rail chỉ đặt ở mép lộ. Footprint giao đường ít được cắt theo mô hình và ghi ledger; giao lớn giữ review. Không thay đổi tọa độ native.

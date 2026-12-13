@@ -20,3 +20,6 @@ Không dùng tên phiên làm tên chức năng mới. Các helper còn được
 `maps/canonical/` định nghĩa dữ liệu nguồn canonical, chuẩn hóa và kiểm kê migration; độc lập runtime. `config/maps/canonical_*` chứa cấu hình vùng, override và schema version 1.
 
 `maps/native_compiler/` chuyển dữ liệu canonical đã nghiệm thu sang mạng SUMO qua bộ nhập OSM và Plain XML; kiểm tra topology, quyền phương tiện, kết nối, smoke và export native geometry. Không sửa kernel hoặc R2.
+
+`maps/urban_scene/` sinh scene từ native geometry, địa hình và footprint canonical. Preview Cesium local độc lập tại `apps/urban-simulator/frontend/public/map-preview/`; chưa thay viewer runtime R2.\n
+B3-R: `surface.py` thực hiện overlay mặt đường theo cao độ; `recovery.py` kiểm toán scene bị từ chối và xuất đối chiếu native/before/after. Giữ nguyên mạng B2.
