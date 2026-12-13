@@ -5,3 +5,6 @@ PBF/GIS/terrain thô chưa phục hồi; B1 chọn nguồn và snapshot, một b
 
 ### Nguồn canonical (B1)
 `Data/Sources/OSM/<sha256>/` chứa PBF và receipt; `Data/Sources/Terrain/Copernicus-GLO30/` lưu DSM tile và metadata. `Data/Compiled/canonical-<id>/` lưu raw/canonical/migration/manifest; `Data/Manifests/` lưu bản chỉ mục. `locks/s1/maps.requirements.txt` là pin dependency bổ sung dùng chung môi trường, không đổi lock G0. Kết quả nguồn thực tế và gate xem Evidence/S1/B1; không coi catalog mô hình là khảo sát.
+
+### Native map package (B2)
+`Data/Compiled/native-m01-<id>/` chứa source, compile, smoke, geometry theo stage receipt; `Data/Manifests/` chỉ mục checksum. B1 manifest và 13 artifact giữ bất biến. Không lưu PBF, native XML lớn hoặc evidence vào Git. Verify kiểm tra hash và native QA, không chạy lại netconvert nếu stage còn hợp lệ.

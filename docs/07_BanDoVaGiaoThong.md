@@ -7,3 +7,6 @@ S1-B: nguồn OSM/GIS/địa hình và hiệu chỉnh → biểu diễn chuẩn 
 
 ### Nền canonical (B1)
 Dùng toàn bộ way ứng viên giao ROI, giữ nguyên node và restriction; bbox hợp nhất vùng cấu hình với boundary R2. Hướng, layer, quyền theo tag và provenance; chưa sinh connector hay native lane giả. EPSG:4326, CRS mô hình EPSG:32649; offset native xác định ở B2. Mạng R2 giữ nguyên. B2 kiểm tra compiler, route, ramp và nút nhiều tầng; B3 sinh mesh từ mạng native.
+
+### Compiler native (B2)
+M01 dùng revision canonical đã pin. Giữ đường ứng viên có chức năng; phân giải node khác tầng theo source incidence và ghi ledger. Cao độ tương đối mô hình, không phải khảo sát. Native import diễn giải lane tags và restriction, xuất Plain XML và compile lại, so sánh movement theo vClass. Dynamic/conditional, kích thước xe và relation phức tạp chưa xác minh đầy đủ phải có danh mục; B3 chỉ dùng lane/junction/connector native. Không dùng kết quả B2 thay R2 runtime trước gate tích hợp.

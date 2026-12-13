@@ -17,3 +17,6 @@ Không công bố kết quả thực địa hoặc hiệu quả chưa đo. Các 
 
 ### Mốc G0 và B1
 G0 `e9e965bc5e83abe19bdf9ead7429e5ef8d0428a0` đã có CI xanh trên main và s1/restructure theo bàn giao 13/12/2026. Mã B1 thiết lập nền canonical; trạng thái nghiệm thu xác định bằng Evidence/S1/B1/LATEST.json và checkpoint, không suy từ việc mã tồn tại. Native compiler, geometry, remap hoàn chỉnh và UI thuộc B2–B5.
+
+### B1 và B2
+B1 local Verify 17/17 tại 20261213T070015698600Z, commit `33584182e0567ab327c4033c3c994696cb897156` CI 4/4 theo kiểm tra từ xa. B2 M01 native compiler và geometry export: trạng thái nghiệm thu xác định từ Evidence/S1/B2/LATEST.json. Không suy PASS từ việc tồn tại mã; B3 mesh, B4/B5 remap và các policy động vẫn theo roadmap.
