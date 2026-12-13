@@ -1,0 +1,1530 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+  "tracked_files": [
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/.gitattributes",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 123,
+      "sha256": "4529c59429a974085c5386d565c17b1a0efc6789c8d29bcde82eb82b8d259968",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/README.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 922,
+      "sha256": "1dbee79014603d856fde27754d9597e9808d3f8a930ea5b80fc4f2ca53723fd2",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/dn-hanriver-event/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 310689,
+      "sha256": "1f305f9aa9f2ea6ddd01fc2b6df094f7904de511b4536eff2df6f3f4dffed7e1",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/dn-hanriver-event/tiles.d1pack",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2868637,
+      "sha256": "0465a5f0d2c47dc26016d904e32e4052471d9754c0cf2578f5532b43f3eb75a3",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/dn-hoaxuan-construction/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 403398,
+      "sha256": "d6bd2d87ec328ecbf167ea3bc72b23163efc9df63b72dd784083e329396dcb18",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/dn-hoaxuan-construction/tiles.d1pack",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3923339,
+      "sha256": "80ddff2034c60c615e7d94a7d2f636c499ec42b404830efa8d393caf10f648ea",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/dn-tuyloan-incident/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 972593,
+      "sha256": "ab72f7ab0a06638dd486563c668d5c36bb31d83a57c8f1e41fe05a6c5cbc0ae3",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/dn-tuyloan-incident/tiles.d1pack",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 8943400,
+      "sha256": "8cc9fbb860d52ea5c389be07665df1d15c30858c0524feb3e7adc257d3c42b31",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/dn-urban-arterial/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 340362,
+      "sha256": "85eda875917c74962ba57b87edc3a52386640d2287910cccb2e48a4d76243dac",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "apps/urban-simulator/godot/rendering/gis/dn-urban-arterial/tiles.d1pack",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2924766,
+      "sha256": "5885e4653ba3b78cbaaa5cec4377ffaa874ecb506109fef262406d52695b1c45",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "config/infrastructure/gd2-b1/m01.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 478710,
+      "sha256": "3a9d97ad2eb75ff02aee570246fb70fba0b9d5af5deacd6f3c2410459d0b706b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "config/infrastructure/gd2-b1/m02.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 406158,
+      "sha256": "e0ccf6d7cc061d1dc71dbf9648c290559ed672940d2fcbeb99cff7c2a0ecdf8b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "config/infrastructure/gd2-b1/m03.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 358714,
+      "sha256": "66115f33e94fbaf12069c259d83f762e31d4ee478bd755fcc05a690929524d5e",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "config/infrastructure/gd2-b1/m04.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 22057,
+      "sha256": "5b17c255d7ee8ec4464ac2c9a4aa0142bd2179533a6792d189a6d4b2680daf06",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/README.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 106,
+      "sha256": "118182ce6eb0cfb94109d9e3a791c52f45aec42ce21ee0f3a49f3cdec4b33569",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/.gitattributes",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 9,
+      "sha256": "48747480eddba024928d03be9bf83dc579e5515768647507a767e8187a85c9ab",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/b0.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 93078,
+      "sha256": "bcc8ff169db087d98e59c2c55ee42ca8bd7f4dd7b36885d2951e3e83bc3f0be6",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/low.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 211612,
+      "sha256": "b8d1111cb1fb77ec2823f63543495a925b35b541590c23ea1a3f45dd9db2a0d9",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/normal.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 337255,
+      "sha256": "1bdc5aa04d9079eb0fa1161a90353069e63bc9cd3d1a0213158ccb9a249bf424",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/od.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1013167,
+      "sha256": "4530359d418e6a1e51dff33d732fe35814f240ce78b9ce8144ded89d811cf723",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/peak.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 420403,
+      "sha256": "19ab207f155597336b9df22297fddf688731993a40042584481bd4cb0f90c482",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/pilot.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 38939,
+      "sha256": "93319d897b305a8334b96a67c4f3dbae68288bf8e8cef22e22532f01f6e27098",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/probe.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1489,
+      "sha256": "c161c655c7b4f6a0a8a1e30903cd83e77f419c6132b96316af90797601376e75",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/profiles.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 126444,
+      "sha256": "82a19816bffcf86ce94b6d5a680184b64f8d146e1ec93953da53babf3d7360b9",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/saturated.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 511964,
+      "sha256": "d2552f487ad2c15296c708fdf40806948404fd4dae9db4aa2286e92aa9fca246",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/stress1000.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 977301,
+      "sha256": "4c0331f0437ff1793b454d50692c84f5c671d01916fa6a790a57ce27773e5c62",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/stress200.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 197355,
+      "sha256": "0241905cbc7c82d28469a53ec929c8f38ec0faa03cfb037ee70c5d284e331cbc",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/stress2000.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1956241,
+      "sha256": "3f41434022701ebdb3932ec9bbf1b0f4e3308a8f8f7272904a10a74afcaf7aaa",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m01/stress500.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 489126,
+      "sha256": "74fe4ee50da33810e6152de9df7801dedda98e635ae388113ce9acad06b71f13",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m02/b0.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 74296,
+      "sha256": "8c454b9342bc97c457bd25c0edf0dca66e275c440c64edbd4cc2e17b2ef3b820",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m02/low.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 132778,
+      "sha256": "ede79caafc94c395e60170d1009f4811baa6c90642c5c74953e3ef87e8763d49",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m02/normal.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 209052,
+      "sha256": "14eedb0115642a93406ea1904f5908d30acb40bdc686f58d815cdd78fd8366cc",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m02/od.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 593036,
+      "sha256": "2665f6f6b8f8d14c9d2a72760b58f44fa825db3bcb09ee4904ee7f3d52eebc67",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m02/peak.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 259200,
+      "sha256": "7b00a6940cb5935ee1b9bb0c0395c4783a9ff78723adfef215a8feaa314a0412",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m02/pilot.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 27528,
+      "sha256": "a22f83bda0f627f5720f88f553f1388c258ad8ca8f926ae0ef087420d261064d",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m02/probe.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1264,
+      "sha256": "818d1968dd2eb8989c316af51b825bd3a447fdf7f7fdff782e246bc4bc0e3c18",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m02/profiles.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 101514,
+      "sha256": "2657a56aac24a959ef405feaa4c48c4928849210274c38948ccc58f86db5db3a",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m02/saturated.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 310036,
+      "sha256": "48d647585a22fdd0a2e17bac9bcfd307df96328961c12e2acfbaba5e469879f1",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m03/b0.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 70652,
+      "sha256": "dddd853b88d48a567a130f2cd386f1add063052e0f34a2db029310b814c615d0",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m03/low.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 143459,
+      "sha256": "83cf668d87ab9fd5d6975c5c672271732e64d57c6d286ccd80652a819904ea9b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m03/normal.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 229230,
+      "sha256": "3509c1908bfba525058d1d663f04e92f6145b9e15b1a127d295d48477ee9997f",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m03/od.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 781080,
+      "sha256": "1205ddac07fc3182f9027b055664cc33c175b3e068560ab68b2abde3f86f924b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m03/peak.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 288178,
+      "sha256": "730f8d2f7a837974cab3f80b5f85496b3e68bb822ac6226d065aff040f714223",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m03/pilot.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 30341,
+      "sha256": "3bf7a08a31914c7587a9852f37ed15fa44f81ed5696579edde495bae18e44789",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m03/probe.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1561,
+      "sha256": "0fe4232181e09a934e4514f5c1e62e7940903098ffdea6d74bb99fa7861aefa0",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m03/profiles.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 98455,
+      "sha256": "4b81cb095426898adfa7a9a924ceec7960c9b09e03326b4eb48d37db1321a0d7",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m03/saturated.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 342947,
+      "sha256": "f4a11a2b2b5d55bb55f1c02bf1e44d3b9a4085b0db85cbd681844b63bd16a47b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m04/b0.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 531,
+      "sha256": "9760768e9c8e8ee98c65561867528ce99c5e5f8983bc4ca018b87ab2178f8b88",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m04/low.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 77699,
+      "sha256": "0c411db1670ac1081fb4d3a4ac6d3c8c33334a9c3c674ef1842dcde70900d2b4",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m04/normal.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 120182,
+      "sha256": "4e8b980a8ad9d5a4a9baba931da6c7a978b6067a50ecee19cef93afe9e026761",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m04/od.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 171788,
+      "sha256": "109896ea1bf680ea67ac62d9eaf9286fae9ef5d48163c49ec063dd79ecbcffe7",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m04/peak.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 149139,
+      "sha256": "5e36ea44b8ee61eafa09d0fcb5190821010d84b5445753061170ed59cb04ccc3",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m04/pilot.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 15949,
+      "sha256": "0b6209489f25f88d3ccbfbede848f2c4769496ee7ac7cbd3c2a82c10c16ae18d",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m04/probe.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1906,
+      "sha256": "9688a3261dc9e33ce668500d927f4ece71a788774f6fc62cb323452cdb8cd912",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m04/profiles.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 58444,
+      "sha256": "528cdf0c05b173d815062e4b7a446410ceef71cb398a224bac02e560bb1e8a0b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c1_demand/m04/saturated.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 181332,
+      "sha256": "d95c8b20421bae110198a5a31e5f63aa2ba97fe4800494291bd827017f3baa55",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/.gitattributes",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 72,
+      "sha256": "bb01a5bab0d507b397774e8ce27efc4297aed3aec976cf5e9e025d813965a2f9",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/construction/b0.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 6717,
+      "sha256": "c0fa850363f62d756337733edcd56e70aadd787a6afc8bcae36d617cf15bc158",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/construction/event.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 12057,
+      "sha256": "a32cdbfbb6420f12b5b55046230c44381a57e6403a076b965f4c8461649940b9",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/construction/plan.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1498,
+      "sha256": "e5365d5ae49968e74c97e33fea716addea8114ee61e7abe034e8d41ade9603b9",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/demo/b0.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 8533,
+      "sha256": "990c3a6a3f08535e19ebd07dc6668934571e992147dced70df1b08b3b7da8bf0",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/demo/event.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 8533,
+      "sha256": "990c3a6a3f08535e19ebd07dc6668934571e992147dced70df1b08b3b7da8bf0",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/demo/plan.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1812,
+      "sha256": "633df353701ed1eb6913ad178aa6b3ce72abfad67ac41633b6cf61048dd22317",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/diff/b0.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 7295,
+      "sha256": "40aca36dd1843b50e106b7efee2e591a795588c150a46e9999eab18f9f3fa185",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/diff/event.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 21707,
+      "sha256": "60b91d10203b912b8428e7653257f415ab8fd93a2e10088d3b0b9a454ecbebf4",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/diff/plan.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1802,
+      "sha256": "5633f12c1f650e340333d98913d78fce29c3cd66f1a2c7d327f15f8277559824",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/flood/b0.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 19882,
+      "sha256": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/flood/event.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 19882,
+      "sha256": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/flood/plan.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1328,
+      "sha256": "110355ece3188aafdd3eb447b37ed7f71f66b7acfff1526d572d54d11ca0170c",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/highway/b0.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 540618,
+      "sha256": "6d653905ece4127a6e1d532945906250513da437f9d3691624efc0d057c70553",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/highway/event.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 540618,
+      "sha256": "6d653905ece4127a6e1d532945906250513da437f9d3691624efc0d057c70553",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/highway/plan.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1412,
+      "sha256": "1bd08cb078be05dbd8706ab625b3af12253cedfcca6b2857016862b99d259f90",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/urban/b0.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 36094,
+      "sha256": "51e6b9c72b2a5e28751d6088111c87b965895ebf7ac73b3e7076380defb666c1",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/urban/event.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 36094,
+      "sha256": "51e6b9c72b2a5e28751d6088111c87b965895ebf7ac73b3e7076380defb666c1",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/_c2_events/urban/plan.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1816,
+      "sha256": "f5a1e2286e3853a95e7c0521752c9e8a6f1635b0b26f5dcb524dccfe87b16ca0",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/c3a-cross/README.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 415,
+      "sha256": "a68c86357b9bfeedda59d7c22c818a7bad4592b29c4ca52892207aa1390d2afc",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/.gitattributes",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 24,
+      "sha256": "c8fcf50e6f1b7b6845ffc7a21dc48a7fa498ac6d4416a295b854d8debdc167cd",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/LICENSE.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 377,
+      "sha256": "6364c55e11644703529ccafe3f516772a8316fdee7ea6abb113ecaa652fa3b70",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/boundary.geojson",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1386,
+      "sha256": "ca92a0aab06b10959c5d28f6702642b7d519a01948f4f0416ae76cd5edad2a77",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/candidate_manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 13657,
+      "sha256": "04685094600677cd4cbe3bfcbcef7770e4e79294fda852975ba14fc7d45489ae",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/demand.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1013,
+      "sha256": "45d38d0f5478af81687b52229ac0aab8ae94dc7584efdcea9c4d0e64607171ce",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/elevation.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 6099,
+      "sha256": "0e5cbb090991d4b874f76931930aa91ee84d11f87b2cc0e4162388b13d6c5717",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/event_metadata.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 5690,
+      "sha256": "2977e13a473efd8d333d3e7a50c557e75a09bf3acd2c3fc15f8871ad9ac7e8d3",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2722,
+      "sha256": "43d32df93a40710c4e380b6aa5447c8bc9fda2529d0252265672e308b9bc9774",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/network.net.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3838471,
+      "sha256": "467a8215ace392963306ed5caf11216555003fe4043c86855fe71370b46c6714",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/render_junction_repairs.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 5691,
+      "sha256": "9d5c7d57328bab385190b7373a44e35d311de855ab4ace843f35d0c2a82bd7fd",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/restrictions.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 13335,
+      "sha256": "7954208b01f49bc6a90db8726b7c312acd84bd4eb4ad601824b4e9dc47878c1d",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/scenario.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 161,
+      "sha256": "d08f58acb1c60f6d01e1d83a9f3e30aad5a39bcf94a533c2bca5c7c495a08e82",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/simulation.sumocfg",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 118,
+      "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r1/source.osm",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 465209,
+      "sha256": "2b52e1bb7c841ad68b5039c115f697d97108cef9d5d067aa1870953f8cd93958",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/LICENSE.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 377,
+      "sha256": "6364c55e11644703529ccafe3f516772a8316fdee7ea6abb113ecaa652fa3b70",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/boundary.geojson",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 713,
+      "sha256": "ef71aeed46c67dd57d6f77b0f38c8544c0138e52ae336b5c7b0f7999ca14be01",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/candidate_manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 46377,
+      "sha256": "552c95312748db8c02c61902449e9dfc862409eb4fd945f3b72d60205a60e380",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/demand.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2650,
+      "sha256": "552bd07ee6a1ced94bb92a90147e272472bbecf108f3de63caeddfa7a88c2f3f",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/elevation.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 6099,
+      "sha256": "60bd503f37bc6881271a654a65a78d1322e065e4665009185cae9be57d6786f5",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/event_metadata.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 5710,
+      "sha256": "930679862b7117f0aa78f2c23af2a67db4fe13c7479bd94d55e9052dcf6c096a",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3030,
+      "sha256": "d328532096d4f89696d9da56510b5e43c49a38fd064a92f43755c13ea444554e",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/network.net.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3796724,
+      "sha256": "94b3f7f25d86e154fb1eb7ba6dedd803a7666797496bcc09caf3595d6fd58f4a",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/render_junction_repairs.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 6034,
+      "sha256": "02b61ef73b1c38c9deb4c30bc6f9ff69d9c2eec560b586ffc23173ee4061d314",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/restrictions.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 17936,
+      "sha256": "b3e2795cf926fa72d7151c65cabf05148bc6e7ade731b77795f8e4ccc0c1e84d",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/scenario.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 161,
+      "sha256": "22778bf90524a1fcad76e9d584aae0d2ae501b10f8d003653dddf0d599f92a48",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/simulation.sumocfg",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 118,
+      "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/source.osm",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 465640,
+      "sha256": "1dcfad4ab6b262d086422c1da43187bea5d55fbbcecbcea02685252f4dce4fbc",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hanriver-event/r2/visual_roads.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 861819,
+      "sha256": "2c800e30d936e92bfc1347ee307d048033a4f5bec1f44ba3891b636571035a88",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/.gitattributes",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 24,
+      "sha256": "c8fcf50e6f1b7b6845ffc7a21dc48a7fa498ac6d4416a295b854d8debdc167cd",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/LICENSE.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 377,
+      "sha256": "6364c55e11644703529ccafe3f516772a8316fdee7ea6abb113ecaa652fa3b70",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/boundary.geojson",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1389,
+      "sha256": "9f06393d6c8ba5745b1365c63bfde9afd4f90d8e095d24932fb7d948b3d9a9f2",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/candidate_manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 18641,
+      "sha256": "3a1d7238738164f17867ae0299d09d23cb4e2f16413c2ea128fb61b2dddfc4fd",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/demand.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 655,
+      "sha256": "4c46484dbb15c5a85c051b8c796233f4d9fb33ae89d082714acfd031ee5742c4",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/elevation.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 11998,
+      "sha256": "cc40c6d5a687aadc8bef8bc76b624ccdda107c0f14380f5c2ef378c76f857463",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/event_metadata.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 5068,
+      "sha256": "dcc80e2eef987b5552d9556c78fce5a9250a4870ab81725416e31c43c3c36ad1",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2729,
+      "sha256": "e36ae1a6b56267fa663e8fb85580ae255e75ce87d44efbe6b519ee0c1eb230a5",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/network.net.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 4730951,
+      "sha256": "4ad657e81ef56077b48247573b48df8867777f80fc16b4f0af7e9d27846eea8c",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/render_junction_repairs.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3312,
+      "sha256": "2a874dd7e55de001aebf0f45ae75673d81d4af444a9cc14e407bba86f4b95cfe",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/restrictions.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 22598,
+      "sha256": "cc79ad2b601b6de821859123d953399a17e4aec2805ae25d1b17f8aea61f6176",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/scenario.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 167,
+      "sha256": "ad6bee4534ee05a0e0648d03f33ec25a4483ed87548e58bab3c3144726ca8096",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/simulation.sumocfg",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 118,
+      "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r1/source.osm",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 508394,
+      "sha256": "33b7f93f2ef25776e20097eae144c7519531682730f527ac14d3570e7b49c2dd",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/LICENSE.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 377,
+      "sha256": "6364c55e11644703529ccafe3f516772a8316fdee7ea6abb113ecaa652fa3b70",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/boundary.geojson",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 713,
+      "sha256": "dba8f1c5b466f338aac7571075fd49e17126f6d1ec81b7d10e109a0ca63f5576",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/candidate_manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 53490,
+      "sha256": "021cb2c31adfbcbb5f21c29ed1eaea035de70fc0668dbe6d901801c5d59a9d11",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/demand.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2250,
+      "sha256": "a4f63a3d61116f91d2e180bff7784e60af4411b2088e58c7fe0ec71b006216a6",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/elevation.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 11997,
+      "sha256": "928607632eafbed0dacead2909f08b79f56eebe34c6fe96babe11ba2c653a694",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/event_metadata.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 5068,
+      "sha256": "dcc80e2eef987b5552d9556c78fce5a9250a4870ab81725416e31c43c3c36ad1",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3037,
+      "sha256": "0752618e1a0cc07ec7029eda36cc3984920e16b882b21402d763a8de6a4fd74d",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/network.net.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 4745492,
+      "sha256": "d07639ff583bec90bded5f82565567cb91244e76767a12c9cb05e2195f12d82a",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/render_junction_repairs.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3718,
+      "sha256": "80a38688d5d20a59d6f4f249c8276e89dafb0243372d430b89c6d189294c60f1",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/restrictions.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 23510,
+      "sha256": "fd70abe88f54b0fdda2259d77498292f9679fc6bbab68b13881bfbeb90043c61",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/scenario.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 167,
+      "sha256": "819c12789985c2313bf40d8c3d01003179dc339be490cd8814659aec7d3644fe",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/simulation.sumocfg",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 118,
+      "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/source.osm",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 510263,
+      "sha256": "faf52a706418b87225b484fcff8ef57683770e557a8a8498d64aeee92da80f43",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-hoaxuan-construction/r2/visual_roads.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1017400,
+      "sha256": "457541b244b2e335cbcc5ea8d799e98123ae1651920ad0e2089207019b95d2b1",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/.gitattributes",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 24,
+      "sha256": "c8fcf50e6f1b7b6845ffc7a21dc48a7fa498ac6d4416a295b854d8debdc167cd",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/LICENSE.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 329,
+      "sha256": "19a051b41271ed94c495690c038f2e4030671df0f14b29a99b753f1db51ac788",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/boundary.geojson",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1743,
+      "sha256": "c6e40f0520c80684d81366e62183288c6e3a285887a35fd3ba9ff14dd9c4f049",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/candidate_manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 9727,
+      "sha256": "eebc15c96b9bdec2e5bf0b5db01c43834efa178eaba8e7d43842c79d46026cd6",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/demand.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1587,
+      "sha256": "b5794a190143d8f855684714affdc8dd29cb42c9e033f6dda0bdf217ccdeb5ef",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/elevation.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 5640,
+      "sha256": "8721f723c0bf22e1a399e70a8a6e94b2a74bcca65ac5ddb6e6c9a0e86d736126",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/event_metadata.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2112,
+      "sha256": "ac4ae114bc1f8db31df46949918ba91a2aecf4c615c6cd81b4a2f9bf40087a0f",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2796,
+      "sha256": "224127dc41a994ae4327806c5b138031460495becd3bc27e52ab9b23e7b0af47",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/network.net.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3049313,
+      "sha256": "db187f2cf4446f3347e612140c506569a0e511d20f1bc3976023f0713454d2f2",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/render_junction_repairs.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2930,
+      "sha256": "87c26b128cae462032ebf537b62a017b9d5a04be0671ef67fdaf5b11874941bf",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/restrictions.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 38389,
+      "sha256": "f43d7cd7f78b5ca492cabb27432ecd7059634877a44fed420cb248684e4c7510",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/scenario.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 163,
+      "sha256": "76a58fb5cbf764a629f22797e46eed28fa9d89dcd7bff7ddefc4635ed909b09e",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/simulation.sumocfg",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 118,
+      "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r1/source.osm",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 271551,
+      "sha256": "868eb5d0b93a4f7c83320fe6bb65b2d0371aea83677f2e1a50a5dbb7580cf0e5",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/LICENSE.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 329,
+      "sha256": "19a051b41271ed94c495690c038f2e4030671df0f14b29a99b753f1db51ac788",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/boundary.geojson",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 704,
+      "sha256": "c8922cd9aabd65a2f42545baa54ff9b103b1b9afe25162b79ebf7c669655e3f8",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/candidate_manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 43741,
+      "sha256": "0eb4b1c26a4b45a66416eb10cab5a8c3ac3d76c9f93011083da01382a5e6f26d",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/demand.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1608,
+      "sha256": "b97ee0f5aff497047686646b269939600ea55bdb1557a1eb79fa93d717766da3",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/elevation.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 4286,
+      "sha256": "304eaba9f31aa6918ae3b5724f58e7088c658636672e2f0d287811e42ea910de",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/event_metadata.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2178,
+      "sha256": "5adf46d3e886aff565292d93b69c300d10b75257c8216bded8672411835c8acf",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3041,
+      "sha256": "e9d0cc08ed3c44a7594f29dd40bc6040c28dba8e85b05a94dff9cbbe8b31917c",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/network.net.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1388831,
+      "sha256": "95ab09cb219f0c7ddf61f9bf8e66ef59577685d97499851a106b3fee7c9f1712",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/render_junction_repairs.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1274,
+      "sha256": "d2c10fb394a596311b6898af36e024a719890664b60587cf67e8bec9b15b9b76",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/restrictions.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 10269,
+      "sha256": "32e77b050ab1aa9f7aeaa8f2dca232b4df46ee752598aa0fd71c2c5f3c65908d",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/scenario.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 163,
+      "sha256": "fa19aaaa233eca7284d6e583f1a2bc9633a529d6c75de97fa1953b161d8b14cc",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/simulation.sumocfg",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 118,
+      "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/source.osm",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 180482,
+      "sha256": "c4c8c2d752663e2301d3ba2c90e475523bc4a8d8fa72b649fca65d0f0a9d19cb",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-tuyloan-incident/r2/visual_roads.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 3552253,
+      "sha256": "65151c2a8d47ba82a6f8a315b2ad9e4cfc03ea25aa4fbce09b1708b231c406c2",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/.gitattributes",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 87,
+      "sha256": "15a9c979b6391f0c6b9b0ab837fe7157e0d86d269ff3cfacf7ffdf0d3bff3bed",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/LICENSE.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 637,
+      "sha256": "8e2a298a863f364753d8cbc6997356ac18207aa738fe9e857b7238de78bd8312",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/boundary.geojson",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 224952,
+      "sha256": "53ecd175ab269cfcfa7d6114b032b27ab39981d8c281ed0b11e7db625ec56cb3",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/candidate_manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 166353,
+      "sha256": "dae8646a0d98650d311552cf58ee04c55a1231264c5d0871b28c5e01a6dc5dfd",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/demand.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1143,
+      "sha256": "af700fd52af87b98ede523fecc891a300356b9b6e0fccf377f14c990267c8158",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/elevation.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1117,
+      "sha256": "fdc5779cc8b8898663288d8561e3ab9823e89d09a0378909c333cb67e5f50539",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/m01-candidate.osm",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 581657,
+      "sha256": "a9e718b3b48db9591853b466e28afab632af195f90a2c2d7eea221ac3658d330",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2201,
+      "sha256": "af6fa3c21ae137ace0f68d50ea269e84dbc38cda40c23963e4095bf47324cd4c",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/network.net.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 5924920,
+      "sha256": "dcd0615488f54052f7e1b6a795d1269782054aa24bc3e78b1521928cb1ab139d",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/restrictions.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 4167,
+      "sha256": "00336ca604fc0a4f0467b9d6e7582f164a17ed6deebae93e095bdd5aefa170f5",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/scenario.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 130,
+      "sha256": "f52ca3af47d8968631ee0b3382a516032332f52b836b8f470ece0b753e08458b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r1/simulation.sumocfg",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 158,
+      "sha256": "f5079d88dbfdf9b4bdf238f5644d13485e7b41c44ceb95ab13d37fd4328b5676",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/LICENSE.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 637,
+      "sha256": "8e2a298a863f364753d8cbc6997356ac18207aa738fe9e857b7238de78bd8312",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/boundary.geojson",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 713,
+      "sha256": "7e55592ef3249a5a1d6d7b7585066ab7ede6ef1beccb5cedcf3a894c0805e111",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/candidate_manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 123379,
+      "sha256": "506b50da794f7dd48694a38b46cc5a7028f302f17e4b19ea90c48eb18b9b9d48",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/demand.rou.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 4488,
+      "sha256": "00225c2910c274a6de4a1a7c156be0de2b68f8d9c467f646315af4c7c8122196",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/elevation.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 21192,
+      "sha256": "fda3fc72f8e7787c47b09622e0a6ee61648f2af68375b7c4c3db499fac74bea4",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/event_metadata.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 63,
+      "sha256": "aab4d3ff6373b80202d859f5facad9da0a9f10217e3c2b0b18945dc7f5a8d40a",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/manifest.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 2676,
+      "sha256": "cf5b69878dcacb93d2f1fd870db0ee8475dd5e03f3e07294d6595d09eca395e3",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/network.net.xml",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 6591769,
+      "sha256": "561d9a9bbe25bbdfc8f93a000aea76a9e5ae4f14dec08ff485d82160a50be65b",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/render_junction_repairs.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 6400,
+      "sha256": "038ff140ca90d0a213e5f4bf17b5a81580d3636b4ac4bd37b81d41e6b8756b44",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/restrictions.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 23638,
+      "sha256": "2bce8e1a3fff59df91c59947bab127b389ae08e8281db117399532ce12eaf331",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/scenario.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 161,
+      "sha256": "25d37fa327d4eb5536afe599716f5fe3f75d3c0f223020d6aaa886e5297aa790",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/simulation.sumocfg",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 158,
+      "sha256": "f5079d88dbfdf9b4bdf238f5644d13485e7b41c44ceb95ab13d37fd4328b5676",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/source.osm",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 753680,
+      "sha256": "7e355832bde8778c93bed28fbb880cfcecdec404ab3a92547b28124c1df3bce7",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/dn-urban-arterial/r2/visual_roads.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1501879,
+      "sha256": "236d2d54b88cd99a10382f76a3ca521d146fa72e98d9853f4ae9bf020850506a",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/urban-sandbox-01/README.md",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 1267,
+      "sha256": "9b4f462df21ac45b37b7c5081bb9aa5d395a79e4eeed5f88da3bd82fda84f2e5",
+      "status": "AVAILABLE"
+    },
+    {
+      "path": "scenarios/urban-sandbox-01/world.json",
+      "kind": "GD1_GD2_TRACKED",
+      "source_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+      "bytes": 5144,
+      "sha256": "5b5f4c9601466d8d9616ac2d7306623f2c6282b1c541f85a70ccf6bc4fdad6ab",
+      "status": "AVAILABLE"
+    }
+  ],
+  "external_sources": [
+    {
+      "kind": "OSM",
+      "source": "https://download.geofabrik.de/asia/vietnam.html",
+      "license": "ODbL 1.0",
+      "target": "S1-B1"
+    },
+    {
+      "kind": "Terrain",
+      "source": "https://registry.opendata.aws/copernicus-dem/",
+      "license": "See Copernicus DEM terms and attribution",
+      "target": "S1-B1"
+    },
+    {
+      "kind": "GIS and Infrastructure",
+      "source": "Pinned repository manifests / approved local sources",
+      "target": "S1-B1"
+    }
+  ],
+  "note": "Raw external snapshot identities are NOT verified by A1. Never substitute latest PBF for a historical snapshot without a new revision."
+}

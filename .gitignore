@@ -41,3 +41,14 @@ outputs/
 GD0B*_evidence_*.zip
 GD0C*_evidence_*.zip
 .reflux-local/
+
+# S1-A1 generated files
+/apps/urban-simulator/frontend/public/vendor/
+*.osm.pbf
+*.osm.pbf.md5
+*.gpkg
+*.parquet
+*.tif
+*.tiff
+/data/cache/
+/artifacts/

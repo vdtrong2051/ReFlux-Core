@@ -38,3 +38,6 @@ C PR #28 merged `8c85344000070aaedf4a5450fcb8ece710084cd5`; B1/B2/C postmerge CI
 
 ## GD2-D1 merged / D2 candidate
 D1 PR #29 merged `73ef1b258cdd69de38eff9237a443b374f306b5f`; Windows Fix01 131/131 regression, 4/4 maps, 19/19 native and postmerge CI success. D2 candidate: deterministic topology clusters, explicit directed cuts, scoped endpoint exchange and cluster API. Windows D2 and CI pending. E1/E2 remain deferred.
+
+## S1-A1 local acceptance
+Pinned GD2 integration baseline, selected Cesium/map source, shared environment and local A1 smoke accepted. A2/A3 and G0 remain pending; no S1 runtime activation or canonical map acceptance yet.

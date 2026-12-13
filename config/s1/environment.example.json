@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "workspace": "<Git workspace>",
+  "setup_root": "<external setup root>",
+  "environment_root": "<setup root>/Environment",
+  "python_environment": "<setup root>/Environment/python",
+  "data_root": "<setup root>/Data",
+  "cache_root": "<setup root>/Cache",
+  "evidence_root": "<setup root>/Evidence",
+  "pip_cache": "<setup root>/Cache/pip",
+  "npm_cache": "<setup root>/Cache/npm",
+  "sumo_home": "<existing SUMO installation>"
+}

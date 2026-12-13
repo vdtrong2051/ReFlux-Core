@@ -1,0 +1,717 @@
+{
+  "schema_version": 1,
+  "base_commit": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+  "source_pins": {
+    "main": "8f1c6a1585b83e9fba6355de45a20250765e3471",
+    "GD0": "72d87bcf2c53f0ddfaecfd08af150866e0c3794d",
+    "GD1": "8f1c6a1585b83e9fba6355de45a20250765e3471",
+    "gd2/integration": "132006b60ed3dfecca4bac6cfe7a36749b39b021",
+    "gd2/e1-urban-simulator": "6f007ad9b0dce1352e593e56bc3bbb08ddea5ed2",
+    "gd2/rebuild": "4c4f4384fc29b404053b4583e77479639c9e1753"
+  },
+  "files": [
+    {
+      "path": "apps/urban-simulator/frontend/desktop.mjs",
+      "sha256": "33e6d16faf3a65b71f5e5f164842dab723bdc08fa45bc11005474cbb189c3334",
+      "bytes": 5895,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/index.html",
+      "sha256": "50417e216b11d4755e2f956c8e36998aa78e32086ded54d91b98ae90d221cf82",
+      "bytes": 447,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/package-lock.json",
+      "sha256": "3102ac7a9fb5b4be61a48390b06112ff08cd00a60fe7c4755293c9be92f8a049",
+      "bytes": 54497,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/package.json",
+      "sha256": "b6e50ae82b239aa9c3f5a5fa8a72a1cde5c01663541875472889f112232f6942",
+      "bytes": 514,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/prepare-cesium.mjs",
+      "sha256": "11993186afcc7e1ae17f6cc13d82b0964c3e0b077b1f74228f0be2ca961fec8f",
+      "bytes": 181,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/car-kit/License.txt",
+      "sha256": "847b37777af163f68fefce4e93fff3fb3333de5c4a9fcd3d96e92a589c6b648e",
+      "bytes": 669,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/car-kit/Models/GLB format/Textures/colormap.png",
+      "sha256": "f3622a03a20c6696065cae9cbe391351be873508af190c2ebd1d420c055787a5",
+      "bytes": 12371,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/car-kit/Models/GLB format/sedan.glb",
+      "sha256": "b532ea7d2c59f7f6b22b138cf1955218a2c1898f1cea932af4d3fd563c3959b7",
+      "bytes": 172216,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/SOURCES.md",
+      "sha256": "ba1c15d6ea66cf175f6c0e79a61890e11c9a32a1082b694321c015f1df7716d7",
+      "bytes": 3511,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/asphalt_color.jpg",
+      "sha256": "04b175ff60e49ab88f0fcd088c7db5bfa89a1b63a9134ee28bf684c0aa2e5f39",
+      "bytes": 831563,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/asphalt_normal.jpg",
+      "sha256": "2a08a401d76d3b1f0d97b954acdf10d5083dda3edbedfc7ec45580cd2e2217be",
+      "bytes": 1900325,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/asphalt_rough.jpg",
+      "sha256": "0f9552bb03bb9c27f685d385e8e3bfb20c9482bc08206b86d4d84020f5ab9340",
+      "bytes": 688739,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/bus.glb",
+      "sha256": "68e48d3d9a555033a0713ee2ce024ab55f66ddb88c672f7e56f84732c05a980e",
+      "bytes": 39956,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/cctv.glb",
+      "sha256": "4a21658242ca3c14bb2a9ca076fb4f55c7c88deed2dc1c93900d384caa1fe2c7",
+      "bytes": 1427996,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/cctv_diffuse.jpg",
+      "sha256": "a205e903f832246b7f156cf3c354cefccfee40efdc4939a3fd29aca947ce0190",
+      "bytes": 204918,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/cctv_normal.jpg",
+      "sha256": "4b322d40078970b5e5234ecdcb0cf9ba98ec56ceae247fe9fa6e97b3f3340315",
+      "bytes": 300479,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/cctv_orm.jpg",
+      "sha256": "4d2c778d2bb2e5a6fbb681d355ff33e6d2319cbb1b6dbd4771600d47c9fee034",
+      "bytes": 236986,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/concrete_color.jpg",
+      "sha256": "8ceb9186d990b31fce785e06fdc6974c160f1d27c43f6160266f164deba713aa",
+      "bytes": 269501,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/concrete_normal.jpg",
+      "sha256": "e509eb9dfa978e780fbebfd2acacc2ce158b5b7ced722ddc0759039dd51e18ca",
+      "bytes": 821681,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/concrete_rough.jpg",
+      "sha256": "a4a9e39857a19afd23a778e5abf44fcdf6bd7f93918f1cf6878b41933e553511",
+      "bytes": 217708,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/dragon_bridge.glb",
+      "sha256": "805e590dc20c1ca317e5e5fc1db74cbb766f51947200e80d4272374e891e57ec",
+      "bytes": 4959556,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/grass_color.jpg",
+      "sha256": "9e1c60da44b34a9738b1256ba827541f097dc583521b1d281e61b5f4b4217bc5",
+      "bytes": 1985561,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/grass_normal.jpg",
+      "sha256": "8014a81d896a5c589b60612a769bc39eb1213e48d96f6146f485ea36e9e9610f",
+      "bytes": 2339612,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/grass_rough.jpg",
+      "sha256": "706580983860f942e141acdd68c4128dd683be50fcc5d85b7c67a9a3a8c7bac0",
+      "bytes": 851664,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/palm.glb",
+      "sha256": "8ff94a6b8309c57c228756e5dd33618c4ff963cff9598928677345bcff3eacab",
+      "bytes": 38764,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/paving_color.jpg",
+      "sha256": "065dad4ad95ee74992a6d3cbeb0efb107d3b18a0a3425487bf41452dce12c533",
+      "bytes": 1796007,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/paving_normal.jpg",
+      "sha256": "7e86034b299d5628bb072c74ed30364dbab5da21f55e17c675ccbef15b209543",
+      "bytes": 2139484,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/paving_rough.jpg",
+      "sha256": "d97ddc1b344edf9e799d5a63b497c5bafabf3afe189bca565bbd155c79f269a1",
+      "bytes": 688711,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter.glb",
+      "sha256": "dc4883f0099edb965c38d5a6963f1028b0234594d260a27e409635b3e205dbd0",
+      "bytes": 1491348,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter_diffuse.jpg",
+      "sha256": "75b4cdd9481631a6212c4d3884d68f8dc9dd5a25f80d9328f5745fefb443902d",
+      "bytes": 240445,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter_normal.jpg",
+      "sha256": "e992c364bb6877e8d3f4d6abb2c62bcb34fa123b5be0f4ba9be5270da8d97aba",
+      "bytes": 164685,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter_orm.jpg",
+      "sha256": "b1ebbda9b55f9ad6bacc4ea877adf2e7c1743884fed6fd19d4a9dc7828a2bc65",
+      "bytes": 317792,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/scooter.glb",
+      "sha256": "ea7ccb1804ce41b3703e76da7df9774f2276e5c4fcd5148af5303562bad9612c",
+      "bytes": 1339312,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/scooter_diffuse.jpg",
+      "sha256": "861fbee94b3403388bd1115bc6ab68e5e150403dd0c06c77e3a244b6c1f4312b",
+      "bytes": 227983,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/scooter_normal.jpg",
+      "sha256": "1426d8774d38f15f0c7225e098d90c7d099327621ce65fb0ff74a2dd7cd3c172",
+      "bytes": 212523,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/scooter_orm.jpg",
+      "sha256": "d7153e45fa07f121b2a23a9dd13a6a4ccdb45c218a3565f082d71d5910dd568b",
+      "bytes": 198056,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/tree.glb",
+      "sha256": "523116f74ffbcae9a40690fad988f5d72ba683284f19a89a8c379d290eadc337",
+      "bytes": 28400,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v2/truck.glb",
+      "sha256": "2c6204ddbfd19dcc358622ded1405c4e575bd6725f252318055e2c183ebc9e2c",
+      "bytes": 41708,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v3/SOURCES.md",
+      "sha256": "4ac0d7175204d8089cc7bd64739c873d5fd85cad42cbd6e31cf3c8ee995a1ccd",
+      "bytes": 1605,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v3/apartment.glb",
+      "sha256": "48a6f55f03d1e2884bd371108ac5f3e270553cc38d54314f07699218a1ea4aa9",
+      "bytes": 77680,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v3/bench.glb",
+      "sha256": "72e923e6de5a3558a32e3203d2885213ba39f1c5dbbcc049f7b64fcb38b0b32e",
+      "bytes": 26272,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v3/hotel.glb",
+      "sha256": "c27495cff99ac7a376c37e6ddb1068194f822400a75f54bab81761216be1fdf9",
+      "bytes": 46952,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v3/house.glb",
+      "sha256": "22c3481f29f56725ac54aca37133396603e18b2981108dc2c331ade3b177a109",
+      "bytes": 44148,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v3/shop.glb",
+      "sha256": "8832e636e7bbd26ce42be0dc74a0dca4ceedfdf4a6a43ba15e1248e58f673192",
+      "bytes": 47128,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v3/streetlamp.glb",
+      "sha256": "6187c15c04bc8d4883bd1a27a1d9789d98aa7c2599531dca77b9b58e7bf3d61f",
+      "bytes": 16072,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v3/tower.glb",
+      "sha256": "47a0efdbaace00545c919848f76fdc8b345a6646a566bfbed1b16e493c43d805",
+      "bytes": 67640,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/public/assets/visual_v3/townhouse.glb",
+      "sha256": "e08dafe0b03e44d6824a298ca1fd68a47864bc1812e3737cd55d822ab21c7144",
+      "bytes": 43820,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/review.mjs",
+      "sha256": "a0daf84c2bb32f3bf7e270bc4adb5637df251c9f1a869d10c228e2ef0c325fc1",
+      "bytes": 4531,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/review_r1.mjs",
+      "sha256": "62478815df62948894cf315b278899405ec6f6d9b22cdff76b4ba3dc19027bf4",
+      "bytes": 6763,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/review_r5.mjs",
+      "sha256": "2ccb92e672cdee88d77f0a58c2466bd975525c11371451728b979a3999608988",
+      "bytes": 9752,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/src/api.ts",
+      "sha256": "80325b4cf86554100d0cb73933dba6d3ebc7b68004c58f3ec09efdc2733cf8c0",
+      "bytes": 453,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/src/main.tsx",
+      "sha256": "0ffa683057a7aec4e2591b71c701e34294acf995fc9ef2a219f6a8315a622ed7",
+      "bytes": 12383,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/src/r1_review.css",
+      "sha256": "0afb5269275425472eea653c59979f73af300e3b78eb6b5446ce298ea05a7bd3",
+      "bytes": 434,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/src/r1_review.tsx",
+      "sha256": "bf4d1371a63b479f6905cb6be687e264649e3834fc79c149cc9d1ab5cc50e6d5",
+      "bytes": 16719,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/src/r5_review.tsx",
+      "sha256": "0211d2f7b3a556f6ffec6b893d9099c9fd0f8e6b5111d68f6ddf43775994b819",
+      "bytes": 17240,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/src/r62_traffic.tsx",
+      "sha256": "abea6c42415321ea3fc94017c2f56dfde66bbb469fbf246d892ad62978279c84",
+      "bytes": 8604,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/src/theme.css",
+      "sha256": "348309990986b14235da934e66c081073aa931a293d2f8b61774552649ae4908",
+      "bytes": 3962,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/src/viewer.ts",
+      "sha256": "bf887917b9251259a381ac866c7b80a1b040d5e985faaf8b009d8d3d3dfedee2",
+      "bytes": 20121,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "apps/urban-simulator/frontend/tsconfig.json",
+      "sha256": "35f4b715402857753ba093b8fe9fc029efafcf7387134a0f39131c7b53b9688b",
+      "bytes": 297,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "config/s1/environment.example.json",
+      "sha256": "3cc703e00ca5c0882c1a61c9a5ec8e5f75ee7e5844d40ec6579a0a7224a29656",
+      "bytes": 457,
+      "source": "A1_KIT"
+    },
+    {
+      "path": "docs/development/S1/DECISIONS.md",
+      "sha256": "241a344182afe1a2f4b993a6b94f3a365e74152f968361be50d599c143a11413",
+      "bytes": 629,
+      "source": "A1_KIT"
+    },
+    {
+      "path": "docs/development/S1/ENVIRONMENT.md",
+      "sha256": "008344de99069b229884ad6a6c2ba2b8e3d01c19e09ab9f8c7649a01e6baf377",
+      "bytes": 1441,
+      "source": "A1_KIT"
+    },
+    {
+      "path": "docs/development/S1/MASTER_SPECIFICATION.md",
+      "sha256": "4e98f922450caa21ed87d45a97e31954b82bca3d7941f129151a3a448de98ddf",
+      "bytes": 56483,
+      "source": "A1_KIT"
+    },
+    {
+      "path": "docs/development/S1/MIGRATION_MATRIX.md",
+      "sha256": "173d5b2f994a1681ac79866463a3e49698c0706851f3c96e6273fd44ed51b0e9",
+      "bytes": 1566,
+      "source": "A1_KIT"
+    },
+    {
+      "path": "docs/development/S1/ROADMAP.md",
+      "sha256": "fee735247fb54e348c63e7f01d6b777d83530794a0a25d817561298a83609c91",
+      "bytes": 1078,
+      "source": "A1_KIT"
+    },
+    {
+      "path": "locks/rebuild-a/requirements.txt",
+      "sha256": "89daaf7e6a2606dccbe5d08abcbd47dfb2ddb0008d08372b50ec545fd8d3fe30",
+      "bytes": 408,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "locks/s1/requirements.lock.txt",
+      "sha256": "17837637a6bdb8c4b3abb438052c9c80fe446fd7de304dc6026c6bda60269a46",
+      "bytes": 295,
+      "source": "132006b60ed3dfecca4bac6cfe7a36749b39b021"
+    },
+    {
+      "path": "maps/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/build.py",
+      "sha256": "2a45a51942fc04d36d2822d752d4b936711f72852fb99fbdf81be4373dee9f45",
+      "bytes": 10496,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/common.py",
+      "sha256": "d37204924002de9ec2a2b320c1a0ce1334d7292da47c9da4ffbe55b5eba30629",
+      "bytes": 4030,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/corrections.py",
+      "sha256": "d67e955cc1c7955f9f3eeccdaab029ebd572fe5916100f01c79714f3a59c0a90",
+      "bytes": 3005,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/event_engine.py",
+      "sha256": "e8c05c1b6f00149604f00f91c089840f0fd898bbef44cd48732bc0265c98195a",
+      "bytes": 3242,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/extract.py",
+      "sha256": "dea1397069ba2c77727b28e462e85a9a9f3e4fe682fc06407cc68f4384695dd4",
+      "bytes": 7759,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/geometry.py",
+      "sha256": "d6daebb8701440683f56e42ac00319c0bdabf204361749ae3176eec4671357f7",
+      "bytes": 15435,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/infrastructure.py",
+      "sha256": "827ac752a808f74cd955079b5f8ef2355f40375f3806fcee9ab4fe4c6279d70a",
+      "bytes": 1424,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/integration.py",
+      "sha256": "bc3ba97033a70b4dbf95bc47805f2533dc2b65bc51ecb0caa0d24404211f4576",
+      "bytes": 1844,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/native.py",
+      "sha256": "75a53310b02784d1935529eb60ee9a3d723222ea1d3f60ec3391cceffa6ae760",
+      "bytes": 17364,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/packages.py",
+      "sha256": "5a1e63cbd8d6b5c4318d1bf018c189e2a98d2d7c55330b26bc36d335fbee7a4b",
+      "bytes": 3710,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/surfaces.py",
+      "sha256": "e2c2de52b3807d9bd848afd54b296e00677e62922990a9363093fa94b2fff302",
+      "bytes": 13166,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/web_audit.py",
+      "sha256": "c8e66a84b3b079c1a977fd0cb9fbd80963e92e77eb3d5a39bd4b645f66930f4d",
+      "bytes": 2301,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/web_details.py",
+      "sha256": "825d9fa6b56bb6f02c76b559f83e2dd1eedf9c17981038b31811c260f767fc3e",
+      "bytes": 3874,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/web_elevation.py",
+      "sha256": "85042be1ee273ecd2f4e56edf4fe3ea77f94fb7c39a8fa4c8d23950029be0a4b",
+      "bytes": 6453,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/web_environment.py",
+      "sha256": "f5394fc36e72c1cd0ff6d5e9a6e1f70780a35a80ed4486e42a853f9d6c591b99",
+      "bytes": 2755,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/web_geometry.py",
+      "sha256": "8dbfde776560a309687cb821f9651f57bd2fd23caa65dd3bfe557e42b1732ac1",
+      "bytes": 4379,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/web_native_repair.py",
+      "sha256": "f953eb0477de2b1760963a43c09769a9f580992748a4537568def30abab78c6e",
+      "bytes": 5031,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/web_overview.py",
+      "sha256": "0d0763663bb6eaa4723a76e5e3fd7c950da82e593a633e201878c2f38e4e34a4",
+      "bytes": 1988,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/web_scene_assets.py",
+      "sha256": "931431c50717512e8f58324ffa586cff3d096b609676c02d6ca0b77d96d3c7f8",
+      "bytes": 9090,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/compiler/web_structures.py",
+      "sha256": "9418a71773d45a074903a35dfce2ac6fcb203384b9e93098f2d24e1c097a882a",
+      "bytes": 10527,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/__init__.py",
+      "sha256": "cce9b8f723d85d52eafde8e555a565b5eeed4c27ab5bc45250ce0672bc44c743",
+      "bytes": 73,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r1_bcd.py",
+      "sha256": "f65cfdbb41eb0cd4f4a05e8f495b3c28a733508e08f2e467b000fe0fe3769f90",
+      "bytes": 95531,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r1_ef.py",
+      "sha256": "6ab60c83bab40286eed0e09c2c2b813467840751e1eedecb0211b6194fdab0f4",
+      "bytes": 25711,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r1_ef_audit.py",
+      "sha256": "de82af57d809b232e6e76a7bd108b31fc6a9dca5a3b484f333b950c0627a06da",
+      "bytes": 5935,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r2.py",
+      "sha256": "5a2fd7f5f8d4f315ed1e745bb2d3530d480b14835dc0e578d015c749539517d6",
+      "bytes": 29287,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r2_validate.py",
+      "sha256": "048369690ac725a4b05cbdb71ef4d817337b38010fad97a7955ba53aa54dfb89",
+      "bytes": 5606,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r3.py",
+      "sha256": "37ed6d32d81149b2ae7c67385fd9fb58912a3219ba2017e8b958b8aae1f7b4e8",
+      "bytes": 28268,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r3_tunnel_review.py",
+      "sha256": "417e9e3c9478480f22ce64c87f57f3bd5ba177ee418ee4abda61d2ed7906c130",
+      "bytes": 7666,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r4.py",
+      "sha256": "08981c0941be1db1581c28c6671e79a7f660b6cb24d54be75d3c7f63df8401d6",
+      "bytes": 8659,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r4_urban.py",
+      "sha256": "a988aeec6f67386cf3005f9ebeedf5cc0baab43cfdb4291bfad311f239d675f4",
+      "bytes": 14973,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r5.py",
+      "sha256": "8b7cd9afa50f2965409d4e48895ef24c2831819029dea83bbac6256bf0f64d54",
+      "bytes": 25246,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r5_binding.py",
+      "sha256": "c3de8f5b1caf80ad95071f06b1fbdbd5e5fb3e1512504ee2e034429746ce17c0",
+      "bytes": 4101,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r5_final.py",
+      "sha256": "375fe1bda3198badbc1f7f5a1d00b5c7bbea6584dbfa692e9bf0cfc7597b5f35",
+      "bytes": 18391,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r5_final_binding.py",
+      "sha256": "252f3477ad027cf8c949e7e907cd0670666f1081596093af182de56b4541deae",
+      "bytes": 4177,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r5_geometry.py",
+      "sha256": "a80789cb71b9046ed3450e7aafd3191ea8a269a048f29c259765bf8510c8d8f2",
+      "bytes": 6877,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r5_tiles.py",
+      "sha256": "01b41783beef5f41b77fa6a7588b69e977110db75465ff9c0d2521dc97d7271b",
+      "bytes": 9176,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r61u.py",
+      "sha256": "6fbe7894e1a240b62b7f78cdac567503880f15b61086e10a967a916d326516e7",
+      "bytes": 20958,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r61u_incremental.py",
+      "sha256": "aaf81d8162869f1fe21ccfe8592aabc1ecc493f90969c8f42d954f0bd2e91e5b",
+      "bytes": 4774,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r61u_section.py",
+      "sha256": "4557932141780421941c3139e2e7dcf98cdc2f748da4857d9609b0305b3bac0d",
+      "bytes": 17241,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r6_binding.py",
+      "sha256": "485458d392b3dad5f5da9067f94294be6d5803457c356c7d939b3e25ac357c11",
+      "bytes": 11404,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r6_infrastructure.py",
+      "sha256": "b58c3f042e53c14c1860030e97088ef90d4f811f02950d0aa5c9d3ed19c5f573",
+      "bytes": 6381,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r6_overlay.py",
+      "sha256": "6a7adf084b905e4887889ca5fc8a7b495240a009726ec61335f3ddc3a1307460",
+      "bytes": 7867,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r6_structure.py",
+      "sha256": "b72ab7da7cbab0e508506b7103330850aac26761f9894e756e138631c75dac83",
+      "bytes": 8619,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/r6_surface.py",
+      "sha256": "f165fa9416df72eb12e1c297117aaa9a073e8a3dfbd32b7afd51cc25be5ee89f",
+      "bytes": 4900,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/physical/road_reconstruction.py",
+      "sha256": "87289411a8d54e6b32e8c2b210fcd95109f6946afafcaeaa4810d1c7f54bbaf0",
+      "bytes": 17711,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "maps/regions.json",
+      "sha256": "547ac452cc55589ed464bdc2136765d19884b945d7c7bdd286bf74953f1f277e",
+      "bytes": 1809,
+      "source": "4c4f4384fc29b404053b4583e77479639c9e1753"
+    },
+    {
+      "path": "scripts/s1/environment.py",
+      "sha256": "7314945ff2d5ba889653bab3022646ce5d2bbae7befd90cc334dcd837dabf104",
+      "bytes": 9147,
+      "source": "A1_KIT"
+    },
+    {
+      "path": "shared/geospatial/route_guard.py",
+      "sha256": "c6fb14f4026abcae5f27b675cd4d0f00309b6bd90dcfef9bc8a87e064d09af98",
+      "bytes": 3729,
+      "source": "6f007ad9b0dce1352e593e56bc3bbb08ddea5ed2"
+    }
+  ],
+  "note": "Imported map modules and Cesium UI are candidates; no R6 web server was imported. Godot remains legacy regression material, not S1 target."
+}

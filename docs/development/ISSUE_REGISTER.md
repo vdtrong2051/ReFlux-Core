@@ -59,3 +59,8 @@ GD2-D1 candidate: modeled road notices derived from approved local GD1-C2 plan a
 
 
 GD2-D2 candidate: disconnected residual components retained explicitly; balanced frontier trades more native cut edges for more balanced eligible lane counts. No inferred movement flow or receiving flow; boundary endpoint visibility limited and proxy only. GraphService shared, full two-GUI performance still pending E/F. No actuation or physical station delivery claim.
+
+## S1-A1 recovery
+- S1-DATA-001: historical external evidence/raw GIS/PBF lost or unverified; tracked R2 baseline recovered; raw source validation/revision in S1-B1.
+- S1-RUNTIME-001: legacy Godot and R6 source are not the S1 target; unified runtime and launcher in A2/A3.
+- S1-LICENSE-001: source receipts retained; independent redistribution review before release.
