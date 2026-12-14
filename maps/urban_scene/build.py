@@ -353,10 +353,8 @@ def build_model_roads(data,ref,tmp,road_model):
         if not l["internal"]:by_edge[l["edge"]].append(l)
     outer={e:(min(ls,key=lambda l:l["index"])["id"],max(ls,key=lambda l:l["index"])["id"]) for e,ls in by_edge.items()}
     elevated_edges=set();support_candidates=[];boundary_candidates=[]
-    corridor_mode=True
     from maps.road_model.network_surface import NetworkSurface,carriageway,partition_tiles,plane_triangles,sweep_grade,flat
     physical=NetworkSurface(data,road_model,ref)
-    flat_ids={l["id"] for l in lanes}
     for t in physical.triangles():
         road_index.add(t)
         assembly.bounds.append(m.bbox(t));assembly.zbounds.append((min(v[2] for v in t),max(v[2] for v in t)))
@@ -401,7 +399,7 @@ def build_model_roads(data,ref,tmp,road_model):
                     B=m.offset((p0[0],p0[1],st.ROOF_TOP),n,-width/2)
                     writer.extend("structures",m.wall(A,B,st.ROOF_TOP-st.ROOF_BOTTOM));roof_portals+=1
         dist=0.;last_pier=-50.
-        han_deck=bool(corridor_mode and role=="bridge" and l["edge"] in paired and
+        han_deck=bool(role=="bridge" and l["edge"] in paired and
                       {"696348478","1164109461","1164109462"}.intersection(l.get("source_way_ids",())))
         shoulder=1.25 if han_deck else 0.
         for a,b in zip(p,p[1:]):
@@ -409,10 +407,9 @@ def build_model_roads(data,ref,tmp,road_model):
             # Dashed separator only on the left side of a lane that has another
             # lane in the same direction. Exterior boundaries are solid.
             if left:
-                if corridor_mode and l["edge"] in paired:
+                if l["edge"] in paired:
                     if not l["edge"].startswith("-"):writer.extend("markings",quad_line(a,b,n,width/2,.13))
-                elif corridor_mode or role!="road":mark_candidates.append((a,b,n,1,width))
-                else:writer.extend("markings",quad_line(a,b,n,width/2-.07,.10))
+                else:mark_candidates.append((a,b,n,1,width))
             else:
                 start=dist;end=dist+length;k=math.floor(start/8)
                 while k*8<end:
@@ -420,8 +417,7 @@ def build_model_roads(data,ref,tmp,road_model):
                     if hi>lo:writer.extend("markings",quad_line(mix(a,b,(lo-start)/length),mix(a,b,(hi-start)/length),n,width/2-.04,.09))
                     k+=1
             if right:
-                if corridor_mode or role!="road":mark_candidates.append((a,b,n,-1,width))
-                else:writer.extend("markings",quad_line(a,b,n,-width/2+.07,.10))
+                mark_candidates.append((a,b,n,-1,width))
             if han_deck and right:
                 # Model a non-traffic sidewalk on each exterior side of the
                 # named bridge. The existing two native lanes remain exactly
@@ -433,7 +429,7 @@ def build_model_roads(data,ref,tmp,road_model):
             if zmin>2.8 or role=="bridge" and zmin>=-.1 or role=="ramp" and zmin>.6:
                 elevated_edges.add(l["edge"])
                 for sign,enabled in ((1,left),(-1,right)):
-                    if not enabled or (corridor_mode and sign==1 and l["edge"] in paired):continue
+                    if not enabled or (sign==1 and l["edge"] in paired):continue
                     boundary_candidates.append((a,b,n,sign,width+2*shoulder if han_deck and sign==-1 else width))
                 if right and zmin>2.8 and dist-last_pier>=50 and length>=2:
                     support_candidates.append(mix(a,b,.5));last_pier=dist
@@ -467,7 +463,7 @@ def build_model_roads(data,ref,tmp,road_model):
                       "roadside_xyz":list(m.offset(b,n,-l["width_m"]/2-2.0)) if outer[l["edge"]][0]==l["id"] else None})
     gaps=[];tested=0;repairs=[];remaining=0
     for sample_i,l in enumerate(lanes):
-        if corridor_mode and sample_i%10000==0:print("[COVERAGE]",sample_i,"/",len(lanes),flush=True)
+        if sample_i%10000==0:print("[COVERAGE]",sample_i,"/",len(lanes),flush=True)
         for q in surface.lane_samples(l):
             x,y,z=q;tested+=1
             if any(abs(h-z)<=.15 for h in road_index.heights(x,y)):continue
@@ -482,7 +478,7 @@ def build_model_roads(data,ref,tmp,road_model):
     # Generate edge markings only after the physical surface is assembled.
     mark_suppressed=0
     for mi,(a,b,n,sign,width) in enumerate(mark_candidates):
-        if corridor_mode and mi%50000==0:print("[MARKINGS]",mi,"/",len(mark_candidates),flush=True)
+        if mi%50000==0:print("[MARKINGS]",mi,"/",len(mark_candidates),flush=True)
         steps=max(1,math.ceil(math.dist(a[:2],b[:2])/4))
         for i in range(steps):
             u,v=mix(a,b,i/steps),mix(a,b,(i+1)/steps)

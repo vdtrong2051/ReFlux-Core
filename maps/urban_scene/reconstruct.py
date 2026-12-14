@@ -242,7 +242,6 @@ def build_scene(workspace,setup,home,native_folder,native_manifest,canonical_pat
 
 
 def build_model_scene(workspace,setup,home,native_folder,native_manifest,canonical_path,dem,run,road_plan,reference_cameras=None):
-    base_scene=None;base_manifest=None
     geo=model.load(native_folder/"geometry/native_geometry.json");canon=model.load(canonical_path)
     key=canon["map_key"];net=native_manifest["network_sha256"];geoh=native_manifest["geometry_sha256"]
     need(geo["map_key"]==key and native_manifest["map_key"]==key and geo["network_sha256"]==net,"map mismatch")
@@ -254,10 +253,6 @@ def build_model_scene(workspace,setup,home,native_folder,native_manifest,canonic
     grade=model.load(native_folder/"compile/grade_clearance.json")
     need(not grade.get("violations") and not grade.get("new_crossing_conflicts"),"native clearance failed")
     model.save(run/"lane_semantics.json",lane_audit(canon,geo))
-    base_doc=None
-    if base_scene is not None:
-        need(base_manifest is not None and base_manifest["native_revision"]==native_manifest["revision"] and base_manifest["network_sha256"]==net,"previous scene bound to different native")
-        base_doc=model.load(base_scene/"scene.json")
     builder={}
     for sub in ("maps/road_model","maps/urban_scene"):
         for p in sorted((workspace/sub).glob("*.py")):builder[p.relative_to(workspace).as_posix()]=model.sha(p)
@@ -295,12 +290,9 @@ def build_model_scene(workspace,setup,home,native_folder,native_manifest,canonic
         d["tile_weld"]=compact(tmp);return d
     environment,er=stage(out,"environment",{"roads":stage_hash(roads),"terrain":stage_hash(terrain),"canonical":identity["canonical_sha256"]},True,env_fn)
     # Reuse accepted recorded poses, never create a second SUMO session.
-    source_replay=base_scene/"replay" if base_scene else native_folder/"smoke"
+    source_replay=native_folder/"smoke"
     need(model.sha(source_replay/"fcd.xml")==model.sha(native_folder/"smoke/fcd.xml"),"FCD does not match native smoke")
     def replay_fn(tmp):
-        if base_scene is not None:
-            f.copy_stage(source_replay,tmp)
-            return {"mode":"verified_existing_replay","fcd_sha256":model.sha(tmp/"fcd.xml")}
         d=replay.record(native_folder,home,ref,roads/"road_triangles.npy",tmp,source_replay,required_tiers=())
         return d
     rep,rp=stage(out,"replay",{"native":net,"roads":stage_hash(roads),"source_fcd":model.sha(source_replay/"fcd.xml"),
