@@ -15,7 +15,7 @@ class PlanTests(unittest.TestCase):
 
     def load(self, case):
         n = self.nets[e.CASES[case]]
-        p = ROOT / "scenarios/_c2_events" / case
+        p = ROOT / "scenarios/events" / case
         return (
             n,
             d.read(p / "plan.json"),

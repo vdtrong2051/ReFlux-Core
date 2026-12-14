@@ -230,6 +230,10 @@ def geometry_only_candidate(old,path,folder):
     for e in candidate.getroot().iter():
         row=updates.get((e.tag,e.get("id")))
         if row:e.attrib.update(row)
+    from maps.road_model.junction_patch import apply_native_fields
+    junction_updates,junction_report=apply_native_fields(candidate.getroot())
+    for key,row in junction_updates.items():updates.setdefault(key,{}).update(row)
+    save(folder/"junction_fields.json",junction_report)
     report=verify_geometry_only(old["root"],candidate.getroot(),updates)
     # Internal lane XY must remain exactly at its accepted sampled coordinates.
     # Check the resulting shapes for new steep segments before serialization.
@@ -281,14 +285,18 @@ def probe_routes(old_b2,net,profile,policy,patched_edges):
 
 def build_candidate(workspace,setup,home,run,b1,old_b2,old_manifest,code_hashes):
     from maps.urban_scene.structure_scene import registry
-    data=read(b1/"m01/canonical.json")
+    map_key=old_manifest.get("map_key","m01")
+    need(map_key in ("m01","m02","m03","m04"),"invalid map key")
+    canonical_file=b1/map_key/"canonical.json"
+    data=read(canonical_file)
+    need(data["map_key"]==map_key,"canonical map mismatch")
     ledger=read(old_b2/"source/source_ledger.json")
     old=n.read_net(old_b2/"compile/network.net.xml")
     original=read(old_b2/"geometry/native_geometry.json")
-    need(original["network_sha256"]==old_manifest["network_sha256"],"old native geometry identity")
+    need(original["network_sha256"]==old_manifest["network_sha256"] and original["map_key"]==map_key,"old native geometry identity")
     ident={"schema":1,"source_native":old_manifest["revision"],"source_manifest_sha256":sha(old_b2/"manifest.json"),
-           "canonical_sha256":sha(b1/"m01/canonical.json"),"code_sha256":code_hashes,"tools":old_manifest["identity"]["tools"]}
-    revision="native-m01-structure-"+model.digest(ident)[:20]
+           "canonical_sha256":sha(canonical_file),"code_sha256":code_hashes,"tools":old_manifest["identity"]["tools"]}
+    revision="native-"+map_key+"-structure-"+model.digest(ident)[:20]
     out=setup/"Data/Compiled"/revision;out.mkdir(parents=True,exist_ok=True)
     save(run/"revision.json",{"revision":revision,"directory":str(out),"identity":ident})
     print("[NATIVE CANDIDATE]",revision,flush=True)
@@ -352,7 +360,10 @@ def build_candidate(workspace,setup,home,run,b1,old_b2,old_manifest,code_hashes)
                 r=n.restriction_check(net,prep,n.graphs(net));audit=n.audit_route_policy(policy,r)
                 need(not audit["native_local_violations"],"native local restriction regression")
                 need(policy["rules"]==read(old_b2/"geometry/route_policy.json")["rules"],"route history rule regression")
-                tls_check(net)
+                if any(c.get("tl") for c in old["connections"]):
+                    tls_check(net)
+                else:
+                    need(not any(c.get("tl") for c in net["connections"]),"unexpected TLS movement")
                 # Retain failed-attempt logs; only a verified network gets the
                 # canonical candidate filename and stage receipt.
                 path.replace(tmp/"network.net.xml")
@@ -415,7 +426,7 @@ def build_candidate(workspace,setup,home,run,b1,old_b2,old_manifest,code_hashes)
         return result
     sm,sr2=stage(out,"smoke",{"network":policy["network_sha256"],"route_intent":model.digest(routes),"sumo":ident["tools"]["sumo"]},True,smoke)
     files={f.relative_to(out).as_posix():sha(f) for d in (source,comp,gg,sm) for f in sorted(d.rglob("*")) if f.is_file()}
-    manifest={"schema_version":1,"revision":revision,"map_key":"m01","identity":ident,"network_sha256":policy["network_sha256"],
+    manifest={"schema_version":1,"revision":revision,"map_key":map_key,"identity":ident,"network_sha256":policy["network_sha256"],
               "geometry_sha256":sha(gg/"native_geometry.json"),"route_policy_sha256":sha(gg/"route_policy.json"),"files":files,
               "scope":"structure-only candidate; prior B2 immutable; candidate not accepted until local visual review"}
     for dest in (out/"manifest.json",setup/"Data/Manifests"/(revision+".json")):

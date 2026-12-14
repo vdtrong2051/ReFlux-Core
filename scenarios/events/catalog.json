@@ -1,0 +1,107 @@
+{
+  "cases": {
+    "construction": {
+      "artifacts": [
+        {
+          "path": "scenarios/events/construction/b0.rou.xml",
+          "sha256": "c0fa850363f62d756337733edcd56e70aadd787a6afc8bcae36d617cf15bc158"
+        },
+        {
+          "path": "scenarios/events/construction/event.rou.xml",
+          "sha256": "a32cdbfbb6420f12b5b55046230c44381a57e6403a076b965f4c8461649940b9"
+        },
+        {
+          "path": "scenarios/events/construction/plan.json",
+          "sha256": "e5365d5ae49968e74c97e33fea716addea8114ee61e7abe034e8d41ade9603b9"
+        }
+      ],
+      "map_key": "m02"
+    },
+    "demo": {
+      "artifacts": [
+        {
+          "path": "scenarios/events/demo/b0.rou.xml",
+          "sha256": "990c3a6a3f08535e19ebd07dc6668934571e992147dced70df1b08b3b7da8bf0"
+        },
+        {
+          "path": "scenarios/events/demo/event.rou.xml",
+          "sha256": "990c3a6a3f08535e19ebd07dc6668934571e992147dced70df1b08b3b7da8bf0"
+        },
+        {
+          "path": "scenarios/events/demo/plan.json",
+          "sha256": "633df353701ed1eb6913ad178aa6b3ce72abfad67ac41633b6cf61048dd22317"
+        }
+      ],
+      "map_key": "m01"
+    },
+    "diff": {
+      "artifacts": [
+        {
+          "path": "scenarios/events/diff/b0.rou.xml",
+          "sha256": "40aca36dd1843b50e106b7efee2e591a795588c150a46e9999eab18f9f3fa185"
+        },
+        {
+          "path": "scenarios/events/diff/event.rou.xml",
+          "sha256": "60b91d10203b912b8428e7653257f415ab8fd93a2e10088d3b0b9a454ecbebf4"
+        },
+        {
+          "path": "scenarios/events/diff/plan.json",
+          "sha256": "5633f12c1f650e340333d98913d78fce29c3cd66f1a2c7d327f15f8277559824"
+        }
+      ],
+      "map_key": "m03"
+    },
+    "flood": {
+      "artifacts": [
+        {
+          "path": "scenarios/events/flood/b0.rou.xml",
+          "sha256": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310"
+        },
+        {
+          "path": "scenarios/events/flood/event.rou.xml",
+          "sha256": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310"
+        },
+        {
+          "path": "scenarios/events/flood/plan.json",
+          "sha256": "110355ece3188aafdd3eb447b37ed7f71f66b7acfff1526d572d54d11ca0170c"
+        }
+      ],
+      "map_key": "m03"
+    },
+    "highway": {
+      "artifacts": [
+        {
+          "path": "scenarios/events/highway/b0.rou.xml",
+          "sha256": "6d653905ece4127a6e1d532945906250513da437f9d3691624efc0d057c70553"
+        },
+        {
+          "path": "scenarios/events/highway/event.rou.xml",
+          "sha256": "6d653905ece4127a6e1d532945906250513da437f9d3691624efc0d057c70553"
+        },
+        {
+          "path": "scenarios/events/highway/plan.json",
+          "sha256": "1bd08cb078be05dbd8706ab625b3af12253cedfcca6b2857016862b99d259f90"
+        }
+      ],
+      "map_key": "m04"
+    },
+    "urban": {
+      "artifacts": [
+        {
+          "path": "scenarios/events/urban/b0.rou.xml",
+          "sha256": "51e6b9c72b2a5e28751d6088111c87b965895ebf7ac73b3e7076380defb666c1"
+        },
+        {
+          "path": "scenarios/events/urban/event.rou.xml",
+          "sha256": "51e6b9c72b2a5e28751d6088111c87b965895ebf7ac73b3e7076380defb666c1"
+        },
+        {
+          "path": "scenarios/events/urban/plan.json",
+          "sha256": "f5a1e2286e3853a95e7c0521752c9e8a6f1635b0b26f5dcb524dccfe87b16ca0"
+        }
+      ],
+      "map_key": "m01"
+    }
+  },
+  "schema_version": 1
+}

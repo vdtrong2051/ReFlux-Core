@@ -15,3 +15,32 @@ M01 dùng revision canonical đã pin. Giữ đường ứng viên có chức n�
 Lane/connector native là chuẩn XYZ. Mặt đường dùng strip và bevel giới hạn, junction polygon bổ trợ. Cầu và hầm dùng kết cấu mô hình; DEM được thích ứng với cao độ native, không đổi SUMO. Nhà theo footprint nguồn, collision review được ghi lại. Cesium đọc tile ECEF-relative và replay FCD thực từ probe B2; không mở TraCI session mới. B4 tích hợp session/catalog/demand và route guard.\n
 ### Geometry recovery
 Ưu tiên lane thường, connector và phần polygon junction chưa được phủ; loại vùng chồng cùng cao độ, không hợp nhất tầng khác. Rail chỉ đặt ở mép lộ. Footprint giao đường ít được cắt theo mô hình và ghi ledger; giao lớn giữ review. Không thay đổi tọa độ native.
+
+### B4-1: model-first, source-guided junction reconstruction
+Use native lane mouths and swept connector corridors to replace eligible raw
+junction polygon fills. Keep mandatory lane coverage, separated grades and
+roundabout cores; conservatively fall back at unresolved structural transitions.
+The M01 SUMO network and FCD remain immutable. A new scene is generated in
+Data/Compiled, never by editing a prior accepted revision. Local evidence and
+visual review determine acceptance; source tests alone do not certify geometry.
+### B4-2
+Use tile-bounded polygon union and constrained triangulation at exact constant Z. Preserve graded native lane strips; no raw convex-hull junction fallback in the active corridor mode. Han River bridge has two total native lanes; unresolved approach lane-count evidence remains explicit. No unverified native lane overrides.
+
+Port vòng xuyến dùng station có hướng trên đường nguồn, offset theo bề rộng làn
+và trim chung của section. Lane shape đã trim từ import không được dùng như
+đường nguồn chưa trim khi compile PlainXML lần hai. Bộ giải ràng buộc lại lane
+thường và toàn bộ via chain trong network SUMO trước kiểm thử native và sinh
+mesh; chỉ geometry, chiều dài vật lý và vị trí internal junction được phép đổi.
+Kiểm toán toàn cây XML giữ nguyên movement, quyền truy cập, TLS và provenance;
+kiểm tra shared port, swept width, grade và SUMO thật vẫn là điều kiện nghiệm thu.
+Import cache chỉ tái dùng khi XML nguồn, binary, AST của lệnh import và toàn bộ
+receipt của stage cũ đã được xác minh. Không suy nghiệm thu scene từ cache import.
+
+Junction graded dùng một field cao độ liên tục ràng buộc bởi các port native;
+toàn bộ via chain cùng nút dùng chung field trước SUMO và tessellation. Domain
+junction được phân hoạch với carriageway tiếp giáp trước khi sinh mesh.
+Remap runtime giữ byte nguồn, vClass, số xe và giờ xuất phát; station, lane index
+và placement được chuyển sang section native với ledger riêng. Station thiết bị
+là chiều dài hình học XYZ; `departPos` SUMO dùng chiều dài logic của lane.
+Camera QA mặc định dùng WebGL hardware và lưu renderer thực; SwiftShader chỉ là
+chế độ chẩn đoán khi đặt `REFLUX_HARDWARE_WEBGL=0`, không chứng nhận hiệu năng GPU.

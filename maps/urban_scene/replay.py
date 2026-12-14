@@ -21,7 +21,7 @@ def near_height(idx,p):
             if dx<=.25 and dz<=.35 and (best is None or (dx,dz)<(best[1],best[0])):best=(dz,dx)
     return best
 
-def record(b2,home,ref,road_file,tmp,previous=None):
+def record(b2,home,ref,road_file,tmp,previous=None,required_tiers=("ground","ring","flyover")):
     cfg=b2/"smoke/probe.sumocfg"
     inv=model.load(b2/"smoke/route_inventory.json")
     exe=binary(home,"sumo")
@@ -58,7 +58,7 @@ def record(b2,home,ref,road_file,tmp,previous=None):
             row={"id":ident,"class":inv[ident]["class"],"lane":a["lane"],"xyz":p,"position":ref.geographic(p),
                  "ecef":ref.point(p),"heading":float(a["angle"]),"speed":float(a.get("speed","0"))}
             frame["vehicles"].append(row)
-            if tier in ("ground","ring","flyover") and tier not in tier_examples:tier_examples[tier]={"time":frame["time"],"vehicle":row}
+            if tier not in tier_examples:tier_examples[tier]={"time":frame["time"],"vehicle":row}
         if frame["vehicles"]:frames.append(frame)
         t.clear()
     report={"smoke":smoke,"samples":sum(counts[t] for t in ("ground","ring","flyover","approach")),
@@ -68,6 +68,6 @@ def record(b2,home,ref,road_file,tmp,previous=None):
     model.save(tmp/"pose_qa.json",report)
     m.require(ids==set(inv) and frames,"FCD vehicle inventory mismatch")
     m.require(not counts["off_surface"],"native vehicle pose off surface: "+str(bad[:5]))
-    m.require(all(counts[t]>0 for t in ("ground","ring","flyover")),"FCD did not exercise all three levels")
+    m.require(all(counts[t]>0 for t in required_tiers),"FCD did not exercise required levels")
     model.save(tmp/"replay.json",{"schema":1,"mode":"RECORDED_SUMO_PROBE","frames":frames,"tier_examples":tier_examples})
     return report

@@ -1,3 +1,4 @@
+import {TileQueue,estimateTileBytes} from './tile_queue.mjs';
 const C=window.Cesium;
 const $=id=>document.getElementById(id);
 const colors={roads:'#51575c',junctions:'#51575c',markings:'#f0efe2',structures:'#b1b0a8',terrain:'#aeb69a',buildings:'#d7cfc1',water:'#74a7bb',green:'#8caa75',overview_roads:'#555c61',overview_terrain:'#aeb69a'};
@@ -6,9 +7,11 @@ const labels={roads:'Mặt đường / nút giao',markings:'Vạch kẻ / stopli
 const enabled=Object.fromEntries(Object.keys(labels).map(k=>[k,true]));
 const state={ready:false,error:null,manifest:null,loaded:new Map(),wanted:new Set(),serial:0,focus:null,mode:'overview',frames:0,vehicles:new Map(),vegetation:new Map(),signals:[],lastPose:[],pending:0,locked:false};
 const errors=[];
+const tileQueue=new TileQueue({limit:4,maxBytes:32*1024*1024});
+const qaMode=new URLSearchParams(location.search).has('qa');
 function fail(e){const text=String(e?.stack||e);errors.push(text);state.error=text;$('status').textContent='Lỗi: '+String(e?.message||e);}
 window.addEventListener('unhandledrejection',e=>fail(e.reason));
-const viewer=new C.Viewer('scene',{animation:false,timeline:false,baseLayer:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,terrainProvider:new C.EllipsoidTerrainProvider(),requestRenderMode:true,maximumRenderTimeChange:Infinity,contextOptions:{webgl:{preserveDrawingBuffer:true}}});
+const viewer=new C.Viewer('scene',{scene3DOnly:true,sceneMode:C.SceneMode.SCENE3D,animation:false,timeline:false,baseLayer:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,terrainProvider:new C.EllipsoidTerrainProvider(),requestRenderMode:true,maximumRenderTimeChange:Infinity,contextOptions:{webgl:{preserveDrawingBuffer:qaMode}}});
 viewer.scene.globe.show=false;
 viewer.scene.fog.enabled=false;
 viewer.clock.currentTime=C.JulianDate.fromIso8601('2026-12-13T05:00:00Z');
@@ -24,14 +27,45 @@ viewer.scene.screenSpaceCameraController.enableRotate=true;
 viewer.scene.screenSpaceCameraController.enableTranslate=true;
 viewer.scene.screenSpaceCameraController.enableZoom=true;
 viewer.scene.screenSpaceCameraController.enableTilt=true;
+if(!viewer.scene.scene3DOnly||viewer.scene.mode!==C.SceneMode.SCENE3D)throw Error('ReFlux requires 3D-only local ECEF rendering');
 viewer.scene.renderError.addEventListener((s,e)=>fail(e));
-viewer.scene.postRender.addEventListener(()=>state.frames++);
+viewer.scene.canvas.addEventListener('webglcontextlost',()=>fail(Error('WEBGL_CONTEXT_LOST')));
+
+viewer.scene.postRender.addEventListener(()=>{
+ state.frames++;
+ if(state.liveFrame)state.renderedLive={identity:state.liveFrame.identity,time:state.liveFrame.time,renderedAt:performance.now(),receivedAt:state.liveReceivedAt,
+  poses:[...state.vehicles].map(([id,e])=>{const p=e.position.getValue(viewer.clock.currentTime);return {id,ecef:[p.x,p.y,p.z]};}),
+  signals:state.signals.map(x=>({tls:x.h.tls,link_index:x.h.link_index,color:x.entity.point.color.getValue(viewer.clock.currentTime).toCssColorString()})),
+  event_sequence:state.liveFrame.event_sequence};
+});
 const primitives=viewer.scene.primitives.add(new C.PrimitiveCollection());
 const vegetation=viewer.entities;
 const cart=p=>C.Cartesian3.fromDegrees(p[0],p[1],p[2]||0);
 const asset={passenger:'/assets/car-kit/Models/GLB format/sedan.glb',motorcycle:'/assets/visual_v2/scooter.glb',bus:'/assets/visual_v2/bus.glb',truck:'/assets/visual_v2/truck.glb'};
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-async function fetchJson(url){const r=await fetch(url);if(!r.ok)throw Error(url+': '+r.status);return r.json();}
+const transportRetries=[];
+class LocalHTTPError extends Error{constructor(url,status){super(`${url}: HTTP ${status}`);this.status=status;}}
+async function fetchLocal(url,body,serial=null,signal=null){
+ for(let attempt=0;attempt<4;attempt++){
+  if(signal?.aborted||(serial!==null&&serial!==state.serial))return null;
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
+  const cancel=()=>ctl.abort();signal?.addEventListener('abort',cancel,{once:true});
+  if(signal?.aborted)ctl.abort();
+  try{
+   const response=await fetch(url,{signal:ctl.signal});
+   if(!response.ok)throw new LocalHTTPError(url,response.status);
+   return await response[body]();
+  }catch(e){
+   if(signal?.aborted||(serial!==null&&serial!==state.serial))return null;
+   const transient=e instanceof TypeError||e?.name==='AbortError'||[408,429,500,502,503,504].includes(e?.status);
+   if(!transient||attempt===3)throw e;
+   transportRetries.push({url,attempt:attempt+1,message:String(e)});
+  }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
+  await delay(200*2**attempt);
+ }
+ throw Error('Unreachable transport state');
+}
+async function fetchJson(url){return fetchLocal(url,'json');}
 function desired(focus,range,overview){
  const p=cart(focus);
  const tiles=state.manifest.tiles.filter(t=>overview?t.layer.startsWith('overview_'):!t.layer.startsWith('overview_'));
@@ -39,15 +73,18 @@ function desired(focus,range,overview){
  const radius=Math.max(350,Math.min(1500,range*1.35));
  return tiles.filter(t=>C.Cartesian3.distance(new C.Cartesian3(...t.origin),p)-t.radius<=radius);
 }
-async function loadTile(t,serial){
- const response=await fetch('/scene/'+t.path);
- if(!response.ok)throw Error(t.path+' HTTP '+response.status);
- const b=await response.arrayBuffer();
- if(serial!==state.serial)return;
+async function loadTile(t,serial,signal){
+ const b=await fetchLocal('/scene/'+t.path,'arrayBuffer',serial,signal);
+ if(b===null||serial!==state.serial)return;
  const h=new DataView(b);const n=h.getUint32(0,true),i=h.getUint32(4,true);
  if(!n||i%3||b.byteLength!==8+n*12+i*4||i/3!==t.triangles)throw Error('Tile format '+t.path);
  const pos=new Float64Array(new Float32Array(b,8,n*3));
  const ind=new Uint32Array(b,8+n*12,i);
+ if(!i||!Array.isArray(t.origin)||t.origin.length!==3||!t.origin.every(Number.isFinite)
+    ||Math.hypot(...t.origin)<6000000||!Number.isFinite(t.radius)||t.radius<=0)
+    throw Error('Tile origin/radius '+t.path);
+ for(const x of pos)if(!Number.isFinite(x))throw Error('Nonfinite tile vertex '+t.path);
+ for(const x of ind)if(x>=n)throw Error('Tile index out of range '+t.path);
  const geom=new C.Geometry({attributes:{position:new C.GeometryAttribute({componentDatatype:C.ComponentDatatype.DOUBLE,componentsPerAttribute:3,values:pos})},indices:ind,primitiveType:C.PrimitiveType.TRIANGLES,boundingSphere:new C.BoundingSphere(C.Cartesian3.ZERO,t.radius)});
  // The tiles use ECEF-relative coordinates; modelMatrix is a translation only.
  const shaded=t.layer==='buildings'||t.layer==='structures';
@@ -57,14 +94,26 @@ async function loadTile(t,serial){
  primitives.add(p);state.loaded.set(t.path,{p,t});
  viewer.scene.requestRender();
 }
+let detailMetadata=null;
+async function ensureDetailMetadata(){
+ if(!detailMetadata)detailMetadata=(async()=>{
+  const [vegetationRows,heads]=await Promise.all([fetchJson('/scene/environment/vegetation.json'),fetchJson('/scene/roads/signal_heads.json')]);
+  state.vegetationRows=vegetationRows;
+  for(const h of heads){const entity=viewer.entities.add({id:'signal-'+h.id,position:cart(h.position),point:{pixelSize:5,color:C.Color.DARKSLATEGRAY,outlineColor:C.Color.WHITE,outlineWidth:1},show:false});state.signals.push({entity,h});}
+ })().catch(e=>{detailMetadata=null;throw e;});
+ return detailMetadata;
+}
 async function refresh(focus,range,overview=false){
- const serial=++state.serial;state.pending=1;
+ const serial=++state.serial;const epoch=tileQueue.begin();state.pending=1;
  const wanted=desired(focus,range,overview);state.wanted=new Set(wanted.map(t=>t.path));
  try{
   if(!wanted.length)throw Error('No tiles for camera');
   for(const [path,row] of state.loaded)if(!state.wanted.has(path)){primitives.remove(row.p);state.loaded.delete(path);}
-  const missing=wanted.filter(t=>!state.loaded.has(t.path));
-  for(let i=0;i<missing.length;i+=8){if(serial!==state.serial)return;await Promise.all(missing.slice(i,i+8).map(t=>loadTile(t,serial)));}
+  const center=cart(focus),priority=t=>C.Cartesian3.distance(new C.Cartesian3(...t.origin),center)-t.radius;
+  const missing=wanted.filter(t=>!state.loaded.has(t.path)).sort((a,b)=>priority(a)-priority(b));
+  await Promise.all(missing.map(t=>tileQueue.schedule(epoch,estimateTileBytes(t),signal=>loadTile(t,serial,signal))));
+  if(serial!==state.serial)return;
+  if(!overview)await ensureDetailMetadata();
   if(serial!==state.serial)return;
   // Reuse only local licensed vegetation models in a bounded detail radius.
   const p=cart(focus),max=overview?0:Math.max(100,Math.min(550,range));
@@ -112,10 +161,12 @@ function setLayer(k,v){enabled[k]=v;for(const {p,t} of state.loaded.values())if(
  viewer.scene.requestRender();
 }
 let replay=null,frameIndex=0,timer=null;
+const liveMode=new URLSearchParams(location.search).has("live");
 async function ensureReplay(){if(!replay){replay=await fetchJson('/scene/replay/replay.json');$('time').max=String(replay.frames.length-1);}return replay;}
 async function showFrame(i){
  const r=await ensureReplay();i=Math.max(0,Math.min(r.frames.length-1,i));frameIndex=i;
- const frame=r.frames[i],ids=new Set();state.lastPose=[];
+ const frame=r.frames[i];return drawFrame(frame,i);}
+function drawFrame(frame,i){const ids=new Set();state.lastPose=[];
  for(const v of frame.vehicles){ids.add(v.id);const pos=cart(v.position);
   const orientation=C.Transforms.headingPitchRollQuaternion(pos,new C.HeadingPitchRoll(C.Math.toRadians(v.heading-90),0,0));
   let e=state.vehicles.get(v.id);
@@ -125,11 +176,11 @@ async function showFrame(i){
   state.lastPose.push({id:v.id,error_m:C.Cartesian3.distance(actual,new C.Cartesian3(...v.ecef)),lane:v.lane,z:v.xyz[2]});
  }
  for(const [id,e] of state.vehicles)if(!ids.has(id)){viewer.entities.remove(e);state.vehicles.delete(id);}
- $('time').value=String(i);$('clock').textContent=`SUMO t=${frame.time.toFixed(1)} s · ${ids.size} vehicles`;
+ if(i!==null)$('time').value=String(i);$('clock').textContent=`SUMO t=${frame.time.toFixed(1)} s · ${ids.size} vehicles`;
  viewer.scene.requestRender();return {time:frame.time,poses:state.lastPose};
 }
 function stop(){if(timer){clearInterval(timer);timer=null;}$('play').textContent='Phát replay';}
-function status(){return {ready:state.ready,error:state.error,errors:[...errors],loaded:state.loaded.size,wanted:state.wanted.size,pending:state.pending,frames:state.frames,triangles:[...state.loaded.values()].reduce((a,r)=>a+r.t.triangles,0),layers:[...new Set([...state.loaded.values()].map(r=>r.t.layer))],vehicles:state.vehicles.size,poses:state.lastPose};}
+function status(){return {ready:state.ready,error:state.error,errors:[...errors],transportRetries:[...transportRetries],loaded:state.loaded.size,wanted:state.wanted.size,pending:state.pending,tileQueue:tileQueue.status(),frames:state.frames,triangles:[...state.loaded.values()].reduce((a,r)=>a+r.t.triangles,0),layers:[...new Set([...state.loaded.values()].map(r=>r.t.layer))],vehicles:state.vehicles.size,poses:state.lastPose};}
 async function frameForTier(tier){
  const r=await ensureReplay(),ex=r.tier_examples[tier];if(!ex)throw Error('missing tier '+tier);
  const i=r.frames.findIndex(f=>f.time===ex.time);await showFrame(i);
@@ -137,7 +188,23 @@ async function frameForTier(tier){
  try{viewer.camera.lookAt(cart(ex.vehicle.position),new C.HeadingPitchRange(.75,-.35,90));viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);state.mode='detail';await refresh(ex.vehicle.position,90,false);}finally{state.locked=false;}
  return status();
 }
-async function settle(){let old=state.frames;for(let i=0;i<4;i++){viewer.scene.requestRender();await delay(90);}if(state.frames<=old)throw Error('No rendered frame');return status();}
+async function settle(timeoutMs=45000){
+ // A render error permanently stops CesiumWidget's default loop. Do not
+ // manufacture a frame or clear that error; the QA controller recreates the page.
+ const deadline=performance.now()+timeoutMs;let stable=0,old=state.frames;
+ while(performance.now()<deadline){
+  if(state.error)throw Error('RENDER_FATAL: '+state.error);
+  viewer.scene.requestRender();
+  await delay(100);
+  if(state.error)throw Error('RENDER_FATAL: '+state.error);
+  const ready=state.ready&&!state.pending&&state.loaded.size===state.wanted.size
+       &&[...state.loaded.values()].every(r=>r.p.ready===true);
+  if(ready&&state.frames>old){if(++stable>=2)return status();}
+  else stable=0;
+  old=state.frames;
+ }
+ throw Error('RENDER_TIMEOUT: '+JSON.stringify({frames:state.frames,pending:state.pending,loaded:state.loaded.size,wanted:state.wanted.size,unready:[...state.loaded.values()].filter(r=>!r.p.ready).slice(0,8).map(r=>r.t.path)}));
+}
 function pixels(){
  const canvas=viewer.scene.canvas,small=document.createElement('canvas');small.width=96;small.height=64;
  const ctx=small.getContext('2d',{willReadFrequently:true});ctx.drawImage(canvas,0,0,96,64);const d=ctx.getImageData(0,0,96,64).data;
@@ -171,18 +238,62 @@ function exerciseCamera(){
  const run=k=>{const p=C.Cartesian3.clone(cam.positionWC),d=C.Cartesian3.clone(cam.directionWC);moveCamera(k);return dist(p,cam.positionWC)>0.01||dist(d,cam.directionWC)>0.001;};
  return {orbit:run('orbit'),pan:run('pan'),zoom:run('zoom')};
 }
-window.refluxPreview={status,camera,showFrame,frameForTier,settle,pixels,setLayer,exerciseCamera,cameraPose:()=>({position:[viewer.camera.positionWC.x,viewer.camera.positionWC.y,viewer.camera.positionWC.z],direction:[viewer.camera.directionWC.x,viewer.camera.directionWC.y,viewer.camera.directionWC.z]}),qa:()=>document.body.classList.add('qa')};
+function gpuInfo(){
+ const gl=viewer.scene.canvas.getContext('webgl2')||viewer.scene.canvas.getContext('webgl');
+ const ext=gl.getExtension('WEBGL_debug_renderer_info');
+ return {renderer:gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER),vendor:gl.getParameter(ext?ext.UNMASKED_VENDOR_WEBGL:gl.VENDOR),version:gl.getParameter(gl.VERSION)};
+}
+async function measureFrames(durationMs=30000){
+ if(!Number.isFinite(durationMs)||durationMs<1000||durationMs>300000)throw Error('Invalid measurement duration');
+ const intervals=[],start=performance.now();let last=null;
+ const remove=viewer.scene.postRender.addEventListener(()=>{const t=performance.now();if(last!==null)intervals.push(t-last);last=t;viewer.scene.requestRender();});
+ try{viewer.scene.requestRender();await delay(durationMs);return {elapsedMs:performance.now()-start,frameIntervalsMs:intervals,renderedFrames:intervals.length+1,gpu:gpuInfo(),state:status()};}
+ finally{remove();}
+}
+window.refluxPreview={status,camera,showFrame,frameForTier,settle,pixels,setLayer,exerciseCamera,gpuInfo,measureFrames,liveFrame:()=>state.renderedLive||null,cameraPose:()=>({position:[viewer.camera.positionWC.x,viewer.camera.positionWC.y,viewer.camera.positionWC.z],direction:[viewer.camera.directionWC.x,viewer.camera.directionWC.y,viewer.camera.directionWC.z]}),qa:()=>document.body.classList.add('qa')};
 
 async function init(){
- state.manifest=await fetchJson('/scene/scene.json');state.vegetationRows=await fetchJson('/scene/environment/vegetation.json');
- const heads=await fetchJson('/scene/roads/signal_heads.json');
- for(const h of heads){const entity=viewer.entities.add({id:'signal-'+h.id,position:cart(h.position),point:{pixelSize:5,color:C.Color.DARKSLATEGRAY,outlineColor:C.Color.WHITE,outlineWidth:1},show:false});state.signals.push({entity,h});}
+ state.manifest=await fetchJson('/scene/scene.json');state.vegetationRows=[];
  for(const c of state.manifest.cameras){const o=document.createElement('option');o.value=c.id;o.textContent=c.id+' · '+c.label;$('camera').append(o);}
  for(const [k,label] of Object.entries(labels)){const el=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.onchange=()=>setLayer(k,cb.checked);el.append(cb,document.createTextNode(' '+label));$('layers').append(el);}
  $('revision').textContent=state.manifest.revision;
  $('applyCamera').onclick=()=>camera($('camera').value).catch(fail);$('reset').onclick=()=>camera('CAM01').catch(fail);
  $('time').oninput=()=>{stop();void showFrame(Number($('time').value)).catch(fail);};
  $('play').onclick=async()=>{if(timer){stop();return;}try{await ensureReplay();$('play').textContent='Tạm dừng';await showFrame(frameIndex);timer=setInterval(()=>{if(frameIndex>=replay.frames.length-1){stop();return;}void showFrame(frameIndex+1).catch(e=>{stop();fail(e);});},500);}catch(e){fail(e);}};
- await camera('CAM01');await settle();
+ const qs=new URLSearchParams(location.search);
+ if(qs.has('qa'))document.body.classList.add('qa');
+ await camera(qs.get('camera')||'CAM01');await settle();if(liveMode)await startLive();
+}
+async function startLive(){
+ const token=prompt('Urban session token (printed in PowerShell)');if(!token)return;
+ $('play').hidden=true;$('time').hidden=true;
+ const bar=document.createElement('div');bar.className='buttons';
+ const headers={'x-reflux-token':token};
+ for(const action of ['start','pause','step','resume','reset','stop']){
+  const b=document.createElement('button');b.textContent=action;b.dataset.sessionAction=action;b.onclick=async()=>{try{const r=await fetch('/api/v1/session/'+action,{method:'POST',headers});if(!r.ok)throw Error(await r.text());}catch(e){fail(e);}};bar.append(b);
+ }
+ $('clock').before(bar);
+ // Runtime adapter publishes already transformed geographic poses through
+ // the same owner service. No replay or fabricated pose in live mode.
+ async function poll(){
+  try{
+   const r=await fetch('/api/v1/native-frame',{headers});
+   if(!r.ok)throw Error(await r.text());
+   const frame=await r.json();
+   if(frame.network_sha256!==state.manifest.network_sha256)throw Error('Live/scene identity mismatch');
+   if(frame.identity.map_revision!==state.manifest.native_revision)throw Error('Live/native revision mismatch');
+   drawFrame(frame,null);
+   const signals=new Map(frame.signals.map(s=>[s.signal_id,s.state]));
+   for(const x of state.signals){
+    const s=signals.get(x.h.tls),ch=s?.[Number(x.h.link_index)];
+    x.entity.point.color=ch==='G'||ch==='g'?C.Color.LIME:ch==='r'?C.Color.RED:ch==='y'||ch==='Y'?C.Color.YELLOW:C.Color.DARKSLATEGRAY;
+   }
+   $('clock').textContent=`LIVE ${frame.status} · t=${frame.time.toFixed(1)} s · ${frame.vehicles.length} xe`;
+   state.liveFrame=frame;state.liveReceivedAt=performance.now();
+   viewer.scene.requestRender();
+   setTimeout(poll,250);
+  }catch(e){fail(e);}
+ }
+ await poll();
 }
 init().catch(fail);

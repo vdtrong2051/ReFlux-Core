@@ -37,3 +37,13 @@ B3 run 20261213T092417604112Z technical PASS nhưng geometry bị người dùng
   as GEO-01 through GEO-05; presentation quality is GEO-06.
 - Proceed to B4 with these known limitations. No further B3 visual-only
   rebuild is required. The original local evidence remains outside Git.
+
+### S1-B4-1 source implementation
+B3 remains conditional PASS with accepted visual debt. B4-1 introduces a
+native-constrained reconstruction candidate, a common map entry point and
+logical scenario catalogs. Local acceptance must verify M01 scene and preserve
+native SHA-256, G0 paths, lane samples, crossings and FCD. GEO-01--06 remain open
+until the corresponding visual defects are checked. M02 runtime and native
+scenario remap are B4-2, not claimed here.
+### B4-2 implementation
+B4-2 requires M01 visual acceptance, actual native M02 compilation and live TraCI evidence. Synthetic native probe demand and modeled lane sensors are not a calibrated R2 demand or device remap. Pending native lane evidence, unresolved visual issues and retained legacy dependencies are reported, not certified by source tests.

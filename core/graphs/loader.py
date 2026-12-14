@@ -34,7 +34,7 @@ def load_graph(identity, layout=None):
             e.profile_hash,
         )
     plans = {}
-    for path in sorted((ROOT / "scenarios/_c2_events").glob("*/plan.json")):
+    for path in sorted((ROOT / "scenarios/events").glob("*/plan.json")):
         p = read_json(path)
         if p["map_id"] == identity["map_id"]:
             plans[p["case"]] = p

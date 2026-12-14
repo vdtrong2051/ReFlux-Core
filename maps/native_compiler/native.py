@@ -25,7 +25,9 @@ def way_ids(edge):
     return sorted({m.group(1) for s in values if (m:=re.fullmatch(r"-?(\d+)(?:[#.].*)?",s))})
 
 def read_net(path):
-    root=ET.parse(path).getroot()
+    # Geometry-only candidates can be indexed before serializing their audited
+    # XML tree. This creates no simulation connection or alternate owner.
+    root=path if isinstance(path,ET.Element) else ET.parse(path).getroot()
     need(root.tag=="net" and root.find("location") is not None,"missing native location")
     edges={e.get("id"):e for e in root.findall("edge")}
     normal={k:e for k,e in edges.items() if not k.startswith(":") and e.get("function","normal")=="normal"}
@@ -575,21 +577,24 @@ def verify_smoke(trip_path,summary_path,inventory):
             "classes":sorted({r["class"] for r in inventory.values()}),"final_summary":final}
 
 
-def preview_svg(path,net,prep):
+def preview_svg(path,net,prep,map_key="m01"):
     """Static overhead view of final native lanes. It is not a separate mesh."""
     from pyproj import Transformer, CRS
     loc=net["root"].find("location").attrib
     tf=Transformer.from_crs(4326,CRS.from_user_input(loc["projParameter"]),always_xy=True)
     ox,oy=map(float,loc["netOffset"].split(","))
-    lon,lat=prep["structure"]["focus_lon_lat"];x,y=tf.transform(lon,lat)
-    x+=ox;y+=oy
+    focus=prep.get("structure",{}).get("focus_lon_lat")
+    if focus:
+        x,y=tf.transform(*focus);x+=ox;y+=oy
+    else:
+        a,b,c,d=map(float,loc["convBoundary"].split(","));x,y=(a+c)/2,(b+d)/2
     # 1 km focus view, not a clipping operation on the network.
     size=1000.;left=x-size/2;top=y+size/2;scale=.95
     colors={"ground":"#a0a8af","ring":"#2375b8","flyover":"#ae443b","ramp":"#cf8a22","other":"#7a8690"}
-    roles=role_edges(net,prep["structure"],prep)
+    roles=role_edges(net,prep["structure"],prep) if focus else {k:set() for k in ("ground","ring","flyover","ramp")}
     root=ET.Element("svg",xmlns="http://www.w3.org/2000/svg",width="1100",height="1060",viewBox="0 0 1100 1060")
     ET.SubElement(root,"rect",width="1100",height="1060",fill="white")
-    title=ET.SubElement(root,"text",x="35",y="35",fill="#17283b",**{"font-size":"22","font-family":"sans-serif"});title.text="M01 — Native lane preview"
+    title=ET.SubElement(root,"text",x="35",y="35",fill="#17283b",**{"font-size":"22","font-family":"sans-serif"});title.text=map_key.upper()+" — Native lane preview"
     caption=ET.SubElement(root,"text",x="35",y="62",fill="#536173",**{"font-size":"13","font-family":"sans-serif"});caption.text="SUMO native geometry / relative modeled elevation / top view"
     defs=ET.SubElement(root,"defs");clip=ET.SubElement(defs,"clipPath",id="map");ET.SubElement(clip,"rect",x="35",y="78",width="950",height="950")
     layer_group=ET.SubElement(root,"g",**{"clip-path":"url(#map)"})

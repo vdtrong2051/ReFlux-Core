@@ -1,0 +1,44 @@
+{
+  "demand_catalog": "scenarios/demand/catalog.json",
+  "event_catalog": "scenarios/events/catalog.json",
+  "map_catalog": "config/maps/catalog.json",
+  "preset_catalog": "scenarios/presets/catalog.json",
+  "protected_file_count": 174,
+  "schema_version": 1,
+  "support": {
+    "README.md": [
+      {
+        "path": "scenarios/README.md",
+        "sha256": "118182ce6eb0cfb94109d9e3a791c52f45aec42ce21ee0f3a49f3cdec4b33569"
+      }
+    ],
+    "demand": [
+      {
+        "path": "scenarios/demand/.gitattributes",
+        "sha256": "48747480eddba024928d03be9bf83dc579e5515768647507a767e8187a85c9ab"
+      }
+    ],
+    "events": [
+      {
+        "path": "scenarios/events/.gitattributes",
+        "sha256": "bb01a5bab0d507b397774e8ce27efc4297aed3aec976cf5e9e025d813965a2f9"
+      }
+    ],
+    "c3a-cross": [
+      {
+        "path": "scenarios/c3a-cross/README.md",
+        "sha256": "a68c86357b9bfeedda59d7c22c818a7bad4592b29c4ca52892207aa1390d2afc"
+      }
+    ],
+    "urban-sandbox-01": [
+      {
+        "path": "scenarios/urban-sandbox-01/README.md",
+        "sha256": "9b4f462df21ac45b37b7c5081bb9aa5d395a79e4eeed5f88da3bd82fda84f2e5"
+      },
+      {
+        "path": "scenarios/urban-sandbox-01/world.json",
+        "sha256": "5b5f4c9601466d8d9616ac2d7306623f2c6282b1c541f85a70ccf6bc4fdad6ab"
+      }
+    ]
+  }
+}

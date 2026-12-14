@@ -62,7 +62,7 @@ def paired_run(install, scenario, case, arm, out, *, experiment=None):
     s = replace(scenario, demand_profile=e.profile_name(case, arm))
     pkg = s.config_file.parent
     net = d.Network(pkg)
-    plan_path = ROOT / "scenarios/_c2_events" / case / "plan.json"
+    plan_path = ROOT / "scenarios/events" / case / "plan.json"
     route, plan, _ = e.resolve(s)
     if experiment is not None:
         # Separate external headless-only experiment. Never alters the registered product plan.
@@ -247,7 +247,7 @@ def comparison(out, case, *, experiment=None):
     plan = d.read(
         Path(experiment) / "plan.json"
         if experiment is not None
-        else ROOT / "scenarios/_c2_events" / case / "plan.json"
+        else ROOT / "scenarios/events" / case / "plan.json"
     )
     a = d.read(out / "b0/metrics.json")
     b = d.read(out / "event/metrics.json")

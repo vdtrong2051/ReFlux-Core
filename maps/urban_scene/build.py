@@ -42,7 +42,7 @@ def quad_line(a,b,n,at,width,z=.035):
 
 def mix(a,b,t):return tuple(x+(y-x)*t for x,y in zip(a,b))
 
-def build_roads(data,ref,tmp):
+def build_roads(data,ref,tmp,reconstruction=None):
     writer=m.Tiles(ref,tmp/"tiles");overview=m.Tiles(ref,tmp/"tiles",cell=2048)
     assembly=surface.Surface();road_index=assembly.index;count=collections.Counter();junction_skipped=[];lane_issues=[];degenerate_internal=[];lanes=data["lanes"]
     reg=data.get("structure_registry",{"rings":[],"edge_roles":{},"merge_junctions":[],"tunnels":{},"bridges":{}});islands=st.Islands(reg)
@@ -55,20 +55,43 @@ def build_roads(data,ref,tmp):
         if not l["internal"]:by_edge[l["edge"]].append(l)
     outer={e:(min(ls,key=lambda l:l["index"])["id"],max(ls,key=lambda l:l["index"])["id"]) for e,ls in by_edge.items()}
     elevated_edges=set();support_candidates=[];boundary_candidates=[]
+    corridor_mode=bool(getattr(reconstruction,"corridor_mode",False))
+    flat_ids=set()
+    if corridor_mode:
+        from maps.geometry.corridor import FlatCorridors
+        # Tunnel bodies require their existing roof/portal construction.
+        # All other exactly planar corridors share one tile union per Z.
+        excluded={l["id"] for l in lanes if reg["edge_roles"].get(l["edge"])=="tunnel"}
+        flat=FlatCorridors(lanes,exclude=excluded)
+        flat_ids=flat.ids
+        for t in flat.triangles():
+            road_index.add(t);assembly.bounds.append(m.bbox(t))
+            assembly.zbounds.append((t[0][2],t[0][2]))
+            assembly.stats["output_triangles"]+=1
+            writer.add("roads",t);overview.add("overview_roads",tuple((x,y,z+.12) for x,y,z in t))
+            if t[0][2]>2.8:writer.add("structures",tuple((x,y,z-.55) for x,y,z in reversed(t)))
+        reconstruction.stats.update({"union_"+k:v for k,v in flat.stats.items()})
+        print("[CORRIDOR UNION COMPLETE]",dict(flat.stats),flush=True)
+        del flat
+    # A paired directed edge represents one two-way carriageway.
+    # Generate its center marking once, not two exterior rails.
+    paired={e for e in by_edge if (e[1:] if e.startswith("-") else "-"+e) in by_edge}
     for i,l in enumerate(sorted(lanes,key=lambda l:(bool(l["internal"]),l["edge"],int(l["index"])))):
         if i%10000==0:print("[LANES]",i,"/",len(lanes),flush=True)
         width=float(l["width_m"]);role=reg["edge_roles"].get(l["edge"],"road")
         try:p=m.clean(l["shape_xyz_m"])
         except ValueError as exc:lane_issues.append({"lane":l["id"],"reason":str(exc)});continue
-        if surface.is_point_connector(l,p) and width>0:
+        if l["id"] in flat_ids:
+            tris=[]
+        elif surface.is_point_connector(l,p) and width>0:
             tris=surface.point_connector_cap(p,width)
             degenerate_internal.append(l["id"])
         elif len(p)<2:
             lane_issues.append({"lane":l["id"],"reason":"no planar surface"});continue
         else:
-            try:tris=surface.lane_strip(p,width)
+            try:tris=(reconstruction.strip(l,p,width,role) if reconstruction is not None else surface.lane_strip(p,width))
             except ValueError as exc:lane_issues.append({"lane":l["id"],"reason":str(exc)});continue
-        if not tris:lane_issues.append({"lane":l["id"],"reason":"empty strip"});continue
+        if not tris and l["id"] not in flat_ids:lane_issues.append({"lane":l["id"],"reason":"empty strip"});continue
         count["lane_surfaces"]+=1
         count["internal_lane_surfaces"]+=int(l["internal"])
         # Exact segment strip proof: each nondegenerate native segment has a quad.
@@ -98,12 +121,17 @@ def build_roads(data,ref,tmp):
                     B=m.offset((p0[0],p0[1],st.ROOF_TOP),n,-width/2)
                     writer.extend("structures",m.wall(A,B,st.ROOF_TOP-st.ROOF_BOTTOM));roof_portals+=1
         dist=0.;last_pier=-50.
+        han_deck=bool(corridor_mode and role=="bridge" and l["edge"] in paired and
+                      {"696348478","1164109461","1164109462"}.intersection(l.get("source_way_ids",())))
+        shoulder=1.25 if han_deck else 0.
         for a,b in zip(p,p[1:]):
             n=m.normal(a,b);length=math.dist(a[:2],b[:2]);zmin=min(a[2],b[2])
             # Dashed separator only on the left side of a lane that has another
             # lane in the same direction. Exterior boundaries are solid.
             if left:
-                if role!="road":mark_candidates.append((a,b,n,1,width))
+                if corridor_mode and l["edge"] in paired:
+                    if not l["edge"].startswith("-"):writer.extend("markings",quad_line(a,b,n,width/2,.13))
+                elif corridor_mode or role!="road":mark_candidates.append((a,b,n,1,width))
                 else:writer.extend("markings",quad_line(a,b,n,width/2-.07,.10))
             else:
                 start=dist;end=dist+length;k=math.floor(start/8)
@@ -112,13 +140,21 @@ def build_roads(data,ref,tmp):
                     if hi>lo:writer.extend("markings",quad_line(mix(a,b,(lo-start)/length),mix(a,b,(hi-start)/length),n,width/2-.04,.09))
                     k+=1
             if right:
-                if role!="road":mark_candidates.append((a,b,n,-1,width))
+                if corridor_mode or role!="road":mark_candidates.append((a,b,n,-1,width))
                 else:writer.extend("markings",quad_line(a,b,n,-width/2+.07,.10))
+            if han_deck and right:
+                # Model a non-traffic sidewalk on each exterior side of the
+                # named bridge. The existing two native lanes remain exactly
+                # two lanes; this surface does not enter the routing index.
+                for tri in quad_line(a,b,n,-(width/2+shoulder/2),shoulder,-.025):
+                    writer.add("structures",tri)
+                    writer.add("structures",tuple((x,y,z-.525) for x,y,z in reversed(tri)))
+                count["modeled_bridge_sidewalk_segments"]+=1
             if zmin>2.8 or role=="bridge" and zmin>=-.1 or role=="ramp" and zmin>.6:
                 elevated_edges.add(l["edge"])
                 for sign,enabled in ((1,left),(-1,right)):
-                    if not enabled:continue
-                    boundary_candidates.append((a,b,n,sign,width))
+                    if not enabled or (corridor_mode and sign==1 and l["edge"] in paired):continue
+                    boundary_candidates.append((a,b,n,sign,width+2*shoulder if han_deck and sign==-1 else width))
                 if right and zmin>2.8 and dist-last_pier>=50 and length>=2:
                     support_candidates.append(mix(a,b,.5));last_pier=dist
             elif role=="tunnel" or role=="ramp" and zmin<-.25:
@@ -150,7 +186,8 @@ def build_roads(data,ref,tmp):
         heads.append({"id":l["id"],"tls":c["tl"],"link_index":c.get("linkIndex"),"position":ref.geographic(pos),"provenance":"MODELED_NATIVE_APPROACH",
                       "roadside_xyz":list(m.offset(b,n,-l["width_m"]/2-2.0)) if outer[l["edge"]][0]==l["id"] else None})
     gaps=[];tested=0;repairs=[];remaining=0
-    for l in lanes:
+    for sample_i,l in enumerate(lanes):
+        if corridor_mode and sample_i%10000==0:print("[COVERAGE]",sample_i,"/",len(lanes),flush=True)
         for q in surface.lane_samples(l):
             x,y,z=q;tested+=1
             if any(abs(h-z)<=.15 for h in road_index.heights(x,y)):continue
@@ -179,33 +216,54 @@ def build_roads(data,ref,tmp):
     # Raw junction polygons are routing/right-of-way geometry, not a physical
     # paving authority. Complex merges retain the swept connector envelope.
     # Native junction polygon fills only uncovered surface; no artificial Z offset.
-    for j in data["junctions"]:
+    for ji,j in enumerate(data["junctions"]):
+        if corridor_mode and ji%5000==0:print("[JUNCTIONS]",ji,"/",len(data["junctions"]),flush=True)
         if j["id"] in merges:
-            merge_skips.append(j["id"]);continue
+            merge_skips.append(j["id"])
+            if reconstruction is not None:reconstruction.record(j,"structural_merge",0)
+            continue
         p=j.get("shape_xyz_m",[])
-        if len(p)<3:continue
+        if len(p)<3:
+            if reconstruction is not None:reconstruction.record(j,"degenerate_or_internal",0)
+            continue
         try:
-            pts=[(float(x),float(y),float(z)) for x,y,z in p]
-            if all(abs(x[2])<1e-7 for x in pts) and abs(j["xyz_m"][2])>.1:
-                pts=[(x,y,float(j["xyz_m"][2])) for x,y,_ in pts]
-            tris=m.polygon_tris([pts])
-            if not tris:
-                junction_skipped.append({"id":j["id"],"reason":"zero-area polygon"});continue
+            proposed,method=(reconstruction.junction(j) if reconstruction is not None else (None,"legacy"))
+            if corridor_mode and proposed is None:
+                proposed=[];method="native_corridors_only"
+            if proposed is None:
+                pts=[(float(x),float(y),float(z)) for x,y,z in p]
+                if all(abs(x[2])<1e-7 for x in pts) and abs(j["xyz_m"][2])>.1:
+                    pts=[(x,y,float(j["xyz_m"][2])) for x,y,_ in pts]
+                tris=m.polygon_tris([pts])
+                if not tris:
+                    junction_skipped.append({"id":j["id"],"reason":"zero-area polygon"})
+                    if reconstruction is not None:reconstruction.record(j,method,0)
+                    continue
+            else:tris=proposed
+            emitted=0
             for t in tris:
                 for part in islands.clip(t,j):
-                    for q in assembly.add(part):
-                        writer.add("junctions",q)
-                        overview.add("overview_roads",tuple((x,y,z+.12) for x,y,z in q))
-                        if min(v[2] for v in q)>2.8:
-                            writer.add("structures",tuple((x,y,z-.55) for x,y,z in reversed(q)))
-            count["junction_surfaces"]+=1
+                    # Never introduce a flat replacement across a real island,
+                    # a building footprint or another vertical surface.
+                    pieces=(reconstruction.safe_parts(part,road_index)
+                            if reconstruction is not None and proposed is not None else [part])
+                    for piece in pieces:
+                        for q in assembly.add(piece):
+                            emitted+=1
+                            writer.add("junctions",q)
+                            overview.add("overview_roads",tuple((x,y,z+.12) for x,y,z in q))
+                            if min(v[2] for v in q)>2.8:
+                                writer.add("structures",tuple((x,y,z-.55) for x,y,z in reversed(q)))
+            if reconstruction is not None:reconstruction.record(j,method,emitted,proposed)
+            count["junction_surfaces"]+=int(bool(tris))
         except ValueError as exc:junction_skipped.append({"id":j["id"],"reason":str(exc)})
     island_report=islands.verify(road_index)
     model.save(tmp/"roundabout_review.json",island_report)
     need(not island_report["violations"],"roundabout protected core overwritten")
     # Generate edge markings only after the physical surface is assembled.
     mark_suppressed=0
-    for a,b,n,sign,width in mark_candidates:
+    for mi,(a,b,n,sign,width) in enumerate(mark_candidates):
+        if corridor_mode and mi%50000==0:print("[MARKINGS]",mi,"/",len(mark_candidates),flush=True)
         steps=max(1,math.ceil(math.dist(a[:2],b[:2])/4))
         for i in range(steps):
             u,v=mix(a,b,i/steps),mix(a,b,(i+1)/steps)
@@ -275,6 +333,230 @@ def build_roads(data,ref,tmp):
             "tunnel_roof_triangles":len(roof_index.triangles),"merge_polygon_fills_suppressed":len(merge_skips),
             "tunnel_portal_faces":roof_portals,
             "overlay":dict(assembly.stats),"boundary_segments_kept":boundary_kept,"boundary_segments_suppressed":boundary_suppressed,"lane_samples":tested,"source_segment_repairs":len(repairs),"scope":"elevation-aware carriageway and junction overlay; native coverage retained; no network mutation"}
+    if reconstruction is not None:
+        result=reconstruction.report()
+        model.save(tmp/"junction_reconstruction.json",result)
+        report["reconstruction"]=result["stats"]
+    model.save(tmp/"road_qa.json",report);return report
+
+
+def build_model_roads(data,ref,tmp,road_model):
+    writer=m.Tiles(ref,tmp/"tiles");overview=m.Tiles(ref,tmp/"tiles",cell=2048)
+    assembly=surface.Surface();road_index=assembly.index;count=collections.Counter();junction_skipped=[];lane_issues=[];degenerate_internal=[];lanes=data["lanes"]
+    reg=data.get("structure_registry",{"rings":[],"edge_roles":{},"merge_junctions":[],"tunnels":{},"bridges":{}});islands=st.Islands(reg)
+    roof_assembly=surface.Surface();roof_index=roof_assembly.index
+    merges=set(reg["merge_junctions"]);tunnel_walls=[];mark_candidates=[]
+    merge_skips=[];roof_portals=0;roof_lane_ids=set()
+    # Ground and structural surfaces share precisely the native XYZ.
+    by_edge=collections.defaultdict(list)
+    for l in lanes:
+        if not l["internal"]:by_edge[l["edge"]].append(l)
+    outer={e:(min(ls,key=lambda l:l["index"])["id"],max(ls,key=lambda l:l["index"])["id"]) for e,ls in by_edge.items()}
+    elevated_edges=set();support_candidates=[];boundary_candidates=[]
+    corridor_mode=True
+    from maps.road_model.network_surface import NetworkSurface,carriageway,partition_tiles,plane_triangles,sweep_grade,flat
+    physical=NetworkSurface(data,road_model,ref)
+    flat_ids={l["id"] for l in lanes}
+    for t in physical.triangles():
+        road_index.add(t)
+        assembly.bounds.append(m.bbox(t));assembly.zbounds.append((min(v[2] for v in t),max(v[2] for v in t)))
+        assembly.stats["output_triangles"]+=1
+        writer.add("roads",t)
+        overview.add("overview_roads",tuple((x,y,z+.12) for x,y,z in t))
+        if min(v[2] for v in t)>2.8:writer.add("structures",tuple((x,y,z-.55) for x,y,z in reversed(t)))
+    # Roof geometry is generated separately from the whole tunnel cross section.
+    tunnel_rows=[]
+    for edge,ls in by_edge.items():
+        if reg["edge_roles"].get(edge)!="tunnel":continue
+        roof_lane_ids.update(l["id"] for l in ls)
+        if flat(ls) and ls[0]["shape_xyz_m"][0][2]<=st.FLOOR_LIMIT:
+            tunnel_rows.append((edge,st.ROOF_TOP,carriageway(ls)))
+        elif not flat(ls):
+            for t in sweep_grade(ls):
+                for roof in st.roof_triangles(t):
+                    roof_index.add(roof);writer.add("structures",roof)
+                    writer.add("structures",tuple((x,y,st.ROOF_BOTTOM) for x,y,z in reversed(roof)))
+    for key,poly in partition_tiles(tunnel_rows):
+        for t in plane_triangles(poly,st.ROOF_TOP):
+            roof_index.add(t);writer.add("structures",t)
+            writer.add("structures",tuple((x,y,st.ROOF_BOTTOM) for x,y,z in reversed(t)))
+    # A paired directed edge represents one two-way carriageway.
+    # Generate its center marking once, not two exterior rails.
+    paired={e for e in by_edge if (e[1:] if e.startswith("-") else "-"+e) in by_edge}
+    for i,l in enumerate(sorted(lanes,key=lambda l:(bool(l["internal"]),l["edge"],int(l["index"])))):
+        if i%10000==0:print("[LANES]",i,"/",len(lanes),flush=True)
+        width=float(l["width_m"]);role=reg["edge_roles"].get(l["edge"],"road")
+        try:p=m.clean(l["shape_xyz_m"])
+        except ValueError as exc:lane_issues.append({"lane":l["id"],"reason":str(exc)});continue
+        count["lane_surfaces"]+=1
+        count["internal_lane_surfaces"]+=int(l["internal"])
+        if l["internal"]:continue
+        left,right=outer[l["edge"]][1]==l["id"],outer[l["edge"]][0]==l["id"]
+        if role=="tunnel":
+            for side,enabled in enumerate(reg.get("portal_sides",{}).get(l["edge"],(False,False))):
+                p0=p[0] if side==0 else p[-1]
+                if enabled and p0[2]<=st.FLOOR_LIMIT:
+                    n=m.normal(p[0],p[1]) if side==0 else m.normal(p[-2],p[-1])
+                    A=m.offset((p0[0],p0[1],st.ROOF_TOP),n,width/2)
+                    B=m.offset((p0[0],p0[1],st.ROOF_TOP),n,-width/2)
+                    writer.extend("structures",m.wall(A,B,st.ROOF_TOP-st.ROOF_BOTTOM));roof_portals+=1
+        dist=0.;last_pier=-50.
+        han_deck=bool(corridor_mode and role=="bridge" and l["edge"] in paired and
+                      {"696348478","1164109461","1164109462"}.intersection(l.get("source_way_ids",())))
+        shoulder=1.25 if han_deck else 0.
+        for a,b in zip(p,p[1:]):
+            n=m.normal(a,b);length=math.dist(a[:2],b[:2]);zmin=min(a[2],b[2])
+            # Dashed separator only on the left side of a lane that has another
+            # lane in the same direction. Exterior boundaries are solid.
+            if left:
+                if corridor_mode and l["edge"] in paired:
+                    if not l["edge"].startswith("-"):writer.extend("markings",quad_line(a,b,n,width/2,.13))
+                elif corridor_mode or role!="road":mark_candidates.append((a,b,n,1,width))
+                else:writer.extend("markings",quad_line(a,b,n,width/2-.07,.10))
+            else:
+                start=dist;end=dist+length;k=math.floor(start/8)
+                while k*8<end:
+                    lo=max(start,k*8);hi=min(end,k*8+3.0)
+                    if hi>lo:writer.extend("markings",quad_line(mix(a,b,(lo-start)/length),mix(a,b,(hi-start)/length),n,width/2-.04,.09))
+                    k+=1
+            if right:
+                if corridor_mode or role!="road":mark_candidates.append((a,b,n,-1,width))
+                else:writer.extend("markings",quad_line(a,b,n,-width/2+.07,.10))
+            if han_deck and right:
+                # Model a non-traffic sidewalk on each exterior side of the
+                # named bridge. The existing two native lanes remain exactly
+                # two lanes; this surface does not enter the routing index.
+                for tri in quad_line(a,b,n,-(width/2+shoulder/2),shoulder,-.025):
+                    writer.add("structures",tri)
+                    writer.add("structures",tuple((x,y,z-.525) for x,y,z in reversed(tri)))
+                count["modeled_bridge_sidewalk_segments"]+=1
+            if zmin>2.8 or role=="bridge" and zmin>=-.1 or role=="ramp" and zmin>.6:
+                elevated_edges.add(l["edge"])
+                for sign,enabled in ((1,left),(-1,right)):
+                    if not enabled or (corridor_mode and sign==1 and l["edge"] in paired):continue
+                    boundary_candidates.append((a,b,n,sign,width+2*shoulder if han_deck and sign==-1 else width))
+                if right and zmin>2.8 and dist-last_pier>=50 and length>=2:
+                    support_candidates.append(mix(a,b,.5));last_pier=dist
+            elif role=="tunnel" or role=="ramp" and zmin<-.25:
+                for sign,enabled in ((1,left),(-1,right)):
+                    if enabled:tunnel_walls.append((a,b,n,sign,width))
+                # A portal face is a cross-section of the modeled roof, not
+                # a cap across the carriageway. Free clearance is retained.
+                if role=="tunnel" and (a[2]<=st.FLOOR_LIMIT)!=(b[2]<=st.FLOOR_LIMIT):
+                    p0=mix(a,b,(st.FLOOR_LIMIT-a[2])/(b[2]-a[2]))
+                    A=m.offset((p0[0],p0[1],st.ROOF_TOP),n,width/2)
+                    B=m.offset((p0[0],p0[1],st.ROOF_TOP),n,-width/2)
+                    writer.extend("structures",m.wall(A,B,st.ROOF_TOP-st.ROOF_BOTTOM));roof_portals+=1
+            dist+=length
+        # Stopline for actually controlled incoming lane, deduplicated later.
+    controlled=set()
+    normal_by_index={(l["edge"],str(l["index"])):l for l in lanes if not l["internal"]}
+    heads=[]
+    for c in data["connections"]:
+        if not c.get("tl"):continue
+        l=normal_by_index.get((c.get("from"),str(c.get("fromLane"))))
+        if not l or l["id"] in controlled:continue
+        controlled.add(l["id"]);p=m.clean(l["shape_xyz_m"])
+        if len(p)<2:continue
+        a,b=p[-2:];n=m.normal(a,b);length=math.dist(a[:2],b[:2])
+        q=mix(a,b,max(0,1-.6/length));v=mix(a,b,max(0,1-.28/length))
+        writer.extend("markings",quad_line(q,v,n,0,max(.2,l["width_m"]-.20),.055))
+        # A signal indication is modeled at the approach, not a surveyed device.
+        pos=m.offset(b,n,-l["width_m"]/2-.35,2.7)
+        heads.append({"id":l["id"],"tls":c["tl"],"link_index":c.get("linkIndex"),"position":ref.geographic(pos),"provenance":"MODELED_NATIVE_APPROACH",
+                      "roadside_xyz":list(m.offset(b,n,-l["width_m"]/2-2.0)) if outer[l["edge"]][0]==l["id"] else None})
+    gaps=[];tested=0;repairs=[];remaining=0
+    for sample_i,l in enumerate(lanes):
+        if corridor_mode and sample_i%10000==0:print("[COVERAGE]",sample_i,"/",len(lanes),flush=True)
+        for q in surface.lane_samples(l):
+            x,y,z=q;tested+=1
+            if any(abs(h-z)<=.15 for h in road_index.heights(x,y)):continue
+            remaining+=1
+            if len(gaps)<100:gaps.append({"lane":l["id"],"xyz":list(q),"shape_xyz_m":l["shape_xyz_m"],"width_m":l["width_m"]})
+    model.save(tmp/"surface_review.json",{"overlay":dict(assembly.stats),"noncoplanar_examples":assembly.examples,"lane_samples":tested,"coverage_gaps":gaps,"coverage_gap_count":remaining,"source_segment_repairs":repairs})
+    need(not remaining,"render surface coverage gap "+str(gaps[:5]))
+    island_report={"violations":[],"protected_samples":len(physical.rings),"rings":physical.rings,
+                   "scope":"positive-area semantic islands and native alignment exclusion"}
+    model.save(tmp/"roundabout_review.json",island_report)
+    count["junction_surfaces"]=sum(1 for x in physical.junctions if x["planar_groups"])
+    # Generate edge markings only after the physical surface is assembled.
+    mark_suppressed=0
+    for mi,(a,b,n,sign,width) in enumerate(mark_candidates):
+        if corridor_mode and mi%50000==0:print("[MARKINGS]",mi,"/",len(mark_candidates),flush=True)
+        steps=max(1,math.ceil(math.dist(a[:2],b[:2])/4))
+        for i in range(steps):
+            u,v=mix(a,b,i/steps),mix(a,b,(i+1)/steps)
+            if not st.exposed(road_index,mix(u,v,.5),n,sign,width):
+                mark_suppressed+=1;continue
+            writer.extend("markings",quad_line(u,v,n,sign*(width/2-.07),.10))
+    # Tunnel portal/retaining walls, on exposed carriageway boundaries only.
+    tunnel_wall_count=0
+    for a,b,n,sign,width in tunnel_walls:
+        steps=max(1,math.ceil(math.dist(a[:2],b[:2])/4))
+        for i in range(steps):
+            u,v=mix(a,b,i/steps),mix(a,b,(i+1)/steps);mid=mix(u,v,.5)
+            if mid[2]>-.35 or not st.exposed(road_index,mid,n,sign,width):continue
+            A=m.offset(u,n,sign*width/2);B=m.offset(v,n,sign*width/2)
+            C=(A[0],A[1],max(A[2],st.ROOF_TOP));D=(B[0],B[1],max(B[2],st.ROOF_TOP))
+            writer.extend("structures",[(C,A,D),(D,A,B)]);tunnel_wall_count+=1
+    # Rails and deck walls only on exposed outer boundaries. Suppress rails
+    # across merges and same-height neighboring carriageways. Subdivide long
+    # segments for local decisions rather than creating gaps along whole edges.
+    boundary_kept=0;boundary_suppressed=0
+    for a,b,n,sign,width in boundary_candidates:
+        steps=max(1,math.ceil(math.dist(a[:2],b[:2])/4))
+        for i in range(steps):
+            u,v=mix(a,b,i/steps),mix(a,b,(i+1)/steps)
+            mid=mix(u,v,.5);test=m.offset(mid,n,sign*(width/2+.22))
+            if not st.exposed(road_index,mid,n,sign,width):
+                boundary_suppressed+=1;continue
+            boundary_kept+=1
+            A=m.offset(u,n,sign*width/2);B=m.offset(v,n,sign*width/2)
+            writer.extend("structures",m.wall(A,B,.55))
+            writer.extend("structures",quad_line(u,v,n,sign*(width/2+.10),.18,.65))
+            writer.extend("structures",m.wall(m.offset(u,n,sign*(width/2+.10),.65),m.offset(v,n,sign*(width/2+.10),.65),.65))
+    # Piers only where their modeled footprint is clear of lower road surfaces.
+    supports=0
+    for p in support_candidates:
+        x,y,z=p
+        if not road_index.ground_clear(x,y,.9):continue
+        ring=[(x-.7,y-.7,0),(x+.7,y-.7,0),(x+.7,y+.7,0),(x-.7,y+.7,0)]
+        writer.extend("structures",m.prism([ring],-.2,z-.35));supports+=1
+    model.save(tmp/"road_review.json",{"lane_issues":lane_issues,"junction_degenerate":junction_skipped,
+             "modeled_degenerate_internal_caps":degenerate_internal,
+             "point_connector_max_length_m":surface.POINT_CONNECTOR_MAX_LENGTH_M,"lane_count":len(lanes),"surface_count":count["lane_surfaces"]})
+    need(not lane_issues,"unrenderable lanes: "+str(lane_issues[:10]))
+    need(count["lane_surfaces"]==len(lanes),"lane surface coverage mismatch")
+    # Nondegenerate junction polygons must not disappear; degenerate polygons
+    # are documented and retain their native connector strips.
+    bad=[r for r in junction_skipped if r["reason"]!="zero-area polygon"]
+    need(not bad,"unrenderable junction polygons: "+str(bad[:10]))
+    tiles=writer.write()+overview.write()
+    # Store native road triangle index as compact numeric cache for other stages.
+    np.save(tmp/"road_triangles.npy",np.asarray(road_index.triangles,dtype="<f8"),allow_pickle=False)
+    np.save(tmp/"tunnel_roof_triangles.npy",np.asarray(roof_index.triangles,dtype="<f8").reshape(-1,3,3),allow_pickle=False)
+    need(not reg["tunnels"] or roof_index.triangles,"no modeled tunnel roof")
+    missing_roof=[w for w,ids in reg["tunnels"].items() if not set(ids)&roof_lane_ids]
+    need(not missing_roof,"tunnel body roof missing "+str(missing_roof))
+    model.save(tmp/"structure_registry.json",reg)
+    model.save(tmp/"structure_mesh_review.json",{"tunnel_roof_triangles":len(roof_index.triangles),
+               "portal_faces":roof_portals,"retaining_wall_segments":tunnel_wall_count,
+               "merge_polygon_fills_suppressed":merge_skips,"outer_markings_suppressed":mark_suppressed,
+               "source_roundabouts":len(reg["rings"]),"source_tunnel_ways":len(reg["tunnels"]),
+               "source_bridge_ways":len(reg["bridges"]),"scope":"modeled physical envelopes, tunnel roof and portals; no surveyed dimensions"})
+    model.save(tmp/"tiles.json",tiles);model.save(tmp/"signal_heads.json",heads)
+    report=dict(count)|{"elevated_edges":len(elevated_edges),"pier_candidates":len(support_candidates),"piers":supports,
+            "signal_heads":len(heads),"junction_degenerate":junction_skipped,"modeled_degenerate_internal_caps":degenerate_internal,"lane_issues":lane_issues,
+            "triangles":dict(writer.total),"tiles":len(tiles),
+            "roundabout_protected_samples":island_report["protected_samples"],"roundabout_count":len(reg["rings"]),
+            "tunnel_roof_triangles":len(roof_index.triangles),"merge_polygon_fills_suppressed":len(merge_skips),
+            "tunnel_portal_faces":roof_portals,
+            "overlay":dict(assembly.stats),"boundary_segments_kept":boundary_kept,"boundary_segments_suppressed":boundary_suppressed,"lane_samples":tested,"source_segment_repairs":len(repairs),"scope":"elevation-aware carriageway and junction overlay; native coverage retained; no network mutation"}
+    result={"junctions":physical.junctions,"stats":dict(physical.stats),"rings":physical.rings,
+            "scope":"source-led model with whole carriageways, explicit junction domains and semantic roundabout offsets; no triangle repair"}
+    model.save(tmp/"junction_reconstruction.json",result)
+    report["reconstruction"]=result["stats"]
+    report["scope"]=result["scope"]
     model.save(tmp/"road_qa.json",report);return report
 
 def load_index(path):

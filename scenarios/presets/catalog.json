@@ -1,0 +1,487 @@
+{
+  "maps": {
+    "m01": {
+      "artifacts": [
+        {
+          "path": "scenarios/dn-urban-arterial/.gitattributes",
+          "sha256": "15a9c979b6391f0c6b9b0ab837fe7157e0d86d269ff3cfacf7ffdf0d3bff3bed"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/LICENSE.md",
+          "sha256": "8e2a298a863f364753d8cbc6997356ac18207aa738fe9e857b7238de78bd8312"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/boundary.geojson",
+          "sha256": "53ecd175ab269cfcfa7d6114b032b27ab39981d8c281ed0b11e7db625ec56cb3"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/candidate_manifest.json",
+          "sha256": "dae8646a0d98650d311552cf58ee04c55a1231264c5d0871b28c5e01a6dc5dfd"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/demand.rou.xml",
+          "sha256": "af700fd52af87b98ede523fecc891a300356b9b6e0fccf377f14c990267c8158"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/elevation.json",
+          "sha256": "fdc5779cc8b8898663288d8561e3ab9823e89d09a0378909c333cb67e5f50539"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/m01-candidate.osm",
+          "sha256": "a9e718b3b48db9591853b466e28afab632af195f90a2c2d7eea221ac3658d330"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/manifest.json",
+          "sha256": "af6fa3c21ae137ace0f68d50ea269e84dbc38cda40c23963e4095bf47324cd4c"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/network.net.xml",
+          "sha256": "dcd0615488f54052f7e1b6a795d1269782054aa24bc3e78b1521928cb1ab139d"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/restrictions.json",
+          "sha256": "00336ca604fc0a4f0467b9d6e7582f164a17ed6deebae93e095bdd5aefa170f5"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/scenario.json",
+          "sha256": "f52ca3af47d8968631ee0b3382a516032332f52b836b8f470ece0b753e08458b"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r1/simulation.sumocfg",
+          "sha256": "f5079d88dbfdf9b4bdf238f5644d13485e7b41c44ceb95ab13d37fd4328b5676"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/LICENSE.md",
+          "sha256": "8e2a298a863f364753d8cbc6997356ac18207aa738fe9e857b7238de78bd8312"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/boundary.geojson",
+          "sha256": "7e55592ef3249a5a1d6d7b7585066ab7ede6ef1beccb5cedcf3a894c0805e111"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/candidate_manifest.json",
+          "sha256": "506b50da794f7dd48694a38b46cc5a7028f302f17e4b19ea90c48eb18b9b9d48"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/demand.rou.xml",
+          "sha256": "00225c2910c274a6de4a1a7c156be0de2b68f8d9c467f646315af4c7c8122196"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/elevation.json",
+          "sha256": "fda3fc72f8e7787c47b09622e0a6ee61648f2af68375b7c4c3db499fac74bea4"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/event_metadata.json",
+          "sha256": "aab4d3ff6373b80202d859f5facad9da0a9f10217e3c2b0b18945dc7f5a8d40a"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/manifest.json",
+          "sha256": "cf5b69878dcacb93d2f1fd870db0ee8475dd5e03f3e07294d6595d09eca395e3"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/network.net.xml",
+          "sha256": "561d9a9bbe25bbdfc8f93a000aea76a9e5ae4f14dec08ff485d82160a50be65b"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/render_junction_repairs.json",
+          "sha256": "038ff140ca90d0a213e5f4bf17b5a81580d3636b4ac4bd37b81d41e6b8756b44"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/restrictions.json",
+          "sha256": "2bce8e1a3fff59df91c59947bab127b389ae08e8281db117399532ce12eaf331"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/scenario.json",
+          "sha256": "25d37fa327d4eb5536afe599716f5fe3f75d3c0f223020d6aaa886e5297aa790"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/simulation.sumocfg",
+          "sha256": "f5079d88dbfdf9b4bdf238f5644d13485e7b41c44ceb95ab13d37fd4328b5676"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/source.osm",
+          "sha256": "7e355832bde8778c93bed28fbb880cfcecdec404ab3a92547b28124c1df3bce7"
+        },
+        {
+          "path": "scenarios/dn-urban-arterial/r2/visual_roads.json",
+          "sha256": "236d2d54b88cd99a10382f76a3ca521d146fa72e98d9853f4ae9bf020850506a"
+        }
+      ],
+      "demand_key": "m01",
+      "event_cases": [
+        "urban",
+        "demo"
+      ],
+      "native_remap_status": "pending",
+      "package": "scenarios/dn-urban-arterial"
+    },
+    "m02": {
+      "artifacts": [
+        {
+          "path": "scenarios/dn-hoaxuan-construction/.gitattributes",
+          "sha256": "c8fcf50e6f1b7b6845ffc7a21dc48a7fa498ac6d4416a295b854d8debdc167cd"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/LICENSE.md",
+          "sha256": "6364c55e11644703529ccafe3f516772a8316fdee7ea6abb113ecaa652fa3b70"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/boundary.geojson",
+          "sha256": "9f06393d6c8ba5745b1365c63bfde9afd4f90d8e095d24932fb7d948b3d9a9f2"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/candidate_manifest.json",
+          "sha256": "3a1d7238738164f17867ae0299d09d23cb4e2f16413c2ea128fb61b2dddfc4fd"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/demand.rou.xml",
+          "sha256": "4c46484dbb15c5a85c051b8c796233f4d9fb33ae89d082714acfd031ee5742c4"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/elevation.json",
+          "sha256": "cc40c6d5a687aadc8bef8bc76b624ccdda107c0f14380f5c2ef378c76f857463"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/event_metadata.json",
+          "sha256": "dcc80e2eef987b5552d9556c78fce5a9250a4870ab81725416e31c43c3c36ad1"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/manifest.json",
+          "sha256": "e36ae1a6b56267fa663e8fb85580ae255e75ce87d44efbe6b519ee0c1eb230a5"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/network.net.xml",
+          "sha256": "4ad657e81ef56077b48247573b48df8867777f80fc16b4f0af7e9d27846eea8c"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/render_junction_repairs.json",
+          "sha256": "2a874dd7e55de001aebf0f45ae75673d81d4af444a9cc14e407bba86f4b95cfe"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/restrictions.json",
+          "sha256": "cc79ad2b601b6de821859123d953399a17e4aec2805ae25d1b17f8aea61f6176"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/scenario.json",
+          "sha256": "ad6bee4534ee05a0e0648d03f33ec25a4483ed87548e58bab3c3144726ca8096"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/simulation.sumocfg",
+          "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r1/source.osm",
+          "sha256": "33b7f93f2ef25776e20097eae144c7519531682730f527ac14d3570e7b49c2dd"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/LICENSE.md",
+          "sha256": "6364c55e11644703529ccafe3f516772a8316fdee7ea6abb113ecaa652fa3b70"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/boundary.geojson",
+          "sha256": "dba8f1c5b466f338aac7571075fd49e17126f6d1ec81b7d10e109a0ca63f5576"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/candidate_manifest.json",
+          "sha256": "021cb2c31adfbcbb5f21c29ed1eaea035de70fc0668dbe6d901801c5d59a9d11"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/demand.rou.xml",
+          "sha256": "a4f63a3d61116f91d2e180bff7784e60af4411b2088e58c7fe0ec71b006216a6"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/elevation.json",
+          "sha256": "928607632eafbed0dacead2909f08b79f56eebe34c6fe96babe11ba2c653a694"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/event_metadata.json",
+          "sha256": "dcc80e2eef987b5552d9556c78fce5a9250a4870ab81725416e31c43c3c36ad1"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/manifest.json",
+          "sha256": "0752618e1a0cc07ec7029eda36cc3984920e16b882b21402d763a8de6a4fd74d"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/network.net.xml",
+          "sha256": "d07639ff583bec90bded5f82565567cb91244e76767a12c9cb05e2195f12d82a"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/render_junction_repairs.json",
+          "sha256": "80a38688d5d20a59d6f4f249c8276e89dafb0243372d430b89c6d189294c60f1"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/restrictions.json",
+          "sha256": "fd70abe88f54b0fdda2259d77498292f9679fc6bbab68b13881bfbeb90043c61"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/scenario.json",
+          "sha256": "819c12789985c2313bf40d8c3d01003179dc339be490cd8814659aec7d3644fe"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/simulation.sumocfg",
+          "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/source.osm",
+          "sha256": "faf52a706418b87225b484fcff8ef57683770e557a8a8498d64aeee92da80f43"
+        },
+        {
+          "path": "scenarios/dn-hoaxuan-construction/r2/visual_roads.json",
+          "sha256": "457541b244b2e335cbcc5ea8d799e98123ae1651920ad0e2089207019b95d2b1"
+        }
+      ],
+      "demand_key": "m02",
+      "event_cases": [
+        "construction"
+      ],
+      "native_remap_status": "pending",
+      "package": "scenarios/dn-hoaxuan-construction"
+    },
+    "m03": {
+      "artifacts": [
+        {
+          "path": "scenarios/dn-hanriver-event/.gitattributes",
+          "sha256": "c8fcf50e6f1b7b6845ffc7a21dc48a7fa498ac6d4416a295b854d8debdc167cd"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/LICENSE.md",
+          "sha256": "6364c55e11644703529ccafe3f516772a8316fdee7ea6abb113ecaa652fa3b70"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/boundary.geojson",
+          "sha256": "ca92a0aab06b10959c5d28f6702642b7d519a01948f4f0416ae76cd5edad2a77"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/candidate_manifest.json",
+          "sha256": "04685094600677cd4cbe3bfcbcef7770e4e79294fda852975ba14fc7d45489ae"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/demand.rou.xml",
+          "sha256": "45d38d0f5478af81687b52229ac0aab8ae94dc7584efdcea9c4d0e64607171ce"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/elevation.json",
+          "sha256": "0e5cbb090991d4b874f76931930aa91ee84d11f87b2cc0e4162388b13d6c5717"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/event_metadata.json",
+          "sha256": "2977e13a473efd8d333d3e7a50c557e75a09bf3acd2c3fc15f8871ad9ac7e8d3"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/manifest.json",
+          "sha256": "43d32df93a40710c4e380b6aa5447c8bc9fda2529d0252265672e308b9bc9774"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/network.net.xml",
+          "sha256": "467a8215ace392963306ed5caf11216555003fe4043c86855fe71370b46c6714"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/render_junction_repairs.json",
+          "sha256": "9d5c7d57328bab385190b7373a44e35d311de855ab4ace843f35d0c2a82bd7fd"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/restrictions.json",
+          "sha256": "7954208b01f49bc6a90db8726b7c312acd84bd4eb4ad601824b4e9dc47878c1d"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/scenario.json",
+          "sha256": "d08f58acb1c60f6d01e1d83a9f3e30aad5a39bcf94a533c2bca5c7c495a08e82"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/simulation.sumocfg",
+          "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r1/source.osm",
+          "sha256": "2b52e1bb7c841ad68b5039c115f697d97108cef9d5d067aa1870953f8cd93958"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/LICENSE.md",
+          "sha256": "6364c55e11644703529ccafe3f516772a8316fdee7ea6abb113ecaa652fa3b70"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/boundary.geojson",
+          "sha256": "ef71aeed46c67dd57d6f77b0f38c8544c0138e52ae336b5c7b0f7999ca14be01"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/candidate_manifest.json",
+          "sha256": "552c95312748db8c02c61902449e9dfc862409eb4fd945f3b72d60205a60e380"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/demand.rou.xml",
+          "sha256": "552bd07ee6a1ced94bb92a90147e272472bbecf108f3de63caeddfa7a88c2f3f"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/elevation.json",
+          "sha256": "60bd503f37bc6881271a654a65a78d1322e065e4665009185cae9be57d6786f5"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/event_metadata.json",
+          "sha256": "930679862b7117f0aa78f2c23af2a67db4fe13c7479bd94d55e9052dcf6c096a"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/manifest.json",
+          "sha256": "d328532096d4f89696d9da56510b5e43c49a38fd064a92f43755c13ea444554e"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/network.net.xml",
+          "sha256": "94b3f7f25d86e154fb1eb7ba6dedd803a7666797496bcc09caf3595d6fd58f4a"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/render_junction_repairs.json",
+          "sha256": "02b61ef73b1c38c9deb4c30bc6f9ff69d9c2eec560b586ffc23173ee4061d314"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/restrictions.json",
+          "sha256": "b3e2795cf926fa72d7151c65cabf05148bc6e7ade731b77795f8e4ccc0c1e84d"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/scenario.json",
+          "sha256": "22778bf90524a1fcad76e9d584aae0d2ae501b10f8d003653dddf0d599f92a48"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/simulation.sumocfg",
+          "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/source.osm",
+          "sha256": "1dcfad4ab6b262d086422c1da43187bea5d55fbbcecbcea02685252f4dce4fbc"
+        },
+        {
+          "path": "scenarios/dn-hanriver-event/r2/visual_roads.json",
+          "sha256": "2c800e30d936e92bfc1347ee307d048033a4f5bec1f44ba3891b636571035a88"
+        }
+      ],
+      "demand_key": "m03",
+      "event_cases": [
+        "diff",
+        "flood"
+      ],
+      "native_remap_status": "pending",
+      "package": "scenarios/dn-hanriver-event"
+    },
+    "m04": {
+      "artifacts": [
+        {
+          "path": "scenarios/dn-tuyloan-incident/.gitattributes",
+          "sha256": "c8fcf50e6f1b7b6845ffc7a21dc48a7fa498ac6d4416a295b854d8debdc167cd"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/LICENSE.md",
+          "sha256": "19a051b41271ed94c495690c038f2e4030671df0f14b29a99b753f1db51ac788"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/boundary.geojson",
+          "sha256": "c6e40f0520c80684d81366e62183288c6e3a285887a35fd3ba9ff14dd9c4f049"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/candidate_manifest.json",
+          "sha256": "eebc15c96b9bdec2e5bf0b5db01c43834efa178eaba8e7d43842c79d46026cd6"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/demand.rou.xml",
+          "sha256": "b5794a190143d8f855684714affdc8dd29cb42c9e033f6dda0bdf217ccdeb5ef"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/elevation.json",
+          "sha256": "8721f723c0bf22e1a399e70a8a6e94b2a74bcca65ac5ddb6e6c9a0e86d736126"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/event_metadata.json",
+          "sha256": "ac4ae114bc1f8db31df46949918ba91a2aecf4c615c6cd81b4a2f9bf40087a0f"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/manifest.json",
+          "sha256": "224127dc41a994ae4327806c5b138031460495becd3bc27e52ab9b23e7b0af47"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/network.net.xml",
+          "sha256": "db187f2cf4446f3347e612140c506569a0e511d20f1bc3976023f0713454d2f2"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/render_junction_repairs.json",
+          "sha256": "87c26b128cae462032ebf537b62a017b9d5a04be0671ef67fdaf5b11874941bf"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/restrictions.json",
+          "sha256": "f43d7cd7f78b5ca492cabb27432ecd7059634877a44fed420cb248684e4c7510"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/scenario.json",
+          "sha256": "76a58fb5cbf764a629f22797e46eed28fa9d89dcd7bff7ddefc4635ed909b09e"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/simulation.sumocfg",
+          "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r1/source.osm",
+          "sha256": "868eb5d0b93a4f7c83320fe6bb65b2d0371aea83677f2e1a50a5dbb7580cf0e5"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/LICENSE.md",
+          "sha256": "19a051b41271ed94c495690c038f2e4030671df0f14b29a99b753f1db51ac788"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/boundary.geojson",
+          "sha256": "c8922cd9aabd65a2f42545baa54ff9b103b1b9afe25162b79ebf7c669655e3f8"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/candidate_manifest.json",
+          "sha256": "0eb4b1c26a4b45a66416eb10cab5a8c3ac3d76c9f93011083da01382a5e6f26d"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/demand.rou.xml",
+          "sha256": "b97ee0f5aff497047686646b269939600ea55bdb1557a1eb79fa93d717766da3"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/elevation.json",
+          "sha256": "304eaba9f31aa6918ae3b5724f58e7088c658636672e2f0d287811e42ea910de"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/event_metadata.json",
+          "sha256": "5adf46d3e886aff565292d93b69c300d10b75257c8216bded8672411835c8acf"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/manifest.json",
+          "sha256": "e9d0cc08ed3c44a7594f29dd40bc6040c28dba8e85b05a94dff9cbbe8b31917c"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/network.net.xml",
+          "sha256": "95ab09cb219f0c7ddf61f9bf8e66ef59577685d97499851a106b3fee7c9f1712"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/render_junction_repairs.json",
+          "sha256": "d2c10fb394a596311b6898af36e024a719890664b60587cf67e8bec9b15b9b76"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/restrictions.json",
+          "sha256": "32e77b050ab1aa9f7aeaa8f2dca232b4df46ee752598aa0fd71c2c5f3c65908d"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/scenario.json",
+          "sha256": "fa19aaaa233eca7284d6e583f1a2bc9633a529d6c75de97fa1953b161d8b14cc"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/simulation.sumocfg",
+          "sha256": "f4f4b1fd2da6fd536c768337dd913abb09f96e52e1fb051ae42f23d3cadfb85b"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/source.osm",
+          "sha256": "c4c8c2d752663e2301d3ba2c90e475523bc4a8d8fa72b649fca65d0f0a9d19cb"
+        },
+        {
+          "path": "scenarios/dn-tuyloan-incident/r2/visual_roads.json",
+          "sha256": "65151c2a8d47ba82a6f8a315b2ad9e4cfc03ea25aa4fbce09b1708b231c406c2"
+        }
+      ],
+      "demand_key": "m04",
+      "event_cases": [
+        "highway"
+      ],
+      "native_remap_status": "pending",
+      "package": "scenarios/dn-tuyloan-incident"
+    }
+  },
+  "schema_version": 1
+}

@@ -12,3 +12,12 @@ PBF/GIS/terrain thô chưa phục hồi; B1 chọn nguồn và snapshot, một b
 ### Scene package (B3)
 `Data/Compiled/scene-m01-<id>/` lưu road, terrain, environment, replay theo receipt; `scene.json` và `manifest.json` pin B2 network/geometry hash. Tile nhị phân ECEF-relative có SHA-256. Browser QA và screenshot nằm Evidence, không commit artifact lớn. Asset provenance giữ nguồn ODbL, Copernicus và CC0. Hình học/DEM là mô hình, không phải khảo sát.\n
 B3-R tạo scene revision mới, giữ scene bị từ chối và FCD gốc bất biến; revalidate pose với bề mặt mới. Evidence chứa ảnh trước/sau, SVG đối chiếu và ledger. Technical PASS không phải visual acceptance.
+
+### B4-1: registry migration
+All 188 protected G0 files retain their original path and SHA-256. New demand,
+event and preset catalogs reference 174 protected scenario artifacts by path and
+hash; no duplicate payload or destructive migration. M01 native/scene baseline
+pins remain in the map catalog. A new reconstruction candidate is published only
+by verified manifest and recorded in local B4-1 evidence, not auto-promoted.
+### B4-2
+Protected demand and event paths are relocated with unchanged bytes, verified against the original B3 Git manifest. Compiled map revisions and previous evidence remain outside Git. Do not edit accepted manifests in place.

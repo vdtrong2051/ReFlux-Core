@@ -39,9 +39,9 @@ def inventory(workspace,k,canonical):
         for l in e.findall('lane'): lanes[l.get('id')]=eid
     def lane_ref(lid): return {'old_lane_id':lid,'old_edge_id':lanes.get(lid),'candidate':edges.get(lanes.get(lid))}
     routes={}; refs=Counter(); file_hashes={}
-    route_files=[pkg/'demand.rou.xml',*sorted((workspace/'scenarios/_c1_demand'/k).glob('*.rou.xml'))]
+    route_files=[pkg/'demand.rou.xml',*sorted((workspace/'scenarios/demand'/k).glob('*.rou.xml'))]
     for case,mapkey in CASES.items():
-        if mapkey==k: route_files+=sorted((workspace/'scenarios/_c2_events'/case).glob('*.rou.xml'))
+        if mapkey==k: route_files+=sorted((workspace/'scenarios/events'/case).glob('*.rou.xml'))
     require(len(route_files)>1,'missing demand profiles '+k)
     for p in route_files:
         rel=p.relative_to(workspace).as_posix(); file_hashes[rel]=sha(p); root=ET.parse(p).getroot(); rows=[]; freq=Counter(tuple(x.get('edges','').split()) for x in root.iter('route') if x.get('edges'))
@@ -52,13 +52,13 @@ def inventory(workspace,k,canonical):
     event_rows=[]
     for case,mapkey in CASES.items():
         if k!=mapkey: continue
-        p=workspace/'scenarios/_c2_events'/case/'plan.json'; data=load(p); file_hashes[p.relative_to(workspace).as_posix()]=sha(p)
+        p=workspace/'scenarios/events'/case/'plan.json'; data=load(p); file_hashes[p.relative_to(workspace).as_posix()]=sha(p)
         for action in data['actions']: event_rows.append({'case':case,'kind':action['kind'],'target':lane_ref(action['lane_id'])})
     catalog_path=workspace/'config/infrastructure/gd2-b1'/f'{k}.json'; c=load(catalog_path); file_hashes[catalog_path.relative_to(workspace).as_posix()]=sha(catalog_path); devices=[]
     for d in c['devices']:
         ids={s['lane_id'] for s in d.get('lane_segment_refs',[]) if s.get('lane_id')}; anchor=d.get('anchor') or {}
         if anchor.get('lane_id'): ids.add(anchor['lane_id'])
         devices.append({'device_id':d['device_id'],'source_provenance':d.get('provenance'),'old_position_xyz_m':d.get('position_xyz_m'),'old_anchor':anchor,'old_tls':d.get('native_tls_id'),'lane_refs':[lane_ref(i) for i in sorted(ids)],'state':'NEEDS_NATIVE_REMAP'})
-    od=workspace/'scenarios/_c1_demand'/k/'od.json'; file_hashes[od.relative_to(workspace).as_posix()]=sha(od)
+    od=workspace/'scenarios/demand'/k/'od.json'; file_hashes[od.relative_to(workspace).as_posix()]=sha(od)
     # Record OD source content; preserve all fields for later re-generation.
     return {'map_key':k,'old_network_sha256':sha(pkg/'network.net.xml'),'old_map_revision':'r2','edge_candidates':edges,'route_inventory':routes,'unresolved_route_edge_counts':dict(refs),'event_targets':event_rows,'devices':devices,'od_source':load(od),'input_sha256':file_hashes,'status':'INVENTORY_ONLY_NATIVE_REMAP_DEFERRED'}

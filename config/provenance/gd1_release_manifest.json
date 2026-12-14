@@ -851,420 +851,420 @@
       "lf_sha256": "2f98ad40032b2777d2f371534e4f5af701a0f69674824957b6292ebf7fa33543"
     },
     {
-      "path": "scenarios/_c1_demand/.gitattributes",
+      "path": "scenarios/demand/.gitattributes",
       "git_blob": "b746772b6cda0edb9a3995c3f95e0dde764ed2ae",
       "bytes": 9,
       "sha256": "48747480eddba024928d03be9bf83dc579e5515768647507a767e8187a85c9ab",
       "lf_sha256": "48747480eddba024928d03be9bf83dc579e5515768647507a767e8187a85c9ab"
     },
     {
-      "path": "scenarios/_c1_demand/m01/b0.json",
+      "path": "scenarios/demand/m01/b0.json",
       "git_blob": "031d558e199d816c87ca3a6fefb2ce2e14825ae0",
       "bytes": 93078,
       "sha256": "bcc8ff169db087d98e59c2c55ee42ca8bd7f4dd7b36885d2951e3e83bc3f0be6",
       "lf_sha256": "bcc8ff169db087d98e59c2c55ee42ca8bd7f4dd7b36885d2951e3e83bc3f0be6"
     },
     {
-      "path": "scenarios/_c1_demand/m01/low.rou.xml",
+      "path": "scenarios/demand/m01/low.rou.xml",
       "git_blob": "4898d83cd06c316d71244474ddb8b2b8b1e96234",
       "bytes": 211612,
       "sha256": "b8d1111cb1fb77ec2823f63543495a925b35b541590c23ea1a3f45dd9db2a0d9",
       "lf_sha256": "b8d1111cb1fb77ec2823f63543495a925b35b541590c23ea1a3f45dd9db2a0d9"
     },
     {
-      "path": "scenarios/_c1_demand/m01/normal.rou.xml",
+      "path": "scenarios/demand/m01/normal.rou.xml",
       "git_blob": "4a381bda8186c38d47152d1fe6f7f3d2b3b9567d",
       "bytes": 337255,
       "sha256": "1bdc5aa04d9079eb0fa1161a90353069e63bc9cd3d1a0213158ccb9a249bf424",
       "lf_sha256": "1bdc5aa04d9079eb0fa1161a90353069e63bc9cd3d1a0213158ccb9a249bf424"
     },
     {
-      "path": "scenarios/_c1_demand/m01/od.json",
+      "path": "scenarios/demand/m01/od.json",
       "git_blob": "c370a3e9e59e70e10eb22591e331e7501e4a3f0a",
       "bytes": 1013167,
       "sha256": "4530359d418e6a1e51dff33d732fe35814f240ce78b9ce8144ded89d811cf723",
       "lf_sha256": "4530359d418e6a1e51dff33d732fe35814f240ce78b9ce8144ded89d811cf723"
     },
     {
-      "path": "scenarios/_c1_demand/m01/peak.rou.xml",
+      "path": "scenarios/demand/m01/peak.rou.xml",
       "git_blob": "2a0401c87bde28fb34237764c8e9b1366c588deb",
       "bytes": 420403,
       "sha256": "19ab207f155597336b9df22297fddf688731993a40042584481bd4cb0f90c482",
       "lf_sha256": "19ab207f155597336b9df22297fddf688731993a40042584481bd4cb0f90c482"
     },
     {
-      "path": "scenarios/_c1_demand/m01/pilot.rou.xml",
+      "path": "scenarios/demand/m01/pilot.rou.xml",
       "git_blob": "8cb86ea67fe9a8a4ef38c7b843fb67c0e1e99c89",
       "bytes": 38939,
       "sha256": "93319d897b305a8334b96a67c4f3dbae68288bf8e8cef22e22532f01f6e27098",
       "lf_sha256": "93319d897b305a8334b96a67c4f3dbae68288bf8e8cef22e22532f01f6e27098"
     },
     {
-      "path": "scenarios/_c1_demand/m01/probe.rou.xml",
+      "path": "scenarios/demand/m01/probe.rou.xml",
       "git_blob": "2a26a5b56140012f711e3e369a08510f45949007",
       "bytes": 1489,
       "sha256": "c161c655c7b4f6a0a8a1e30903cd83e77f419c6132b96316af90797601376e75",
       "lf_sha256": "c161c655c7b4f6a0a8a1e30903cd83e77f419c6132b96316af90797601376e75"
     },
     {
-      "path": "scenarios/_c1_demand/m01/profiles.json",
+      "path": "scenarios/demand/m01/profiles.json",
       "git_blob": "4b9c657c37b9ab7e777c026f7fa7678ef8b0afeb",
       "bytes": 126444,
       "sha256": "82a19816bffcf86ce94b6d5a680184b64f8d146e1ec93953da53babf3d7360b9",
       "lf_sha256": "82a19816bffcf86ce94b6d5a680184b64f8d146e1ec93953da53babf3d7360b9"
     },
     {
-      "path": "scenarios/_c1_demand/m01/saturated.rou.xml",
+      "path": "scenarios/demand/m01/saturated.rou.xml",
       "git_blob": "1ae4f431f0d66f8f7fa14919ee58ec8c374cb29a",
       "bytes": 511964,
       "sha256": "d2552f487ad2c15296c708fdf40806948404fd4dae9db4aa2286e92aa9fca246",
       "lf_sha256": "d2552f487ad2c15296c708fdf40806948404fd4dae9db4aa2286e92aa9fca246"
     },
     {
-      "path": "scenarios/_c1_demand/m01/stress1000.rou.xml",
+      "path": "scenarios/demand/m01/stress1000.rou.xml",
       "git_blob": "695e31c7a9120b486d92b5559d2edf9e225bf0c4",
       "bytes": 977301,
       "sha256": "4c0331f0437ff1793b454d50692c84f5c671d01916fa6a790a57ce27773e5c62",
       "lf_sha256": "4c0331f0437ff1793b454d50692c84f5c671d01916fa6a790a57ce27773e5c62"
     },
     {
-      "path": "scenarios/_c1_demand/m01/stress200.rou.xml",
+      "path": "scenarios/demand/m01/stress200.rou.xml",
       "git_blob": "dfe0a4f64242c81068d518d3fa8c759a3d5165e0",
       "bytes": 197355,
       "sha256": "0241905cbc7c82d28469a53ec929c8f38ec0faa03cfb037ee70c5d284e331cbc",
       "lf_sha256": "0241905cbc7c82d28469a53ec929c8f38ec0faa03cfb037ee70c5d284e331cbc"
     },
     {
-      "path": "scenarios/_c1_demand/m01/stress2000.rou.xml",
+      "path": "scenarios/demand/m01/stress2000.rou.xml",
       "git_blob": "4fae2961ec92befcc6a7ac6c2b44d519985d04d8",
       "bytes": 1956241,
       "sha256": "3f41434022701ebdb3932ec9bbf1b0f4e3308a8f8f7272904a10a74afcaf7aaa",
       "lf_sha256": "3f41434022701ebdb3932ec9bbf1b0f4e3308a8f8f7272904a10a74afcaf7aaa"
     },
     {
-      "path": "scenarios/_c1_demand/m01/stress500.rou.xml",
+      "path": "scenarios/demand/m01/stress500.rou.xml",
       "git_blob": "148e84bb85aa7ee22010c55fb63703371d095776",
       "bytes": 489126,
       "sha256": "74fe4ee50da33810e6152de9df7801dedda98e635ae388113ce9acad06b71f13",
       "lf_sha256": "74fe4ee50da33810e6152de9df7801dedda98e635ae388113ce9acad06b71f13"
     },
     {
-      "path": "scenarios/_c1_demand/m02/b0.json",
+      "path": "scenarios/demand/m02/b0.json",
       "git_blob": "f067fe867bbf9c68b21ebf403e10937a43354f3f",
       "bytes": 74296,
       "sha256": "8c454b9342bc97c457bd25c0edf0dca66e275c440c64edbd4cc2e17b2ef3b820",
       "lf_sha256": "8c454b9342bc97c457bd25c0edf0dca66e275c440c64edbd4cc2e17b2ef3b820"
     },
     {
-      "path": "scenarios/_c1_demand/m02/low.rou.xml",
+      "path": "scenarios/demand/m02/low.rou.xml",
       "git_blob": "8a62af2172493ae8153fec1b3fdab33725551c89",
       "bytes": 132778,
       "sha256": "ede79caafc94c395e60170d1009f4811baa6c90642c5c74953e3ef87e8763d49",
       "lf_sha256": "ede79caafc94c395e60170d1009f4811baa6c90642c5c74953e3ef87e8763d49"
     },
     {
-      "path": "scenarios/_c1_demand/m02/normal.rou.xml",
+      "path": "scenarios/demand/m02/normal.rou.xml",
       "git_blob": "95edb4deefc49f7d48bded9f97ff5dee95197de0",
       "bytes": 209052,
       "sha256": "14eedb0115642a93406ea1904f5908d30acb40bdc686f58d815cdd78fd8366cc",
       "lf_sha256": "14eedb0115642a93406ea1904f5908d30acb40bdc686f58d815cdd78fd8366cc"
     },
     {
-      "path": "scenarios/_c1_demand/m02/od.json",
+      "path": "scenarios/demand/m02/od.json",
       "git_blob": "52f410f0e9d14ca8e7abd3b5b65b5516ae9d7d4e",
       "bytes": 593036,
       "sha256": "2665f6f6b8f8d14c9d2a72760b58f44fa825db3bcb09ee4904ee7f3d52eebc67",
       "lf_sha256": "2665f6f6b8f8d14c9d2a72760b58f44fa825db3bcb09ee4904ee7f3d52eebc67"
     },
     {
-      "path": "scenarios/_c1_demand/m02/peak.rou.xml",
+      "path": "scenarios/demand/m02/peak.rou.xml",
       "git_blob": "3ed3c7dd25923cc59cf3bdaa0d49c6a4996b65ce",
       "bytes": 259200,
       "sha256": "7b00a6940cb5935ee1b9bb0c0395c4783a9ff78723adfef215a8feaa314a0412",
       "lf_sha256": "7b00a6940cb5935ee1b9bb0c0395c4783a9ff78723adfef215a8feaa314a0412"
     },
     {
-      "path": "scenarios/_c1_demand/m02/pilot.rou.xml",
+      "path": "scenarios/demand/m02/pilot.rou.xml",
       "git_blob": "c92f7dd3ef9536958eae2266c73fac8cc9c3f75a",
       "bytes": 27528,
       "sha256": "a22f83bda0f627f5720f88f553f1388c258ad8ca8f926ae0ef087420d261064d",
       "lf_sha256": "a22f83bda0f627f5720f88f553f1388c258ad8ca8f926ae0ef087420d261064d"
     },
     {
-      "path": "scenarios/_c1_demand/m02/probe.rou.xml",
+      "path": "scenarios/demand/m02/probe.rou.xml",
       "git_blob": "9b8e39a0cd050b740a3d3f1b5a84ded1eba0b4f2",
       "bytes": 1264,
       "sha256": "818d1968dd2eb8989c316af51b825bd3a447fdf7f7fdff782e246bc4bc0e3c18",
       "lf_sha256": "818d1968dd2eb8989c316af51b825bd3a447fdf7f7fdff782e246bc4bc0e3c18"
     },
     {
-      "path": "scenarios/_c1_demand/m02/profiles.json",
+      "path": "scenarios/demand/m02/profiles.json",
       "git_blob": "886e004dcc6178878e59a2ce507dfbdd99751273",
       "bytes": 101514,
       "sha256": "2657a56aac24a959ef405feaa4c48c4928849210274c38948ccc58f86db5db3a",
       "lf_sha256": "2657a56aac24a959ef405feaa4c48c4928849210274c38948ccc58f86db5db3a"
     },
     {
-      "path": "scenarios/_c1_demand/m02/saturated.rou.xml",
+      "path": "scenarios/demand/m02/saturated.rou.xml",
       "git_blob": "093a201aebfa185ac91be118333358c92ef54467",
       "bytes": 310036,
       "sha256": "48d647585a22fdd0a2e17bac9bcfd307df96328961c12e2acfbaba5e469879f1",
       "lf_sha256": "48d647585a22fdd0a2e17bac9bcfd307df96328961c12e2acfbaba5e469879f1"
     },
     {
-      "path": "scenarios/_c1_demand/m03/b0.json",
+      "path": "scenarios/demand/m03/b0.json",
       "git_blob": "ffed03ce1fc8db3eb26c3ebd28e5b545ec7191de",
       "bytes": 70652,
       "sha256": "dddd853b88d48a567a130f2cd386f1add063052e0f34a2db029310b814c615d0",
       "lf_sha256": "dddd853b88d48a567a130f2cd386f1add063052e0f34a2db029310b814c615d0"
     },
     {
-      "path": "scenarios/_c1_demand/m03/low.rou.xml",
+      "path": "scenarios/demand/m03/low.rou.xml",
       "git_blob": "cb37dead2a889cdd5d9b5835b1cfea24f3e6522e",
       "bytes": 143459,
       "sha256": "83cf668d87ab9fd5d6975c5c672271732e64d57c6d286ccd80652a819904ea9b",
       "lf_sha256": "83cf668d87ab9fd5d6975c5c672271732e64d57c6d286ccd80652a819904ea9b"
     },
     {
-      "path": "scenarios/_c1_demand/m03/normal.rou.xml",
+      "path": "scenarios/demand/m03/normal.rou.xml",
       "git_blob": "aad25c905dc7f58454b0421faa2e64e934c9087e",
       "bytes": 229230,
       "sha256": "3509c1908bfba525058d1d663f04e92f6145b9e15b1a127d295d48477ee9997f",
       "lf_sha256": "3509c1908bfba525058d1d663f04e92f6145b9e15b1a127d295d48477ee9997f"
     },
     {
-      "path": "scenarios/_c1_demand/m03/od.json",
+      "path": "scenarios/demand/m03/od.json",
       "git_blob": "b7ad0e7c1f1636c771c1622215aff1ba588313aa",
       "bytes": 781080,
       "sha256": "1205ddac07fc3182f9027b055664cc33c175b3e068560ab68b2abde3f86f924b",
       "lf_sha256": "1205ddac07fc3182f9027b055664cc33c175b3e068560ab68b2abde3f86f924b"
     },
     {
-      "path": "scenarios/_c1_demand/m03/peak.rou.xml",
+      "path": "scenarios/demand/m03/peak.rou.xml",
       "git_blob": "532cd62d0296eb6e79952ba3b8f3d235b8f04972",
       "bytes": 288178,
       "sha256": "730f8d2f7a837974cab3f80b5f85496b3e68bb822ac6226d065aff040f714223",
       "lf_sha256": "730f8d2f7a837974cab3f80b5f85496b3e68bb822ac6226d065aff040f714223"
     },
     {
-      "path": "scenarios/_c1_demand/m03/pilot.rou.xml",
+      "path": "scenarios/demand/m03/pilot.rou.xml",
       "git_blob": "9649cba31d089b98023c6d51bb1afa79f68585d6",
       "bytes": 30341,
       "sha256": "3bf7a08a31914c7587a9852f37ed15fa44f81ed5696579edde495bae18e44789",
       "lf_sha256": "3bf7a08a31914c7587a9852f37ed15fa44f81ed5696579edde495bae18e44789"
     },
     {
-      "path": "scenarios/_c1_demand/m03/probe.rou.xml",
+      "path": "scenarios/demand/m03/probe.rou.xml",
       "git_blob": "22eba274102770b3b9cea33cf12db9a9dcd2042c",
       "bytes": 1561,
       "sha256": "0fe4232181e09a934e4514f5c1e62e7940903098ffdea6d74bb99fa7861aefa0",
       "lf_sha256": "0fe4232181e09a934e4514f5c1e62e7940903098ffdea6d74bb99fa7861aefa0"
     },
     {
-      "path": "scenarios/_c1_demand/m03/profiles.json",
+      "path": "scenarios/demand/m03/profiles.json",
       "git_blob": "7dca81a2fce2730088a5896ac4434b812944d422",
       "bytes": 98455,
       "sha256": "4b81cb095426898adfa7a9a924ceec7960c9b09e03326b4eb48d37db1321a0d7",
       "lf_sha256": "4b81cb095426898adfa7a9a924ceec7960c9b09e03326b4eb48d37db1321a0d7"
     },
     {
-      "path": "scenarios/_c1_demand/m03/saturated.rou.xml",
+      "path": "scenarios/demand/m03/saturated.rou.xml",
       "git_blob": "53781361f54c71cf6d9e37f1eff517b9d8adae56",
       "bytes": 342947,
       "sha256": "f4a11a2b2b5d55bb55f1c02bf1e44d3b9a4085b0db85cbd681844b63bd16a47b",
       "lf_sha256": "f4a11a2b2b5d55bb55f1c02bf1e44d3b9a4085b0db85cbd681844b63bd16a47b"
     },
     {
-      "path": "scenarios/_c1_demand/m04/b0.json",
+      "path": "scenarios/demand/m04/b0.json",
       "git_blob": "edb663bb76a45836296384baafc300758b3e53cd",
       "bytes": 531,
       "sha256": "9760768e9c8e8ee98c65561867528ce99c5e5f8983bc4ca018b87ab2178f8b88",
       "lf_sha256": "9760768e9c8e8ee98c65561867528ce99c5e5f8983bc4ca018b87ab2178f8b88"
     },
     {
-      "path": "scenarios/_c1_demand/m04/low.rou.xml",
+      "path": "scenarios/demand/m04/low.rou.xml",
       "git_blob": "37decc2734cd9a12f77473800593c82797d985a7",
       "bytes": 77699,
       "sha256": "0c411db1670ac1081fb4d3a4ac6d3c8c33334a9c3c674ef1842dcde70900d2b4",
       "lf_sha256": "0c411db1670ac1081fb4d3a4ac6d3c8c33334a9c3c674ef1842dcde70900d2b4"
     },
     {
-      "path": "scenarios/_c1_demand/m04/normal.rou.xml",
+      "path": "scenarios/demand/m04/normal.rou.xml",
       "git_blob": "adde067ae18e74ed00b67de66d5e684187265209",
       "bytes": 120182,
       "sha256": "4e8b980a8ad9d5a4a9baba931da6c7a978b6067a50ecee19cef93afe9e026761",
       "lf_sha256": "4e8b980a8ad9d5a4a9baba931da6c7a978b6067a50ecee19cef93afe9e026761"
     },
     {
-      "path": "scenarios/_c1_demand/m04/od.json",
+      "path": "scenarios/demand/m04/od.json",
       "git_blob": "f96b5786f5ab2686e59a368ebbc82737b175d329",
       "bytes": 171788,
       "sha256": "109896ea1bf680ea67ac62d9eaf9286fae9ef5d48163c49ec063dd79ecbcffe7",
       "lf_sha256": "109896ea1bf680ea67ac62d9eaf9286fae9ef5d48163c49ec063dd79ecbcffe7"
     },
     {
-      "path": "scenarios/_c1_demand/m04/peak.rou.xml",
+      "path": "scenarios/demand/m04/peak.rou.xml",
       "git_blob": "8477e0c8015ba8c249ba169727f6f683a31fe42c",
       "bytes": 149139,
       "sha256": "5e36ea44b8ee61eafa09d0fcb5190821010d84b5445753061170ed59cb04ccc3",
       "lf_sha256": "5e36ea44b8ee61eafa09d0fcb5190821010d84b5445753061170ed59cb04ccc3"
     },
     {
-      "path": "scenarios/_c1_demand/m04/pilot.rou.xml",
+      "path": "scenarios/demand/m04/pilot.rou.xml",
       "git_blob": "3aad0ff29a0b63e4be59c30c7d76ae02c3746191",
       "bytes": 15949,
       "sha256": "0b6209489f25f88d3ccbfbede848f2c4769496ee7ac7cbd3c2a82c10c16ae18d",
       "lf_sha256": "0b6209489f25f88d3ccbfbede848f2c4769496ee7ac7cbd3c2a82c10c16ae18d"
     },
     {
-      "path": "scenarios/_c1_demand/m04/probe.rou.xml",
+      "path": "scenarios/demand/m04/probe.rou.xml",
       "git_blob": "18baf3d6b38deb19e84be8f2847fb233632e9c05",
       "bytes": 1906,
       "sha256": "9688a3261dc9e33ce668500d927f4ece71a788774f6fc62cb323452cdb8cd912",
       "lf_sha256": "9688a3261dc9e33ce668500d927f4ece71a788774f6fc62cb323452cdb8cd912"
     },
     {
-      "path": "scenarios/_c1_demand/m04/profiles.json",
+      "path": "scenarios/demand/m04/profiles.json",
       "git_blob": "d93a7ac00fac8c789c07c9ce3f15bc90c9fae5a0",
       "bytes": 58444,
       "sha256": "528cdf0c05b173d815062e4b7a446410ceef71cb398a224bac02e560bb1e8a0b",
       "lf_sha256": "528cdf0c05b173d815062e4b7a446410ceef71cb398a224bac02e560bb1e8a0b"
     },
     {
-      "path": "scenarios/_c1_demand/m04/saturated.rou.xml",
+      "path": "scenarios/demand/m04/saturated.rou.xml",
       "git_blob": "7c05d022a90cbd5741c46330326e8ca38bb590b7",
       "bytes": 181332,
       "sha256": "d95c8b20421bae110198a5a31e5f63aa2ba97fe4800494291bd827017f3baa55",
       "lf_sha256": "d95c8b20421bae110198a5a31e5f63aa2ba97fe4800494291bd827017f3baa55"
     },
     {
-      "path": "scenarios/_c2_events/.gitattributes",
+      "path": "scenarios/events/.gitattributes",
       "git_blob": "9e2d018ac052d77e4a40c1243f5441c3425d14fc",
       "bytes": 72,
       "sha256": "bb01a5bab0d507b397774e8ce27efc4297aed3aec976cf5e9e025d813965a2f9",
       "lf_sha256": "bb01a5bab0d507b397774e8ce27efc4297aed3aec976cf5e9e025d813965a2f9"
     },
     {
-      "path": "scenarios/_c2_events/construction/b0.rou.xml",
+      "path": "scenarios/events/construction/b0.rou.xml",
       "git_blob": "43a3d65b696e6a3de3f105d33a250003219943a1",
       "bytes": 6717,
       "sha256": "c0fa850363f62d756337733edcd56e70aadd787a6afc8bcae36d617cf15bc158",
       "lf_sha256": "c0fa850363f62d756337733edcd56e70aadd787a6afc8bcae36d617cf15bc158"
     },
     {
-      "path": "scenarios/_c2_events/construction/event.rou.xml",
+      "path": "scenarios/events/construction/event.rou.xml",
       "git_blob": "defff086d29963a8784813533f8eac8e2b8b2f1b",
       "bytes": 12057,
       "sha256": "a32cdbfbb6420f12b5b55046230c44381a57e6403a076b965f4c8461649940b9",
       "lf_sha256": "a32cdbfbb6420f12b5b55046230c44381a57e6403a076b965f4c8461649940b9"
     },
     {
-      "path": "scenarios/_c2_events/construction/plan.json",
+      "path": "scenarios/events/construction/plan.json",
       "git_blob": "545aa4fe8d2e79e4024eb3f0e8128c7dbf23b49b",
       "bytes": 1498,
       "sha256": "e5365d5ae49968e74c97e33fea716addea8114ee61e7abe034e8d41ade9603b9",
       "lf_sha256": "e5365d5ae49968e74c97e33fea716addea8114ee61e7abe034e8d41ade9603b9"
     },
     {
-      "path": "scenarios/_c2_events/demo/b0.rou.xml",
+      "path": "scenarios/events/demo/b0.rou.xml",
       "git_blob": "3e8071e0081e88f034d915804439137739f7ea20",
       "bytes": 8533,
       "sha256": "990c3a6a3f08535e19ebd07dc6668934571e992147dced70df1b08b3b7da8bf0",
       "lf_sha256": "990c3a6a3f08535e19ebd07dc6668934571e992147dced70df1b08b3b7da8bf0"
     },
     {
-      "path": "scenarios/_c2_events/demo/event.rou.xml",
+      "path": "scenarios/events/demo/event.rou.xml",
       "git_blob": "3e8071e0081e88f034d915804439137739f7ea20",
       "bytes": 8533,
       "sha256": "990c3a6a3f08535e19ebd07dc6668934571e992147dced70df1b08b3b7da8bf0",
       "lf_sha256": "990c3a6a3f08535e19ebd07dc6668934571e992147dced70df1b08b3b7da8bf0"
     },
     {
-      "path": "scenarios/_c2_events/demo/plan.json",
+      "path": "scenarios/events/demo/plan.json",
       "git_blob": "5fc452510fa58d9a9c6445a143b854d47defd229",
       "bytes": 1812,
       "sha256": "633df353701ed1eb6913ad178aa6b3ce72abfad67ac41633b6cf61048dd22317",
       "lf_sha256": "633df353701ed1eb6913ad178aa6b3ce72abfad67ac41633b6cf61048dd22317"
     },
     {
-      "path": "scenarios/_c2_events/diff/b0.rou.xml",
+      "path": "scenarios/events/diff/b0.rou.xml",
       "git_blob": "716556d4cc9397c27749ade7b505c5e3a4a7d1e2",
       "bytes": 7295,
       "sha256": "40aca36dd1843b50e106b7efee2e591a795588c150a46e9999eab18f9f3fa185",
       "lf_sha256": "40aca36dd1843b50e106b7efee2e591a795588c150a46e9999eab18f9f3fa185"
     },
     {
-      "path": "scenarios/_c2_events/diff/event.rou.xml",
+      "path": "scenarios/events/diff/event.rou.xml",
       "git_blob": "ba2bd19ca78bd6fb39e0a0a6dd4d5abbbb21ed07",
       "bytes": 21707,
       "sha256": "60b91d10203b912b8428e7653257f415ab8fd93a2e10088d3b0b9a454ecbebf4",
       "lf_sha256": "60b91d10203b912b8428e7653257f415ab8fd93a2e10088d3b0b9a454ecbebf4"
     },
     {
-      "path": "scenarios/_c2_events/diff/plan.json",
+      "path": "scenarios/events/diff/plan.json",
       "git_blob": "76a1b15bdae70bee863c358b2c5018c293000b72",
       "bytes": 1802,
       "sha256": "5633f12c1f650e340333d98913d78fce29c3cd66f1a2c7d327f15f8277559824",
       "lf_sha256": "5633f12c1f650e340333d98913d78fce29c3cd66f1a2c7d327f15f8277559824"
     },
     {
-      "path": "scenarios/_c2_events/flood/b0.rou.xml",
+      "path": "scenarios/events/flood/b0.rou.xml",
       "git_blob": "f98837b5d9e1d8d09bdddfdedda218f251df41d0",
       "bytes": 19882,
       "sha256": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310",
       "lf_sha256": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310"
     },
     {
-      "path": "scenarios/_c2_events/flood/event.rou.xml",
+      "path": "scenarios/events/flood/event.rou.xml",
       "git_blob": "f98837b5d9e1d8d09bdddfdedda218f251df41d0",
       "bytes": 19882,
       "sha256": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310",
       "lf_sha256": "ec64c663da919889b8b977ea5fdd960084ff36e52a8f14ef47b908a93f41d310"
     },
     {
-      "path": "scenarios/_c2_events/flood/plan.json",
+      "path": "scenarios/events/flood/plan.json",
       "git_blob": "e2f4a0dddc8eaef56b3e0e3432a613fd54bf471b",
       "bytes": 1328,
       "sha256": "110355ece3188aafdd3eb447b37ed7f71f66b7acfff1526d572d54d11ca0170c",
       "lf_sha256": "110355ece3188aafdd3eb447b37ed7f71f66b7acfff1526d572d54d11ca0170c"
     },
     {
-      "path": "scenarios/_c2_events/highway/b0.rou.xml",
+      "path": "scenarios/events/highway/b0.rou.xml",
       "git_blob": "5e5ebbb535d5871e46ac0a4fe281e38b3e95757f",
       "bytes": 540618,
       "sha256": "6d653905ece4127a6e1d532945906250513da437f9d3691624efc0d057c70553",
       "lf_sha256": "6d653905ece4127a6e1d532945906250513da437f9d3691624efc0d057c70553"
     },
     {
-      "path": "scenarios/_c2_events/highway/event.rou.xml",
+      "path": "scenarios/events/highway/event.rou.xml",
       "git_blob": "5e5ebbb535d5871e46ac0a4fe281e38b3e95757f",
       "bytes": 540618,
       "sha256": "6d653905ece4127a6e1d532945906250513da437f9d3691624efc0d057c70553",
       "lf_sha256": "6d653905ece4127a6e1d532945906250513da437f9d3691624efc0d057c70553"
     },
     {
-      "path": "scenarios/_c2_events/highway/plan.json",
+      "path": "scenarios/events/highway/plan.json",
       "git_blob": "ec3bb0919b4f912ca71303c89f646379d26817ab",
       "bytes": 1412,
       "sha256": "1bd08cb078be05dbd8706ab625b3af12253cedfcca6b2857016862b99d259f90",
       "lf_sha256": "1bd08cb078be05dbd8706ab625b3af12253cedfcca6b2857016862b99d259f90"
     },
     {
-      "path": "scenarios/_c2_events/urban/b0.rou.xml",
+      "path": "scenarios/events/urban/b0.rou.xml",
       "git_blob": "e8be6be42dca7ac9a896165b603d450a86359464",
       "bytes": 36094,
       "sha256": "51e6b9c72b2a5e28751d6088111c87b965895ebf7ac73b3e7076380defb666c1",
       "lf_sha256": "51e6b9c72b2a5e28751d6088111c87b965895ebf7ac73b3e7076380defb666c1"
     },
     {
-      "path": "scenarios/_c2_events/urban/event.rou.xml",
+      "path": "scenarios/events/urban/event.rou.xml",
       "git_blob": "e8be6be42dca7ac9a896165b603d450a86359464",
       "bytes": 36094,
       "sha256": "51e6b9c72b2a5e28751d6088111c87b965895ebf7ac73b3e7076380defb666c1",
       "lf_sha256": "51e6b9c72b2a5e28751d6088111c87b965895ebf7ac73b3e7076380defb666c1"
     },
     {
-      "path": "scenarios/_c2_events/urban/plan.json",
+      "path": "scenarios/events/urban/plan.json",
       "git_blob": "fbb08882e32279e7c71148831bdf85380cf134f4",
       "bytes": 1816,
       "sha256": "f5a1e2286e3853a95e7c0521752c9e8a6f1635b0b26f5dcb524dccfe87b16ca0",

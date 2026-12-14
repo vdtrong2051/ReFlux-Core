@@ -328,7 +328,7 @@ def resolve(scenario, root=ROOT):
         == (net.meta["map_id"], "r2", 100, d.SEED),
         "C2 scenario identity",
     )
-    folder = root / "scenarios/_c2_events" / case
+    folder = root / "scenarios/events" / case
     d.req(
         folder.is_dir() and not folder.is_symlink() and folder.resolve().is_relative_to(root),
         "C2 folder",

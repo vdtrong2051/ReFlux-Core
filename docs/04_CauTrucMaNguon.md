@@ -23,3 +23,14 @@ Không dùng tên phiên làm tên chức năng mới. Các helper còn được
 
 `maps/urban_scene/` sinh scene từ native geometry, địa hình và footprint canonical. Preview Cesium local độc lập tại `apps/urban-simulator/frontend/public/map-preview/`; chưa thay viewer runtime R2.\n
 B3-R: `surface.py` thực hiện overlay mặt đường theo cao độ; `recovery.py` kiểm toán scene bị từ chối và xuất đối chiếu native/before/after. Giữ nguyên mạng B2.
+
+### B4-1: Map Engine and logical scenario layout
+`maps/registry.py` resolves admitted map revisions from `config/maps/catalog.json`.
+`maps/scenario_catalog.py` verifies the four logical scenario catalogs; protected
+legacy paths remain unchanged. `maps/geometry/` owns constrained road and junction
+construction; `maps/urban_scene/reconstruct.py` owns the scene revision pipeline.
+The main local renderer is `public/map-preview/`. The B3 checkpoint runner and
+legacy compiler/physical modules remain compatibility code, not the new pipeline.
+M02 integration is B4-2; this change does not claim live SUMO integration.
+### B4-2
+Corridor union replaces raw junction fills in the active scene. `maps/geometry/corridor.py`, `maps/urban_scene/reconstruct.py` and `core/simulation/native_session.py` own model construction and native runtime. Scenario demand and event payloads moved to their canonical directories; legacy modules are removed only if their executable dependency audit permits.

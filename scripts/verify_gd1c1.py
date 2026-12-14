@@ -339,7 +339,7 @@ def native(out, install):
     for key, mid in d.MAPS.items():
         print("[C1] native", key, flush=True)
         pkg = ROOT / "scenarios" / mid / "r2"
-        p = ROOT / "scenarios/_c1_demand" / key
+        p = ROOT / "scenarios/demand" / key
         folder = out / key
         folder.mkdir(parents=True)
         net = d.Network(pkg)

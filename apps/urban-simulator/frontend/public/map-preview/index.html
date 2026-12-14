@@ -1,13 +1,13 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,"><title>ReFlux · M01 Map Preview</title><link rel="stylesheet" href="/cesium/Widgets/widgets.css"><link rel="stylesheet" href="/preview/style.css">
+<link rel="icon" href="data:,"><title>ReFlux · Urban Map Preview</title><link rel="stylesheet" href="/cesium/Widgets/widgets.css"><link rel="stylesheet" href="/preview/style.css">
 <script>window.CESIUM_BASE_URL='/cesium/';</script><script src="/cesium/Cesium.js"></script></head>
 <body><main id="scene" aria-label="Bản đồ đô thị 3D"></main>
-<header><div><strong>ReFlux</strong> <span class="tag">MAP PREVIEW · M01</span><small>Native-derived urban geometry</small></div>
+<header><div><strong>ReFlux</strong> <span class="tag">MAP PREVIEW / LIVE</span><small>TCPRR road model · native SUMO</small></div>
 <div id="status" role="status">Đang tải scene...</div></header>
 <aside><div class="section-title">GÓC QUAN SÁT</div><select id="camera" aria-label="Góc quan sát"></select>
 <div class="buttons"><button id="applyCamera">Đến vị trí</button><button id="reset">Toàn cảnh</button></div>
 <div class="section-title">LỚP HIỂN THỊ</div><div id="layers"></div>
 <div class="section-title">CHUYỂN ĐỘNG SUMO</div><button id="play">Phát replay</button><input type="range" id="time" min="0" max="1" value="0" step="1" aria-label="Thời gian replay"><div id="clock">Static preview</div>
-<p>Chuột trái: xoay · chuột giữa/phải: pan/nghiêng · cuộn: zoom. Q/D/A/W/S/R/F: camera tự do. Replay sử dụng pose ghi từ SUMO; không tạo phiên TraCI mới.</p></aside>
+<p>Chuột trái: xoay · chuột giữa/phải: pan/nghiêng · cuộn: zoom. Q/D/A/W/S/R/F: camera tự do. Preview phát lại FCD; chế độ live dùng Session Kernel duy nhất.</p></aside>
 <footer><span id="revision">Scene revision</span><span>© OpenStreetMap contributors · Copernicus DSM · mô hình cao độ tương đối · Kenney / Visual V2</span></footer>
 <script type="module" src="/preview/viewer.js"></script></body></html>

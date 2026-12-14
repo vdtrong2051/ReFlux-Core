@@ -1,0 +1,75 @@
+{
+  "maps": {
+    "m01": {
+      "canonical": {
+        "manifest_sha256": "f463e83f775a3d6c055b84c518cc764144013a6819ce527c3047468ad10c4ff7",
+        "path": "m01/canonical.json",
+        "revision": "canonical-b04caf3cb840ec0a41c6"
+      },
+      "id": "m01",
+      "infrastructure": "config/infrastructure/gd2-b1/m01.json",
+      "native": {
+        "geometry_sha256": "693c820f54792269799bb996ee2d6288663f30602bed549378846318d790faf6",
+        "manifest_sha256": "46b546a4e789fa84245611a33b5daf81d53b63a219bb028c259aa2d02a26d242",
+        "network_sha256": "8c269b36d747cfebaf7a24c8fce0ed7976c89d3d29af12f49339f3e71ce836db",
+        "revision": "native-m01-structure-9ed15d01ae5a47749c96"
+      },
+      "override_config": "config/maps/canonical_overrides.json",
+      "package": "scenarios/dn-urban-arterial",
+      "region_config": "config/maps/canonical_regions.json",
+      "scene": {
+        "manifest_sha256": "5c9ddb629f0240982fda51a8bfeffd33d0cb3c9b2d46e6b9ee68d3d4144f5cdb",
+        "revision": "scene-m01-final-1d4b553df063e26f0313",
+        "scene_sha256": "906c96509caefb3e8c2c9ee3b1b0a60c82581de049c95d8bcf95a04ac5c4d51c",
+        "visual_status": "conditional_pass"
+      },
+      "slug": "dn-urban-arterial"
+    },
+    "m02": {
+      "canonical": {
+        "manifest_sha256": "f463e83f775a3d6c055b84c518cc764144013a6819ce527c3047468ad10c4ff7",
+        "path": "m02/canonical.json",
+        "revision": "canonical-b04caf3cb840ec0a41c6"
+      },
+      "id": "m02",
+      "infrastructure": "config/infrastructure/gd2-b1/m02.json",
+      "native": null,
+      "override_config": "config/maps/canonical_overrides.json",
+      "package": "scenarios/dn-hoaxuan-construction",
+      "region_config": "config/maps/canonical_regions.json",
+      "scene": null,
+      "slug": "dn-hoaxuan-construction"
+    },
+    "m03": {
+      "canonical": {
+        "manifest_sha256": "f463e83f775a3d6c055b84c518cc764144013a6819ce527c3047468ad10c4ff7",
+        "path": "m03/canonical.json",
+        "revision": "canonical-b04caf3cb840ec0a41c6"
+      },
+      "id": "m03",
+      "infrastructure": "config/infrastructure/gd2-b1/m03.json",
+      "native": null,
+      "override_config": "config/maps/canonical_overrides.json",
+      "package": "scenarios/dn-hanriver-event",
+      "region_config": "config/maps/canonical_regions.json",
+      "scene": null,
+      "slug": "dn-hanriver-event"
+    },
+    "m04": {
+      "canonical": {
+        "manifest_sha256": "f463e83f775a3d6c055b84c518cc764144013a6819ce527c3047468ad10c4ff7",
+        "path": "m04/canonical.json",
+        "revision": "canonical-b04caf3cb840ec0a41c6"
+      },
+      "id": "m04",
+      "infrastructure": "config/infrastructure/gd2-b1/m04.json",
+      "native": null,
+      "override_config": "config/maps/canonical_overrides.json",
+      "package": "scenarios/dn-tuyloan-incident",
+      "region_config": "config/maps/canonical_regions.json",
+      "scene": null,
+      "slug": "dn-tuyloan-incident"
+    }
+  },
+  "schema_version": 1
+}

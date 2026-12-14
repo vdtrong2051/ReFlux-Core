@@ -1,0 +1,141 @@
+"""Run admitted native map revisions through the existing single-owner kernel."""
+from __future__ import annotations
+import json,math,xml.etree.ElementTree as ET
+from pathlib import Path
+from maps.canonical import model
+from maps.native_compiler import native
+from maps.geometry.finishing import Index
+from core.simulation.native_scenario import ScheduledClosure,NativeLaneSensors,event_target,legal_path
+
+def prepare(workspace,folder,manifest,out,remapped=None):
+    out=Path(out);out.mkdir(parents=True,exist_ok=True)
+    netpath=folder/"compile/network.net.xml"
+    if model.sha(netpath)!=manifest["network_sha256"]:raise ValueError("runtime network mismatch")
+    net=native.read_net(netpath)
+    policy=model.load(folder/"geometry/route_policy.json")
+    if policy["network_sha256"]!=manifest["network_sha256"]:raise ValueError("runtime route policy mismatch")
+    source=model.load(folder/"smoke/route_inventory.json")
+    routes=list(source.values())
+    plan=None
+    if manifest["map_key"]=="m02":
+        old=model.load(workspace/"scenarios/events/construction/plan.json")
+        plan=event_target(net,policy,old)
+        # Same OD, explicit pre-admission of both arms. During closure, the
+        # event vehicle is admitted on the alternate path, never blind rerouted.
+        routes=[{"class":"passenger","role":"construction_control","edges":plan["base_path"]},
+                {"class":"passenger","role":"construction_diverted","edges":plan["alternate_path"]}]+routes
+    graphs=native.graphs(net)
+    for r in routes:
+        if not legal_path(graphs[r["class"]],policy,r["class"],r["edges"]):raise ValueError("runtime route illegal")
+    inv=native.write_routes(out/"live.rou.xml",routes)
+    tree=ET.parse(out/"live.rou.xml")
+    if plan:
+        # Control vehicle uses original route before event; diverted one
+        # departs strictly during event. Other smoke vehicles begin after 10s.
+        for i,v in enumerate(tree.getroot().findall("vehicle")):
+            v.set("depart",str(0 if i==0 else 5 if i==1 else 12+3*(i-2)))
+        tree.write(out/"live.rou.xml",encoding="utf-8",xml_declaration=True)
+    cfg=ET.Element("configuration");inp=ET.SubElement(cfg,"input")
+    ET.SubElement(inp,"net-file",value=str(netpath.resolve()))
+    ET.SubElement(inp,"route-files",value="live.rou.xml")
+    ET.ElementTree(cfg).write(out/"live.sumocfg",encoding="utf-8",xml_declaration=True)
+    lanes=set()
+    for r in routes:
+        for edge in r["edges"]:
+            lanes.update(l.get("id") for l in net["normal"][edge].findall("lane"))
+    if plan:lanes.add(plan["lane_id"])
+    # Select modeled devices on actual native lanes; old R2 catalog is not
+    # blindly attached to an incompatible native network.
+    geo=model.load(folder/"geometry/native_geometry.json")
+    tls=sorted({c["tl"] for c in geo["connections"] if c.get("tl")})
+    byid={l["id"]:l for l in geo["lanes"]}
+    selected=sorted(lanes)[:256]
+    if plan and plan["lane_id"] not in selected:selected.append(plan["lane_id"])
+    devices=[{"id":"sensor:"+lid,"lane_id":lid,"position_xyz_m":byid[lid]["shape_xyz_m"][len(byid[lid]["shape_xyz_m"])//2],
+              "provenance":"MODELED_NATIVE_LANE"} for lid in selected]
+    doc={"network_sha256":manifest["network_sha256"],"revision":manifest["revision"],"map_key":manifest["map_key"],
+         "map_id":manifest.get("map_id") or {"m01":"dn-urban-arterial","m02":"dn-hoaxuan-construction"}[manifest["map_key"]],
+         "geometry_sha256":manifest["geometry_sha256"],"map_hash":model.sha(folder/"manifest.json"),"seed":101,"step_ms":500,
+         "event":plan,"route_inventory":inv,"route_sha256":model.sha(out/"live.rou.xml"),"config_sha256":model.sha(out/"live.sumocfg"),"network_path":str(netpath.resolve()),"devices":devices,"signal_ids":tls,
+         "scope":"synthetic admitted native probe demand, modeled lane sensors, no calibrated R2 demand remap"}
+    if remapped is not None:
+        from maps.native_compiler.scenario_remap import validate_catalog
+        receipt=model.load(remapped/'manifest.json')
+        if receipt['native_identity']['network_sha256']!=doc['network_sha256']:raise ValueError('runtime remap native identity')
+        for name,h in receipt['files'].items():
+            if model.sha(remapped/name)!=h:raise ValueError('runtime remap artifact changed')
+        catalog=model.load(remapped/'infrastructure.json')
+        validate_catalog(catalog,Path(catalog['source_provenance']['path']),net)
+        doc.update(infrastructure=catalog,remap_manifest_path=str((remapped/'manifest.json').resolve()),remap_manifest_sha256=model.sha(remapped/'manifest.json'),geometry_path=str((folder/'geometry/native_geometry.json').resolve()),scope='native probes for interactive controls; full protected scenario remap bound separately; original modeled device identities and sensor ranges active')
+    model.save(out/"runtime.json",doc)
+    return doc
+
+def make_kernel(runtime,doc):
+    from core.simulation.integrated import IntegratedKernel
+    from core.traffic.scenario import Scenario
+    from core.traffic.sumo_adapter import SumoAdapter,SumoInstallation
+    runtime=Path(runtime)
+    if model.sha(runtime/"live.rou.xml")!=doc["route_sha256"]:raise ValueError("runtime route hash")
+    if model.sha(runtime/"live.sumocfg")!=doc["config_sha256"] or model.sha(Path(doc["network_path"]))!=doc["network_sha256"]:raise ValueError("runtime configuration/network hash")
+    scenario=Scenario(doc["map_id"],doc["revision"],runtime/"live.sumocfg",doc["step_ms"],doc["seed"])
+    install=SumoInstallation.from_environment()
+    catalog=doc.get('infrastructure');lane_shapes={}
+    if catalog:
+        if model.sha(Path(doc['geometry_path']))!=doc['geometry_sha256'] or model.sha(Path(doc['remap_manifest_path']))!=doc['remap_manifest_sha256']:raise ValueError('runtime sensor input identity')
+        needed={r['lane_id'] for d in catalog['devices'] for r in d['lane_segment_refs']}
+        lane_shapes={l['id']:l['shape_xyz_m'] for l in model.load(Path(doc['geometry_path']))['lanes'] if l['id'] in needed}
+    logs=0
+    class EventAdapter(SumoAdapter):
+        def open(self):
+            result=super().open()
+            if doc["event"]:self.event_engine=ScheduledClosure(self.conn,doc["event"])
+            return result
+        def close(self):
+            try:
+                if self.event_engine is not None:self.event_engine.restore(self.last_simulation_s)
+            finally:super().close()
+    def factory(s):
+        nonlocal logs
+        logs+=1
+        return EventAdapter(s,install,runtime/f"sumo-live-{logs}.log")
+    return IntegratedKernel(doc["map_key"],scenario,doc["map_hash"],doc["geometry_sha256"],doc["network_sha256"],
+        factory,runtime/"commands.sqlite",
+        pipeline_factory=lambda session:NativeLaneSensors(session,[d["lane_id"] for d in doc["devices"]],doc["signal_ids"],catalog,lane_shapes))
+
+def smoke(runtime,doc,scene,report):
+    """Actual live TraCI verification; never substitute mock results for this gate."""
+    import numpy as np
+    idx=Index(np.load(scene/"roads/road_triangles.npy",mmap_mode="r",allow_pickle=False))
+    k=make_kernel(runtime,doc);poses=0;active=set();observed=0;event_audit=[];diverted_seen=False;maxerr=0.
+    try:
+        first=k.action("start");k.action("pause")
+        paused=k.session()["tick"];k.action("step")
+        if k.session()["tick"]!=paused+1 or k.status!="PAUSED":raise ValueError("pause/step invalid")
+        k.action("resume")
+        for i in range(100):
+            k.advance()
+            snap=k.runtime.snapshot
+            for v in snap.engine.vehicles:
+                x,y,z=v.position_sumo;hs=idx.heights(x,y)
+                if not hs or min(abs(h-z) for h in hs)>.35:raise ValueError("live vehicle outside surface: "+v.vehicle_id)
+                maxerr=max(maxerr,min(abs(h-z) for h in hs));poses+=1;active.add(v.vehicle_id)
+            o=k.view("observation")
+            if "traffic" in o:raise ValueError("truth leaked")
+            observed+=int(o["observation"]["status"]=="AVAILABLE")
+            e=k.runtime.engine.event_engine
+            if e:
+                event_audit=list(e.audit)
+                if "probe-001" in k.runtime.engine.conn.vehicle.getIDList():
+                    path=list(k.runtime.engine.conn.vehicle.getRoute("probe-001"))
+                    if path!=doc["event"]["alternate_path"]:raise ValueError("diverted vehicle route mismatch")
+                    diverted_seen=True
+        if not poses or not observed:raise ValueError("no real live poses or observations")
+        if doc["event"] and ([r["phase"] for r in event_audit]!=["ACTIVE","RESTORED"] or not diverted_seen):
+            raise ValueError("event closure, restore or diversion not witnessed")
+        prev=k.session()["run_id"];reset=k.action("reset")
+        if reset["tick"]!=0 or reset["run_id"]==prev:raise ValueError("reset identity")
+        k.action("stop")
+        d={"live_pose_samples":poses,"vehicles_seen":len(active),"max_pose_z_error_m":maxerr,"observed_ticks":observed,
+           "event_readback":event_audit,"diverted_vehicle_seen":diverted_seen,"reset_verified":True,"single_owner":True}
+        model.save(report,d);return d
+    finally:k.close()

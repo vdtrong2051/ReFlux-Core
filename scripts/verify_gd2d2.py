@@ -239,7 +239,7 @@ async def native(out):
     install = SumoInstallation.from_environment()
     folder, s, n, d, index, cams, cov, focus = load("m01")
     s2, n2 = load("m04")[1:3]
-    plan = read_json(ROOT / "scenarios/_c2_events/demo/plan.json")
+    plan = read_json(ROOT / "scenarios/events/demo/plan.json")
     s = replace(s, demand_profile="c2-demo-event", seed=plan["seed"])
     controller = WorkspaceController(
         {"m01": (s, n), "m04": (s2, n2)},

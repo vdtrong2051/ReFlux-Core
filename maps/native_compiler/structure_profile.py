@@ -37,6 +37,21 @@ def projection(p,a,b):
     return math.dist(p[:2],q[:2]),f
 
 def envelope(graph,anchors):
+    if any(cost<0 for neighbors in graph.values() for cost in neighbors.values()):
+        # Port offsets make the difference constraints directed. Use a bounded
+        # label-correcting solve when a legitimate offset produces a negative
+        # edge; Dijkstra's nonnegative-weight assumption would be invalid.
+        dist=dict(anchors);queue=collections.deque(dist);pending=set(dist);depth={k:0 for k in dist}
+        limit=len(set(graph)|set(anchors))
+        while queue:
+            u=queue.popleft();pending.remove(u)
+            for v,cost in graph.get(u,{}).items():
+                value=dist[u]+cost
+                if value<dist.get(v,math.inf)-1e-10:
+                    dist[v]=value;depth[v]=depth[u]+1
+                    need(depth[v]<limit,"infeasible native/source grade cycle")
+                    if v not in pending:queue.append(v);pending.add(v)
+        return dist
     dist=dict(anchors);q=[(v,i,k) for i,(k,v) in enumerate(dist.items())]
     heapq.heapify(q);serial=len(q)
     while q:
@@ -53,11 +68,17 @@ class Profile:
         self.ledger=ledger
         selected=set(ledger["selected_ids"]);self.ways={w["id"]:w for w in canonical["ways"] if w["id"] in selected}
         self.refs=ledger["way_nodes"]
-        proj=Transformer.from_crs(4326,32649,always_xy=True)
+        proj=Transformer.from_crs(4326,location.get("projParameter") or 32649,always_xy=True)
         ox,oy=map(float,location["netOffset"].split(","))
         self.xy={}
         for k,row in ledger["nodes"].items():
-            p=canonical["nodes"][row["source"]];x,y=proj.transform(p["lon"],p["lat"]);self.xy[k]=(x+ox,y+oy)
+            if row.get("geometry_only"):
+                need(row.get("source_way") in row["ways"] and len(row.get("source_section",[]))==2 and 0<row["station_fraction"]<1,"invalid geometry station provenance")
+                lon,lat=row["modeled_lon_lat"]
+            else:
+                p=canonical["nodes"][row["source"]];lon,lat=p["lon"],p["lat"]
+                if "modeled_lon_lat" in row:lon,lat=row["modeled_lon_lat"]
+            x,y=proj.transform(lon,lat);self.xy[k]=(x+ox,y+oy)
         for r in ledger.get("import_coordinate_adjustments",[]):
             x,y=proj.transform(*r["import_lon_lat"]);self.xy[r["node"]]=(x+ox,y+oy)
         self.old={k:float(v["z_model_m"]) for k,v in ledger["nodes"].items()}
@@ -138,7 +159,9 @@ class Profile:
                     row.update(stations=stations,offsets=[p[2]-self.old_height(stations[0]),q[2]-self.old_height(stations[1])],old_gap=row["clearance_m"])
                 rows.append(row)
         return rows
-    def solve(self,geometry,edges):
+    def solve(self,geometry,edges,port_constraints=None,iteration=0):
+        port_constraints=[] if port_constraints is None else port_constraints
+        self.tunnel_stations=[]
         self.constraints=self.source_crossings()+self.native_crossings(geometry,edges,True)
         for w in self.ways:
             if self.ways[w]["structure"]["tunnel"] in (None,"no"):continue
@@ -158,6 +181,11 @@ class Profile:
             length=math.dist(self.xy[a],self.xy[b])
             for (u,k),(v,l) in zip(pts,pts[1:]):
                 cost=GRADE*length*(v-u);graph[k][l]=min(graph[k].get(l,math.inf),cost);graph[l][k]=graph[k][l]
+        source_slopes=[(k,l,cost) for k,adj in graph.items() for l,cost in adj.items()]
+        for row in port_constraints:
+            a,b=row["stations"];da,db=row["offsets"];budget=GRADE*row["length_m"]
+            graph[a][b]=min(graph[a].get(b,math.inf),budget+da-db)
+            graph[b][a]=min(graph[b].get(a,math.inf),budget+db-da)
         lo={k:r["height_m"] for k,r in self.ledger["deck_anchors"].items()};hi=dict(lo)
         for r in self.constraints:
             a,b=r["stations"];lv,l2=r["layers"];da,db=r["offsets"]
@@ -171,10 +199,18 @@ class Profile:
                 lo[a]=max(lo.get(a,-math.inf),zb+TARGET-da)
                 hi[b]=min(hi.get(b,math.inf),zb-db)
         for _,k in self.tunnel_stations:hi[k]=min(hi.get(k,math.inf),-TARGET)
-        lower={k:-v for k,v in envelope(graph,{k:-v for k,v in lo.items()}).items()};upper=envelope(graph,hi)
+        reverse=collections.defaultdict(dict)
+        for a,neighbors in graph.items():
+            for b,cost in neighbors.items():reverse[b][a]=cost
+        lower={k:-v for k,v in envelope(reverse,{k:-v for k,v in lo.items()}).items()};upper=envelope(graph,hi)
         conflict=[(str(k),lower[k],upper[k]) for k in lower.keys()&upper.keys() if lower[k]>upper[k]+1e-6]
         need(not conflict,"infeasible model elevation constraints: "+str(conflict[:20]))
-        self.new={k:max(lower.get(k,-math.inf),min(upper.get(k,math.inf),v)) for k,v in base.items()}
+        targets={k:max(lower.get(k,-math.inf),min(upper.get(k,math.inf),v)) for k,v in base.items()}
+        # Independent clamping is feasible only when the original height field
+        # already satisfies every graph edge. New native port constraints need
+        # a joint projection: the shortest-path envelope is feasible, remains
+        # above the feasible lower envelope and preserves fixed anchors.
+        self.new=envelope(graph,targets)
         self.base=base
         # Verify every actual grade constraint, not just central Huế.
         bad=[]
@@ -183,16 +219,59 @@ class Profile:
             g=(self.new[a]+da-self.new[b]-db)*(1 if r["layers"][0]>r["layers"][1] else -1)
             if g<MIN_CLEARANCE-1e-6:bad.append((r["ways"],g))
         need(not bad,"remaining source/native-station separation conflicts: "+str(bad[:20]))
-        grade_errors=[(str(k),str(l)) for k,adj in graph.items() for l,cost in adj.items()
+        grade_errors=[(str(k),str(l)) for k,l,cost in source_slopes
                       if abs(self.new[k]-self.new[l])>cost+.0002 and abs(base[k]-base[l])<=cost+.0002]
         need(not grade_errors,"new source slope violation "+str(grade_errors[:10]))
+        violations,max_grade=self.port_grade_constraints(geometry,edges)
+        if violations:
+            old={tuple(row["movement"]) for row in port_constraints}
+            additional=[row for row in violations if tuple(row["movement"]) not in old]
+            need(iteration<8 and additional,"native port grade solve did not converge: "+str(violations[:3]))
+            print("[NATIVE PORT GRADE]",iteration+1,"additional constraints",len(additional),flush=True)
+            return self.solve(geometry,edges,port_constraints+additional,iteration+1)
         return {"source_crossings":sum("edges" not in r for r in self.constraints),
                 "native_lane_crossings":sum("edges" in r for r in self.constraints),
                 "before_conflicts":sum(r["old_gap"]<MIN_CLEARANCE for r in self.constraints),
                 "after_station_conflicts":0,"changed_staged_nodes":sum(abs(self.new[k]-v)>1e-6 for k,v in self.old.items()),
                 "changed_virtual_stations":sum(isinstance(k,tuple) and abs(self.new[k]-v)>1e-6 for k,v in base.items()),
                 "tunnel_body_anchors":{w:self.new[k] for w,k in self.tunnel_stations},
-                "fixed_central_nodes":len(self.ledger["deck_anchors"])}
+                "fixed_central_nodes":len(self.ledger["deck_anchors"]),"native_port_constraints":len(port_constraints),
+                "native_port_solve_passes":iteration+1,"max_connector_endpoint_grade":max_grade}
+
+    def port_grade_constraints(self,geometry,edges):
+        """Couple the actual native mouth heights through complete via chains."""
+        lanes={l["id"]:l for l in geometry["lanes"]};byindex={(l["edge"],str(l["index"])):l for l in geometry["lanes"]}
+        internal={(c["from"],c["fromLane"],c["to"],c["toLane"]):c for c in geometry["connections"] if c["from"].startswith(":")}
+        endpoints={};violations=[];maximum=0.
+        def endpoint(lane,at_end):
+            key=lane["id"],at_end
+            if key not in endpoints:
+                need(len(lane["source_way_ids"])==1,"ambiguous source for native port")
+                way=lane["source_way_ids"][0];edge=edges[lane["edge"]];indices,_=self.edge_interval(way,edge.get("from"),edge.get("to"))
+                point=lane["shape_xyz_m"][-1 if at_end else 0]
+                delta=self.delta(way,indices,point) if self.changed(way,indices) else 0.
+                endpoints[key]=(point[2]+delta,way,indices,point)
+            return endpoints[key]
+        for c in geometry["connections"]:
+            if c["from"] not in edges or c["to"] not in edges:continue
+            a=byindex[c["from"],c["fromLane"]];b=byindex[c["to"],c["toLane"]]
+            za,wa,ia,pa=endpoint(a,True);zb,wb,ib,pb=endpoint(b,False)
+            via=c.get("via");seen=set();length=0.
+            while via:
+                need(via in lanes and via not in seen,"broken native grade via chain");seen.add(via)
+                lane=lanes[via];pts=lane["shape_xyz_m"]
+                length+=sum(math.dist(u[:2],v[:2]) for u,v in zip(pts,pts[1:]))
+                link=internal.get((lane["edge"],str(lane["index"]),c["to"],c["toLane"]))
+                need(link is not None,"incomplete native grade via chain")
+                via=link.get("via")
+            grade=abs(za-zb)/length if length>EPS else (0. if abs(za-zb)<1e-5 else math.inf)
+            maximum=max(maximum,grade)
+            if abs(za-zb)<=GRADE*length+.0001:continue
+            i,f=self.locate(wa,ia,pa);sa=self.station(wa,i,f)
+            i,f=self.locate(wb,ib,pb);sb=self.station(wb,i,f)
+            violations.append({"movement":[c[k] for k in ("from","fromLane","to","toLane")],"stations":[sa,sb],
+                "offsets":[pa[2]-self.old_height(sa),pb[2]-self.old_height(sb)],"length_m":length,"grade":grade})
+        return violations,maximum
     def delta(self,w,indices,p):
         i,f=self.locate(w,indices,p)
         a,b=self.refs[w][i:i+2]

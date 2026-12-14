@@ -1,0 +1,19 @@
+"""Source-only Map Engine characterization and reconstruction regression."""
+import sys
+import unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path[:0]=[str(ROOT),str(ROOT/"tests/unit")]
+old=("test_native_compiler","test_urban_scene","test_structure_recovery","test_finishing","test_native_inventory")
+def run(names,expected):
+    suite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName(n) for n in names)
+    if suite.countTestCases()!=expected:raise SystemExit("test inventory differs")
+    r=unittest.TextTestRunner(verbosity=2).run(suite)
+    if not r.wasSuccessful() or r.testsRun!=expected or r.skipped:raise SystemExit(1)
+    return r.testsRun
+if __name__=="__main__":
+    a=run(old,110)
+    b=run(("test_map_reconstruction",),14)
+    c=run(("test_corridor_engine",),11)
+    d=run(("test_b1_provenance",),5)
+    print(f"MAP_ENGINE_REGRESSION={a+b+c+d}; B3={a}; B4_1={b}; B4_2={c}; B1_provenance={d}",flush=True)

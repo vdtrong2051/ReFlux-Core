@@ -24,7 +24,7 @@ class C1DemandTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.networks = {k: d.Network(ROOT / "scenarios" / v / "r2") for k, v in d.MAPS.items()}
-        cls.folders = {k: ROOT / "scenarios/_c1_demand" / k for k in d.MAPS}
+        cls.folders = {k: ROOT / "scenarios/demand" / k for k in d.MAPS}
 
     def test_map_inventory_bound(self):
         for k, n in self.networks.items():

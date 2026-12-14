@@ -1,0 +1,173 @@
+{
+  "maps": {
+    "m01": [
+      {
+        "path": "scenarios/demand/m01/b0.json",
+        "sha256": "bcc8ff169db087d98e59c2c55ee42ca8bd7f4dd7b36885d2951e3e83bc3f0be6"
+      },
+      {
+        "path": "scenarios/demand/m01/low.rou.xml",
+        "sha256": "b8d1111cb1fb77ec2823f63543495a925b35b541590c23ea1a3f45dd9db2a0d9"
+      },
+      {
+        "path": "scenarios/demand/m01/normal.rou.xml",
+        "sha256": "1bdc5aa04d9079eb0fa1161a90353069e63bc9cd3d1a0213158ccb9a249bf424"
+      },
+      {
+        "path": "scenarios/demand/m01/od.json",
+        "sha256": "4530359d418e6a1e51dff33d732fe35814f240ce78b9ce8144ded89d811cf723"
+      },
+      {
+        "path": "scenarios/demand/m01/peak.rou.xml",
+        "sha256": "19ab207f155597336b9df22297fddf688731993a40042584481bd4cb0f90c482"
+      },
+      {
+        "path": "scenarios/demand/m01/pilot.rou.xml",
+        "sha256": "93319d897b305a8334b96a67c4f3dbae68288bf8e8cef22e22532f01f6e27098"
+      },
+      {
+        "path": "scenarios/demand/m01/probe.rou.xml",
+        "sha256": "c161c655c7b4f6a0a8a1e30903cd83e77f419c6132b96316af90797601376e75"
+      },
+      {
+        "path": "scenarios/demand/m01/profiles.json",
+        "sha256": "82a19816bffcf86ce94b6d5a680184b64f8d146e1ec93953da53babf3d7360b9"
+      },
+      {
+        "path": "scenarios/demand/m01/saturated.rou.xml",
+        "sha256": "d2552f487ad2c15296c708fdf40806948404fd4dae9db4aa2286e92aa9fca246"
+      },
+      {
+        "path": "scenarios/demand/m01/stress1000.rou.xml",
+        "sha256": "4c0331f0437ff1793b454d50692c84f5c671d01916fa6a790a57ce27773e5c62"
+      },
+      {
+        "path": "scenarios/demand/m01/stress200.rou.xml",
+        "sha256": "0241905cbc7c82d28469a53ec929c8f38ec0faa03cfb037ee70c5d284e331cbc"
+      },
+      {
+        "path": "scenarios/demand/m01/stress2000.rou.xml",
+        "sha256": "3f41434022701ebdb3932ec9bbf1b0f4e3308a8f8f7272904a10a74afcaf7aaa"
+      },
+      {
+        "path": "scenarios/demand/m01/stress500.rou.xml",
+        "sha256": "74fe4ee50da33810e6152de9df7801dedda98e635ae388113ce9acad06b71f13"
+      }
+    ],
+    "m02": [
+      {
+        "path": "scenarios/demand/m02/b0.json",
+        "sha256": "8c454b9342bc97c457bd25c0edf0dca66e275c440c64edbd4cc2e17b2ef3b820"
+      },
+      {
+        "path": "scenarios/demand/m02/low.rou.xml",
+        "sha256": "ede79caafc94c395e60170d1009f4811baa6c90642c5c74953e3ef87e8763d49"
+      },
+      {
+        "path": "scenarios/demand/m02/normal.rou.xml",
+        "sha256": "14eedb0115642a93406ea1904f5908d30acb40bdc686f58d815cdd78fd8366cc"
+      },
+      {
+        "path": "scenarios/demand/m02/od.json",
+        "sha256": "2665f6f6b8f8d14c9d2a72760b58f44fa825db3bcb09ee4904ee7f3d52eebc67"
+      },
+      {
+        "path": "scenarios/demand/m02/peak.rou.xml",
+        "sha256": "7b00a6940cb5935ee1b9bb0c0395c4783a9ff78723adfef215a8feaa314a0412"
+      },
+      {
+        "path": "scenarios/demand/m02/pilot.rou.xml",
+        "sha256": "a22f83bda0f627f5720f88f553f1388c258ad8ca8f926ae0ef087420d261064d"
+      },
+      {
+        "path": "scenarios/demand/m02/probe.rou.xml",
+        "sha256": "818d1968dd2eb8989c316af51b825bd3a447fdf7f7fdff782e246bc4bc0e3c18"
+      },
+      {
+        "path": "scenarios/demand/m02/profiles.json",
+        "sha256": "2657a56aac24a959ef405feaa4c48c4928849210274c38948ccc58f86db5db3a"
+      },
+      {
+        "path": "scenarios/demand/m02/saturated.rou.xml",
+        "sha256": "48d647585a22fdd0a2e17bac9bcfd307df96328961c12e2acfbaba5e469879f1"
+      }
+    ],
+    "m03": [
+      {
+        "path": "scenarios/demand/m03/b0.json",
+        "sha256": "dddd853b88d48a567a130f2cd386f1add063052e0f34a2db029310b814c615d0"
+      },
+      {
+        "path": "scenarios/demand/m03/low.rou.xml",
+        "sha256": "83cf668d87ab9fd5d6975c5c672271732e64d57c6d286ccd80652a819904ea9b"
+      },
+      {
+        "path": "scenarios/demand/m03/normal.rou.xml",
+        "sha256": "3509c1908bfba525058d1d663f04e92f6145b9e15b1a127d295d48477ee9997f"
+      },
+      {
+        "path": "scenarios/demand/m03/od.json",
+        "sha256": "1205ddac07fc3182f9027b055664cc33c175b3e068560ab68b2abde3f86f924b"
+      },
+      {
+        "path": "scenarios/demand/m03/peak.rou.xml",
+        "sha256": "730f8d2f7a837974cab3f80b5f85496b3e68bb822ac6226d065aff040f714223"
+      },
+      {
+        "path": "scenarios/demand/m03/pilot.rou.xml",
+        "sha256": "3bf7a08a31914c7587a9852f37ed15fa44f81ed5696579edde495bae18e44789"
+      },
+      {
+        "path": "scenarios/demand/m03/probe.rou.xml",
+        "sha256": "0fe4232181e09a934e4514f5c1e62e7940903098ffdea6d74bb99fa7861aefa0"
+      },
+      {
+        "path": "scenarios/demand/m03/profiles.json",
+        "sha256": "4b81cb095426898adfa7a9a924ceec7960c9b09e03326b4eb48d37db1321a0d7"
+      },
+      {
+        "path": "scenarios/demand/m03/saturated.rou.xml",
+        "sha256": "f4a11a2b2b5d55bb55f1c02bf1e44d3b9a4085b0db85cbd681844b63bd16a47b"
+      }
+    ],
+    "m04": [
+      {
+        "path": "scenarios/demand/m04/b0.json",
+        "sha256": "9760768e9c8e8ee98c65561867528ce99c5e5f8983bc4ca018b87ab2178f8b88"
+      },
+      {
+        "path": "scenarios/demand/m04/low.rou.xml",
+        "sha256": "0c411db1670ac1081fb4d3a4ac6d3c8c33334a9c3c674ef1842dcde70900d2b4"
+      },
+      {
+        "path": "scenarios/demand/m04/normal.rou.xml",
+        "sha256": "4e8b980a8ad9d5a4a9baba931da6c7a978b6067a50ecee19cef93afe9e026761"
+      },
+      {
+        "path": "scenarios/demand/m04/od.json",
+        "sha256": "109896ea1bf680ea67ac62d9eaf9286fae9ef5d48163c49ec063dd79ecbcffe7"
+      },
+      {
+        "path": "scenarios/demand/m04/peak.rou.xml",
+        "sha256": "5e36ea44b8ee61eafa09d0fcb5190821010d84b5445753061170ed59cb04ccc3"
+      },
+      {
+        "path": "scenarios/demand/m04/pilot.rou.xml",
+        "sha256": "0b6209489f25f88d3ccbfbede848f2c4769496ee7ac7cbd3c2a82c10c16ae18d"
+      },
+      {
+        "path": "scenarios/demand/m04/probe.rou.xml",
+        "sha256": "9688a3261dc9e33ce668500d927f4ece71a788774f6fc62cb323452cdb8cd912"
+      },
+      {
+        "path": "scenarios/demand/m04/profiles.json",
+        "sha256": "528cdf0c05b173d815062e4b7a446410ceef71cb398a224bac02e560bb1e8a0b"
+      },
+      {
+        "path": "scenarios/demand/m04/saturated.rou.xml",
+        "sha256": "d95c8b20421bae110198a5a31e5f63aa2ba97fe4800494291bd827017f3baa55"
+      }
+    ]
+  },
+  "schema_version": 1
+}

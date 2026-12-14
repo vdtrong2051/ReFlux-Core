@@ -709,7 +709,7 @@ def resolve(scenario, root=ROOT):
         == (net.meta["map_id"], "r2", 100, SEED),
         "scenario identity or seed differs",
     )
-    folder = Path(root) / "scenarios/_c1_demand" / net.key
+    folder = Path(root) / "scenarios/demand" / net.key
     req(
         not folder.is_symlink() and folder.resolve().is_relative_to(Path(root).resolve()),
         "unsafe C1 path",

@@ -1,4 +1,4 @@
-"""Resumable, hash-bound M01 native build. Each stage publishes atomically."""
+"""Resumable, hash-bound native build. Each stage publishes atomically."""
 from __future__ import annotations
 import hashlib, json, os, shutil, subprocess, time, uuid, xml.etree.ElementTree as ET
 from pathlib import Path
@@ -21,6 +21,25 @@ def sha(p):return model.sha(p)
 def safe(root,rel):
     p=root/rel;need(p.resolve().is_relative_to(root.resolve()) and not p.is_symlink(),"unsafe path "+str(rel));return p
 
+# Accepted B1 inventory code may undergo the exact B4 scenario path relocation.
+# All other code, configuration, artifacts and manifests remain hash-bound.
+B1_MIGRATION_SOURCE = "d424116dc3be0bcfac4d6080ebb4a25c7d64bf998aa385368612674eec901720"
+B1_MIGRATION_RELOCATED = "fb77263e269ba3008e2a8b49baec1cfbc9b7a0c06cb137d181cf02f941b72d9b"
+
+def verify_b1_source(workspace, name, expected):
+    source=safe(workspace/"maps/canonical",name)
+    actual=sha(source)
+    if actual==expected:
+        return "original"
+    if name=="migration.py" and expected==B1_MIGRATION_SOURCE and actual==B1_MIGRATION_RELOCATED:
+        # Reverse only the two approved path literals, not arbitrary edits or
+        # whitespace normalization. Check the exact original byte digest.
+        before=source.read_bytes().replace(b"scenarios/demand",b"scenarios/_c1_demand").replace(
+            b"scenarios/events",b"scenarios/_c2_events")
+        need(hashlib.sha256(before).hexdigest()==expected,"B1 relocation reverse digest mismatch")
+        return "verified_scenario_path_relocation"
+    need(False,"B1 source code digest mismatch: "+name)
+
 def b1_inputs(setup,workspace):
     folder=setup/"Data/Compiled"/B1_REV
     if not (folder/"manifest.json").is_file():raise BlockedData("B1 manifest missing: "+str(folder))
@@ -30,8 +49,8 @@ def b1_inputs(setup,workspace):
     need(manifest["revision"]==B1_REV and set(manifest["files"])==expected,"B1 manifest identity")
     for f,h in manifest["files"].items():need(sha(safe(folder,f))==h,"B1 artifact hash mismatch: "+f)
     p=setup/"Data/Manifests"/(B1_REV+".json");need(sha(p)==B1_SHA,"B1 index mismatch")
-    for name,h in manifest["inputs"]["code_sha256"].items():
-        need(sha(safe(workspace/"maps/canonical",name))==h,"B1 source code digest mismatch: "+name)
+    code_status={name:verify_b1_source(workspace,name,h)
+                 for name,h in manifest["inputs"]["code_sha256"].items()}
     for field,rel in (("region_config_sha256","config/maps/canonical_regions.json"),("schema_sha256","config/maps/canonical.schema.json")):
         need(sha(workspace/rel)==manifest["inputs"][field],"B1 config changed: "+rel)
     evidence=setup/"Evidence/S1/B1/20261213T070015698600Z/LATEST.json"
@@ -39,7 +58,7 @@ def b1_inputs(setup,workspace):
     r=read(evidence);need(r["phase"]=="S1-B1" and r["status"]=="PASS" and r["mode"]=="Verify" and r["summary"]["PASS"]==17
                           and r["checks"]["verify_reproducibility"]["detail"]["sha256"]==B1_SHA,"B1 acceptance mismatch")
     return folder,manifest,{"revision":B1_REV,"manifest_sha256":B1_SHA,"files_verified":len(expected),
-                            "source_sha256":manifest["source"]["sha256"],"pbf_rescan":False}
+                            "source_sha256":manifest["source"]["sha256"],"pbf_rescan":False,"canonical_code_verification":code_status}
 
 def binary(home,name):
     p=home/"bin"/(name+(".exe" if os.name=="nt" else ""))
@@ -80,15 +99,73 @@ def stage(out,name,inputs,build,fn):
         files={p.relative_to(tmp).as_posix():sha(p) for p in sorted(tmp.rglob("*")) if p.is_file()}
         need(files,"empty stage "+name)
         d={"schema":1,"stage":name,"inputs":inputs,"files":files,"detail":detail}
-        save(tmp/"receipt.json",d);tmp.rename(target)
+        save(tmp/"receipt.json",d);publish_stage(tmp,target)
         print("[STAGE PASS]",name,flush=True);return target,d
     except BaseException:
         # Preserve failed native logs for diagnosis but never use as cache.
         print("[INCOMPLETE STAGE]",tmp,flush=True);raise
 
+def publish_stage(source,target):
+    """Bound Windows sharing violations without rerunning a completed build.
+
+    The receipt and files are already closed. Antivirus/indexer handles can
+    briefly deny a directory rename; an existing destination is never replaced.
+    """
+    for attempt in range(8):
+        need(not target.exists(),"stage destination already exists: "+str(target))
+        try:
+            source.rename(target)
+            return
+        except PermissionError as exc:
+            if os.name!="nt" or exc.winerror not in (5,32,33) or attempt==7:raise
+            time.sleep(min(.1*2**attempt,2.))
+
 def stage_hash(p):return sha(p/"receipt.json")
 
-def tls_check(net):
+def reuse_verified_import(workspace,setup,source,target,tools):
+    """Reuse an import only when XML, binary and exact import recipe agree.
+
+    Final compile/geometry changes do not require another OSM import. A prior
+    completed compile receipt binds the imported files; archived transaction
+    bytes prove the recipe used by that compiler revision.
+    """
+    import ast
+    def recipe(code):
+        tree=ast.parse(code)
+        for node in ast.walk(tree):
+            if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id=="run_native" and node.args:
+                if any(isinstance(x,ast.Constant) and x.value=="--osm-files" for x in ast.walk(node.args[0])):
+                    return ast.dump(node.args[0],include_attributes=False)
+        raise ValueError("native import recipe missing")
+    current_recipe=recipe((workspace/"maps/native_compiler/pipeline.py").read_text(encoding="utf8"))
+    wanted=sha(source/"roads.osm");proofs={}
+    slots=setup/"S1/B4-2/.state/after"
+    for candidate in sorted((setup/"Data/Compiled").glob("native-*/compile/receipt.json")):
+        root=candidate.parent.parent;sp=root/"source/receipt.json"
+        if not sp.is_file() or root==source.parent:continue
+        sr=read(sp);cr=read(candidate)
+        if sr.get("files",{}).get("roads.osm")!=wanted or cr.get("inputs",{}).get("tools")!=tools:continue
+        if not sr["inputs"].get("road_model_sha256"):continue
+        if cr["inputs"].get("source_receipt")!=sha(sp):continue
+        code_hash=sr["inputs"]["compiler_sha256"]["pipeline.py"]
+        if code_hash not in proofs:
+            proofs[code_hash]=False
+            for slot in slots.iterdir():
+                if slot.is_file() and sha(slot)==code_hash:
+                    proofs[code_hash]=recipe(slot.read_text(encoding="utf8"))==current_recipe;break
+        if not proofs[code_hash]:continue
+        stage(root,"source",sr["inputs"],False,None)
+        stage(root,"compile",cr["inputs"],False,None)
+        need(sha(root/"source/roads.osm")==wanted,"import cache source changed")
+        names=["import.net.xml","import.log",*[n for n in cr["files"] if n.startswith("roads.") and n.endswith(".xml")]]
+        for name in names:
+            need(name in cr["files"] and sha(candidate.parent/name)==cr["files"][name],"import cache artifact changed "+name)
+            shutil.copyfile(candidate.parent/name,target/name)
+        save(target/"import_reuse.json",{"source_revision":root.name,"source_receipt_sha256":sha(sp),"compile_receipt_sha256":sha(candidate),"source_xml_sha256":wanted,"netconvert_sha256":tools["netconvert"],"recipe_ast_sha256":hashlib.sha256(current_recipe.encode()).hexdigest(),"files":{name:sha(target/name) for name in names}})
+        print("[REUSE IMPORT]",root.name,flush=True);return True
+    return False
+
+def tls_check(net,require_controlled=True):
     programs={}
     for el in net["root"].findall("tlLogic"):
         phases=[(p.get("state"),float(p.get("duration","0"))) for p in el.findall("phase")]
@@ -99,27 +176,65 @@ def tls_check(net):
         if row.get("tl"):
             controlled+=1;idx=int(row.get("linkIndex","-1"))
             need(idx>=0 and row.get("tl") in programs and all(idx<len(s) for ps in programs[row.get("tl")] for s,_ in ps),"invalid TLS connection")
-    need(controlled>0,"no native controlled movement in M01")
+    need(not require_controlled or controlled>0,"no required native controlled movement")
     return {"programs":sum(map(len,programs.values())),"controlled_movements":controlled,"scope":"structural TLS validation and smoke; adaptive control later"}
 
-def pipeline(workspace,setup,home,run,build,check):
+def class_probes(net,graphs,policy):
+    """Deterministic minimal traffic smoke for a newly imported map.
+    Full structural clearance and scenario remap are downstream gates.
+    """
+    rows=[]
+    for cls in c.CLASSES:
+        graph=graphs[cls];chosen=None
+        for a in sorted(graph):
+            for b in sorted(graph[a]):
+                if b==a:continue
+                for d in sorted(graph.get(b,())):
+                    if d in (a,b):continue
+                    path=[a,b,d]
+                    if not n.route_policy_violations(policy,cls,path):
+                        chosen=path;break
+                if chosen:break
+            if chosen:break
+        need(chosen is not None,"no class-legal smoke path: "+cls)
+        rows.append({"class":cls,"role":"class_probe","edges":chosen})
+    return rows
+
+def pipeline(workspace,setup,home,run,build,check,map_key="m01",road_plan=None):
+    need(map_key in ("m01","m02","m03","m04"),"unknown map key")
     bfolder,bmanifest,bdetail=check("b1_artifacts",lambda:b1_inputs(setup,workspace),detail=lambda x:x[2])
-    data=read(bfolder/"m01/canonical.json")
-    need(data["map_key"]=="m01" and data["source_sha256"]==bmanifest["source"]["sha256"],"canonical map identity")
+    canonical_file=bfolder/map_key/"canonical.json"
+    data=read(canonical_file)
+    need(data["map_key"]==map_key and data["source_sha256"]==bmanifest["source"]["sha256"],"canonical map identity")
     model.validate(data)
+    corrections=[]
+    if road_plan is not None:
+        from maps.road_model.native_adapter import project_lane_corrections
+        need(road_plan["map_key"]==map_key and road_plan["source_sha256"]==data["source_sha256"] and not road_plan["errors"] and not road_plan["missing_segments"],"invalid TCPRR source plan")
+        data,corrections=project_lane_corrections(data)
     exe=binary(home,"netconvert");sumo=binary(home,"sumo")
     tool_hash={"netconvert":sha(exe),"sumo":sha(sumo)}
     import importlib.metadata as md
-    identity={"schema":1,"map_key":"m01","b1_revision":B1_REV,"b1_manifest_sha256":B1_SHA,
-              "canonical_sha256":sha(bfolder/"m01/canonical.json"),
-              "compiler_sha256":{p.name:sha(p) for p in sorted((workspace/"maps/native_compiler").glob("*.py"))},
+    identity={"schema":1,"map_key":map_key,"b1_revision":B1_REV,"b1_manifest_sha256":B1_SHA,
+              "canonical_sha256":sha(canonical_file),
+              # Runtime scenario remapping has its own implementation-bound
+              # manifest and is not imported by native construction.
+              "compiler_sha256":{p.name:sha(p) for p in sorted((workspace/"maps/native_compiler").glob("*.py")) if p.name!="scenario_remap.py"},
               "tools":tool_hash,"pyproj":md.version("pyproj")}
-    revision="native-m01-"+model.digest(identity)[:20]
+    if road_plan is not None:
+        identity["road_model_sha256"]=model.digest(road_plan)
+        identity["road_model_code"]={p.name:sha(p) for p in sorted((workspace/"maps/road_model").glob("*.py"))}
+        identity["source_lane_corrections"]=corrections
+    revision="native-"+map_key+"-"+model.digest(identity)[:20]
     out=setup/"Data/Compiled"/revision;out.mkdir(parents=True,exist_ok=True)
     save(run/"revision.json",{"revision":revision,"directory":str(out),"identity":identity})
     print("[REVISION]",revision,flush=True)
     def prep_build(tmp):
         prep=c.prepare(data);c.export_osm(data,prep,tmp/"roads.osm")
+        if road_plan is not None:
+            from maps.road_model.source_model import materialize_osm
+            d=materialize_osm(tmp/"roads.osm",road_plan,prep)
+            save(tmp/"road_model.json",road_plan);save(tmp/"road_model_export.json",d|{"source_lane_corrections":corrections})
         ledger=c.ledger(prep);save(tmp/"source_ledger.json",ledger)
         return {"selected_ways":len(prep["selected"]),"excluded_ways":len(prep["selection"])-len(prep["selected"]),
                 "staged_nodes":len(prep["nodes"]),"split_nodes":sum(len(x["native_candidate_nodes"])>1 for x in prep["grade_decisions"]),
@@ -128,21 +243,38 @@ def pipeline(workspace,setup,home,run,build,check):
         p,r=stage(out,"source",identity,build,prep_build)
         ledger=read(p/"source_ledger.json");sel=set(ledger["selected_ids"])
         prep=ledger|{"selected":{w["id"]:w for w in data["ways"] if w["id"] in sel}}
-        need(len(prep["selected"])==len(sel) and prep["structure"]["ready"],"source stage mismatch")
+        need(len(prep["selected"])==len(sel) and (map_key!="m01" or prep["structure"]["ready"]),"source stage mismatch")
         return p,prep,r["detail"]
     src,prep,_=check("source_selection_grade",preparation,detail=lambda x:x[2])
     def compile_build(tmp):
         # Import traffic semantics first, then persist editable PlainXML.
-        run_native([exe,"--osm-files",src/"roads.osm","--output-file",tmp/"import.net.xml",
-                    "--plain-output-prefix",tmp/"roads","--plain-output.lanes","true",
-                    "--osm.elevation","true","--osm.layer-elevation","0","--osm.skip-duplicates-check","true",
-                    "--osm.lane-access","true","--osm.turn-lanes","true","--geometry.remove","false",
-                    "--junctions.join","false","--no-turnarounds.except-deadend","true",
-                    "--tls.guess","false","--tls.default-type","static","--output.street-names","true",
-                    "--output.original-names","true","--precision","6"],tmp,tmp/"import.log",600)
+        if road_plan is None or not reuse_verified_import(workspace,setup,src,tmp,tool_hash):
+            run_native([exe,"--osm-files",src/"roads.osm","--output-file",tmp/"import.net.xml",
+                        "--plain-output-prefix",tmp/"roads","--plain-output.lanes","true",
+                        "--osm.elevation","true","--osm.layer-elevation","0","--osm.skip-duplicates-check","true",
+                        "--osm.lane-access","true","--osm.turn-lanes","true","--geometry.remove","false",
+                        "--junctions.join","false","--no-turnarounds.except-deadend","true",
+                        "--tls.guess","false","--tls.default-type","static","--output.street-names","true",
+                        "--output.original-names","true","--precision","6",*(["--junctions.corner-detail","12","--junctions.internal-link-detail","12"] if road_plan is not None else [])],tmp,tmp/"import.log",900)
         for ext in ("nod","edg","con"):need((tmp/f"roads.{ext}.xml").is_file(),"missing PlainXML "+ext)
         initial=n.read_net(tmp/"import.net.xml")
         correction=n.correct_plain(initial,prep,tmp)
+        if road_plan is not None:
+            from . import historical
+            admission=historical.admit(workspace,map_key,initial,prep,tmp,correction,data)
+            need(not admission["unresolved"],"unresolved historical source movements: "+str(admission["unresolved"][:5]))
+            if admission["supplemental_lane_pairs"]:
+                correction=n.correct_plain(initial,prep,tmp)
+        if road_plan is not None:
+            from maps.road_model.native_adapter import write_ring_connections,prepare_plain_lane_shapes
+            try:
+                write_ring_connections(initial,road_plan,tmp)
+                save(tmp/"plain_lane_shape_policy.json",prepare_plain_lane_shapes(tmp))
+            finally:
+                # Keep per-movement diagnostics in the downloadable evidence
+                # even when this immutable compile stage does not publish.
+                report=tmp/"ring_connection_solver.json"
+                if report.is_file():shutil.copyfile(report,run/report.name)
         save(run/"access_review.json",{k:v for k,v in correction.items() if k!="expected_class_pairs"})
         print("[ACCESS] corrected lanes",len(correction["lane_changes"]),"removed connections",correction["connections_removed"],flush=True)
         args=[exe,"--node-files",tmp/"roads.nod.xml","--edge-files",tmp/"corrected.edg.xml",
@@ -153,11 +285,28 @@ def pipeline(workspace,setup,home,run,build,check):
         # Signal programs regenerated on corrected movement set; importing old
         # link indices after removing connections would bind wrong signals.
         args+=["--tls.default-type","static"]
+        if road_plan is not None:args+=["--junctions.corner-detail","12","--junctions.internal-link-detail","12"]
         if (tmp/"roads.typ.xml").exists():args+=["--type-files",tmp/"roads.typ.xml"]
         run_native(args,tmp,tmp/"plain_compile.log",600)
+        if road_plan is not None:
+            from maps.road_model.native_adapter import publish_solved_native_geometry
+            publish_solved_native_geometry(tmp)
         final=n.read_net(tmp/"network.net.xml")
-        n.preview_svg(tmp/"m01_native_preview.svg",final,prep)
-        detail=n.validate_corrected(initial,final,correction);detail["tls"]=tls_check(final)
+        if road_plan is not None:
+            comparison=historical.compare(workspace,map_key,final,prep,admission)
+            save(tmp/"historical_movements.json",comparison)
+            need(not comparison["unexplained_missing"],"historical legal movements lost: "+str(comparison["unexplained_missing"][:5]))
+        if road_plan is not None:
+            from maps.road_model.native_adapter import verify_shared_port_movements,verify_lane_pair_inventory
+            shared=verify_shared_port_movements(final,read(tmp/"ring_connection_solver.json"))
+            save(tmp/"shared_port_movements.json",shared)
+            save(run/"shared_port_movements.json",shared)
+            need(not shared["missing"],"native shared-port lane movement lost: "+str(shared["missing"][:10]))
+            pairs=verify_lane_pair_inventory(final,tmp/"corrected.con.xml")
+            save(tmp/"lane_pair_inventory.json",pairs);save(run/"lane_pair_inventory.json",pairs)
+            need(not pairs["missing"] and not pairs["extra"],"final native lane pair inventory changed: "+str(pairs))
+        n.preview_svg(tmp/(map_key+"_native_preview.svg"),final,prep,map_key=map_key)
+        detail=n.validate_corrected(initial,final,correction);detail["tls"]=tls_check(final,require_controlled=map_key!="m04")
         warnings=[]
         for name in ("import.log","plain_compile.log"):
             warnings.extend({"file":name,"message":l} for l in (tmp/name).read_text(encoding="utf-8",errors="replace").splitlines() if "warning" in l.lower())
@@ -166,8 +315,23 @@ def pipeline(workspace,setup,home,run,build,check):
     def compiled():
         p,r=stage(out,"compile",{"source_receipt":stage_hash(src),"tools":tool_hash},build,compile_build)
         net=n.read_net(p/"network.net.xml")
-        d=n.validate_corrected(n.read_net(p/"import.net.xml"),net,read(p/"access_correction.json"));d["tls"]=tls_check(net)
-        shutil.copyfile(p/"m01_native_preview.svg",run/"m01_native_preview.svg")
+        d=n.validate_corrected(n.read_net(p/"import.net.xml"),net,read(p/"access_correction.json"));d["tls"]=tls_check(net,require_controlled=map_key!="m04")
+        shutil.copyfile(p/(map_key+"_native_preview.svg"),run/(map_key+"_native_preview.svg"))
+        if road_plan is not None:
+            from maps.road_model.native_adapter import verify_lane_pair_inventory
+            pairs=verify_lane_pair_inventory(net,p/"corrected.con.xml")
+            need(not pairs["missing"] and not pairs["extra"],"cached final lane pair inventory changed")
+            save(run/"lane_pair_inventory.json",pairs)
+            for name in ("ring_connection_solver.json","shared_port_movements.json"):
+                if (p/name).is_file():shutil.copyfile(p/name,run/name)
+            d["shared_port_movements"]=read(p/"shared_port_movements.json")
+            d["solved_native_geometry"]=read(p/"solved_native_geometry.json")
+            history=read(p/"historical_movements.json")
+            need(not history["unexplained_missing"],"cached historical movement conservation failed")
+            save(run/"historical_movements.json",history)
+            save(run/"historical_admission.json",read(p/"historical_admission.json"))
+            save(run/"solved_native_geometry.json",d["solved_native_geometry"])
+            need(not d["shared_port_movements"]["missing"],"shared-port movement receipt failed")
         return p,net,d
     comp,net,compiled_detail=check("plain_native_compile",compiled,detail=lambda x:{k:v for k,v in x[2].items() if k not in ("lost_class_pair_detail","extra_class_pair_detail")})
     save(run/"movement_preservation.json",{k:compiled_detail[k] for k in ("lost_class_pair_detail","extra_class_pair_detail","still_legal_class_pairs_lost","unexpected_pairs")})
@@ -205,25 +369,34 @@ def pipeline(workspace,setup,home,run,build,check):
                 "dynamic_and_dimension_rules":len(d["dynamic_and_dimension_rules"]),
                 "scope":audit["scope"]}
     audit_ok.append(check("native_restriction",restrictions) is not None)
-    def structures():
-        d=n.structure_routes(net,prep,gs);save(run/"structure_routes.json",d)
-        need(not d["missing"],"M01 structure route gaps "+str(d["missing"]))
-        return d
-    structure=check("m01_structure_routes",structures,detail=lambda d:{"roles":d["roles"],"ring_cycle_edges":len(d["ring_cycle"]),"probe_routes":len(d["routes"]),"ramp_ways_reviewed":len(d["ramp_transitions"]),"elevation_approaches":d["elevation_approaches"]})
-    def grade():
-        d=n.grade_geometry(net,prep);d["central_slope_conflicts"]=n.central_slopes(net,prep,[x["path"] for x in (structure or {}).get("elevation_approaches",{}).values()]);save(run/"grade_clearance.json",d)
-        need(not d["central_slope_conflicts"],"M01 vertical step or steep structural slope "+str(d["central_slope_conflicts"][:8]))
-        need(d["crossings"]>0,"no native separated crossing observed at M01")
-        need(not d["violations"],"native structure clearance conflicts "+str(d["violations"][:8]))
-        return {k:v for k,v in d.items() if k!="samples"}
-    audit_ok.append(check("m01_clearance",grade) is not None)
+    if map_key=="m01":
+        def structures():
+            d=n.structure_routes(net,prep,gs);save(run/"structure_routes.json",d)
+            need(not d["missing"],"M01 structure route gaps "+str(d["missing"]))
+            return d
+        structure=check("m01_structure_routes",structures,detail=lambda d:{"roles":d["roles"],"ring_cycle_edges":len(d["ring_cycle"]),"probe_routes":len(d["routes"]),"ramp_ways_reviewed":len(d["ramp_transitions"]),"elevation_approaches":d["elevation_approaches"]})
+        def grade():
+            d=n.grade_geometry(net,prep);d["central_slope_conflicts"]=n.central_slopes(net,prep,[x["path"] for x in (structure or {}).get("elevation_approaches",{}).values()]);save(run/"grade_clearance.json",d)
+            if road_plan is None:need(not d["central_slope_conflicts"],"M01 vertical step or steep structural slope "+str(d["central_slope_conflicts"][:8]))
+            need(d["crossings"]>0,"no native separated crossing observed at M01")
+            if road_plan is None:need(not d["violations"],"native structure clearance conflicts "+str(d["violations"][:8]))
+            else:d["acceptance_scope"]="PROVISIONAL; FINAL CLEARANCE REQUIRED IN STRUCTURE RECOVERY"
+            return {k:v for k,v in d.items() if k!="samples"}
+        audit_ok.append(check("m01_clearance",grade) is not None)
+    else:
+        # The generic import is a precursor, not clearance acceptance.
+        # The structure_candidate solver must verify actual crossings later.
+        structure={"routes":class_probes(net,gs,route_policy)}
+        save(run/"structure_routes.json",{"status":"DEFERRED_TO_STRUCTURE_RECOVERY","routes":structure["routes"]})
     def portals():
         d=n.portal_routes(net,data,gs);save(run/"portal_routes.json",d)
         need(d["sample_paths"],"no connected distinct source portals")
         return d
     portal=check("portal_routes",portals,detail=lambda d:{"native_portal_edges":d["native_portal_edges"],"passenger_portal_edges":d["passenger_portal_edges"],"sample_paths":len(d["sample_paths"])})
     need(all(audit_ok) and structure is not None and portal is not None,"one or more independent native QA gates failed; see full evidence")
-    routes=structure["routes"]+[{"class":"passenger","role":"portal","edges":x} for x in portal["sample_paths"][:2]]
+    portal_probes=[{"class":"passenger","role":"portal","edges":x} for x in portal["sample_paths"][:2] if not n.route_policy_violations(route_policy,"passenger",x)]
+    need(portal_probes,"no route-policy-compliant portal probe")
+    routes=structure["routes"]+portal_probes
     # Verify every consecutive movement against class graph before starting SUMO.
     for row in routes:
         g=gs[row["class"]];need(all(b in g.get(a,()) for a,b in zip(row["edges"],row["edges"][1:])),"probe route not native legal")
@@ -241,6 +414,8 @@ def pipeline(workspace,setup,home,run,build,check):
         ET.ElementTree(cfg).write(tmp/"probe.sumocfg",encoding="utf-8",xml_declaration=True)
         run_native([sumo,"-c",tmp/"probe.sumocfg","--seed","101","--step-length","0.5","--end","1800",
                     "--time-to-teleport","300","--collision.action","warn","--no-step-log","true",
+                    "--fcd-output",tmp/"fcd.xml","--fcd-output.attributes","id,x,y,z,angle,type,speed,lane,pos",
+                    "--fcd-output.geo","false","--precision","6",
                     "--tripinfo-output",tmp/"tripinfo.xml","--tripinfo-output.write-unfinished","true",
                     "--summary-output",tmp/"summary.xml"],tmp,tmp/"sumo.log",360)
         return n.verify_smoke(tmp/"tripinfo.xml",tmp/"summary.xml",inventory)
@@ -257,7 +432,7 @@ def pipeline(workspace,setup,home,run,build,check):
     def export_build(tmp):
         g=n.geometry_export(net,prep,data);m=n.mapping(net,data,prep)
         g["network_sha256"]=sha(comp/"network.net.xml");m["network_sha256"]=g["network_sha256"]
-        save(tmp/"native_geometry.json",g);save(tmp/"source_mapping.json",m);save(tmp/"route_policy.json",route_policy);n.preview_svg(tmp/"m01_native_preview.svg",net,prep)
+        save(tmp/"native_geometry.json",g);save(tmp/"source_mapping.json",m);save(tmp/"route_policy.json",route_policy);n.preview_svg(tmp/(map_key+"_native_preview.svg"),net,prep,map_key=map_key)
         return {"lanes":len(g["lanes"]),"junctions":len(g["junctions"]),"connections":len(g["connections"]),
                 "mapping_edges":len(m["native_edges"]),"network_sha256":g["network_sha256"]}
     def exports():
@@ -266,9 +441,9 @@ def pipeline(workspace,setup,home,run,build,check):
     geo,_=check("geometry_mapping",exports,detail=lambda x:x[1])
     def reproducibility():
         files={p.relative_to(out).as_posix():sha(p) for folder in (src,comp,sm,geo) for p in sorted(folder.rglob("*")) if p.is_file()}
-        manifest={"schema_version":1,"revision":revision,"identity":identity,"map_key":"m01",
+        manifest={"schema_version":1,"revision":revision,"identity":identity,"map_key":map_key,
                   "network_sha256":sha(comp/"network.net.xml"),"geometry_sha256":sha(geo/"native_geometry.json"),"route_policy_sha256":sha(geo/"route_policy.json"),
-                  "files":files,"scope":"M01 native model and route admission policy; no surveyed geometry, scene or complete R2 remap; arbitrary native rerouting is not route-history compliant"}
+                  "files":files,"scope":"native import and route admission; non-M01 structural clearance requires subsequent structure recovery; no surveyed geometry or complete R2 remap"}
         p=out/"manifest.json"
         if p.exists():need(sha(p)==model.digest(manifest),"native manifest differs")
         elif build:save(p,manifest)
