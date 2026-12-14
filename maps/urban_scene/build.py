@@ -341,6 +341,16 @@ def build_roads(data,ref,tmp,reconstruction=None):
 
 
 def build_model_roads(data,ref,tmp,road_model):
+    from maps.execution.runtime import active
+    execution=active.get()
+    if execution is not None:
+        from maps.execution.scene import SceneExecution
+        return SceneExecution(execution,data,ref,road_model).roads(tmp)
+    state=build_model_road_surface(data,ref,tmp,road_model)
+    return build_model_road_details(data,ref,tmp,road_model,state)
+
+
+def build_model_road_surface(data,ref,tmp,road_model,checkpoints=None):
     writer=m.Tiles(ref,tmp/"tiles");overview=m.Tiles(ref,tmp/"tiles",cell=2048)
     assembly=surface.Surface();road_index=assembly.index;count=collections.Counter();junction_skipped=[];lane_issues=[];degenerate_internal=[];lanes=data["lanes"]
     reg=data.get("structure_registry",{"rings":[],"edge_roles":{},"merge_junctions":[],"tunnels":{},"bridges":{}});islands=st.Islands(reg)
@@ -354,7 +364,7 @@ def build_model_roads(data,ref,tmp,road_model):
     outer={e:(min(ls,key=lambda l:l["index"])["id"],max(ls,key=lambda l:l["index"])["id"]) for e,ls in by_edge.items()}
     elevated_edges=set();support_candidates=[];boundary_candidates=[]
     from maps.road_model.network_surface import NetworkSurface,carriageway,partition_tiles,plane_triangles,sweep_grade,flat
-    physical=NetworkSurface(data,road_model,ref)
+    physical=NetworkSurface(data,road_model,ref,checkpoints)
     for t in physical.triangles():
         road_index.add(t)
         assembly.bounds.append(m.bbox(t));assembly.zbounds.append((min(v[2] for v in t),max(v[2] for v in t)))
@@ -378,6 +388,13 @@ def build_model_roads(data,ref,tmp,road_model):
         for t in plane_triangles(poly,st.ROOF_TOP):
             roof_index.add(t);writer.add("structures",t)
             writer.add("structures",tuple((x,y,st.ROOF_BOTTOM) for x,y,z in reversed(t)))
+    return {'writer':writer,'overview':overview,'assembly':assembly,'road_index':road_index,'count':count,'junction_skipped':junction_skipped,'lane_issues':lane_issues,'degenerate_internal':degenerate_internal,'lanes':lanes,'reg':reg,'islands':islands,'roof_assembly':roof_assembly,'roof_index':roof_index,'merges':merges,'tunnel_walls':tunnel_walls,'mark_candidates':mark_candidates,'merge_skips':merge_skips,'roof_portals':roof_portals,'roof_lane_ids':roof_lane_ids,'by_edge':by_edge,'outer':outer,'elevated_edges':elevated_edges,'support_candidates':support_candidates,'boundary_candidates':boundary_candidates,'physical':physical}
+
+
+def build_model_road_details(data,ref,tmp,road_model,state):
+    from maps.road_model.network_surface import carriageway,partition_tiles,plane_triangles,sweep_grade,flat
+    writer,overview,assembly,road_index,count,junction_skipped,lane_issues,degenerate_internal,lanes,reg,islands,roof_assembly,roof_index,merges,tunnel_walls,mark_candidates,merge_skips,roof_portals,roof_lane_ids,by_edge,outer,elevated_edges,support_candidates,boundary_candidates,physical=(state[k] for k in ['writer', 'overview', 'assembly', 'road_index', 'count', 'junction_skipped', 'lane_issues', 'degenerate_internal', 'lanes', 'reg', 'islands', 'roof_assembly', 'roof_index', 'merges', 'tunnel_walls', 'mark_candidates', 'merge_skips', 'roof_portals', 'roof_lane_ids', 'by_edge', 'outer', 'elevated_edges', 'support_candidates', 'boundary_candidates', 'physical'])
+    writer.folder=tmp/"tiles";overview.folder=tmp/"tiles"
     # A paired directed edge represents one two-way carriageway.
     # Generate its center marking once, not two exterior rails.
     paired={e for e in by_edge if (e[1:] if e.startswith("-") else "-"+e) in by_edge}

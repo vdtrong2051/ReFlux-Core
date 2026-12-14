@@ -1,4 +1,20 @@
 # Trạng thái và vấn đề tồn đọng
+
+ST-B execution architecture đã hoàn tất local: B01–B09 PASS theo Evidence
+`_setup_ReFlux/Evidence/S1/ST-B/LATEST.json`. Đã có runner Git, stage cache,
+checksum resume/recovery và checkpoint scene; retire 46 file Python không còn
+consumer thực thi. Một lỗi exception compatibility trong lần regression 972
+tests đã được sửa và xác nhận lại bằng 29 native tests + 20 execution tests.
+Integration, preservation và JavaScript checks PASS. Full regression không
+chạy lần hai. Chưa có CI từ xa cho thay đổi chưa commit này.
+
+ST-C tiếp nhận geometry/lane/topology/movement từ baseline hiện có. ST-B không
+dựng lại M01/M02 và không xác nhận acceptance B4. Acceptance B4 cố định T01–T10;
+full historical device remap, stress profiles, full event/readback, GPU
+optimization, soak và full browser synchronization nằm trong backlog tích hợp,
+không được ghi PASS thay cho kiểm thử. Corridor/B3/mesh helpers còn consumer
+được giữ và nêu rõ trong RETAINED_LEGACY.json.
+
 Baseline A2: `f2a8fc8bed828fc4f5f8ea0cbebd510fdf61a166`. A1 và A2 đã nghiệm thu local và push. A3 đã nghiệm thu local 36/36; log và kết quả chi tiết xem Evidence/S1/A3. G0 chưa đóng cho tới khi CI từ xa được xác minh đúng commit.
 
 | Hạng mục | Trạng thái / xử lý |

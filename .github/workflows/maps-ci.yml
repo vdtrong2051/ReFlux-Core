@@ -19,3 +19,4 @@ jobs:
       - run: python scripts/s1/verify_map_engine.py
       - run: python -m unittest discover -s tests/unit -p test_native_scenario.py -v
       - run: python -m unittest discover -s tests/unit -p test_map_layout_migration.py -v
+      - run: python -m unittest discover -s tests/unit -p "test_execution_*.py" -v

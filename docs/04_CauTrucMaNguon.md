@@ -34,3 +34,24 @@ legacy compiler/physical modules remain compatibility code, not the new pipeline
 M02 integration is B4-2; this change does not claim live SUMO integration.
 ### B4-2
 Corridor union replaces raw junction fills in the active scene. `maps/geometry/corridor.py`, `maps/urban_scene/reconstruct.py` and `core/simulation/native_session.py` own model construction and native runtime. Scenario demand and event payloads moved to their canonical directories; legacy modules are removed only if their executable dependency audit permits.
+# Execution ST-B
+
+`scripts/s1/run_b4.py` là entry point được quản lý trong Git. `maps/execution/`
+chứa orchestration, dependency identity, immutable stage store, typed snapshots
+và acceptance contract. Launcher PowerShell trong repo và hai launcher ngoài
+setup B4-2/B4-Completion chỉ chuyển tham số tới entry point này.
+
+Cache nằm ở `<setup>/Cache/Execution/<stage>/<input identity>/`. Receipt ghi
+đúng input, implementation, phiên bản tool, output SHA-256, timing và số đối
+tượng. Publication dùng rename cùng parent; artifact đã publish không bị ghi
+đè. Journal ghi riêng FAIL/INTERRUPTED; resume xác minh checksum trước reuse.
+
+Scene chia thành carriageways, junction domains, semantic domains, road surface
+(triangulation và nhóm tile), road details, terrain, environment, publication/QA.
+Snapshot JSON/WKB/NPY giữ thứ tự và float64; không deserialize mã thực thi.
+Các thuật toán hình học vẫn ở module cũ. Helper `lane_audit`, `Index`, `verify`,
+`compact_tile` và các đường compatibility còn consumer được giữ lại.
+
+Python cũ trong `maps/compiler` và `maps/physical` đã retire sau audit consumer;
+README/provenance và protected data vẫn giữ. ApplyKit A1/A2/B4-1 là công cụ
+migration lịch sử, không phải dependency của runner hiện tại.

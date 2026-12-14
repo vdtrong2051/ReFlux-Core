@@ -1,5 +1,6 @@
-# Compatibility physical map algorithms
+# Retired physical map provenance
 
-R1-R6 implementations are retained for older scenario tooling and regression.
-They are not the active B4 render-only reconstruction pipeline. Their removal
-requires a consumer audit; generated data and evidence remain outside Git.
+ST-B retired the R1–R6 Python implementation after the ST-A consumer audit:
+there were no active executable inbound consumers. A2 and B4-1 migration kits
+are historical tooling. Protected generated data, source licenses and
+provenance manifests remain unchanged; no archive of dead code is created.

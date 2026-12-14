@@ -185,13 +185,13 @@ def build_scene(workspace,setup,home,native_folder,native_manifest,canonical_pat
         detail=build.build_terrain(ref,dem,roads/"road_triangles.npy",tmp,roads/"tunnel_roof_triangles.npy")
         detail["tile_weld"]=compact(tmp)
         return detail
-    terrain,tr=stage(out,"terrain",{"roads":stage_hash(roads),"dem":identity["dem_sha256"]},True,terrain_fn)
+    terrain,tr=stage(out,"terrain",{"road_geometry":model.sha(roads/"road_triangles.npy"),"roof_geometry":model.sha(roads/"tunnel_roof_triangles.npy"),"dem":identity["dem_sha256"]},True,terrain_fn)
     terrain_qa=terrain_check(roads,terrain)
     model.save(run/"terrain_alignment.json",terrain_qa)
     def env_fn(tmp):
         d=build.build_environment(canon,ref,roads/"road_triangles.npy",terrain/"terrain.npz",tmp,roads/"signal_heads.json")
         d["tile_weld"]=compact(tmp);return d
-    environment,er=stage(out,"environment",{"roads":stage_hash(roads),"terrain":stage_hash(terrain),"canonical":identity["canonical_sha256"]},True,env_fn)
+    environment,er=stage(out,"environment",{"road_geometry":model.sha(roads/"road_triangles.npy"),"signals":model.sha(roads/"signal_heads.json"),"terrain":model.sha(terrain/"terrain.npz"),"canonical":identity["canonical_sha256"]},True,env_fn)
     # Reuse accepted recorded poses, never create a second SUMO session.
     source_replay=base_scene/"replay" if base_scene else native_folder/"smoke"
     need(model.sha(source_replay/"fcd.xml")==model.sha(native_folder/"smoke/fcd.xml"),"FCD does not match native smoke")
@@ -201,7 +201,7 @@ def build_scene(workspace,setup,home,native_folder,native_manifest,canonical_pat
             return {"mode":"verified_existing_replay","fcd_sha256":model.sha(tmp/"fcd.xml")}
         d=replay.record(native_folder,home,ref,roads/"road_triangles.npy",tmp,source_replay,required_tiers=())
         return d
-    rep,rp=stage(out,"replay",{"native":net,"roads":stage_hash(roads),"source_fcd":model.sha(source_replay/"fcd.xml"),
+    rep,rp=stage(out,"replay",{"native":net,"roads":model.sha(roads/"road_triangles.npy"),"source_fcd":model.sha(source_replay/"fcd.xml"),
                              "source_replay_receipt":stage_hash(source_replay)},True,replay_fn)
     need(model.sha(rep/"fcd.xml")==model.sha(native_folder/"smoke/fcd.xml"),"replay FCD changed")
     repdoc=model.load(rep/"replay.json")
@@ -253,9 +253,8 @@ def build_model_scene(workspace,setup,home,native_folder,native_manifest,canonic
     grade=model.load(native_folder/"compile/grade_clearance.json")
     need(not grade.get("violations") and not grade.get("new_crossing_conflicts"),"native clearance failed")
     model.save(run/"lane_semantics.json",lane_audit(canon,geo))
-    builder={}
-    for sub in ("maps/road_model","maps/urban_scene"):
-        for p in sorted((workspace/sub).glob("*.py")):builder[p.relative_to(workspace).as_posix()]=model.sha(p)
+    from maps.execution.identity import implementation
+    builder={name:implementation(workspace,name) for name in ("road_surface","road_details","terrain","environment","scene_manifest")}
     identity={"schema":1,"kind":"TCPRR source-led semantic road model","map_key":key,"native_revision":native_manifest["revision"],
               "native_manifest_sha256":model.sha(native_folder/"manifest.json"),"network_sha256":net,"geometry_sha256":geoh,
               "canonical_sha256":model.sha(canonical_path),"road_model_sha256":model.digest(road_plan),"dem_sha256":[model.sha(p) for p in dem],"builder":builder,
@@ -282,20 +281,20 @@ def build_model_scene(workspace,setup,home,native_folder,native_manifest,canonic
         detail=build.build_terrain(ref,dem,roads/"road_triangles.npy",tmp,roads/"tunnel_roof_triangles.npy")
         detail["tile_weld"]=compact(tmp)
         return detail
-    terrain,tr=stage(out,"terrain",{"roads":stage_hash(roads),"dem":identity["dem_sha256"]},True,terrain_fn)
+    terrain,tr=stage(out,"terrain",{"road_geometry":model.sha(roads/"road_triangles.npy"),"roof_geometry":model.sha(roads/"tunnel_roof_triangles.npy"),"dem":identity["dem_sha256"]},True,terrain_fn)
     terrain_qa=terrain_check(roads,terrain)
     model.save(run/"terrain_alignment.json",terrain_qa)
     def env_fn(tmp):
         d=build.build_environment(canon,ref,roads/"road_triangles.npy",terrain/"terrain.npz",tmp,roads/"signal_heads.json")
         d["tile_weld"]=compact(tmp);return d
-    environment,er=stage(out,"environment",{"roads":stage_hash(roads),"terrain":stage_hash(terrain),"canonical":identity["canonical_sha256"]},True,env_fn)
+    environment,er=stage(out,"environment",{"road_geometry":model.sha(roads/"road_triangles.npy"),"signals":model.sha(roads/"signal_heads.json"),"terrain":model.sha(terrain/"terrain.npz"),"canonical":identity["canonical_sha256"]},True,env_fn)
     # Reuse accepted recorded poses, never create a second SUMO session.
     source_replay=native_folder/"smoke"
     need(model.sha(source_replay/"fcd.xml")==model.sha(native_folder/"smoke/fcd.xml"),"FCD does not match native smoke")
     def replay_fn(tmp):
         d=replay.record(native_folder,home,ref,roads/"road_triangles.npy",tmp,source_replay,required_tiers=())
         return d
-    rep,rp=stage(out,"replay",{"native":net,"roads":stage_hash(roads),"source_fcd":model.sha(source_replay/"fcd.xml"),
+    rep,rp=stage(out,"replay",{"native":net,"roads":model.sha(roads/"road_triangles.npy"),"source_fcd":model.sha(source_replay/"fcd.xml"),
                              "source_replay_receipt":stage_hash(source_replay)},True,replay_fn)
     need(model.sha(rep/"fcd.xml")==model.sha(native_folder/"smoke/fcd.xml"),"replay FCD changed")
     repdoc=model.load(rep/"replay.json")
@@ -306,6 +305,11 @@ def build_model_scene(workspace,setup,home,native_folder,native_manifest,canonic
     model.save(run/"geometry_qa.json",{"native_coverage":checks,"deep_islands":island_qa,"terrain":terrain_qa,
                                      "reconstruction":report["stats"],"native_network_sha256":net})
     del index
+    return publish_scene({'workspace':workspace,'setup':setup,'roads':roads,'terrain':terrain,'environment':environment,'rep':rep,'ref':ref,'geo':geo,'report':report,'reference_cameras':reference_cameras,'native_manifest':native_manifest,'identity':identity,'rev':rev,'net':net,'geoh':geoh,'out':out,'checks':checks,'island_qa':island_qa,'repdoc':repdoc})
+
+
+def publish_scene(context):
+    workspace,setup,roads,terrain,environment,rep,ref,geo,report,reference_cameras,native_manifest,identity,rev,net,geoh,out,checks,island_qa,repdoc=(context[k] for k in ['workspace', 'setup', 'roads', 'terrain', 'environment', 'rep', 'ref', 'geo', 'report', 'reference_cameras', 'native_manifest', 'identity', 'rev', 'net', 'geoh', 'out', 'checks', 'island_qa', 'repdoc'])
     rows=[]
     for folder in (roads,terrain,environment):
         for row in model.load(folder/"tiles.json"):
@@ -347,9 +351,20 @@ def build_model_scene(workspace,setup,home,native_folder,native_manifest,canonic
             "tiles":len(rows),"triangles":sum(r["triangles"] for r in rows),"coverage":checks,"deep_islands":island_qa,
             "reconstruction":report["stats"],"cameras":len(doc["cameras"]),"native_revision":native_manifest["revision"],"network_sha256":net,
             "pose_tiers":sorted(repdoc["tier_examples"])}
+    from maps.execution.runtime import active
+    execution=active.get()
+    if execution is not None:
+        from maps.execution.identity import identity as stage_identity
+        inputs=stage_identity(workspace,"scene_manifest",{"manifest_sha256":model.sha(out/"manifest.json")},identity["versions"])
+        def publication(tmp):
+            shutil.copyfile(out/"manifest.json",tmp/"manifest.json")
+            shutil.copyfile(out/"scene.json",tmp/"scene.json")
+            return result
+        checkpoint,receipt=execution.store.run("scene_manifest",inputs,publication)
+        execution.record("scene_manifest",checkpoint,receipt)
     return out,result
 
-def camera_qa(workspace,scene,run,required_tiers):
+def _camera_qa(workspace,scene,run,required_tiers):
     front=workspace/"apps/urban-simulator/frontend";node=shutil.which("node")
     need(node and (front/"node_modules/playwright-core/package.json").is_file(),"existing playwright-core and Node required")
     expected={c["id"] for c in model.load(scene/"scene.json")["cameras"]}
@@ -377,3 +392,21 @@ def camera_qa(workspace,scene,run,required_tiers):
         attempts.append({"attempt":attempt,"status":"FAIL","error":error});model.save(run/"browser_attempts.json",attempts)
         if attempt==2 or not any(s in error for s in ("ERR_CONNECTION_REFUSED","ERR_CONNECTION_RESET","ERR_CONNECTION_CLOSED","ERR_TIMED_OUT","Failed to fetch")):raise RuntimeError(error)
         print("[CAMERA RETRY] cached scene retained",flush=True)
+
+
+def camera_qa(workspace,scene,run,required_tiers):
+    from maps.execution.runtime import active
+    execution=active.get()
+    if execution is None:return _camera_qa(workspace,scene,run,required_tiers)
+    from maps.execution.identity import identity
+    import os,platform,uuid
+    # Without an explicit GPU/driver identity, render evidence is deliberately
+    # fresh. Native and scene identities never include this volatile QA token.
+    tools={"platform":platform.platform(),"device":os.environ.get("REFLUX_QA_DEVICE_ID") or uuid.uuid4().hex}
+    inputs=identity(workspace,"camera_qa",{"scene_manifest":model.sha(scene/"manifest.json")},tools,{"tiers":required_tiers,"hardware":os.environ.get("REFLUX_HARDWARE_WEBGL")!="0"})
+    folder,receipt=execution.store.run("camera_qa",inputs,lambda tmp:_camera_qa(workspace,scene,tmp,required_tiers))
+    if run.exists() and not any(run.iterdir()):
+        import shutil
+        shutil.copytree(folder,run,dirs_exist_ok=True)
+    else:execution.store.bind(folder,run)
+    execution.record("camera_qa",folder,receipt);return receipt["detail"]

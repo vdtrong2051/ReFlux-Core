@@ -300,9 +300,13 @@ def build_candidate(workspace,setup,home,run,b1,old_b2,old_manifest,code_hashes)
     out=setup/"Data/Compiled"/revision;out.mkdir(parents=True,exist_ok=True)
     save(run/"revision.json",{"revision":revision,"directory":str(out),"identity":ident})
     print("[NATIVE CANDIDATE]",revision,flush=True)
-    prof=p.Profile(data,ledger,original["native_location"]);profile_report=prof.solve(original,old["normal"])
-    save(run/"profile_solver.json",profile_report)
+    prof=None
     def prepare(tmp):
+        nonlocal prof
+        from maps.execution.snapshot import save_object
+        prof=p.Profile(data,ledger,original["native_location"])
+        profile_report=prof.solve(original,old["normal"])
+        save(tmp/"profile_solver.json",profile_report);save_object(tmp/"profile_state.json",prof)
         predicted,detail=prof.make_patch(old["root"],original,old["normal"],tmp)
         detail["patched_connections"]=connector_patch(old,predicted,tmp)
         d=p.audit_native_samples(prof,original,predicted);save(tmp/"predicted_clearance.json",d)
@@ -314,7 +318,16 @@ def build_candidate(workspace,setup,home,run,b1,old_b2,old_manifest,code_hashes)
                 if dz>.25 and dz/max(ds,1e-9)>.20:slopes.append([lid,ds,dz])
         need(not slopes,"predicted steep segment "+str(slopes[:10]))
         save(tmp/"patch_report.json",detail);return detail
-    source,sr=stage(out,"source",ident,True,prepare)
+    source_inputs={"canonical":sha(canonical_file),"network":sha(old_b2/'compile/network.net.xml'),"geometry":sha(old_b2/'geometry/native_geometry.json'),"ledger":sha(old_b2/'source/source_ledger.json'),"implementation":code_hashes,"tools":{"netconvert":ident['tools']['netconvert']}}
+    source,sr=stage(out,"source",source_inputs,True,prepare)
+    if (source/"profile_state.json").exists():
+        from maps.execution.snapshot import restore_object
+        prof=restore_object(source/"profile_state.json",p.Profile.__new__(p.Profile))
+        profile_report=read(source/"profile_solver.json")
+    else:
+        # Published legacy receipts remain immutable and readable.
+        prof=p.Profile(data,ledger,original["native_location"]);profile_report=prof.solve(original,old["normal"])
+    save(run/"profile_solver.json",profile_report)
     patch=read(source/"patch_report.json")
     exe=binary(home,"netconvert");sumo=binary(home,"sumo")
     need(sha(exe)==ident["tools"]["netconvert"] and sha(sumo)==ident["tools"]["sumo"],"native tools differ from accepted B2")
@@ -375,7 +388,7 @@ def build_candidate(workspace,setup,home,run,b1,old_b2,old_manifest,code_hashes)
                 attempts.append({"strategy":strategy,"status":"FAIL","error":str(exc)})
                 save(tmp/"attempts.json",attempts);print("[CANDIDATE REJECTED]",strategy,str(exc),flush=True)
         raise ValueError("geometry-only native candidate rejected; inspect exact XML, clearance and continuity evidence")
-    comp,cr=stage(out,"compile",{"source":stage_hash(source),"tools":ident["tools"]},True,compile_candidate)
+    comp,cr=stage(out,"compile",{"source":stage_hash(source),"tools":{"netconvert":ident['tools']['netconvert']}},True,compile_candidate)
     net=n.read_net(comp/"network.net.xml")
     prep=ledger|{"selected":prof.ways}
     policy=n.via_way_policy(net,prep);policy["network_sha256"]=sha(comp/"network.net.xml")

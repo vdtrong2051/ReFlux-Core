@@ -177,21 +177,26 @@ def solve_ring_domain(xy,lanes):
     return domain,island,{"lane_count":next(iter(counts)),"width":width,"inward_m":inward,"outward_m":outward,"island_area_m2":island.area}
 
 class NetworkSurface:
-    def __init__(self,geo,plan,ref):
+    def __init__(self,geo,plan,ref,checkpoints=None):
+        self._initialize(geo,plan,ref)
+        self._build(checkpoints)
+    def _initialize(self,geo,plan,ref):
         self.geo=geo;self.plan=plan;self.ref=ref
         self.stats=Counter();self.domains=[];self.graded=[];self.patches=[];self.errors=[];self.rings=[];self.junctions=[]
         self.roles=geo.get("structure_registry",{}).get("edge_roles",{})
         self.by_edge=defaultdict(list);self.lanes={l["id"]:l for l in geo["lanes"]}
         for l in geo["lanes"]:self.by_edge[l["edge"]].append(l)
         self.normal=[l for l in geo["lanes"] if not l["internal"]]
-        self._build()
     def _domain(self,ident,z,p):
         if not p.is_empty:
             if not p.is_valid:raise ValueError("invalid domain "+ident)
             self.domains.append((ident,float(z),p))
-    def _build(self):
-        from .junction_patch import JunctionPatch,geometry_clusters
-        clusters=geometry_clusters(self.geo)
+    def _build(self,checkpoints=None):
+        phases=(("carriageways",self._carriageways),("junction_domains",self._junctions),("semantic_domains",self._rings))
+        for name,fn in phases:
+            if checkpoints is None:fn()
+            else:checkpoints.state(name,self,fn)
+    def _carriageways(self):
         normal_domains={}
         # Whole road carriageways, with shared cross sections.
         for i,(edge,lanes) in enumerate(sorted(self.by_edge.items())):
@@ -205,6 +210,11 @@ class NetworkSurface:
                 normal_domains[edge]=union_all([Polygon(np.asarray(t)[:,:2]) for t in sweep_grade(lanes)])
                 self.graded.append((edge,lanes))
                 self.stats["graded_carriageways"]+=1
+        self.normal_domains=normal_domains
+    def _junctions(self):
+        from .junction_patch import JunctionPatch,geometry_clusters
+        clusters=geometry_clusters(self.geo)
+        normal_domains=self.normal_domains
         # Every legal connector belongs to exactly one junction domain.
         done=set()
         for j in self.geo["junctions"]:
@@ -233,7 +243,6 @@ class NetworkSurface:
         orphaned=[l['id'] for l in self.lanes.values() if l['internal'] and l['id'] not in done]
         if orphaned:raise ValueError('internal lanes lack a complete junction domain: '+str(orphaned[:12]))
         self.stats["junctions"]=len(self.junctions)
-        self._rings()
     def _rings(self):
         from pyproj import Transformer
         to_ll=Transformer.from_crs(32649,4326,always_xy=True)
