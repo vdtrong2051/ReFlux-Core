@@ -46,6 +46,18 @@ RECIPES['scene_manifest']['maps/urban_scene/pipeline.py']=['assets','check_tile'
 RECIPES['scene_manifest']['maps/geometry/finishing.py']=['verify','Index','Repair']
 RECIPES['scene_replay']={'maps/urban_scene/replay.py':None,'maps/urban_scene/build.py':['Reference'],'maps/urban_scene/mesh.py':None}
 RECIPES['native_geometry']['maps/native_compiler/structure_candidate.py']=['export']
+RECIPES['native_smoke']={'maps/native_compiler/pipeline.py':['smoke_build','write_smoke_config','run_native'],
+                         'maps/native_compiler/structure_candidate.py':['smoke'],
+                         'maps/native_compiler/native.py':['write_routes','verify_smoke','require_legal_route']}
+# Snapshot schema and restoration code affect the bytes and meaning of cached
+# domains/surfaces. Keep them scoped to their actual consumers.
+for _stage in ('carriageways','junction_domains','semantic_domains'):
+    RECIPES[_stage]['maps/execution/scene.py']=['physical_state','restore_physical']
+    RECIPES[_stage]['maps/road_model/alignment.py']=['norm']
+RECIPES['road_surface']['maps/execution/scene.py']=['save_context','load_context']
+RECIPES['road_details']['maps/execution/scene.py']=['load_context']
+for _stage in ('carriageways','junction_domains','semantic_domains','road_surface','road_details','native_geometry','scene_manifest'):
+    RECIPES[_stage]['maps/canonical/model.py']=['encoded','save','digest']
 
 def implementation(root,stage):
     result={}

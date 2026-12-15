@@ -17,7 +17,7 @@ class Execution:
         save(self.checkpoint,{'status':'RUNNING','completed':self.completed,'requested_stage':self.stop})
         if kind==self.stop:raise StageReached(kind)
     def stage(self,out,name,inputs,build,fn):
-        mapping={'prep_build':'osm_materialization','import_build':'native_import','compile_build':'native_compilation','prepare':'structure_source','compile_candidate':'structure_recovery','export_build':'native_geometry','export':'native_geometry','smoke_build':'simulation','smoke':'simulation','terrain_fn':'terrain','env_fn':'environment','replay_fn':'scene_replay','roads_fn':'road_details'}
+        mapping={'prep_build':'osm_materialization','import_build':'native_import','compile_build':'native_compilation','prepare':'structure_source','compile_candidate':'structure_recovery','export_build':'native_geometry','export':'native_geometry','smoke_build':'native_smoke','smoke':'native_smoke','terrain_fn':'terrain','env_fn':'environment','replay_fn':'scene_replay','roads_fn':'road_details'}
         kind=mapping.get(getattr(fn,'__name__',''),name)
         recipe='structure_recovery' if kind=='structure_source' else kind
         impl=identity(self.workspace,recipe,implementation_override=None)['implementation'] if recipe in RECIPES else {}

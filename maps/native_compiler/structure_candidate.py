@@ -410,9 +410,8 @@ def build_candidate(workspace,setup,home,run,b1,old_b2,old_manifest,code_hashes)
              "probe path is not class-legal: "+str(row))
     def smoke(tmp):
         inv=n.write_routes(tmp/"probe.rou.xml",routes);save(tmp/"route_inventory.json",inv)
-        config=ET.Element("configuration");inp=ET.SubElement(config,"input")
-        ET.SubElement(inp,"net-file",value="../compile/network.net.xml");ET.SubElement(inp,"route-files",value="probe.rou.xml")
-        ET.ElementTree(config).write(tmp/"probe.sumocfg",encoding="utf-8",xml_declaration=True)
+        from .pipeline import write_smoke_config
+        write_smoke_config(tmp,comp/"network.net.xml",policy["network_sha256"])
         run_native([sumo,"-c",tmp/"probe.sumocfg","--seed","101","--step-length","0.5","--end","1800",
                     "--time-to-teleport","300","--collision.action","warn","--no-step-log","true",
                     "--fcd-output",tmp/"fcd.xml","--fcd-output.attributes","id,x,y,z,angle,type,speed,lane,pos",

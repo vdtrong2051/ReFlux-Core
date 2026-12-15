@@ -93,6 +93,16 @@ def stage(out,name,inputs,build,fn):
     except FileNotFoundError as exc:raise BlockedData(str(exc)) from exc
 
 
+def write_smoke_config(folder,network,expected_hash):
+    """Bind execution to the verified, already published compilation stage."""
+    network=Path(network).resolve()
+    need(sha(network)==expected_hash,"smoke network checksum mismatch")
+    cfg=ET.Element("configuration");inp=ET.SubElement(cfg,"input")
+    ET.SubElement(inp,"net-file",value=str(network))
+    ET.SubElement(inp,"route-files",value="probe.rou.xml")
+    ET.ElementTree(cfg).write(folder/"probe.sumocfg",encoding="utf-8",xml_declaration=True)
+
+
 def publish_stage(source,target):
     """Bound Windows sharing violations without rerunning a completed build.
 
@@ -390,10 +400,7 @@ def pipeline(workspace,setup,home,run,build,check,map_key="m01",road_plan=None):
         save(tmp/"route_admission.json",{"network_sha256":route_policy["network_sha256"],
              "policy_sha256":model.digest(route_policy),"admitted":len(inventory),"rejected":0,
              "scope":"fixed smoke routes only; all later route producers must use same guard"})
-        cfg=ET.Element("configuration");inp=ET.SubElement(cfg,"input")
-        # Paths relative to this stage folder survive atomic rename.
-        ET.SubElement(inp,"net-file",value="../compile/network.net.xml");ET.SubElement(inp,"route-files",value="probe.rou.xml")
-        ET.ElementTree(cfg).write(tmp/"probe.sumocfg",encoding="utf-8",xml_declaration=True)
+        write_smoke_config(tmp,comp/"network.net.xml",route_policy["network_sha256"])
         run_native([sumo,"-c",tmp/"probe.sumocfg","--seed","101","--step-length","0.5","--end","1800",
                     "--time-to-teleport","300","--collision.action","warn","--no-step-log","true",
                     "--fcd-output",tmp/"fcd.xml","--fcd-output.attributes","id,x,y,z,angle,type,speed,lane,pos",

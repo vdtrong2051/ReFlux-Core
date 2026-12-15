@@ -254,7 +254,7 @@ def build_model_scene(workspace,setup,home,native_folder,native_manifest,canonic
     need(not grade.get("violations") and not grade.get("new_crossing_conflicts"),"native clearance failed")
     model.save(run/"lane_semantics.json",lane_audit(canon,geo))
     from maps.execution.identity import implementation
-    builder={name:implementation(workspace,name) for name in ("road_surface","road_details","terrain","environment","scene_manifest")}
+    builder={name:implementation(workspace,name) for name in ("carriageways","junction_domains","semantic_domains","road_surface","road_details","terrain","environment","scene_manifest")}
     identity={"schema":1,"kind":"TCPRR source-led semantic road model","map_key":key,"native_revision":native_manifest["revision"],
               "native_manifest_sha256":model.sha(native_folder/"manifest.json"),"network_sha256":net,"geometry_sha256":geoh,
               "canonical_sha256":model.sha(canonical_path),"road_model_sha256":model.digest(road_plan),"dem_sha256":[model.sha(p) for p in dem],"builder":builder,
@@ -310,6 +310,11 @@ def build_model_scene(workspace,setup,home,native_folder,native_manifest,canonic
 
 def publish_scene(context):
     workspace,setup,roads,terrain,environment,rep,ref,geo,report,reference_cameras,native_manifest,identity,rev,net,geoh,out,checks,island_qa,repdoc=(context[k] for k in ['workspace', 'setup', 'roads', 'terrain', 'environment', 'rep', 'ref', 'geo', 'report', 'reference_cameras', 'native_manifest', 'identity', 'rev', 'net', 'geoh', 'out', 'checks', 'island_qa', 'repdoc'])
+    key=geo["map_key"]
+    need(native_manifest["map_key"]==identity["map_key"]==key,"publication map mismatch")
+    need(identity["native_revision"]==native_manifest["revision"],"publication native revision mismatch")
+    need(geo["network_sha256"]==net==native_manifest["network_sha256"]==identity["network_sha256"],"publication network mismatch")
+    need(geoh==native_manifest["geometry_sha256"]==identity["geometry_sha256"]==model.digest(geo),"publication geometry mismatch")
     rows=[]
     for folder in (roads,terrain,environment):
         for row in model.load(folder/"tiles.json"):
