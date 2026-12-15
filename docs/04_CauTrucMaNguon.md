@@ -21,6 +21,8 @@ Không dùng tên phiên làm tên chức năng mới. Các helper còn được
 
 `maps/native_compiler/` chuyển dữ liệu canonical đã nghiệm thu sang mạng SUMO qua bộ nhập OSM và Plain XML; kiểm tra topology, quyền phương tiện, kết nối, smoke và export native geometry. Không sửa kernel hoặc R2.
 
+`maps/road_model/native_adapter.py` sửa cusp offset bằng splice cục bộ theo source axis có hướng; kiểm tra toàn bộ lane trước publication và chỉ sửa shape lỗi đã xác minh. Giữ endpoint và logical SUMO length để bảo toàn ngữ nghĩa vị trí/departPos; final native geometry là đầu vào hình học của scene. Overlap, loop nguồn mơ hồ và giao cắt khác cao độ phải bị từ chối.
+
 `maps/urban_scene/` sinh scene từ native geometry, địa hình và footprint canonical. Preview Cesium local độc lập tại `apps/urban-simulator/frontend/public/map-preview/`; chưa thay viewer runtime R2.\n
 B3-R: `surface.py` thực hiện overlay mặt đường theo cao độ; `recovery.py` kiểm toán scene bị từ chối và xuất đối chiếu native/before/after. Giữ nguyên mạng B2.
 

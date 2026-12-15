@@ -52,6 +52,28 @@ def _native_points(ring,loc):
     xy=np.asarray(ring["points"]);lon,lat=to_ll.transform(xy[:,0],xy[:,1]);x,y=native.transform(lon,lat)
     return np.c_[x,y]+np.array(list(map(float,loc["netOffset"].split(","))))
 
+def forward_ring_connector(points,axis,width):
+    """Remove local sampled-arc station folds, retaining both native ports."""
+    p=_clean_connector(points);original=LineString(p[:,:2]);ref=LineString(axis)
+    for _ in range(len(p)):
+        ss=[ref.project(Point(v[:2])) for v in p]
+        ds=np.array([(b-a+ref.length/2)%ref.length-ref.length/2 for a,b in zip(ss,ss[1:])])
+        bad=np.flatnonzero(ds < -PORT_EPS)
+        if not len(bad):return p
+        k=int(bad[0]);index=k+1 if k+1<len(p)-1 else k
+        if index==0:raise ValueError('infeasible ring port station order')
+        q=np.delete(p,index,axis=0);line=LineString(q[:,:2])
+        if not line.is_simple or line.hausdorff_distance(original)>width:
+            raise ValueError('ring station repair exceeds lane envelope')
+        segment=LineString([p[index-1,:2],p[index+1,:2]])
+        if segment.length<=PORT_EPS:raise ValueError('collapsed ring station repair')
+        u=segment.project(Point(p[index,:2]))/segment.length
+        if abs(p[index,2]-((1-u)*p[index-1,2]+u*p[index+1,2]))>PORT_EPS:
+            raise ValueError('ring station repair changes grade')
+        p=q
+    raise ValueError('ring station repair did not converge')
+
+
 def _arc(a,b,axis):
     p=LineString(axis);L=p.length;sa=p.project(Point(a[:2]));sb=p.project(Point(b[:2]));span=(sb-sa)%L
     if span<1e-7 or span>L*.6:raise ValueError("roundabout port station order")
@@ -235,23 +257,26 @@ def safe_connection(a,b,ta,tb,axis,island,width,continuation,fresh=None):
     same_xy=np.linalg.norm(b[:2]-a[:2])<=PORT_EPS
     if same_xy and abs(b[2]-a[2])>PORT_EPS:
         raise ValueError("coincident XY ports have incompatible elevations")
-    candidates=[];rejected=[]
+    if not same_xy and any(Point(p[:2]).distance(island)<required_clearance for p in (a,b)):
+        raise ValueError("connector port intersects buffered island")
+    rejected=[]
     # Coincident ports must be justified by the imported movement, not by
     # a fabricated Bezier loop or epsilon-offset endpoint.
-    if not same_xy:
-        if continuation:
-            try:candidates.append(("ring_arc",_arc(a,b,axis)))
-            except (ValueError,GEOSException) as e:rejected.append("ring_arc: "+str(e))
-        for scale in (.35,.5,.75,1.,.2,.1,1.5,2.):
-            candidates.append(("tangent_bezier",_bezier(a,b,ta,tb,scale)))
-    if fresh is not None:candidates.append(("validated_compiler_connector",fresh))
-    if not same_xy:
-        for ha in (.1,.2,.35,.5,.75,1.,1.5,2.):
-            for hb in (.1,.2,.35,.5,.75,1.,1.5,2.):
-                if ha!=hb:candidates.append(("asymmetric_tangent_bezier",_bezier(a,b,ta,tb,(ha,hb))))
-    for kind,raw in candidates:
+    def candidates():
+        if fresh is not None:yield "validated_compiler_connector",fresh
+        if not same_xy:
+            if continuation:
+                try:yield "ring_arc",_arc(a,b,axis)
+                except (ValueError,GEOSException) as e:rejected.append("ring_arc: "+str(e))
+            for scale in (.35,.5,.75,1.,.2,.1,1.5,2.):
+                yield "tangent_bezier",_bezier(a,b,ta,tb,scale)
+            for ha in (.1,.2,.35,.5,.75,1.,1.5,2.):
+                for hb in (.1,.2,.35,.5,.75,1.,1.5,2.):
+                    if ha!=hb:yield "asymmetric_tangent_bezier",_bezier(a,b,ta,tb,(ha,hb))
+    for kind,raw in candidates():
         try:
             q=_clean_connector(raw)
+            if continuation and kind=='ring_arc':q=forward_ring_connector(q,axis,width)
             if np.linalg.norm(q[0]-a)>1e-4 or np.linalg.norm(q[-1]-b)>1e-4:
                 raise ValueError("endpoint mismatch")
             if len(q)==1:
@@ -266,7 +291,7 @@ def safe_connection(a,b,ta,tb,axis,island,width,continuation,fresh=None):
             if line.distance(island)<required_clearance:raise ValueError("connector intersects buffered island")
             if line.length>max(8*np.linalg.norm(b[:2]-a[:2]),10.,ref.length*.6):
                 raise ValueError("connector length exceeds envelope")
-            if continuation and kind!="ring_arc":
+            if continuation:
                 ss=[ref.project(Point(v[:2])) for v in q]
                 steps=[(y-x+ref.length/2)%ref.length-ref.length/2 for x,y in zip(ss,ss[1:])]
                 if any(s < -PORT_EPS for s in steps) or sum(steps)>ref.length*.7:
@@ -368,6 +393,67 @@ def verify_lane_pair_inventory(final,plain):
             "missing":[{"pair":list(k),"count":v} for k,v in sorted((expected-actual).items())],
             "extra":[{"pair":list(k),"count":v} for k,v in sorted((actual-expected).items())]}
 
+def splice_offset_loops(points,width,source_axis):
+    """Excise local offset loops at their actual intersections, in finite steps.
+
+    Directed source geometry is authoritative: overlaps, source loops and
+    intersections at different elevations are not offset cusps.
+    """
+    p=_clean_connector(points);original=LineString(p[:,:2])
+    reference=LineString(np.asarray(source_axis)[:,:2])
+    if not math.isfinite(width) or width<=0 or not reference.is_simple or reference.is_ring or reference.length<=PORT_EPS:
+        raise ValueError("ambiguous directed source geometry")
+    for _ in range(len(p)):
+        if LineString(p[:,:2]).is_simple:break
+        hit=None
+        for i in range(len(p)-1):
+            a=LineString(p[i:i+2,:2])
+            for j in range(i+2,len(p)-1):
+                b=LineString(p[j:j+2,:2]);intersection=a.intersection(b)
+                if intersection.is_empty:continue
+                if intersection.geom_type!='Point':raise ValueError("ambiguous overlapping offset segments")
+                u=a.project(intersection)/a.length;v=b.project(intersection)/b.length
+                za=p[i,2]+u*(p[i+1,2]-p[i,2]);zb=p[j,2]+v*(p[j+1,2]-p[j,2])
+                if abs(za-zb)>PORT_EPS:raise ValueError("incompatible intersection elevations")
+                q=np.array([intersection.x,intersection.y,za])
+                loop=np.vstack((q,p[i+1:j+1],q))
+                # Locality is spatial, not source arc length: at a sharp bend
+                # nearest-source projections can jump between adjacent arms.
+                if max(np.linalg.norm(x[:2]-q[:2]) for x in loop)>width:
+                    raise ValueError("intersection is not a localized offset loop")
+                hit=_clean_connector(np.vstack((p[:i+1],q,p[j+1:])))
+                if len(hit)>=len(p):raise ValueError("offset splice made no progress")
+                break
+            if hit is not None:break
+        if hit is None:raise ValueError("unclassified non-simple offset geometry")
+        p=hit
+    line=LineString(p[:,:2]);stations=[reference.project(Point(x[:2])) for x in p]
+    if not line.is_simple or line.length<=PORT_EPS or not np.isfinite(p).all():raise ValueError("invalid local offset repair")
+    for _ in range(len(p)):
+        backwards=np.flatnonzero(np.diff(stations)<-PORT_EPS)
+        if not len(backwards):break
+        k=int(backwards[0]);options=[]
+        for index in (k,k+1):
+            if index==0 or index==len(p)-1:continue
+            a,b=p[index-1],p[index+1];segment=LineString([a[:2],b[:2]])
+            if segment.length<=PORT_EPS or max(np.linalg.norm(p[j,:2]-p[index,:2]) for j in (index-1,index+1))>width:continue
+            u=segment.project(Point(p[index,:2]))/segment.length
+            if abs(p[index,2]-(a[2]+u*(b[2]-a[2])))>PORT_EPS:continue
+            candidate=np.delete(p,index,axis=0);candidate_line=LineString(candidate[:,:2])
+            if not candidate_line.is_simple:continue
+            ss=[reference.project(Point(x[:2])) for x in candidate]
+            if sum(max(0.,-s) for s in np.diff(ss))>=sum(max(0.,-s) for s in np.diff(stations)):continue
+            options.append((candidate_line.hausdorff_distance(original),index,candidate,ss))
+        if not options:raise ValueError("offset repair reverses source stations")
+        error,_,p,stations=min(options,key=lambda x:(x[0],x[1]))
+        if error>width:raise ValueError("station repair exceeds lane-width envelope")
+    line=LineString(p[:,:2])
+    if np.any(np.diff(stations)<-PORT_EPS):raise ValueError("offset repair reverses source stations")
+    error=float(line.hausdorff_distance(original))
+    if error>width:raise ValueError("offset repair exceeds lane-width envelope")
+    return p,error
+
+
 def regularize_offset_path(points,width,source_axis=None):
     """Remove offset cusps with a port/tangent constrained lane alignment.
 
@@ -381,18 +467,9 @@ def regularize_offset_path(points,width,source_axis=None):
     reference=LineString(np.asarray(source_axis)[:,:2])
     if not reference.is_valid or not reference.is_simple or reference.length<=PORT_EPS:
         raise ValueError("invalid or reversing source geometry")
-    ta,tb=_port_tangent(p,False),_port_tangent(p,True);chord=p[-1,:2]-p[0,:2]
-    if np.linalg.norm(chord)<=PORT_EPS:raise ValueError("invalid closed lane alignment")
-    feasible=[]
-    for scale in (.1,.2,.35,.5,.75,1.,1.5):
-        q=_clean_connector(_bezier(p[0],p[-1],ta,tb,scale));line=LineString(q[:,:2])
-        if not line.is_simple or np.any(np.diff(q[:,:2],axis=0)@chord < -PORT_EPS):continue
-        stations=[reference.project(Point(v[:2])) for v in q]
-        if np.any(np.diff(stations)<-PORT_EPS):continue
-        error=float(line.hausdorff_distance(source))
-        if error<=width:feasible.append((error,q))
-    if not feasible:raise ValueError("no forward offset alignment within lane-width model envelope")
-    error,q=min(feasible,key=lambda v:v[0]);return q,error
+    # Local cusps do not justify refitting an entire lane. Ambiguous splices
+    # fail explicitly rather than falling through to global curve fitting.
+    return splice_offset_loops(p,width,source_axis)
 
 def prepare_plain_lane_shapes(folder):
     """Ordinary lanes must be regenerated from full edge geometry, not cut twice."""
@@ -405,6 +482,42 @@ def prepare_plain_lane_shapes(folder):
                 del lane.attrib["shape"];removed+=1
     tree.write(folder/"corrected.edg.xml",encoding="utf-8",xml_declaration=True)
     return {"ordinary_shapes_regenerated":removed,"custom_lanes":len(custom)}
+
+
+def repair_native_offsets(net,source_axis):
+    """Validate all lanes; repair defective normal offsets without moving ports.
+
+    SUMO logical lengths remain authoritative for departPos and lane positions.
+    Only shape attributes of validated defective lanes are changed.
+    """
+    candidates={};rows=[]
+    for lid,lane in net['lanes'].items():
+        p=_shape(lane)
+        if len(p)<2 or not np.isfinite(p).all():raise ValueError('invalid native lane '+lid)
+        line=LineString(p[:,:2])
+        if line.is_simple:continue
+        eid=net['lane_edge'][lid][0]
+        if eid not in net['normal']:raise ValueError('non-simple internal lane '+lid)
+        q,error=regularize_offset_path(p,float(lane.get('width','3.2')),source_axis(eid))
+        if not np.array_equal(p[[0,-1]],q[[0,-1]]):raise ValueError('offset port mutation '+lid)
+        ref=LineString(np.asarray(source_axis(eid))[:,:2]);candidate=LineString(q[:,:2])
+        stations=[ref.project(candidate.interpolate(t)) for t in np.linspace(0,candidate.length,max(2,int(candidate.length/.5)+1))]
+        if np.any(np.diff(stations)<-PORT_EPS):raise ValueError('offset station reversal '+lid)
+        candidates[lid]=q
+        rows.append({'lane':lid,'hausdorff_m':error,'removed_length_m':line.length-candidate.length,
+                     'logical_length_m':float(lane.get('length')),'shape_length_before_m':line.length,'shape_length_after_m':candidate.length,
+                     'logical_length_preserved':True,'endpoint_ports_preserved':True})
+    for lid,q in candidates.items():
+        lane=net['lanes'][lid];eid=net['lane_edge'][lid][0];old=LineString(_shape(lane)[:,:2]);new=LineString(q[:,:2])
+        for other in net['normal'][eid].findall('lane'):
+            oid=other.get('id')
+            if oid==lid:continue
+            shape=candidates.get(oid,_shape(other));neighbor=LineString(shape[:,:2])
+            if not new.intersection(neighbor).difference(old.buffer(PORT_EPS)).is_empty:
+                raise ValueError('new neighboring lane crossing '+lid+' / '+oid)
+    for lid,q in candidates.items():
+        net['lanes'][lid].set('shape',' '.join(','.join(format(float(v),'.6f') for v in p) for p in q))
+    return rows
 
 def publish_solved_native_geometry(folder):
     """Materialize the shared-port solution in the actual SUMO network.
@@ -523,16 +636,9 @@ def publish_solved_native_geometry(folder):
     for lid,value in proposals.items():
         lane=net["lanes"][lid];lane.set("shape",value)
         updates[("lane",lid)]={"shape":value}
-    normal_edges={net["lane_edge"][lid][0] for lid in proposals if not lid.startswith(":")}
-    for eid in normal_edges:
-        lanes=net["normal"][eid].findall("lane")
-        length=float(np.mean([np.linalg.norm(np.diff(_shape(l)[:,:2],axis=0),axis=1).sum() for l in lanes]))
-        for lane in lanes:
-            value=format(length,".6f");lane.set("length",value);updates.setdefault(("lane",lane.get("id")),{})["length"]=value
-    for lid in proposals:
-        if lid.startswith(":"):
-            lane=net["lanes"][lid];value=format(float(np.linalg.norm(np.diff(_shape(lane)[:,:2],axis=0),axis=1).sum()),".6f")
-            lane.set("length",value);updates[("lane",lid)]["length"]=value
+    localized=repair_native_offsets(net,source_axis)
+    for row in localized:
+        lid=row['lane'];updates.setdefault(('lane',lid),{})['shape']=net['lanes'][lid].get('shape')
     for junction in net["root"].findall("junction"):
         lid=junction.get("id")
         if junction.get("type")=="internal" and lid in proposals:
@@ -555,7 +661,7 @@ def publish_solved_native_geometry(folder):
     seams=continuity(native.read_net(path))
     max_xy=max((v[0] for v in seams.values()),default=0.);max_z=max((v[1] for v in seams.values()),default=0.)
     if max_xy>1e-4 or max_z>1e-4:raise ValueError("unbound native shared ports: "+str((max_xy,max_z)))
-    detail={"xml_elements_checked":count,"lanes":len(proposals),"connector_chains":chains,"neighboring_connectors":neighbors,"all_non_geometry_attributes_unchanged":True,"regularized_offsets":regularized,"ports_checked":len(seams),"max_port_xy_gap_m":max_xy,"max_port_z_gap_m":max_z}
+    detail={"xml_elements_checked":count,"lanes":len(proposals),"connector_chains":chains,"neighboring_connectors":neighbors,"all_non_geometry_attributes_unchanged":True,"regularized_offsets":regularized,"localized_offsets":localized,"logical_lengths_preserved":True,"ports_checked":len(seams),"max_port_xy_gap_m":max_xy,"max_port_z_gap_m":max_z}
     (folder/"solved_native_geometry.json").write_text(json.dumps(detail,indent=2),encoding="utf8")
     return detail
 

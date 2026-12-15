@@ -31,7 +31,7 @@ def migration(workspace,marker):
     save(marker,record);return {'status':'RECORDED_EXISTING_MIGRATION',**record}
 
 
-def execute(workspace,setup,map_key,stage,run):
+def execute(workspace,setup,map_key,stage,run,native_input=None):
     from maps.native_compiler import pipeline as p,structure_candidate
     from maps.road_model import native_adapter,source_model
     from maps.urban_scene import reconstruct
@@ -41,6 +41,11 @@ def execute(workspace,setup,map_key,stage,run):
     if sha(workspace/'locks/s1/requirements.lock.txt')!=cfg['foundation_lock_sha256']:raise InvalidArtifact('foundation lock changed')
     os.environ['SUMO_HOME']=str(home)
     request={'workspace':str(workspace),'setup':str(setup),'map':map_key,'stage':stage,'run':str(run)}
+    if native_input is not None:
+        if stage not in ('native_geometry','carriageways','junction_domains','semantic_domains','road_surface','road_details','terrain','environment','scene_manifest','camera_qa'):
+            raise ValueError('native adoption requires native_geometry or a scene boundary')
+        request['native_input']=str(Path(native_input).resolve())
+        request['native_input_sha256']=sha(native_input)
     request_path=run/'request.json'
     if request_path.exists() and read(request_path)!=request:raise ValueError('run request differs; use a distinct run directory')
     save(request_path,request)
@@ -66,10 +71,14 @@ def execute(workspace,setup,map_key,stage,run):
             # Base compilation has an existing smoke/export sequence. Only its
             # final structure export satisfies a requested native_geometry stage.
             execution.stop=stage if stage in ('osm_materialization','native_import','native_compilation') else None
-            candidate=p.pipeline(workspace,setup,home,sub('native'),True,check,map_key=map_key,road_plan=plan)
-            old,oldm=manifest(setup,{'revision':candidate['revision'],'manifest_sha256':candidate['sha256']})
-            execution.stop='structure_recovery' if stage=='structure_recovery' else None
-            st,stm,_,_=structure_candidate.build_candidate(workspace,setup,home,sub('structure'),b1,old,oldm,implementation(workspace,'structure_recovery'))
+            if native_input is not None:
+                from maps.native_compiler.local_repair import build as adopt_native
+                st,stm=adopt_native(workspace,setup,home,execution,map_key,native_input,cf,plan)
+            else:
+                candidate=p.pipeline(workspace,setup,home,sub('native'),True,check,map_key=map_key,road_plan=plan)
+                old,oldm=manifest(setup,{'revision':candidate['revision'],'manifest_sha256':candidate['sha256']})
+                execution.stop='structure_recovery' if stage=='structure_recovery' else None
+                st,stm,_,_=structure_candidate.build_candidate(workspace,setup,home,sub('structure'),b1,old,oldm,implementation(workspace,'structure_recovery'))
             execution.stop=stage
             if stage=='native_geometry':
                 execution.record('native_geometry',st/'geometry',verify(st/'geometry'))
@@ -112,4 +121,6 @@ def resume(checkpoint):
     for item in row.get('completed',{}).values():
         if sha(Path(item['path'])/'receipt.json')!=item['receipt_sha256']:raise InvalidArtifact('checkpoint receipt changed')
         verify(Path(item['path']))
+    if request.get('native_input') is not None:
+        return execute(request['workspace'],request['setup'],request['map'],request['stage'],request['run'],request['native_input'])
     return execute(request['workspace'],request['setup'],request['map'],request['stage'],request['run'])

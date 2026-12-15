@@ -17,6 +17,21 @@ class NativeAdapterTests(unittest.TestCase):
         self.assertEqual(kind,"ring_arc")
         self.assertFalse(LineString(q[:,:2]).intersects(Point(0,0).buffer(9.5)))
         np.testing.assert_allclose(q[[0,-1]],[self.a,y])
+    def test_valid_native_connector_avoids_generating_candidates(self):
+        fresh=np.array([[10.,0.,0.],[10.,1.,0.]])
+        with patch('maps.road_model.native_adapter._arc',side_effect=AssertionError('unused arc')),patch('maps.road_model.native_adapter._bezier',side_effect=AssertionError('unused candidate')):
+            q,kind=self.solve(fresh[-1],fresh,False)
+        self.assertEqual(kind,'validated_compiler_connector')
+        np.testing.assert_array_equal(q,fresh)
+    def test_first_valid_generated_connector_stops_candidate_generation(self):
+        from maps.road_model import native_adapter
+        with patch.object(native_adapter,'_bezier',wraps=native_adapter._bezier) as candidate:
+            self.solve([10.,1.,0.],continuation=False)
+        self.assertEqual(candidate.call_count,1)
+    def test_infeasible_island_port_rejected_before_generation(self):
+        with patch('maps.road_model.native_adapter._bezier',side_effect=AssertionError('infeasible port')):
+            with self.assertRaisesRegex(ValueError,'port intersects'):
+                safe_connection(np.array([0.,0.,0.]),self.a,self.t,self.t,self.axis,self.island,3.2,False)
     def test_coincident_native_port_preserves_singleton_movement(self):
         q,kind=self.solve(self.a,self.a[None,:])
         self.assertEqual(kind,"native_shared_port");self.assertEqual(len(q),1)
@@ -149,4 +164,60 @@ class NativeAdapterTests(unittest.TestCase):
         p=[[0.,0.,0.],[2.,0.,0.],[1.,0.,0.],[3.,0.,0.]]
         with self.assertRaisesRegex(ValueError,"requires directed source"):
             regularize_offset_path(p,3.2)
+    def test_actual_local_cusps_preserve_source_axis_ports_grade_and_lane_envelope(self):
+        fixture=json.loads((Path(__file__).parents[1]/'fixtures/local_offset_cusps.json').read_text(encoding='utf-8-sig'))
+        for row in fixture['cases']:
+            with self.subTest(map=row['map'],lane=row['lane']):
+                p=np.asarray(row['shape']);old=LineString(p[:,:2]);axis=LineString(np.array(row['source_axis'])[:,:2])
+                q,error=regularize_offset_path(p,row['width'],row['source_axis']);line=LineString(q[:,:2])
+                self.assertTrue(line.is_simple);self.assertGreater(line.length,0)
+                np.testing.assert_array_equal(q[[0,-1]],p[[0,-1]])
+                self.assertTrue(np.isfinite(q).all());self.assertLess(error,.21)
+                self.assertTrue(line.difference(old.buffer(1e-5)).is_empty)
+                stations=[axis.project(line.interpolate(t)) for t in np.linspace(0,line.length,1001)]
+                self.assertGreaterEqual(min(np.diff(stations)),-1e-6)
+                self.assertLess(old.length-line.length,.5)
+                self.assertTrue(np.all(q[:,2]>=min(p[:,2])) and np.all(q[:,2]<=max(p[:,2])))
+    def test_valid_closed_lane_is_preserved_exactly(self):
+        p=np.array([[0.,0.,0.],[1.,0.,0.],[1.,1.,0.],[0.,0.,0.]])
+        q,error=regularize_offset_path(p,3.2,p)
+        np.testing.assert_array_equal(q,p);self.assertEqual(error,0.)
+    def test_native_offset_publication_preserves_logical_length_and_valid_neighbor(self):
+        from maps.road_model.native_adapter import repair_native_offsets
+        row=json.loads((Path(__file__).parents[1]/'fixtures/local_offset_cusps.json').read_text(encoding='utf-8-sig'))['cases'][0]
+        edge=ET.Element('edge',id='source')
+        text=' '.join(','.join(str(v) for v in p) for p in row['shape'])
+        bad=ET.SubElement(edge,'lane',id='offset',index='0',shape=text,length='2000',width='3.2',allow='passenger')
+        good=ET.SubElement(edge,'lane',id='neighbor',index='1',shape='0,0,0 10,0,0',length='123',width='3.2')
+        before=ET.tostring(good);attributes=dict(bad.attrib)
+        net={'lanes':{'offset':bad,'neighbor':good},'lane_edge':{'offset':('source','0'),'neighbor':('source','1')},'normal':{'source':edge}}
+        result=repair_native_offsets(net,lambda eid:row['source_axis'])
+        self.assertEqual(len(result),1);self.assertEqual(ET.tostring(good),before)
+        self.assertEqual({k:v for k,v in bad.attrib.items() if k!='shape'},{k:v for k,v in attributes.items() if k!='shape'})
+        self.assertEqual(bad.get('length'),'2000');self.assertNotEqual(bad.get('shape'),text)
+    def test_overlap_is_not_a_local_offset_cusp(self):
+        with self.assertRaisesRegex(ValueError,'overlapping'):
+            regularize_offset_path([[0,0,0],[2,0,0],[1,0,0],[3,0,0]],3.2,[[0,0,0],[3,0,0]])
+    def test_multiple_local_intersections_terminate_with_retained_ports(self):
+        p=np.array([[0,0,0],[2,2,0],[0,2,0],[2,0,0],[4,0,0],[6,2,0],[4,2,0],[6,0,0],[8,0,0]],dtype=float)
+        q,error=regularize_offset_path(p,3.2,[[0,0,0],[8,0,0]])
+        self.assertTrue(LineString(q[:,:2]).is_simple);self.assertLess(len(q),len(p))
+        np.testing.assert_array_equal(q[[0,-1]],p[[0,-1]]);self.assertLess(error,3.2)
+    def test_non_simple_offset_of_closed_source_is_not_excised(self):
+        with self.assertRaisesRegex(ValueError,'ambiguous directed source'):
+            regularize_offset_path([[0,0,0],[2,2,0],[0,2,0],[2,0,0]],3.2,[[0,0,0],[2,0,0],[2,2,0],[0,0,0]])
+    def test_grade_separated_intersection_is_not_spliced(self):
+        with self.assertRaisesRegex(ValueError,'elevations'):
+            regularize_offset_path([[0,0,0],[2,2,0],[0,2,2],[2,0,2]],3.2,[[0,0,0],[2,0,0]])
+    def test_actual_sampled_ring_arc_keeps_island_clearance_and_forward_stations(self):
+        from maps.road_model.native_adapter import forward_ring_connector
+        from shapely.geometry import Polygon
+        row=json.loads((Path(__file__).parents[1]/'fixtures/ring_station_fold.json').read_text(encoding='utf8'))['cases'][0]
+        p=np.array(row['shape']);q=forward_ring_connector(p,row['axis'],row['width']);axis=LineString(row['axis'])
+        ss=[axis.project(Point(v[:2])) for v in q]
+        steps=[(b-a+axis.length/2)%axis.length-axis.length/2 for a,b in zip(ss,ss[1:])]
+        self.assertGreaterEqual(min(steps),-1e-6);np.testing.assert_array_equal(q[[0,-1]],p[[0,-1]])
+        self.assertLess(LineString(q[:,:2]).hausdorff_distance(LineString(p[:,:2])),row['width'])
+        self.assertTrue(LineString(q[:,:2]).is_simple)
+        self.assertGreaterEqual(LineString(q[:,:2]).distance(Polygon(row['island_xy'])),row['width']/2-.001)
 if __name__=="__main__":unittest.main()

@@ -49,6 +49,14 @@ RECIPES['native_geometry']['maps/native_compiler/structure_candidate.py']=['expo
 RECIPES['native_smoke']={'maps/native_compiler/pipeline.py':['smoke_build','write_smoke_config','run_native'],
                          'maps/native_compiler/structure_candidate.py':['smoke'],
                          'maps/native_compiler/native.py':['write_routes','verify_smoke','require_legal_route']}
+RECIPES['native_adoption']={
+    'maps/native_compiler/local_repair.py':None,
+    'maps/road_model/native_adapter.py':['repair_native_offsets','forward_ring_connector'],
+    'maps/native_compiler/native.py':['read_net','shape','verify_smoke','permission_mask'],
+    'maps/native_compiler/structure_candidate.py':['semantic_regression'],
+    'maps/native_compiler/pipeline.py':['run_native','binary'],
+    'maps/native_compiler/compiler.py':['need'],
+    'maps/execution/artifacts.py':['encoded','save','files']}
 # Snapshot schema and restoration code affect the bytes and meaning of cached
 # domains/surfaces. Keep them scoped to their actual consumers.
 for _stage in ('carriageways','junction_domains','semantic_domains'):

@@ -49,3 +49,11 @@ Khi thêm dependency, khai báo recipe và input/tool/parameter ảnh hưởng t
 trong `maps/execution/identity.py`; không hash toàn package. Test targeted:
 `& $python -m unittest discover -s tests/unit -p 'test_execution_*.py' -v`.
 Full unit regression chỉ chạy sau khi hoàn thành thay đổi.
+
+`execute --native-input <pin.json>` tiếp nhận native structure đã duyệt theo
+`revision` và `manifest_sha256`, đối chiếu canonical/tool identity rồi chỉ sửa
+shape lỗi và chạy smoke mới. Dùng cho boundary `native_geometry` hoặc scene;
+không regenerate movement/access/TLS bằng netconvert. Pin và checksum pin được
+giữ trong request/resume; receipt cũ không bị sửa. Khi build scene từ artifact
+này, giữ cùng `--native-input` và dùng run directory mới. Recipe private
+`native_adoption` khai báo helper/serializer thật, không thêm gate nghiệm thu.
