@@ -57,3 +57,5 @@ không regenerate movement/access/TLS bằng netconvert. Pin và checksum pin đ
 giữ trong request/resume; receipt cũ không bị sửa. Khi build scene từ artifact
 này, giữ cùng `--native-input` và dùng run directory mới. Recipe private
 `native_adoption` khai báo helper/serializer thật, không thêm gate nghiệm thu.
+
+Pin native-input hỗ trợ mode `junction_height` với danh sách source junction đã xác minh: chỉ sửa Z connector và chèn mẫu collinear tại biên simplex, giữ logical length/traffic semantics; publish revision mới và chạy SUMO smoke. Mode `verified_native` tiếp nhận nguyên artifact đã xác minh manifest/index/tool/canonical, không chạy lại offset/ring repairs. Dừng ở `native_geometry` trước build scene nếu được yêu cầu.

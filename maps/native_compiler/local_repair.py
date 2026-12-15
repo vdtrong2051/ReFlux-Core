@@ -62,6 +62,13 @@ def build(workspace,setup,home,execution,map_key,pin_path,canonical,plan):
     from maps.execution.identity import implementation
     pin=read(pin_path);old,oldm=manifest(setup,pin)
     if oldm['map_key']!=map_key or oldm['identity']['canonical_sha256']!=sha(canonical):raise ValueError('native adoption source/map mismatch')
+    if pin.get('mode')=='verified_native':
+        tools={name:sha(p.binary(home,name)) for name in ('sumo','netconvert')}
+        if oldm['identity']['tools']!=tools:raise ValueError('verified native tools differ')
+        return old,oldm
+    if pin.get('mode')=='junction_height':
+        from .junction_height import publish
+        return publish(workspace,setup,home,execution,pin,old,oldm)
     base,basem=manifest(setup,{'revision':oldm['identity']['source_native'],'manifest_sha256':oldm['identity']['source_manifest_sha256']})
     tools={name:sha(p.binary(home,name)) for name in ('sumo','netconvert')}
     if tools!=oldm['identity']['tools']:raise ValueError('native adoption tools differ')

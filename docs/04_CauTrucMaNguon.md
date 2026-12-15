@@ -57,3 +57,5 @@ Các thuật toán hình học vẫn ở module cũ. Helper `lane_audit`, `Index
 Python cũ trong `maps/compiler` và `maps/physical` đã retire sau audit consumer;
 README/provenance và protected data vẫn giữ. ApplyKit A1/A2/B4-1 là công cụ
 migration lịch sử, không phải dependency của runner hiện tại.
+
+`maps/native_compiler/junction_height.py` tạo native derivative cục bộ từ height field JunctionPatch chung, đồng bộ via-node và export, kiểm semantic/clearance rồi smoke; không gọi netconvert. Physical junction ownership loại internal continuation nodes khỏi owner của incoming normal lanes. Partition semantic giữ grid mặc định và chọn union/clipping không snap cho level có polygon component mất coverage ở representative point khi snap.

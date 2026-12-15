@@ -116,7 +116,9 @@ def native_clusters(net):
 def geometry_clusters(geo):
     lanes={l['id']:l for l in geo['lanes']}
     byindex={(l['edge'],str(l['index'])):l for l in geo['lanes']}
-    incoming={lid:j['id'] for j in geo['junctions'] for lid in j.get('inc_lanes',[]) if lid in lanes and not lanes[lid]['internal']}
+    # Internal continuation nodes may repeat incoming normal lane IDs. Physical
+    # ownership belongs to the external source junction, not that via node.
+    incoming={lid:j['id'] for j in geo['junctions'] if j.get('type')!='internal' for lid in j.get('inc_lanes',[]) if lid in lanes and not lanes[lid]['internal']}
     internal={(c['from'],c['fromLane'],c['to'],c['toLane']):c for c in geo['connections'] if c['from'].startswith(':')}
     clusters={}
     for c in geo['connections']:

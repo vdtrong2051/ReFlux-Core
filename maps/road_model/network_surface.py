@@ -119,19 +119,24 @@ def partition_tiles(rows,cell=256):
     """Planar subdivision per absolute height. All shared tile boundaries
     are snapped once on a fixed metric lattice before tessellation."""
     groups=defaultdict(list)
+    rows=list(rows)
+    # Preserve narrow positive-area source domains. A level uses one precision
+    # policy throughout union and clipping, so fallback cannot duplicate paving.
+    exact_levels={z for _,z,p in rows if any(not set_precision(part,GRID).covers(part.representative_point()) for part in polygons(p))}
     for ident,z,p in rows:
-        for p in polygons(set_precision(p,GRID)):
+        grid=0 if z in exact_levels else GRID
+        for p in polygons(p if grid==0 else set_precision(p,grid)):
             x,y,u,v=p.bounds
             a0,a1=math.floor(x/cell),math.floor(u/cell)
             b0,b1=math.floor(y/cell),math.floor(v/cell)
             if a0==a1 and b0==b1:groups[(z,a0,b0)].append(p);continue
             for i in range(a0,a1+1):
                 for j in range(b0,b1+1):
-                    q=p.intersection(box(i*cell,j*cell,(i+1)*cell,(j+1)*cell),grid_size=GRID)
+                    q=p.intersection(box(i*cell,j*cell,(i+1)*cell,(j+1)*cell),grid_size=grid)
                     if q.area>1e-10:groups[(z,i,j)].append(q)
     for i,(key,ps) in enumerate(sorted(groups.items())):
         if i%100==0 and len(groups)>100:print("[MODEL PARTITION]",i,"/",len(groups),flush=True)
-        poly=union_all(ps,grid_size=GRID)
+        poly=union_all(ps,grid_size=0 if key[0] in exact_levels else GRID)
         if not poly.is_valid:raise ValueError("invalid planar partition "+str(key))
         yield key,poly
 
