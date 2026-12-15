@@ -59,3 +59,5 @@ README/provenance và protected data vẫn giữ. ApplyKit A1/A2/B4-1 là công 
 migration lịch sử, không phải dependency của runner hiện tại.
 
 `maps/native_compiler/junction_height.py` tạo native derivative cục bộ từ height field JunctionPatch chung, đồng bộ via-node và export, kiểm semantic/clearance rồi smoke; không gọi netconvert. Physical junction ownership loại internal continuation nodes khỏi owner của incoming normal lanes. Partition semantic giữ grid mặc định và chọn union/clipping không snap cho level có polygon component mất coverage ở representative point khi snap.
+
+`maps/road_model/continuous_surface.py` ghép các nút cùng cao độ qua normal edge ngắn hơn hoặc bằng bề rộng làn. Bộ dựng lần theo connection native để nối hai biên của tuyến xuyên nút, chuyển tiếp bề rộng theo tuyến và dùng miền quét của toàn bộ connector cùng các đoạn nối làm ràng buộc. Các miền cùng cao độ được hợp nhất trước khi chia tam giác. `junction_patch.py` tiếp tục dựng trường cao độ cho các nút có chênh cao. Scene từ pin `verified_native` dùng nguyên network và geometry đã xác minh.

@@ -218,11 +218,30 @@ class NetworkSurface:
         self.normal_domains=normal_domains
     def _junctions(self):
         from .junction_patch import JunctionPatch,geometry_clusters
+        from .continuous_surface import reconstruct_junctions
         clusters=geometry_clusters(self.geo)
         normal_domains=self.normal_domains
-        # Every legal connector belongs to exactly one junction domain.
         done=set()
+        planar={}
+        replaced=set()
+        for nodes,level,short,domain,movements in reconstruct_junctions(
+            self.geo,clusters,self.by_edge,normal_domains,points,flat,movement_envelope
+        ):
+            self._domain('J:'+nodes[0],level,domain)
+            replaced.update(short)
+            for node in nodes:
+                planar[node]=(nodes[0],len(set(clusters[node]['lanes']) & movements))
+            done.update(movements)
+        # Short flat links are reconstructed inside their physical junction.
+        # Their independent cross sections would reintroduce the old flares.
+        self.domains=[row for row in self.domains if row[0] not in replaced]
+        self.stats['junction_links_reconstructed']=len(replaced)
         for j in self.geo["junctions"]:
+            if j['id'] in planar:
+                owner,count=planar[j['id']]
+                self.stats['port_swept_junctions']+=1
+                self.junctions.append({'id':j['id'],'physical_junction':owner,'movement_count':count,'planar_groups':1,'graded_movements':0})
+                continue
             cluster=clusters.get(j['id'])
             ls=[l for lid,l in cluster['lanes'].items() if lid not in done] if cluster else []
             done.update(l["id"] for l in ls)
