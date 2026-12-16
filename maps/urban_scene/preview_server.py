@@ -2,9 +2,16 @@
 import http.server,urllib.parse,threading,traceback
 from pathlib import Path
 from maps.urban_scene.server import roots
-def make_server(workspace,scene,preview=None,port=0,log=None):
+def make_server(workspace,scene,preview=None,port=0,log=None,coordination=None):
     paths=roots(workspace,scene)
     if preview is not None:paths["/preview/"]=preview
+    if coordination is not None:
+        from maps.canonical import model
+        roads=Path(coordination)/'road-lines.json'
+        document=model.load(roads)
+        bound=model.load(Path(scene)/'scene.json')
+        if any(document.get(k)!=bound.get(k) for k in ('map_key','native_revision','network_sha256')):
+            raise ValueError('coordination view belongs to a different native network')
     lock=threading.Lock()
     def record(text):
         if log is None:return
@@ -13,12 +20,13 @@ def make_server(workspace,scene,preview=None,port=0,log=None):
     class Handler(http.server.SimpleHTTPRequestHandler):
         protocol_version="HTTP/1.1"
         # Windows registry MIME defaults can label ES modules text/plain.
-        extensions_map=http.server.SimpleHTTPRequestHandler.extensions_map|{".mjs":"text/javascript"}
+        extensions_map=http.server.SimpleHTTPRequestHandler.extensions_map|{".mjs":"text/javascript",".js":"text/javascript"}
         def setup(self):
             super().setup();self.connection.settimeout(60)
         def translate_path(self,path):
             u=urllib.parse.unquote(urllib.parse.urlsplit(path).path)
             if u=="/":u="/preview/index.html"
+            if coordination is not None and u=='/coordination/road-lines.json':return str(roads)
             for prefix,root in paths.items():
                 if u.startswith(prefix):
                     p=(root/u[len(prefix):]).resolve()
