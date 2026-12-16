@@ -5,6 +5,9 @@ const colors={roads:'#51575c',junctions:'#51575c',markings:'#f0efe2',structures:
 const groups={roads:'roads',junctions:'roads',markings:'markings',structures:'structures',terrain:'terrain',buildings:'buildings',water:'water',green:'green',overview_roads:'roads',overview_terrain:'terrain'};
 const labels={roads:'Mặt đường / nút giao',markings:'Vạch kẻ / stopline',structures:'Cầu / hầm',terrain:'Địa hình',buildings:'Công trình',water:'Mặt nước',green:'Cây xanh',signals:'Tín hiệu mô hình',vehicles:'Phương tiện'};
 const enabled=Object.fromEntries(Object.keys(labels).map(k=>[k,true]));
+let networkMode='full', networkLines=null, networkPrimitive=null, networkRoadCount=0, networkTurnCount=0;
+let networkRequest=0;
+const layerVisible=group=>enabled[group]!==false;
 const state={ready:false,error:null,manifest:null,loaded:new Map(),wanted:new Set(),serial:0,focus:null,mode:'overview',frames:0,vehicles:new Map(),vegetation:new Map(),signals:[],lastPose:[],pending:0,locked:false};
 const errors=[];
 const tileQueue=new TileQueue({limit:4,maxBytes:32*1024*1024});
@@ -90,7 +93,7 @@ async function loadTile(t,serial,signal){
  const shaded=t.layer==='buildings'||t.layer==='structures';
  if(shaded)C.GeometryPipeline.computeNormal(geom);
  const appearance=new C.PerInstanceColorAppearance({flat:!shaded,closed:false,translucent:false,faceForward:true});
- const p=new C.Primitive({geometryInstances:new C.GeometryInstance({geometry:geom,attributes:{color:C.ColorGeometryInstanceAttribute.fromColor(C.Color.fromCssColorString(colors[t.layer]||'#969d9d'))}}),appearance,modelMatrix:C.Matrix4.fromTranslation(new C.Cartesian3(...t.origin)),asynchronous:false,allowPicking:false,show:enabled[groups[t.layer]]!==false});
+ const p=new C.Primitive({geometryInstances:new C.GeometryInstance({geometry:geom,attributes:{color:C.ColorGeometryInstanceAttribute.fromColor(C.Color.fromCssColorString(colors[t.layer]||'#969d9d'))}}),appearance,modelMatrix:C.Matrix4.fromTranslation(new C.Cartesian3(...t.origin)),asynchronous:false,allowPicking:false,show:layerVisible(groups[t.layer])});
  primitives.add(p);state.loaded.set(t.path,{p,t});
  viewer.scene.requestRender();
 }
@@ -154,7 +157,8 @@ viewer.camera.moveEnd.addEventListener(()=>{
    void refresh(c,Math.max(220,h*1.6),h>2100).catch(fail);
  },100);
 });
-function setLayer(k,v){enabled[k]=v;for(const {p,t} of state.loaded.values())if(groups[t.layer]===k)p.show=v;
+function setLayer(k,v){enabled[k]=v;for(const {p,t} of state.loaded.values())if(groups[t.layer]===k)p.show=layerVisible(k);
+ if(k==='roads'&&networkPrimitive)networkPrimitive.show=v;
  if(k==='green')for(const e of state.vegetation.values())e.show=v;
  if(k==='signals')for(const r of state.signals)r.entity.show=v&&state.mode==='detail';
  if(k==='vehicles')for(const e of state.vehicles.values())e.show=v;
@@ -180,7 +184,7 @@ function drawFrame(frame,i){const ids=new Set();state.lastPose=[];
  viewer.scene.requestRender();return {time:frame.time,poses:state.lastPose};
 }
 function stop(){if(timer){clearInterval(timer);timer=null;}$('play').textContent='Phát replay';}
-function status(){return {ready:state.ready,error:state.error,errors:[...errors],transportRetries:[...transportRetries],loaded:state.loaded.size,wanted:state.wanted.size,pending:state.pending,tileQueue:tileQueue.status(),frames:state.frames,triangles:[...state.loaded.values()].reduce((a,r)=>a+r.t.triangles,0),layers:[...new Set([...state.loaded.values()].map(r=>r.t.layer))],vehicles:state.vehicles.size,poses:state.lastPose};}
+function status(){return {ready:state.ready,error:state.error,errors:[...errors],transportRetries:[...transportRetries],loaded:state.loaded.size,wanted:state.wanted.size,pending:state.pending,tileQueue:tileQueue.status(),frames:state.frames,triangles:[...state.loaded.values()].reduce((a,r)=>a+r.t.triangles,0),layers:[...new Set([...state.loaded.values()].map(r=>r.t.layer))],vehicles:state.vehicles.size,poses:state.lastPose,networkMode,networkLines:networkRoadCount,networkTurns:networkTurnCount};}
 async function frameForTier(tier){
  const r=await ensureReplay(),ex=r.tier_examples[tier];if(!ex)throw Error('missing tier '+tier);
  const i=r.frames.findIndex(f=>f.time===ex.time);await showFrame(i);
@@ -250,7 +254,55 @@ async function measureFrames(durationMs=30000){
  try{viewer.scene.requestRender();await delay(durationMs);return {elapsedMs:performance.now()-start,frameIntervalsMs:intervals,renderedFrames:intervals.length+1,gpu:gpuInfo(),state:status()};}
  finally{remove();}
 }
-window.refluxPreview={status,camera,showFrame,frameForTier,settle,pixels,setLayer,exerciseCamera,gpuInfo,measureFrames,liveFrame:()=>state.renderedLive||null,cameraPose:()=>({position:[viewer.camera.positionWC.x,viewer.camera.positionWC.y,viewer.camera.positionWC.z],direction:[viewer.camera.directionWC.x,viewer.camera.directionWC.y,viewer.camera.directionWC.z]}),qa:()=>document.body.classList.add('qa')};
+function networkGeometry(lines,color){
+ const vertices=lines.reduce((sum,line)=>sum+line.length,0);
+ const positions=new Float64Array(vertices*3);
+ const indices=new Uint32Array((vertices-lines.length)*2);
+ let vertex=0,index=0;
+ for(const line of lines){
+   for(let i=0;i<line.length;i++){
+     const p=cart(line[i]);
+     positions.set([p.x,p.y,p.z],3*vertex);
+     if(i){indices[index++]=vertex-1;indices[index++]=vertex;}
+     vertex++;
+   }
+ }
+ const geometry=new C.Geometry({attributes:{position:new C.GeometryAttribute({
+   componentDatatype:C.ComponentDatatype.DOUBLE,componentsPerAttribute:3,values:positions})},
+   indices,primitiveType:C.PrimitiveType.LINES,boundingSphere:C.BoundingSphere.fromVertices(positions)});
+ return new C.GeometryInstance({geometry,attributes:{color:C.ColorGeometryInstanceAttribute.fromColor(C.Color.fromCssColorString(color))}});
+}
+
+async function setNetworkMode(mode){
+ if(!['full','traffic','main'].includes(mode))throw Error('Unknown road network layer');
+ const request=++networkRequest;
+ if(mode!=='full'){
+   networkLines??=fetchJson('/coordination/road-lines.json').catch(error=>{networkLines=null;throw error;});
+   const data=await networkLines;
+   if(request!==networkRequest)return;
+   if(['map_key','native_revision','network_sha256'].some(k=>data[k]!==state.manifest[k]))throw Error('Road network revision mismatch');
+   const visible=([level,points])=>points.length>=2&&(mode==='traffic'||level<=2);
+   const roads=data.lines.filter(visible),turns=(data.turns||[]).filter(visible);
+   const groups=[[],[]];
+   for(const [level,points] of roads.concat(turns))groups[level<=2?0:1].push(points);
+   const colors=['#374d63','#66747b'];
+   const geometryInstances=groups.flatMap((lines,i)=>lines.length?[networkGeometry(lines,colors[i])]:[]);
+   const appearance=new C.PerInstanceColorAppearance({flat:true,translucent:false});
+   const layer=new C.Primitive({geometryInstances,appearance,asynchronous:false,allowPicking:false,show:enabled.roads});
+   if(networkPrimitive)viewer.scene.primitives.remove(networkPrimitive);
+   networkPrimitive=viewer.scene.primitives.add(layer);
+   networkRoadCount=roads.length;networkTurnCount=turns.length;
+ }else if(networkPrimitive){
+   viewer.scene.primitives.remove(networkPrimitive);
+   networkPrimitive=null;
+   networkRoadCount=0;networkTurnCount=0;
+ }
+ networkMode=mode;$('networkMode').value=mode;
+ for(const {p,t} of state.loaded.values())p.show=layerVisible(groups[t.layer]);
+ viewer.scene.requestRender();
+ return {mode,lines:networkRoadCount,turns:networkTurnCount};
+}
+window.refluxPreview={status,camera,showFrame,frameForTier,settle,pixels,setLayer,setNetworkMode,exerciseCamera,gpuInfo,measureFrames,liveFrame:()=>state.renderedLive||null,cameraPose:()=>({position:[viewer.camera.positionWC.x,viewer.camera.positionWC.y,viewer.camera.positionWC.z],direction:[viewer.camera.directionWC.x,viewer.camera.directionWC.y,viewer.camera.directionWC.z]}),qa:()=>document.body.classList.add('qa')};
 
 async function init(){
  state.manifest=await fetchJson('/scene/scene.json');state.vegetationRows=[];
@@ -261,6 +313,10 @@ async function init(){
  $('time').oninput=()=>{stop();void showFrame(Number($('time').value)).catch(fail);};
  $('play').onclick=async()=>{if(timer){stop();return;}try{await ensureReplay();$('play').textContent='Tạm dừng';await showFrame(frameIndex);timer=setInterval(()=>{if(frameIndex>=replay.frames.length-1){stop();return;}void showFrame(frameIndex+1).catch(e=>{stop();fail(e);});},500);}catch(e){fail(e);}};
  const qs=new URLSearchParams(location.search);
+ if(qs.has('coordination')){
+   $('networkView').hidden=false;
+   $('networkMode').onchange=()=>setNetworkMode($('networkMode').value).catch(fail);
+ }
  if(qs.has('qa'))document.body.classList.add('qa');
  await camera(qs.get('camera')||'CAM01');await settle();if(liveMode)await startLive();
 }

@@ -59,3 +59,32 @@ này, giữ cùng `--native-input` và dùng run directory mới. Recipe private
 `native_adoption` khai báo helper/serializer thật, không thêm gate nghiệm thu.
 
 Pin native-input hỗ trợ mode `junction_height` với danh sách source junction đã xác minh: chỉ sửa Z connector và chèn mẫu collinear tại biên simplex, giữ logical length/traffic semantics; publish revision mới và chạy SUMO smoke. Mode `verified_native` tiếp nhận nguyên artifact đã xác minh manifest/index/tool/canonical, không chạy lại offset/ring repairs. Dừng ở `native_geometry` trước build scene nếu được yêu cầu.
+
+## Scene và mạng điều phối
+
+Chạy từ thư mục repo bằng PowerShell. Chọn một map, pin native đã xác minh của map đó và thư mục kết quả mới.
+
+```powershell
+$setup = 'E:\1_BigProject\_setup_ReFlux'
+$python = Join-Path $setup 'Environment\python\Scripts\python.exe'
+$map = 'm01' # đổi thành m02 để dựng M02
+$evidence = Join-Path $setup 'Evidence\S1\ST-C'
+$pin = Join-Path $evidence "RoadSurfaceFinal\final\$map-native-pin.json"
+$out = Join-Path $evidence ("Coordination-" + $map + '-' + (Get-Date -Format yyyyMMdd-HHmmss))
+$run = Join-Path $out 'scene'
+$coordination = Join-Path $out 'coordination'
+& $python scripts/s1/run_b4.py --setup $setup execute --map $map --stage scene_manifest --native-input $pin --run $run
+& $python scripts/s1/build_coordination.py --setup $setup --native-input $pin --out $coordination
+$revision = Get-Content -Raw (Join-Path $run 'scene\revision.json') | ConvertFrom-Json
+& $python -m maps.urban_scene.server --workspace (Get-Location).Path --scene $revision.directory --coordination $coordination --port 8773
+```
+
+Mở `http://127.0.0.1:8773/?coordination=1`. Cả ba chế độ đều giữ mặt đường và vạch kẻ. Traffic Network làm nổi bật tim đường giữ lại trong mạng điều phối. Main Roads làm nổi bật các cấp L1 và L2. Full Network hiển thị mặt đường không có lớp làm nổi bật. Viewer vẫn tải tile scene theo camera và SUMO dùng nguyên network đã pin. Để trở về scene đối chứng, dùng đường dẫn scene cũ ở tham số `--scene`.
+
+`network.json` xuất cạnh, nút, lượt rẽ, quyền loại xe và bảng nhánh địa phương. `report.json` ghi các tuyến mẫu, tính liên thông và thời gian định tuyến theo số cạnh. Với OD ở nhánh địa phương, tìm tuyến hợp lệ trên native rồi dùng `project_route` để lấy từng đoạn theo thứ tự. Dùng nguyên tuyến native khi chạy SUMO. Số nút theo cấp có thể trùng tại giao lộ nối hai cấp. Cột tổng đếm ID duy nhất.
+
+```powershell
+& $python -m unittest discover -s tests/unit -p 'test_coordination_network.py' -v
+& $python -m unittest discover -s tests/unit -p 'test_road_port_seams.py' -v
+& $python -m unittest discover -s tests/integration -p 'test_execution_preflight.py' -v
+```

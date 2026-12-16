@@ -7,6 +7,8 @@
 <aside><div class="section-title">GÓC QUAN SÁT</div><select id="camera" aria-label="Góc quan sát"></select>
 <div class="buttons"><button id="applyCamera">Đến vị trí</button><button id="reset">Toàn cảnh</button></div>
 <div class="section-title">LỚP HIỂN THỊ</div><div id="layers"></div>
+<div id="networkView" hidden><label for="networkMode">Mạng đường</label>
+<select id="networkMode"><option value="full">Full Network</option><option value="traffic">Traffic Network</option><option value="main">Main Roads</option></select></div>
 <div class="section-title">CHUYỂN ĐỘNG SUMO</div><button id="play">Phát replay</button><input type="range" id="time" min="0" max="1" value="0" step="1" aria-label="Thời gian replay"><div id="clock">Static preview</div>
 <p>Chuột trái: xoay · chuột giữa/phải: pan/nghiêng · cuộn: zoom. Q/D/A/W/S/R/F: camera tự do. Preview phát lại FCD; chế độ live dùng Session Kernel duy nhất.</p></aside>
 <footer><span id="revision">Scene revision</span><span>© OpenStreetMap contributors · Copernicus DSM · mô hình cao độ tương đối · Kenney / Visual V2</span></footer>

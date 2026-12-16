@@ -269,17 +269,19 @@ class NetworkSurface:
         self.stats["junctions"]=len(self.junctions)
     def _rings(self):
         from pyproj import Transformer
+        from .port_surface import close_port_seams,roundabout_shoulders
         to_ll=Transformer.from_crs(32649,4326,always_xy=True)
         ring_by_way=defaultdict(list)
         for l in self.normal:
             for w in l.get("source_way_ids",()):ring_by_way[w].append(l)
-        protected=[]
+        protected=[];ring_edges=set()
         for ring in self.plan["rings"]:
             if ring["status"]!="PASS":raise ValueError("ring source model incomplete")
             lanes={l["id"]:l for w in ring["ways"] for l in ring_by_way.get(w,())}
             if not lanes:raise ValueError("ring missing in native "+ring["id"])
             by=defaultdict(list)
             for l in lanes.values():by[l["edge"]].append(l)
+            ring_edges.update(by)
             pts=np.asarray(ring["points"]);lon,lat=to_ll.transform(pts[:,0],pts[:,1]);x,y=self.ref.xy(lon,lat)
             xy=np.c_[x,y]
             domain,island,detail=solve_ring_domain(xy,list(lanes.values()))
@@ -289,6 +291,14 @@ class NetworkSurface:
             protected.append((ring["id"],level,island))
             self._domain(ring["id"],level,domain)
             self.rings.append({"id":ring["id"],"source_alignment":ring["kind"],**detail})
+        seams=list(close_port_seams(self.geo,self.domains,ring_edges,GRID))
+        for (source,target),level,domain,area in seams:
+            self._domain('port:'+source+'>'+target,level,domain)
+        self.stats['repaired_port_seams']=len(seams)
+        tapers=list(roundabout_shoulders(self.geo,self.domains,ring_edges,GRID))
+        for lane,level,domain in tapers:
+            self._domain('shoulder:'+lane,level,domain)
+        self.stats['tapered_ring_shoulders']=len(tapers)
         # Remove island from the *semantic domain* only if no native vehicle
         # centreline crosses its interior. An incompatible network is a fail.
         by_z=defaultdict(list)

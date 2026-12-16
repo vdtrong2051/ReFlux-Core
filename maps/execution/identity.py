@@ -25,7 +25,7 @@ RECIPES={
  'native_geometry':{'maps/native_compiler/pipeline.py':['export_build'],'maps/native_compiler/native.py':['geometry_export','mapping','via_way_policy'],'maps/urban_scene/structure_scene.py':['registry']},
  'carriageways':{'maps/road_model/network_surface.py':['_initialize','_carriageways']},
  'junction_domains':{'maps/road_model/network_surface.py':['_junctions','points','flat','movement_envelope'],'maps/road_model/junction_patch.py':None,'maps/road_model/continuous_surface.py':None},
- 'semantic_domains':{'maps/road_model/network_surface.py':['_rings','solve_ring_domain']},
+ 'semantic_domains':{'maps/road_model/network_surface.py':['_rings','solve_ring_domain'],'maps/road_model/port_surface.py':None},
  'road_surface':{'maps/urban_scene/build.py':['build_model_road_surface'],'maps/road_model/network_surface.py':['triangles','partition_tiles','plane_triangles','sweep_grade']},
  'road_details':{'maps/urban_scene/build.py':['build_model_road_details','quad_line'],'maps/urban_scene/structure_scene.py':None},
  'terrain':{'maps/urban_scene/build.py':['build_terrain','Terrain']},
