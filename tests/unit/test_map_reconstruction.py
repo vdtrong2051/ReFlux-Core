@@ -80,11 +80,17 @@ class ReconstructionTests(unittest.TestCase):
         self.assertEqual(classify_scenario("scenarios/demand/m02/probe.rou.xml"),("demand","m02"))
         self.assertEqual(classify_scenario("scenarios/events/construction/plan.json"),("events","construction"))
         self.assertEqual(classify_scenario("scenarios/dn-hoaxuan-construction/r2/network.net.xml"),("packages","m02"))
-    def test_catalog_has_all_four_maps(self):
+    def test_catalog_pins_native_and_scene_for_first_two_maps(self):
         data=catalog()
         self.assertEqual(set(data["maps"]),{"m01","m02","m03","m04"})
         self.assertEqual(data["maps"]["m02"]["package"],"scenarios/dn-hoaxuan-construction")
-        self.assertIsNone(data["maps"]["m02"]["native"])
+        for key in ("m01", "m02"):
+            for kind in ("native", "scene"):
+                pin = data["maps"][key][kind]
+                self.assertTrue(pin["revision"].startswith(f"{kind}-{key}-"))
+                self.assertRegex(pin["manifest_sha256"], r"^[0-9a-f]{64}$")
+                self.assertRegex(pin["network_sha256" if kind == "native" else "scene_sha256"],
+                                 r"^[0-9a-f]{64}$")
 
     def test_source_to_tile_replaces_raw_spike(self):
         from maps.urban_scene import build
@@ -111,10 +117,11 @@ class ReconstructionTests(unittest.TestCase):
         result=n.class_probes({}, {k:graph for k in c.CLASSES},policy)
         self.assertEqual(set(x["class"] for x in result),set(c.CLASSES))
         self.assertTrue(all(x["edges"]==["a","b","c"] for x in result))
-    def test_catalog_native_mismatch(self):
+    def test_native_package_rejects_unadmitted_maps_before_file_access(self):
         from maps.registry import native_package
         with tempfile.TemporaryDirectory() as d:
-            with self.assertRaisesRegex(ValueError,"not admitted"):
-                native_package(Path(d),catalog()["maps"]["m02"])
+            for key in ("m03", "m04"):
+                with self.assertRaisesRegex(ValueError, "not admitted for " + key):
+                    native_package(Path(d), catalog()["maps"][key])
 
 if __name__=="__main__":unittest.main()

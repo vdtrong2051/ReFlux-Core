@@ -62,6 +62,20 @@ Pin native-input hỗ trợ mode `junction_height` với danh sách source junct
 
 ## Scene và mạng điều phối
 
+Chạy từng phiên từ thư mục gốc bằng `./reflux.ps1 start -Mode native -Map m01`
+hoặc `./reflux.ps1 start -Mode native -Map m02`. Mở URL Urban, nhập Urban
+token in ở terminal và nhấn start. Dùng `./reflux.ps1 status` và
+`./reflux.ps1 stop` ở terminal khác. Mặc định launcher vẫn chạy R2.
+
+Native dùng probe từ smoke/route_inventory.json và cảm biến mô hình trên làn
+native. Chế độ này không kích hoạt công trình hay nạp demand R2. M03/M04
+cần revision native được duyệt. Giữ registry trong
+`Audit/OC-01A-20261216T062954284932Z` dưới setup và các tệp VB-Final
+được registry tham chiếu. SUMO chạy network.net.xml đầy đủ. Viewer dùng
+scene theo catalog. Với Urban token, `GET /api/v1/coordination?edge=ID&vehicle_class=passenger`
+trả ID phiên, hash mạng, ánh xạ cạnh và các cạnh kế tiếp theo lớp xe.
+Khi định tuyến vẫn cần kiểm tra ràng buộc lịch sử tuyến.
+
 Chạy từ thư mục repo bằng PowerShell. Chọn một map, pin native đã xác minh của map đó và thư mục kết quả mới.
 
 ```powershell

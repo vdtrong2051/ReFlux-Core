@@ -3,6 +3,7 @@ param(
     [Parameter(Position=0)][ValidateSet('doctor','start','status','stop','headless','test')][string]$Action='doctor',
     [string]$SetupRoot='E:\1_BigProject\_setup_ReFlux',
     [ValidateSet('m01','m02','m03','m04')][string]$Map='m02',
+    [ValidateSet('r2','native')][string]$Mode='r2',
     [int]$Port=8767,[int]$Ticks=600,[string]$Profile='', [string]$Policy=''
 )
 $ErrorActionPreference='Stop'
@@ -20,6 +21,7 @@ $env:npm_config_cache=$config.npm_cache
 $active=Join-Path $SetupRoot 'Environment\config\s1-active.json'
 Push-Location $root
 try {
+    if ($Mode -eq 'native' -and $Action -eq 'headless') {throw 'Native probes require start'}
     if ($Action -eq 'doctor') {
         & $config.python scripts/s1/environment.py --setup $SetupRoot --workspace $root
         exit $LASTEXITCODE
@@ -48,6 +50,11 @@ try {
     }
     if ($Action -eq 'start' -and (Test-Path -LiteralPath $active)) {throw 'S1 server active or stale marker; use status/stop first'}
     $out=Join-Path $SetupRoot ('Data\Runs\'+[DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ'))
+    if ($Mode -eq 'native') {
+        if ($Profile -or $Policy) {throw 'Native probe mode does not accept R2 profile or policy'}
+        & $config.python -m scripts.s1.run_native_session --setup $SetupRoot --map $Map.ToLowerInvariant() --runtime $out --port $Port --active-file $active
+        exit $LASTEXITCODE
+    }
     $argv=@('-m','scripts.s1.run_kernel','--map',$Map,'--port',"$Port",'--out',$out)
     if ($Profile) {$argv+=@('--profile',$Profile)}
     if ($Policy) {$argv+=@('--policy',$Policy)}

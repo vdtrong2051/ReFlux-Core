@@ -9,18 +9,18 @@
       "id": "m01",
       "infrastructure": "config/infrastructure/gd2-b1/m01.json",
       "native": {
-        "geometry_sha256": "693c820f54792269799bb996ee2d6288663f30602bed549378846318d790faf6",
-        "manifest_sha256": "46b546a4e789fa84245611a33b5daf81d53b63a219bb028c259aa2d02a26d242",
-        "network_sha256": "8c269b36d747cfebaf7a24c8fce0ed7976c89d3d29af12f49339f3e71ce836db",
-        "revision": "native-m01-structure-9ed15d01ae5a47749c96"
+        "revision": "native-m01-structure-edc559bc21108bdef928",
+        "manifest_sha256": "871349dfe56b04e95b30105acd3d11d39f72daac158edb8069c2c9b81efb55a6",
+        "network_sha256": "7192b8b9f2374d1fc2d3a4013ab0b54c009a82ed7471b5fb1e2b14a48e8f95a7",
+        "geometry_sha256": "7815c4ef863f0c49694785b116cbfd7822a6876e5a5b5945363a9596e01f1904"
       },
       "override_config": "config/maps/canonical_overrides.json",
       "package": "scenarios/dn-urban-arterial",
       "region_config": "config/maps/canonical_regions.json",
       "scene": {
-        "manifest_sha256": "5c9ddb629f0240982fda51a8bfeffd33d0cb3c9b2d46e6b9ee68d3d4144f5cdb",
-        "revision": "scene-m01-final-1d4b553df063e26f0313",
-        "scene_sha256": "906c96509caefb3e8c2c9ee3b1b0a60c82581de049c95d8bcf95a04ac5c4d51c",
+        "revision": "scene-m01-tcprr-d77ae8521ba58f8cc4d6",
+        "manifest_sha256": "2e9b2cee211c193c6c734f71c0b793be55b2f22561b9d92a748eb7f4d546f990",
+        "scene_sha256": "34fce665d6f1f407236a3fd869d5bcc28301df88883097b71bc383f9e3784ab0",
         "visual_status": "conditional_pass"
       },
       "slug": "dn-urban-arterial"
@@ -33,11 +33,21 @@
       },
       "id": "m02",
       "infrastructure": "config/infrastructure/gd2-b1/m02.json",
-      "native": null,
+      "native": {
+        "revision": "native-m02-height-f59b8815ccbb97a545bd",
+        "manifest_sha256": "09f9b25208c5ad119a7035b6cb8ca558499fbdc08e51ae728cb83f8764963e3f",
+        "network_sha256": "8eefcaebefe4b05b71bc82bdb7fb4d2c81cdcd16b4ac019283221b9f2a8d89fc",
+        "geometry_sha256": "4dbdceaa450b16adbf1a8987a4afeeb33b7956256c74d7980dc78598139d1d9e"
+      },
       "override_config": "config/maps/canonical_overrides.json",
       "package": "scenarios/dn-hoaxuan-construction",
       "region_config": "config/maps/canonical_regions.json",
-      "scene": null,
+      "scene": {
+        "revision": "scene-m02-tcprr-5a834583e0d9b53dd072",
+        "manifest_sha256": "f8f8e3a089777787a39fa026aeb6764155f05f454a8eed78f3b42324459673d0",
+        "scene_sha256": "e6bced47f04102cc0dd66bd12ea594ba0951dbb08693bc562059e4625896c707",
+        "visual_status": "conditional_pass"
+      },
       "slug": "dn-hoaxuan-construction"
     },
     "m03": {

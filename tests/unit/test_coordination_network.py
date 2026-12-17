@@ -4,6 +4,23 @@ from core.graphs.coordination import project_route, reduce_network, route
 
 
 class CoordinationTests(unittest.TestCase):
+    def test_runtime_rejects_wrong_edge_endpoints_and_illegal_turns(self):
+        from core.simulation.native_session import validate_coordination
+
+        edges = {"a": {"from": "1", "to": "2"}, "b": {"from": "2", "to": "3"}}
+        net = {"normal": edges}
+        classes = {"passenger": {"a": {"b"}, "b": set()}}
+        graph = dict(edges=edges.copy(), local_edges={}, route_policy={},
+                     successors={"passenger": {"a": ["b"], "b": []}})
+        validate_coordination(graph, net, classes, {})
+        graph["edges"]["a"] = edges["b"]
+        with self.assertRaisesRegex(ValueError, "endpoints"):
+            validate_coordination(graph, net, classes, {})
+        graph["edges"]["a"] = edges["a"]
+        graph["successors"]["passenger"]["b"].append("a")
+        with self.assertRaisesRegex(ValueError, "turns"):
+            validate_coordination(graph, net, classes, {})
+
     def test_terminal_service_removed_but_connecting_service_retained(self):
         ends={'in':('a','b'),'out':('c','d'),'shortcut':('b','c'),'alley':('b','x')}
         graph={'in':{'shortcut','alley'},'out':set(),'shortcut':{'out'},'alley':set()}

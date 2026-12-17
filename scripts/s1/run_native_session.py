@@ -6,26 +6,85 @@ sys.path[:0]=[str(ROOT),str(ROOT/"apps/command-center/backend"),str(ROOT/"apps/u
 from maps.canonical import model
 from maps.urban_scene import build,server
 from maps.urban_scene.reconstruct import verified_manifest
-from core.simulation.native_session import make_kernel
+from core.simulation.native_session import make_kernel, prepare
+from maps import registry
+from fastapi.responses import FileResponse
+import json
 from core.simulation.service import SessionService
 from adapters.websocket.api import create_app
 from fastapi import Request,HTTPException
 from fastapi.responses import RedirectResponse,HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-def make_app(setup,scene,runtime,admin,observer):
+def resolve_probe(setup: Path, key: str, runtime: Path):
+    entry = registry.catalog(ROOT)["maps"][key]
+    folder, native = registry.native_package(setup, entry)
+    pin = entry["scene"]
+    scene = registry.resolve_path(setup / "Data/Compiled", pin["revision"])
+    manifest = verified_manifest(setup, scene, pin["manifest_sha256"])
+    identity = dict(map_key=key, native_revision=native["revision"],
+                    network_sha256=native["network_sha256"])
+    bound = model.load(scene / "scene.json")
+    for record in (manifest, bound):
+        if any(record.get(k) != v for k, v in identity.items()):
+            raise ValueError("scene/native identity")
+    if (manifest["geometry_sha256"] != native["geometry_sha256"]
+            or manifest["scene_sha256"] != pin["scene_sha256"]
+            or model.sha(scene / "scene.json") != pin["scene_sha256"]):
+        raise ValueError("scene geometry or checksum")
+
+    source = setup / "Audit/OC-01A-20261216T062954284932Z/coordination-registry.json"
+    record = model.load(source)[key]
+    if Path(record["native"]) != folder or Path(record["scene"]) != scene:
+        raise ValueError("coordination registry revision")
+    artifacts = record["coordination"]
+    identity["native_manifest_sha256"] = entry["native"]["manifest_sha256"]
+    for name in ("network.json", "road-lines.json", "report.json"):
+        path = Path(artifacts[name]["path"])
+        if not path.resolve().is_relative_to(setup.resolve()) or model.sha(path) != artifacts[name]["sha256"]:
+            raise ValueError("coordination checksum " + name)
+        data = model.load(path)
+        if any(data.get(k) != v for k, v in identity.items()):
+            raise ValueError("coordination identity " + name)
+        if name == "network.json":
+            graph = data
+    runtime.mkdir(parents=True, exist_ok=False)
+    doc = prepare(ROOT, folder, native, runtime, probes_only=True, coordination=graph)
+    doc.update(scene=pin, coordination=artifacts, registry=str(source))
+    model.save(runtime / "runtime.json", doc)
+    return scene, graph
+
+
+def make_app(setup,scene,runtime,admin,observer,*,graph=None,shutdown=None):
     # Windows registry MIME mappings may classify .mjs as text/plain. Native
     # preview must serve the same module contract as the dedicated QA server.
     mimetypes.add_type("text/javascript",".mjs")
     doc=model.load(runtime/"runtime.json")
-    m=verified_manifest(setup,scene,model.sha(scene/"manifest.json"))
+    m=verified_manifest(setup,scene,model.sha(scene/"manifest.json")) if graph is None else graph
     if m["network_sha256"]!=doc["network_sha256"]:raise ValueError("live scene/native mismatch")
     ref=build.Reference(model.load(scene/"scene.json")["native_location"])
     service=SessionService(lambda:make_kernel(runtime,doc),live=True)
     app=create_app(service,{admin:{"audience":"truth","actor":"ioc","admin":True},
-                            observer:{"audience":"observation","actor":"observer","admin":False}},root=ROOT)
+                            observer:{"audience":"observation","actor":"observer","admin":False}},root=ROOT,shutdown=shutdown)
+    if graph is not None:
+        @app.get("/coordination/road-lines.json")
+        async def roads():
+            return FileResponse(doc["coordination"]["road-lines.json"]["path"])
+
+        @app.get("/api/v1/coordination")
+        async def turns(request: Request, edge: str, vehicle_class: str = "passenger"):
+            if not hmac.compare_digest(request.headers.get("x-reflux-token", ""), admin):
+                raise HTTPException(403, "TRUTH_TOKEN_REQUIRED")
+            session = (await service.call("view", "truth"))["session"]
+            if session["network_hash"] != graph["network_sha256"] or session["map_revision"] != graph["native_revision"]:
+                raise HTTPException(409, "SESSION_NETWORK_MISMATCH")
+            successors = graph["successors"].get(vehicle_class, {})
+            if edge not in successors:
+                raise HTTPException(404, "EDGE_OR_CLASS_NOT_RETAINED")
+            return dict(session_id=session["session_id"], network_sha256=session["network_hash"],
+                        edge=edge, mapping=graph["edges"][edge], successors=successors[edge])
     @app.get("/")
-    async def home():return RedirectResponse("/preview/index.html?live=1")
+    async def home():return RedirectResponse("/preview/index.html?live=1" + ("&coordination=1" if graph is not None else ""))
     @app.get("/api/v1/native-frame")
     async def native_frame(request:Request):
         token=request.headers.get("x-reflux-token","")
@@ -49,10 +108,38 @@ def make_app(setup,scene,runtime,admin,observer):
     return app
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--setup",type=Path,required=True);p.add_argument("--scene",type=Path,required=True);p.add_argument("--runtime",type=Path,required=True);p.add_argument("--port",type=int,default=8773);a=p.parse_args()
+    p = argparse.ArgumentParser()
+    p.add_argument("--setup", type=Path, required=True)
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--scene", type=Path)
+    source.add_argument("--map", choices=registry.MAPS)
+    p.add_argument("--runtime", type=Path, required=True)
+    p.add_argument("--port", type=int, default=8773)
+    p.add_argument("--active-file", type=Path)
+    a = p.parse_args()
+    graph = None
+    if a.map:
+        print("Native S1 probes only (no scenario events):", a.map, flush=True)
+        a.scene, graph = resolve_probe(a.setup.resolve(), a.map, a.runtime)
     admin=secrets.token_urlsafe(24);observer=secrets.token_urlsafe(24)
     print("Urban token:",admin,flush=True);print("Command Center token:",observer,flush=True)
     print(f"Urban: http://127.0.0.1:{a.port}/",flush=True);print(f"Observation: http://127.0.0.1:{a.port}/native-observation",flush=True)
     import uvicorn
-    uvicorn.run(make_app(a.setup,a.scene,a.runtime,admin,observer),host="127.0.0.1",port=a.port,access_log=False)
+    def shutdown():
+        instance.should_exit = True
+    app = make_app(a.setup,a.scene,a.runtime,admin,observer,graph=graph,shutdown=shutdown)
+    instance = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=a.port, access_log=False))
+    active = a.active_file
+    if active:
+        if active.resolve().is_relative_to(ROOT):
+            p.error("Active file must be outside Git workspace")
+        with active.open("x", encoding="utf-8") as stream:
+            json.dump(dict(pid=os.getpid(), port=a.port, token=admin, out=str(a.runtime)), stream)
+    try:
+        instance.run()
+        if not instance.started:
+            raise RuntimeError("Native server did not start")
+    finally:
+        if active:
+            active.unlink(missing_ok=True)
 if __name__=="__main__":main()

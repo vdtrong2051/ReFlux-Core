@@ -7,7 +7,24 @@ from maps.native_compiler import native
 from maps.geometry.finishing import Index
 from core.simulation.native_scenario import ScheduledClosure,NativeLaneSensors,event_target,legal_path
 
-def prepare(workspace,folder,manifest,out,remapped=None):
+def validate_coordination(graph, net, graphs, policy):
+    retained = graph["edges"]
+    local = graph["local_edges"]
+    if retained.keys() & local.keys() or retained.keys() | local.keys() != net["normal"].keys():
+        raise ValueError("coordination edge partition")
+    for edge, element in net["normal"].items():
+        row = retained.get(edge) or local[edge]
+        if any(row[k] != element.get(k) for k in ("from", "to")):
+            raise ValueError("coordination endpoints " + edge)
+    if graph["route_policy"] != policy or graph["successors"].keys() != graphs.keys():
+        raise ValueError("coordination route policy/classes")
+    for cls, full in graphs.items():
+        expected = {e: sorted(turns - local.keys()) for e, turns in full.items() if e in retained}
+        if graph["successors"][cls] != expected:
+            raise ValueError("coordination turns " + cls)
+
+
+def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coordination=None):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     netpath=folder/"compile/network.net.xml"
     if model.sha(netpath)!=manifest["network_sha256"]:raise ValueError("runtime network mismatch")
@@ -17,7 +34,7 @@ def prepare(workspace,folder,manifest,out,remapped=None):
     source=model.load(folder/"smoke/route_inventory.json")
     routes=list(source.values())
     plan=None
-    if manifest["map_key"]=="m02":
+    if manifest["map_key"]=="m02" and not probes_only:
         old=model.load(workspace/"scenarios/events/construction/plan.json")
         plan=event_target(net,policy,old)
         # Same OD, explicit pre-admission of both arms. During closure, the
@@ -25,6 +42,8 @@ def prepare(workspace,folder,manifest,out,remapped=None):
         routes=[{"class":"passenger","role":"construction_control","edges":plan["base_path"]},
                 {"class":"passenger","role":"construction_diverted","edges":plan["alternate_path"]}]+routes
     graphs=native.graphs(net)
+    if coordination is not None:
+        validate_coordination(coordination, net, graphs, policy)
     for r in routes:
         if not legal_path(graphs[r["class"]],policy,r["class"],r["edges"]):raise ValueError("runtime route illegal")
     inv=native.write_routes(out/"live.rou.xml",routes)
