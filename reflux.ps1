@@ -51,8 +51,10 @@ try {
     if ($Action -eq 'start' -and (Test-Path -LiteralPath $active)) {throw 'S1 server active or stale marker; use status/stop first'}
     $out=Join-Path $SetupRoot ('Data\Runs\'+[DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ'))
     if ($Mode -eq 'native') {
-        if ($Profile -or $Policy) {throw 'Native probe mode does not accept R2 profile or policy'}
-        & $config.python -m scripts.s1.run_native_session --setup $SetupRoot --map $Map.ToLowerInvariant() --runtime $out --port $Port --active-file $active
+        if ($Policy) {throw 'Native mode does not accept an R2 policy'}
+        $nativeArgs = @()
+        if ($Profile) {$nativeArgs += @('--profile',$Profile)}
+        & $config.python -m scripts.s1.run_native_session --setup $SetupRoot --map $Map.ToLowerInvariant() --runtime $out --port $Port --active-file $active @nativeArgs
         exit $LASTEXITCODE
     }
     $argv=@('-m','scripts.s1.run_kernel','--map',$Map,'--port',"$Port",'--out',$out)

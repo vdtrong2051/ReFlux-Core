@@ -116,6 +116,84 @@ def graphs(n):
             a,b=row.get("from"),row.get("to");gs[c][a].add(b)
     return gs
 
+
+class LaneAccess:
+    """Lane-level class access and route continuation on the pinned network."""
+    def __init__(self,n):
+        self.net=n;self._lanes={};self._edge_lanes={};self._changes={}
+        for eid,e in n["normal"].items():
+            rows={}
+            for lane in e.findall("lane"):
+                index=int(lane.get("index","0"));lid=lane.get("id");rows[index]=lid
+                self._lanes[lid]=frozenset(c for c in CLASSES if permitted(lane.attrib,c))
+                for delta,field in ((-1,"changeRight"),(1,"changeLeft")):
+                    if field in lane.attrib:
+                        self._changes[eid,index,delta]=frozenset(lane.get(field).split())
+            self._edge_lanes[eid]=rows
+        self._pairs=collections.defaultdict(list)
+        for row in n["connections"]:self._pairs[(row.get("from"),row.get("to"))].append(row)
+        self._moves={}
+
+    def lane_classes(self,lane_id):
+        return self._lanes.get(lane_id,frozenset())
+
+    def _moves_for(self,source,target):
+        key=(source,target)
+        if key not in self._moves:
+            self._moves[key]=tuple((int(c.get("fromLane")),int(c.get("toLane")),frozenset(classes_for_connection(self.net,c))) for c in self._pairs.get(key,()))
+        return self._moves[key]
+
+    def valid_movement(self,source_edge,target_edge,vehicle_class):
+        """Class-admitted source lane indices for one consecutive edge pair."""
+        return sorted({fl for fl,_tl,classes in self._moves_for(source_edge,target_edge) if vehicle_class in classes})
+
+    def valid_movements(self,source_edge,target_edge,vehicle_class):
+        return [{"from_lane":fl,"to_lane":tl} for fl,tl,classes in self._moves_for(source_edge,target_edge) if vehicle_class in classes]
+
+    def _reachable_lanes(self,edge,seeds,vehicle_class):
+        if not seeds:return set()
+        allowed=sorted(index for index,lid in self._edge_lanes.get(edge,{}).items() if vehicle_class in self._lanes[lid])
+        reach=set(allowed).intersection(seeds)
+        pending=list(reach)
+        while pending:
+            source=pending.pop()
+            for delta in (-1,1):
+                target=source+delta
+                if target in reach or target not in allowed:continue
+                classes=self._changes.get((edge,source,delta))
+                if classes is not None and "all" not in classes and vehicle_class not in classes:continue
+                reach.add(target);pending.append(target)
+        return reach
+
+    def initial_lanes(self,edge,vehicle_class):
+        return self._reachable_lanes(edge,{i for i,lid in self._edge_lanes.get(edge,{}).items() if vehicle_class in self._lanes[lid]},vehicle_class)
+
+    def route_status(self,edges,vehicle_class):
+        if not edges or edges[0] not in self._edge_lanes:
+            return {"valid":False,"reason":"start edge unavailable","edge":edges[0] if edges else None,"class":vehicle_class}
+        reach=self.initial_lanes(edges[0],vehicle_class)
+        if not reach:
+            return {"valid":False,"reason":"no class-admitted start lane","edge":edges[0],"class":vehicle_class}
+        for source,target in zip(edges,edges[1:]):
+            if target not in self._edge_lanes:
+                return {"valid":False,"reason":"edge unavailable","edge":target,"class":vehicle_class}
+            moves=self._moves_for(source,target)
+            arrivals={tl for fl,tl,classes in moves if fl in reach and vehicle_class in classes}
+            if not arrivals:
+                return {"valid":False,"reason":"infeasible lane transition","source_edge":source,"target_edge":target,
+                        "class":vehicle_class,"reachable_source_lanes":sorted(reach),
+                        "valid_movement_source_lanes":self.valid_movement(source,target,vehicle_class),
+                        "connections":[{"from_lane":fl,"to_lane":tl,"allows_class":vehicle_class in classes} for fl,tl,classes in moves]}
+            allowed={index for index,lid in self._edge_lanes[target].items() if vehicle_class in self._lanes[lid]}
+            reach=self._reachable_lanes(target,arrivals&allowed,vehicle_class)
+            if not reach:
+                return {"valid":False,"reason":"no reachable class-admitted target lane","source_edge":source,"target_edge":target,
+                        "class":vehicle_class,"arrival_lanes":sorted(arrivals),"target_allowed_lanes":sorted(allowed)}
+        return {"valid":True,"class":vehicle_class,"edges":len(edges),"final_reachable_lanes":sorted(reach)}
+
+    def route_feasible(self,edges,vehicle_class):
+        return self.route_status(edges,vehicle_class)["valid"]
+
 def native_direction(eid,e,way_nodes):
     a,b=e.get("from"),e.get("to")
     # Explicit staged endpoint order outranks an importer's reverse-ID convention.
@@ -129,8 +207,26 @@ def lane_static_intent(w,e,d,lane,cls):
     road_lanes=e.findall("lane")
     return explicit_static_lane_intent(w["tags"],cls,d,int(lane.get("index","0")),len(road_lanes))
 
+def coincident_approaches(prep):
+    sel=prep["selected"]; staged=prep["nodes"]
+    # netconvert coalesces coincident ends of duplicate directed ways.
+    # Accept the alias only with an identical approach and grade witness.
+    aliases={}
+    approaches={}
+    for wid,nodes in prep["way_nodes"].items():
+        if len(nodes)<3 or wid not in sel or sel[wid]["directions"]!=["forward"]:continue
+        end=nodes[-1];row=staged[end]
+        if not row.get("modeled_lon_lat"):continue
+        key=(tuple(nodes[:-1]),tuple(row["modeled_lon_lat"]),tuple(row["layers"]),row["z_model_m"])
+        other=approaches.setdefault(key,end)
+        if other!=end:
+            aliases.setdefault(other,set()).add(end)
+            aliases.setdefault(end,set()).add(other)
+    return aliases
+
 def check_topology(n,data,prep):
     sel=prep["selected"]; staged=prep["nodes"]; dirs={}
+    aliases=coincident_approaches(prep)
     missing_source=[]; denied=[]; direction=[]; topology=[]
     for eid,e in n["normal"].items():
         ids=[i for i in n["ids"][eid] if i in sel]
@@ -149,6 +245,7 @@ def check_topology(n,data,prep):
         for endpoint in ("from","to"):
             node=e.get(endpoint)
             if node not in staged or not set(staged[node]["ways"])&set(ids):
+                if any(set(ids)&set(staged[a]["ways"]) for a in aliases.get(node,())):continue
                 topology.append([eid,endpoint,node,ids])
     for c in n["connections"]:
         a,b=n["normal"][c.get("from")],n["normal"][c.get("to")]
@@ -164,6 +261,7 @@ def check_topology(n,data,prep):
             "topology_conflicts":topology,"missing_structure_ways":missing_structure,
             "named_native_edges":{k:len(v) for k,v in coverage.items()},
             "selected_not_imported":sorted(set(sel)-n["byway"].keys()),
+            "coincident_approach_aliases":{k:sorted(v) for k,v in aliases.items()},
             "source_grade_decisions":len(prep["grade_decisions"])}
     return report
 

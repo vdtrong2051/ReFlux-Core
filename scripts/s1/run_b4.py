@@ -12,7 +12,7 @@ from maps.execution.artifacts import verify,sha,read,save
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup',type=Path,default=ROOT.parent/'_setup_ReFlux')
     commands=p.add_subparsers(dest='command',required=True)
-    build=commands.add_parser('execute');build.add_argument('--map',choices=('m01','m02'),required=True);build.add_argument('--stage',choices=tuple(DEPENDENCIES),required=True);build.add_argument('--run',type=Path,required=True)
+    build=commands.add_parser('execute');build.add_argument('--map',choices=('m01','m02','m03','m04'),required=True);build.add_argument('--stage',choices=tuple(DEPENDENCIES),required=True);build.add_argument('--run',type=Path,required=True)
     build.add_argument('--native-input',type=Path,help='explicit revision/manifest_sha256 JSON pin for geometry-only adoption')
     r=commands.add_parser('resume');r.add_argument('--checkpoint',type=Path,required=True)
     v=commands.add_parser('verify');v.add_argument('--artifact',type=Path,required=True)

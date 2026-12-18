@@ -32,7 +32,8 @@ RECIPES={
  'environment':{'maps/urban_scene/build.py':['build_environment','feature_kind','height','drape','assemble_rings']},
  'scene_manifest':{'maps/urban_scene/reconstruct.py':['publish_scene']},
  'camera_qa':{'apps/urban-simulator/frontend/scripts/qa-map-preview.mjs':None,'apps/urban-simulator/frontend/public/map-preview/viewer.js':None},
- 'scenario_remap':{'maps/native_compiler/scenario_remap.py':None},
+ 'scenario_remap':{'maps/native_compiler/scenario_remap.py':None,
+                   'maps/native_compiler/native.py':['LaneAccess','classes_for_connection','permitted']},
  'simulation':{'core/simulation/native_session.py':None,'core/simulation/native_scenario.py':None}}
 
 # Shared executable helpers are declared at each actual consumer boundary.

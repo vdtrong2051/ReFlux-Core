@@ -170,11 +170,16 @@ async function ensureReplay(){if(!replay){replay=await fetchJson('/scene/replay/
 async function showFrame(i){
  const r=await ensureReplay();i=Math.max(0,Math.min(r.frames.length-1,i));frameIndex=i;
  const frame=r.frames[i];return drawFrame(frame,i);}
+function vehicleModel(v){
+ // Stable visual variation only. SUMO owns the physical vehicle class.
+ if(v.class==='passenger' && /[048]$/.test(v.id))return '/assets/car-kit/Models/GLB format/suv.glb';
+ return asset[v.class]||asset.passenger;
+}
 function drawFrame(frame,i){const ids=new Set();state.lastPose=[];
  for(const v of frame.vehicles){ids.add(v.id);const pos=cart(v.position);
   const orientation=C.Transforms.headingPitchRollQuaternion(pos,new C.HeadingPitchRoll(C.Math.toRadians(v.heading-90),0,0));
   let e=state.vehicles.get(v.id);
-  if(!e){e=viewer.entities.add({id:'vehicle-'+v.id,position:pos,orientation,model:{uri:asset[v.class]||asset.passenger,scale:1,minimumPixelSize:0},show:enabled.vehicles});state.vehicles.set(v.id,e);}
+  if(!e){e=viewer.entities.add({id:'vehicle-'+v.id,position:pos,orientation,model:{uri:vehicleModel(v),scale:1,minimumPixelSize:0},show:enabled.vehicles});state.vehicles.set(v.id,e);}
   else{e.position=pos;e.orientation=orientation;e.show=enabled.vehicles;}
   const actual=e.position.getValue(viewer.clock.currentTime);
   state.lastPose.push({id:v.id,error_m:C.Cartesian3.distance(actual,new C.Cartesian3(...v.ecef)),lane:v.lane,z:v.xyz[2]});
@@ -344,7 +349,11 @@ async function startLive(){
     const s=signals.get(x.h.tls),ch=s?.[Number(x.h.link_index)];
     x.entity.point.color=ch==='G'||ch==='g'?C.Color.LIME:ch==='r'?C.Color.RED:ch==='y'||ch==='Y'?C.Color.YELLOW:C.Color.DARKSLATEGRAY;
    }
-   $('clock').textContent=`LIVE ${frame.status} · t=${frame.time.toFixed(1)} s · ${frame.vehicles.length} xe`;
+   const notice=frame.road_notice;
+   $('clock').textContent=[`LIVE ${frame.status}`,frame.profile,
+     `t=${frame.time.toFixed(1)} s`,`${frame.vehicles.length} xe`,
+     notice?.case==='construction' ? (notice.phase==='ACTIVE'?'Đang thi công':'Đã mở lại làn') : null
+   ].filter(Boolean).join(' · ');
    state.liveFrame=frame;state.liveReceivedAt=performance.now();
    viewer.scene.requestRender();
    setTimeout(poll,250);

@@ -16,10 +16,11 @@ $python = 'E:\1_BigProject\_setup_ReFlux\Environment\python\Scripts\python.exe'
 & $python scripts/s1/run_b4.py contract
 & $python scripts/s1/run_b4.py execute --map m02 --stage native_import --run E:\1_BigProject\_setup_ReFlux\Evidence\S1\ST-C\m02-import
 & $python scripts/s1/run_b4.py resume --checkpoint E:\1_BigProject\_setup_ReFlux\Evidence\S1\ST-C\m02-import\checkpoint.json
-& $python scripts/s1/run_b4.py verify --artifact E:\1_BigProject\_setup_ReFlux\Data\Compiled\native-m01-structure-9ed15d01ae5a47749c96
+$catalog = Get-Content config/maps/catalog.json -Raw | ConvertFrom-Json
+& $python scripts/s1/run_b4.py verify --artifact (Join-Path 'E:\1_BigProject\_setup_ReFlux\Data\Compiled' $catalog.maps.m01.native.revision)
 ```
 
-`--setup <path>` là tham số trước subcommand. `execute --map m01|m02 --stage`
+`--setup <path>` là tham số trước subcommand. `execute --map m01|m02|m03|m04 --stage`
 hỗ trợ source_model, osm_materialization, native_import, native_compilation,
 structure_recovery, native_geometry, carriageways, junction_domains,
 semantic_domains, road_surface, road_details, terrain, environment,
@@ -62,35 +63,62 @@ Pin native-input hỗ trợ mode `junction_height` với danh sách source junct
 
 ## Scene và mạng điều phối
 
+Để chạy demand chính thức trên native, tạo ánh xạ một lần cho revision đang
+pin bằng Python chung. M01 công bố `low`, `normal`, `peak`. M02 công bố các
+profile đã admission và cặp `construction-b0`, `construction-event`.
+Hai nhánh construction giữ nguyên ID xe, thời gian xuất phát, loại xe và OD
+sau ánh xạ. Event áp dụng hạn chế theo làn và giới hạn tốc độ trong cửa sổ gốc.
+Các tuyến thay thế được gán trước theo kịch bản, dùng cùng SUMO owner.
+
+```powershell
+$setup = 'E:\1_BigProject\_setup_ReFlux'
+$python = Join-Path $setup 'Environment\python\Scripts\python.exe'
+& $python -m maps.native_compiler.scenario_remap --setup $setup --map m01
+& $python -m maps.native_compiler.scenario_remap --setup $setup --map m02
+.\reflux.ps1 start -Mode native -Map m01 -Profile normal
+.\reflux.ps1 start -Mode native -Map m02 -Profile construction-event
+```
+
+Chạy từng launcher riêng. Bỏ `-Profile` để chạy probe native. Ánh xạ được lưu
+trong `Data/Runtime/scenario-<native revision>` và được xác minh bằng manifest
+khi chọn profile.
+
 Chạy từng phiên từ thư mục gốc bằng `./reflux.ps1 start -Mode native -Map m01`
 hoặc `./reflux.ps1 start -Mode native -Map m02`. Mở URL Urban, nhập Urban
 token in ở terminal và nhấn start. Dùng `./reflux.ps1 status` và
 `./reflux.ps1 stop` ở terminal khác. Mặc định launcher vẫn chạy R2.
 
-Native dùng probe từ smoke/route_inventory.json và cảm biến mô hình trên làn
-native. Chế độ này không kích hoạt công trình hay nạp demand R2. M03/M04
-cần revision native được duyệt. Giữ registry trong
-`Audit/OC-01A-20261216T062954284932Z` dưới setup và các tệp VB-Final
-được registry tham chiếu. SUMO chạy network.net.xml đầy đủ. Viewer dùng
+Với M03 và M04, dùng cùng launcher và chọn từng phiên riêng.
+
+```powershell
+./reflux.ps1 start -Mode native -Map m03 -Profile diff-event
+./reflux.ps1 start -Mode native -Map m04 -Profile highway-event
+```
+
+Thay hậu tố `-event` bằng `-b0` để chạy đối chứng cùng lịch xe. M03 còn có
+`flood-b0` và `flood-event`. Khi bỏ `-Profile`, launcher dùng xe thử trong
+`smoke/route_inventory.json`. Registry `config/maps/coordination-registry.json`
+ghi đường dẫn tương đối từ `Data/Compiled` dưới setup. Giữ cả ba tệp trong
+`coordination/<native revision>/` cùng checksum đã pin. Audit và Evidence
+không tham gia khởi động. Viewer dùng sedan và SUV của Kenney Car Kit 3.1
+(CC0) cho xe con theo ID ổn định, không đổi thông số xe trong SUMO.
+SUMO chạy network.net.xml đầy đủ. Viewer dùng
 scene theo catalog. Với Urban token, `GET /api/v1/coordination?edge=ID&vehicle_class=passenger`
 trả ID phiên, hash mạng, ánh xạ cạnh và các cạnh kế tiếp theo lớp xe.
 Khi định tuyến vẫn cần kiểm tra ràng buộc lịch sử tuyến.
 
-Chạy từ thư mục repo bằng PowerShell. Chọn một map, pin native đã xác minh của map đó và thư mục kết quả mới.
+Để xem scene đã phát hành mà không khởi động SUMO, chạy từ thư mục repo.
 
 ```powershell
 $setup = 'E:\1_BigProject\_setup_ReFlux'
 $python = Join-Path $setup 'Environment\python\Scripts\python.exe'
-$map = 'm01' # đổi thành m02 để dựng M02
-$evidence = Join-Path $setup 'Evidence\S1\ST-C'
-$pin = Join-Path $evidence "RoadSurfaceFinal\final\$map-native-pin.json"
-$out = Join-Path $evidence ("Coordination-" + $map + '-' + (Get-Date -Format yyyyMMdd-HHmmss))
-$run = Join-Path $out 'scene'
-$coordination = Join-Path $out 'coordination'
-& $python scripts/s1/run_b4.py --setup $setup execute --map $map --stage scene_manifest --native-input $pin --run $run
-& $python scripts/s1/build_coordination.py --setup $setup --native-input $pin --out $coordination
-$revision = Get-Content -Raw (Join-Path $run 'scene\revision.json') | ConvertFrom-Json
-& $python -m maps.urban_scene.server --workspace (Get-Location).Path --scene $revision.directory --coordination $coordination --port 8773
+$map = 'm01' # hoặc m02
+$compiled = Join-Path $setup 'Data\Compiled'
+$catalog = Get-Content config/maps/catalog.json -Raw | ConvertFrom-Json
+$registry = Get-Content config/maps/coordination-registry.json -Raw | ConvertFrom-Json
+$scene = Join-Path $compiled $catalog.maps.$map.scene.revision
+$coordination = Split-Path (Join-Path $compiled $registry.$map.coordination.'network.json'.path)
+& $python -m maps.urban_scene.server --workspace (Get-Location).Path --scene $scene --coordination $coordination --port 8773
 ```
 
 Mở `http://127.0.0.1:8773/?coordination=1`. Cả ba chế độ đều giữ mặt đường và vạch kẻ. Traffic Network làm nổi bật tim đường giữ lại trong mạng điều phối. Main Roads làm nổi bật các cấp L1 và L2. Full Network hiển thị mặt đường không có lớp làm nổi bật. Viewer vẫn tải tile scene theo camera và SUMO dùng nguyên network đã pin. Để trở về scene đối chứng, dùng đường dẫn scene cũ ở tham số `--scene`.

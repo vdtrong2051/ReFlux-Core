@@ -58,12 +58,40 @@
       },
       "id": "m03",
       "infrastructure": "config/infrastructure/gd2-b1/m03.json",
-      "native": null,
+      "native": {
+        "revision": "native-m03-structure-9829ca51b6d0df0839df",
+        "network_sha256": "3c99114de6565bbfa18fb946f0fb120aeaabbb61702f918f65c2d3a2e1eb712d",
+        "geometry_sha256": "c636cbc383da8dc590e470a930af4b6e3e6e6a52997120dd8ebd4068d9b7d8cd",
+        "manifest_sha256": "e8b6c42bda21df6d615cedf4f4733e1316018d30037612db72f246b6904db132"
+      },
       "override_config": "config/maps/canonical_overrides.json",
       "package": "scenarios/dn-hanriver-event",
       "region_config": "config/maps/canonical_regions.json",
-      "scene": null,
-      "slug": "dn-hanriver-event"
+      "scene": {
+        "revision": "scene-m03-tcprr-b583775cac056a30c7c0",
+        "manifest_sha256": "8051cfeaa7803c4a786603a397fc8e4657669b8e193c9bbebbd4ef6c1a980c73",
+        "scene_sha256": "8953805319c79f925600f541e48c95c4e5f0e9256d2c39fe143e2c9734d80cdc",
+        "visual_status": "conditional_pass"
+      },
+      "slug": "dn-hanriver-event",
+      "runtime": {
+        "path": "scenario-native-m03-structure-9829ca51b6d0df0839df",
+        "manifest_sha256": "748c670a43a6ec1f7c878ede55597ad0ef64f4fc27b4e6e86f59274c352f256d"
+      },
+      "coordination": {
+        "network.json": {
+          "path": "coordination/native-m03-structure-9829ca51b6d0df0839df/network.json",
+          "sha256": "4cc1437957b0447ffdbecd52364222ca20121169c0d4fdd6e179892077f06104"
+        },
+        "report.json": {
+          "path": "coordination/native-m03-structure-9829ca51b6d0df0839df/report.json",
+          "sha256": "fedb75e56ab54c424de28647f61ebd96944bffce8eaafbfa65c1dc0b77731841"
+        },
+        "road-lines.json": {
+          "path": "coordination/native-m03-structure-9829ca51b6d0df0839df/road-lines.json",
+          "sha256": "01d8214b517b61ee1535ff8d0c6f99384ca8e829a7b4d5d708d0a5aac4dbaaa8"
+        }
+      }
     },
     "m04": {
       "canonical": {
@@ -73,12 +101,40 @@
       },
       "id": "m04",
       "infrastructure": "config/infrastructure/gd2-b1/m04.json",
-      "native": null,
+      "native": {
+        "revision": "native-m04-structure-351bc14f7aa7d03a99e7",
+        "network_sha256": "6d9902a82947eb6ef4737a4f57d134e68cc10f6c5ce5bd0829e3c0dd627efb9e",
+        "geometry_sha256": "d0c032b41d88ad76c67efae020867aeb0d3219a382dd2bb59ad507c86501b079",
+        "manifest_sha256": "e65faf897983f9c7b6bbf93031fd4bae717858c40049e2e809c54cfde567d6d8"
+      },
       "override_config": "config/maps/canonical_overrides.json",
       "package": "scenarios/dn-tuyloan-incident",
       "region_config": "config/maps/canonical_regions.json",
-      "scene": null,
-      "slug": "dn-tuyloan-incident"
+      "scene": {
+        "revision": "scene-m04-tcprr-c01a520614d11e5a3145",
+        "manifest_sha256": "b6ea36856ba58f2e52145631971f935d20712a063f84a2dff1c7ce0afa83ab21",
+        "scene_sha256": "c50ea0e70332bc96a65c38913c52d51e4e11d7be6e6142903ee76df5c523af40",
+        "visual_status": "conditional_pass"
+      },
+      "slug": "dn-tuyloan-incident",
+      "runtime": {
+        "path": "scenario-native-m04-structure-351bc14f7aa7d03a99e7",
+        "manifest_sha256": "33a5637df487e47f8b5a461b3974985634cf502b5475a7edc1b1ac8f2115b3d0"
+      },
+      "coordination": {
+        "network.json": {
+          "path": "coordination/native-m04-structure-351bc14f7aa7d03a99e7/network.json",
+          "sha256": "94ea0451aa2a49d6b3fb183ccfaa1bf46d6dd34be87c4b3708fcf6e51f9ac64f"
+        },
+        "report.json": {
+          "path": "coordination/native-m04-structure-351bc14f7aa7d03a99e7/report.json",
+          "sha256": "093513366e5634211bf6cdd052d62144a08b7531e622874898737d5f78697b69"
+        },
+        "road-lines.json": {
+          "path": "coordination/native-m04-structure-351bc14f7aa7d03a99e7/road-lines.json",
+          "sha256": "6a278ae940b0c4fa24f11ff6348d2558380a8b81eadb4cbcfd318a3677e9ea7c"
+        }
+      }
     }
   },
   "schema_version": 1

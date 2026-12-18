@@ -6,6 +6,17 @@ from shapely.geometry import Point,LineString
 from maps.road_model.native_adapter import safe_connection, project_lane_corrections, HAN_APPROACH, write_ring_connections, _port_tangent, verify_shared_port_movements, verify_lane_pair_inventory,regularize_offset_path
 from maps.native_compiler.native import read_net
 class NativeAdapterTests(unittest.TestCase):
+    def test_track_hairpin_keeps_endpoint_ports_and_source_direction(self):
+        from maps.road_model.native_adapter import single_lane_axis_path
+        axis=np.array([[0.,0.],[0.,10.],[2.,10.],[2.,0.]])
+        lane=np.array([[.2,0.,0.],[2.,9.,0.],[0.,9.,0.],[1.8,0.,0.]])
+        self.assertFalse(LineString(lane).is_simple)
+        path,_=single_lane_axis_path(lane,axis,3.2)
+        self.assertTrue(LineString(path).is_simple)
+        np.testing.assert_array_equal(path[[0,-1]],lane[[0,-1]])
+        with self.assertRaises(ValueError):
+            single_lane_axis_path(lane[::-1],axis,3.2)
+
     def setUp(self):
         a=np.linspace(0,2*np.pi,161);self.axis=np.c_[10*np.cos(a),10*np.sin(a)]
         self.island=Point(0,0).buffer(8);self.a=np.array([10.,0.,0.]);self.t=np.array([0.,1.])

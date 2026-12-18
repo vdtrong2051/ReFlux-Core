@@ -1,0 +1,74 @@
+{
+  "m01": {
+    "native": "native-m01-structure-edc559bc21108bdef928",
+    "scene": "scene-m01-tcprr-d77ae8521ba58f8cc4d6",
+    "coordination": {
+      "network.json": {
+        "path": "coordination/native-m01-structure-edc559bc21108bdef928/network.json",
+        "sha256": "51a19d8cc68ca2dc5bd50888b0fed7436b58f3823a99634e65681203b07655ae"
+      },
+      "road-lines.json": {
+        "path": "coordination/native-m01-structure-edc559bc21108bdef928/road-lines.json",
+        "sha256": "d66d5d59339be72bc48aea808414cdea14a42cd6b719811fd4b0ea54b8422ae6"
+      },
+      "report.json": {
+        "path": "coordination/native-m01-structure-edc559bc21108bdef928/report.json",
+        "sha256": "bcd711d2ed3d6fb15a10180cf4250118890f7c7f72fe322386e8ad5a0fd98c15"
+      }
+    }
+  },
+  "m02": {
+    "native": "native-m02-height-f59b8815ccbb97a545bd",
+    "scene": "scene-m02-tcprr-5a834583e0d9b53dd072",
+    "coordination": {
+      "network.json": {
+        "path": "coordination/native-m02-height-f59b8815ccbb97a545bd/network.json",
+        "sha256": "1c7460475fcf9585d30272caf7628a99d658732237f1c0ef3036678ad0163a4b"
+      },
+      "road-lines.json": {
+        "path": "coordination/native-m02-height-f59b8815ccbb97a545bd/road-lines.json",
+        "sha256": "1d0a861ecfdcbd67a4d365a85fa6024f59704bf91d3b721c2bb0faee0503b6c3"
+      },
+      "report.json": {
+        "path": "coordination/native-m02-height-f59b8815ccbb97a545bd/report.json",
+        "sha256": "583db48a84c0fd2d572c8053017747d7dd426fe82e7bb4a37c653b9a2bcc2ab3"
+      }
+    }
+  },
+  "m03": {
+    "native": "native-m03-structure-9829ca51b6d0df0839df",
+    "scene": "scene-m03-tcprr-b583775cac056a30c7c0",
+    "coordination": {
+      "network.json": {
+        "path": "coordination/native-m03-structure-9829ca51b6d0df0839df/network.json",
+        "sha256": "4cc1437957b0447ffdbecd52364222ca20121169c0d4fdd6e179892077f06104"
+      },
+      "report.json": {
+        "path": "coordination/native-m03-structure-9829ca51b6d0df0839df/report.json",
+        "sha256": "fedb75e56ab54c424de28647f61ebd96944bffce8eaafbfa65c1dc0b77731841"
+      },
+      "road-lines.json": {
+        "path": "coordination/native-m03-structure-9829ca51b6d0df0839df/road-lines.json",
+        "sha256": "01d8214b517b61ee1535ff8d0c6f99384ca8e829a7b4d5d708d0a5aac4dbaaa8"
+      }
+    }
+  },
+  "m04": {
+    "native": "native-m04-structure-351bc14f7aa7d03a99e7",
+    "scene": "scene-m04-tcprr-c01a520614d11e5a3145",
+    "coordination": {
+      "network.json": {
+        "path": "coordination/native-m04-structure-351bc14f7aa7d03a99e7/network.json",
+        "sha256": "94ea0451aa2a49d6b3fb183ccfaa1bf46d6dd34be87c4b3708fcf6e51f9ac64f"
+      },
+      "report.json": {
+        "path": "coordination/native-m04-structure-351bc14f7aa7d03a99e7/report.json",
+        "sha256": "093513366e5634211bf6cdd052d62144a08b7531e622874898737d5f78697b69"
+      },
+      "road-lines.json": {
+        "path": "coordination/native-m04-structure-351bc14f7aa7d03a99e7/road-lines.json",
+        "sha256": "6a278ae940b0c4fa24f11ff6348d2558380a8b81eadb4cbcfd318a3677e9ea7c"
+      }
+    }
+  }
+}

@@ -19,6 +19,25 @@ def netfile(path,extra=""):
     return n.read_net(path)
 
 class GradeTests(unittest.TestCase):
+    def test_divided_approach_connects_only_at_named_deck_endpoint(self):
+        deck=w(1,[1,2],1,bridge="yes",name="A")
+        arms=[w(2,[2,3],name="A"),w(3,[4,2],name="A")]
+        for arm in arms:arm["directions"]=["forward"]
+        self.assertEqual(len(c.partition_node([deck,*arms],"2")[0]),1)
+        arms[0]["tags"]["name"]="B"
+        self.assertEqual(len(c.partition_node([deck,*arms],"2")[0]),2)
+
+    def test_duplicate_highway_endpoints_require_matching_grade_and_approach(self):
+        prep=dict(selected={i:dict(directions=["forward"]) for i in "ab"},
+                  way_nodes={"a":["1","2","3"],"b":["1","2","4"]},
+                  nodes={i:dict(modeled_lon_lat=[108,16],layers=[0],z_model_m=0) for i in "34"})
+        self.assertEqual(n.coincident_approaches(prep),{"3":{"4"},"4":{"3"}})
+        prep["nodes"]["4"]["layers"]=[1]
+        self.assertFalse(n.coincident_approaches(prep))
+        prep["nodes"]["4"]["layers"]=[0]
+        prep["way_nodes"]["a"][0]="5"
+        self.assertFalse(n.coincident_approaches(prep))
+
     def test_crossing_different_layers_split(self):
         groups,state=c.partition_node([w(1,[1,2,3]),w(2,[4,2,5],2,bridge="yes")],"2")
         self.assertEqual(len(groups),2);self.assertEqual(state,"SEPARATE_CONFLICTING_LAYERS")

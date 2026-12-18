@@ -113,7 +113,7 @@ def build_plan(data,native_widths=None):
         if k in segments:raise ValueError("duplicate source segment "+str(k))
         assign(a,part[0]);assign(b,part[-1]);segments[k]=part
     ringways=set()
-    for cyc in extract_cycles(data["ways"]):
+    for cyc in extract_cycles(data["ways"],allow_open=True):
         ringways.update(cyc.ways)
         q=np.array([xy[n] for n in cyc.nodes]);origin=q[0].copy();q-=origin
         row={"id":"RB-"+cyc.ways[0],"ways":list(cyc.ways),"source_nodes":len(q)-1}

@@ -7,7 +7,7 @@ class Cycle:
     ways: tuple[str,...]
     nodes: tuple[str,...]
 
-def extract_cycles(ways):
+def extract_cycles(ways, *, allow_open=False):
     directed={}
     for w in ways:
         if w["tags"].get("junction")!="roundabout": continue
@@ -20,9 +20,17 @@ def extract_cycles(ways):
     for k,n in directed.items():
         by_start[n[0]].append(k);by_end[n[-1]].append(k)
     for n in set(by_start)|set(by_end):
-        if len(by_start[n])!=1 or len(by_end[n])!=1:
+        if len(by_start[n])>1 or len(by_end[n])>1 or (not allow_open and not (by_start[n] and by_end[n])):
             raise ValueError("non-cyclic/ambiguous roundabout endpoint "+n)
     left=set(directed);out=[]
+    # Open arcs remain ordinary directed sections in the chain fitter.
+    if allow_open:
+        for node in by_start:
+            if by_end[node]:continue
+            while by_start.get(node):
+                edge=by_start[node][0]
+                left.remove(edge)
+                node=directed[edge][-1]
     while left:
         k=min(left,key=int);start=directed[k][0];ids=[];nodes=[]
         while k in left:

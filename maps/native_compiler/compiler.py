@@ -165,6 +165,15 @@ def partition_node(inc, node):
         return [attached],"SAME_LAYER_OR_UNAMBIGUOUS_RAMP"
     flat=[w for group in levels.values() for w in group]
     ends=lambda w: node in (w["nodes"][0],w["nodes"][-1])
+    # A two-way deck can terminate at paired one-way approaches.
+    if len(flat)==3 and len(levels)==2 and not ramps and all(ends(w) for w in flat):
+        deck=[w for w in flat if w["structure"].get("bridge") not in (None,"no")]
+        if len(deck)==1 and set(deck[0]["directions"])=={"forward","backward"}:
+            arms=[w for w in flat if w is not deck[0]]
+            if (arms[0]["structure"]["layer"]==arms[1]["structure"]["layer"]
+                    and all(w["directions"]==["forward"] and same_corridor(deck[0],w) for w in arms)
+                    and sum(w["nodes"][0]==node for w in arms)==1):
+                return [list(inc)],"DIVIDED_BRIDGE_APPROACH"
     # A shared source node at a normal deck/portal boundary is not a crossing.
     if len(flat)==2 and len(levels)==2 and all(ends(w) for w in flat):
         a,b=flat

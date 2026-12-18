@@ -8,6 +8,34 @@ class Lane:
  def setAllowed(self,i,a):self.a=list(a);self.d=[]
  def setDisallowed(self,i,d):self.d=list(d);self.a=[]
 class TestNativeScenario(unittest.TestCase):
+ def test_denied_origin_keeps_reachable_destination_before_zone_fallback(self):
+  from maps.native_compiler.scenario_remap import Remapper
+  from unittest.mock import Mock
+  remap=Remapper.__new__(Remapper)
+  remap.route_cache={};remap.route_audit=[];remap.endpoint_ledger=[]
+  remap.route=Mock(side_effect=ValueError('denied'))
+  remap.policy={'rules':[]}
+  remap.lane_access=NS(route_status=lambda path,cl:dict(valid=True))
+  remap.endpoints=lambda edge,cl,end,zone=False: (
+   [('near',None),('far',None)] if not end else [('alt',None)] if zone else [('dest',None)])
+  remap.graphs={'truck':{'near':{'alt'},'far':{'dest'},'alt':set(),'dest':set()}}
+  self.assertEqual(remap.admitted_route(['old','dest'],'truck'),['far','dest'])
+  remap.graphs['truck']['far'].clear()
+  self.assertEqual(remap.admitted_route(['other','dest'],'truck'),['near','alt'])
+
+ def test_returning_way_uses_adjacent_occurrence_in_travel_order(self):
+  from maps.native_compiler.scenario_remap import Remapper
+  from shapely.geometry import LineString
+  from xml.etree.ElementTree import Element
+  remap=Remapper.__new__(Remapper)
+  remap.axis={'w':LineString([(0,0),(1,0),(1,2),(2,2),(1,0)])}
+  length=remap.axis['w'].length
+  remap.stations={'w':{'a':[1.,length],'b':[3.]}}
+  remap.point=lambda *args:(1,0)
+  net={'normal':{'e':Element('edge',{'from':'b','to':'a'})}}
+  self.assertEqual(remap.span(net,'e','w','forward',True),(3.,length))
+  self.assertEqual(remap.span(net,'e','w','backward',True),(length-3.,length-1.))
+
  def test_same_od_detour(self):
   g={"a":{"b","c"},"b":{"d"},"c":{"d"},"d":set()}
   self.assertEqual(search(g,"a","d",{"b"}),["a","c","d"])

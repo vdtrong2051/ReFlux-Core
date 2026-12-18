@@ -40,8 +40,13 @@ Corridor union replaces raw junction fills in the active scene. `maps/geometry/c
 
 `scripts/s1/run_b4.py` là entry point được quản lý trong Git. `maps/execution/`
 chứa orchestration, dependency identity, immutable stage store, typed snapshots
-và acceptance contract. Launcher PowerShell trong repo và hai launcher ngoài
-setup B4-2/B4-Completion chỉ chuyển tham số tới entry point này.
+và acceptance contract. Dùng entry point trong Git cho các lần build.
+Launcher `reflux.ps1 start -Mode native` gọi `scripts/s1/run_native_session.py`.
+Catalog pin native và scene. `config/maps/coordination-registry.json` pin
+đồ thị theo revision native, với đường dẫn tương đối dưới `Data/Compiled`.
+Runtime chỉ ghi dữ liệu phiên vào `Data/Runs` và marker trong `Environment/config`.
+Nguồn OSM và DEM nằm trong `Data/Sources`. Dùng Python chung trong
+`Environment/python` cả khi chạy công cụ trích xuất PBF ở workspace tham chiếu.
 
 Cache nằm ở `<setup>/Cache/Execution/<stage>/<input identity>/`. Receipt ghi
 đúng input, implementation, phiên bản tool, output SHA-256, timing và số đối

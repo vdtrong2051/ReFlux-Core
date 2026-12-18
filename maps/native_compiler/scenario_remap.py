@@ -1,5 +1,5 @@
 """Derived source-station scenario mapping; protected inputs stay read-only."""
-import collections,copy,xml.etree.ElementTree as ET
+import collections,copy,os,subprocess,tempfile,xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np
 from shapely.geometry import LineString,Point
@@ -51,9 +51,35 @@ def policy_search(graph,policy,cl,start,end):
    if target not in previous:previous[target]=key;todo.append(target)
  return None
 
+def sumo_same_od_route(net_path,origin,destination,vehicle_class,timeout=240):
+ """Use the installed SUMO duarouter for a lane-aware same-OD correction candidate."""
+ from core.traffic.sumo_adapter import SumoInstallation
+ home=SumoInstallation.from_environment().home
+ binary=home/'bin'/('duarouter.exe' if os.name=='nt' else 'duarouter')
+ if not binary.is_file():raise ValueError('installed SUMO duarouter unavailable for lane-aware route correction')
+ dims={'passenger':('4.5','1.8','27.78'),'motorcycle':('2.1','.8','16.67'),'bus':('10','2.5','19.44'),'truck':('8.5','2.5','22.22')}.get(vehicle_class,('4.5','1.8','27.78'))
+ with tempfile.TemporaryDirectory(prefix='reflux-lane-route-') as temporary:
+  folder=Path(temporary);inp=folder/'trip.rou.xml';out=folder/'corrected.rou.xml'
+  root=ET.Element('routes');ET.SubElement(root,'vType',dict(id='routeCorrection',vClass=vehicle_class,length=dims[0],width=dims[1],minGap='2.5',accel='2.6',decel='4.5',maxSpeed=dims[2],sigma='0',speedFactor='1',speedDev='0',tau='1.0'))
+  ET.SubElement(root,'trip',dict(id='lane-correction',type='routeCorrection',depart='0',**{'from':origin,'to':destination}))
+  ET.ElementTree(root).write(inp,encoding='utf8',xml_declaration=True)
+  cmd=[str(binary),'-n',str(Path(net_path).resolve()),'-r',str(inp),'-o',str(out),'--no-step-log','--ignore-errors','--seed','42','--no-warnings']
+  completed=subprocess.run(cmd,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=timeout)
+  info={'tool':'duarouter','sumo_home':str(home),'origin_edge':origin,'destination_edge':destination,'class':vehicle_class,'command':cmd,'returncode':completed.returncode,'stderr_tail':completed.stderr[-300:]}
+  if completed.returncode or not out.is_file():return None,info
+  output=ET.parse(out).getroot()
+  rows=[v for v in output.findall('vehicle') if v.get('id')=='lane-correction']
+  if not rows:return None,info
+  route=rows[0].find('route');edges=(route.get('edges') if route is not None else rows[0].get('edges') or '').split()
+  if not edges:return None,info
+  info['route_edges']=len(edges);return edges,info
+
+
 class Remapper:
- def __init__(self,old,new,canonical,ledger,policy):
+ def __init__(self,old,new,canonical,ledger,policy,net_path=None):
   self.old,self.new,self.ledger,self.policy=old,new,ledger,policy
+  self.net_path=Path(net_path) if net_path is not None else None
+  self.lane_access=native.LaneAccess(new);self.lane_route_cache={}
   self.ways={w["id"]:w for w in canonical["ways"]};self.endpoint_ledger=[];self.route_cache={};self.zone_candidates={}
   self.to_old=Transformer.from_crs(new["root"].find("location").get("projParameter"),old["root"].find("location").get("projParameter"),always_xy=True)
   self.graphs=native.graphs(new);self.cache={};self.axis={};self.stations={};self.rows=collections.defaultdict(list);self.edge_map={};self.route_audit=[]
@@ -77,12 +103,18 @@ class Remapper:
    x,y=self.reproject.transform(*(p-self.oldoffset));return np.array([x,y])+self.offset
   return p
  def span(self,net,eid,w,d,old):
-  e=net['normal'][eid];axis=self.axis[w];values=[]
+  e=net['normal'][eid];axis=self.axis[w];values=[];options=[]
   for end,key in ((False,'from'),(True,'to')):
    nid=e.get(key);sid=nid if old else self.ledger['nodes'].get(nid,{}).get('source',nid)
    choices=self.stations[w].get(sid,[]);projected=axis.project(Point(self.point(net,eid,end,old)))
+   options.append(choices or [projected])
    values.append(min(choices,key=lambda s:abs(s-projected)) if choices else projected)
   a,b=values
+  # A way may return to a previously visited node without being a ring.
+  # Select the adjacent occurrence in travel order, not the nearest arm.
+  if not axis.is_ring and any(len(x)>1 for x in options):
+   pairs=[(x,y) for x in options[0] for y in options[1] if (x>y if d=='backward' else x<y)]
+   if pairs:a,b=min(pairs,key=lambda pair:abs(pair[1]-pair[0]))
   if d=='backward':a,b=axis.length-a,axis.length-b
   if b<a and axis.is_ring:b+=axis.length
   if b<a-1.:raise ValueError('source reverse interval '+eid)
@@ -139,13 +171,41 @@ class Remapper:
     self.zone_candidates[cache]=[(e,self.midpoint(self.new,e,True)) for e in self.graphs[cl] if self.zone(self.midpoint(self.new,e,True))==zone]
    options=sorted((float(np.linalg.norm(pt-point)),e,pt) for e,pt in self.zone_candidates[cache])
    return [(e,{'source_edge':eid,'target_edge':e,'class':cl,'source_zone':zone,'target_zone':self.zone(pt),'model_displacement_m':distance,'source_tags':tags,'reason':str(error),'authorization':'user approved nearest legal endpoint within the same protected OD zone'}) for distance,e,pt in options]
+ def _sumo_lane_route(self,path,cl,status):
+  origin,destination=path[0],path[-1];key=origin,destination,cl
+  if key not in self.lane_route_cache:
+   if self.net_path is None:raise ValueError('lane-infeasible route correction requires pinned network path')
+   self.lane_route_cache[key]=sumo_same_od_route(self.net_path,origin,destination,cl)
+  corrected,info=self.lane_route_cache[key]
+  if corrected is None:raise ValueError('no SUMO same-OD route for '+str((origin,destination,cl)))
+  if not legal_path(self.graphs[cl],self.policy,cl,corrected):
+   raise ValueError('SUMO same-OD route violates route policy '+str((origin,destination,cl)))
+  checked=self.lane_access.route_status(corrected,cl)
+  if not checked['valid']:raise ValueError('SUMO same-OD route remains lane-infeasible '+str((origin,destination,cl,checked)))
+  detail=dict(info,lane_feasibility=checked)
+  return list(corrected),detail
+
  def admitted_route(self,old,cl):
   key=tuple(old),cl
   if key in self.route_cache:return self.route_cache[key]
+  result=None;lane_corrected=False
   try:result=self.route(old,cl)
   except ValueError as error:
    origins=self.endpoints(old[0],cl,False);destinations=self.endpoints(old[-1],cl,True);result=None
-   if len(origins)==len(destinations)==1 and policy_search(self.graphs[cl],self.policy,cl,origins[0][0],destinations[0][0]) is None:
+   # One denied endpoint can expose a disconnected opposite approach.
+   # Prove that no candidate can reach it before applying the existing
+   # disconnected-OD zone policy. Never relax a reachable fixed endpoint.
+   disconnected=False
+   if len(origins)>1 and len(destinations)==1:
+    reverse=collections.defaultdict(set)
+    for edge,targets in self.graphs[cl].items():
+     for target in targets:reverse[target].add(edge)
+    reachable={destinations[0][0]};pending=list(reachable)
+    while pending:
+     for edge in reverse[pending.pop()]:
+      if edge not in reachable:reachable.add(edge);pending.append(edge)
+    disconnected=not any(edge in reachable for edge,_ in origins)
+   if disconnected or (len(origins)==len(destinations)==1 and policy_search(self.graphs[cl],self.policy,cl,origins[0][0],destinations[0][0]) is None):
     origins=self.endpoints(old[0],cl,False,True);destinations=self.endpoints(old[-1],cl,True,True)
    # Exact source endpoint stays fixed when admitted; a source-denied endpoint
    # is moved only within its original protected zone, in increasing distance.
@@ -156,13 +216,26 @@ class Remapper:
     for (a,oa),(b,ob) in candidates:
      path=policy_search(self.graphs[cl],self.policy,cl,a,b)
      if not legal_path(self.graphs[cl],self.policy,cl,path):continue
-     result=path
-     self.route_audit.append({'source':old,'class':cl,'reason':str(error),'admitted_same_od_path':path})
+     edge_level=list(path);status=self.lane_access.route_status(path,cl);proof=None
+     if not status['valid']:
+      try:path,info=self._sumo_lane_route(path,cl,status)
+      except ValueError:continue
+      proof={'edge_level_same_od_path':edge_level,'lane_infeasibility':status,'lane_correction':info};lane_corrected=True
+     audit={'source':old,'class':cl,'reason':str(error),'admitted_same_od_path':path}
+     if proof:audit.update(edge_level_same_od_path=proof['edge_level_same_od_path'],lane_infeasibility=proof['lane_infeasibility'],lane_correction=proof['lane_correction'])
+     result=path;self.route_audit.append(audit)
      for row in (oa,ob):
       if row:self.endpoint_ledger.append(row)
      break
     if result is not None:break
-   if result is None:raise ValueError('no source-admitted route retaining authorized OD zones '+str((old[0],old[-1],cl)))
+   if result is None:raise ValueError('no lane-feasible source-admitted route retaining authorized OD zones '+str((old[0],old[-1],cl)))
+  if not lane_corrected:
+   status=self.lane_access.route_status(result,cl)
+   if not status['valid']:
+    original=list(result);result,info=self._sumo_lane_route(result,cl,status)
+    self.route_audit.append({'source':old,'class':cl,'reason':'lane-infeasible route: '+status['reason'],
+     'edge_level_same_od_path':original,'lane_infeasibility':status,'lane_correction':info,'admitted_same_od_path':result})
+  if not legal_path(self.graphs[cl],self.policy,cl,result):raise ValueError('lane-corrected route policy rejection '+str((old[0],old[-1],cl)))
   self.route_cache[key]=result;return result
  def lane_anchor(self,lid,station,vehicle_class=None):
   lane=self.old['lanes'][lid];eid,index=self.old['lane_edge'][lid];w=next(w for w in self.old['ids'][eid] if w in self.axis);d='backward' if eid.startswith('-') else 'forward'
@@ -336,28 +409,31 @@ def validate_catalog(doc,source,net):
  return {'source_devices':len(old),'mapped_devices':len(new),'anchors_checked':anchors,'tls_bindings_checked':tls_count,'ranges_checked':ranges,'service_links_checked':len(expected),'missing':0,'ambiguous':0}
 
 
-def derive(workspace,setup,folder,manifest,canonical,out):
+def derive(workspace,setup,folder,manifest,canonical,out,*,profiles=None,event_cases=None):
  """Remap all applicable protected inputs, binding outputs to final native."""
  from .historical import history
  out=Path(out);out.mkdir(parents=True,exist_ok=True);key=manifest['map_key']
  if model.sha(folder/'compile/network.net.xml')!=manifest['network_sha256']:raise ValueError('remap final native identity')
- parent=folder
- if not (parent/'source/source_ledger.json').exists():
-  parent=setup/'Data/Compiled'/manifest['identity']['source_native']
-  if model.sha(parent/'manifest.json')!=manifest['identity']['source_manifest_sha256']:raise ValueError('remap parent manifest identity')
- parent_manifest=model.load(parent/'manifest.json')
- for name in ('source/source_ledger.json','source/roads.osm'):
-  if model.sha(parent/name)!=parent_manifest['files'][name]:raise ValueError('remap source artifact identity')
+ # Scenario remapping reads the canonical axes and final pinned network.
+ # A source ledger is useful for generated junction aliases when published.
+ ledger_name='source/source_ledger.json'
+ if ledger_name in manifest['files']:
+  if model.sha(folder/ledger_name)!=manifest['files'][ledger_name]:raise ValueError('remap source ledger identity')
+  ledger=model.load(folder/ledger_name)
+ else:
+  ledger={'way_nodes':{w['id']:w['nodes'] for w in canonical['ways']},'nodes':{}}
  inputs=list((workspace/'scenarios/demand'/key).glob('*'))+[workspace/'config/infrastructure/gd2-b1'/(key+'.json')]
  events=[p for p in (workspace/'scenarios/events').glob('*/plan.json') if model.load(p)['map_key']==key]
+ if event_cases is not None:events=[p for p in events if p.parent.name in event_cases]
  for p in events:inputs+=list(p.parent.glob('*'))
  protected={str(p):model.sha(p) for p in inputs if p.is_file()}
  old,_,history_provenance=history(workspace,key);net=native.read_net(folder/'compile/network.net.xml');policy=model.load(folder/'geometry/route_policy.json')
- mapper=Remapper(old,net,canonical,model.load(parent/'source/source_ledger.json'),policy)
+ mapper=Remapper(old,net,canonical,ledger,policy,net_path=folder/'compile/network.net.xml')
  source=workspace/'scenarios/demand'/key;source_od=model.load(source/'od.json');mapper.bounds=source_od['bounds_m'];dest=out/'demand';dest.mkdir(exist_ok=True)
  identity={k:manifest[k] for k in ('map_key','revision','network_sha256')};identity['manifest_sha256']=model.sha(folder/'manifest.json')
  reports=[]
  for route in sorted(source.glob('*.rou.xml')):
+  if profiles is not None and route.name.removesuffix('.rou.xml') not in profiles:continue
   report=mapper.route_file(route,dest/route.name);reports.append(report)
   if report['failures']:raise ValueError('demand remap rejected: '+str(report['failures'][:3]))
  model.save(out/'demand_admissions.json',reports)
@@ -371,6 +447,8 @@ def derive(workspace,setup,folder,manifest,canonical,out):
  b0=model.load(source/'b0.json');source_b0=copy.deepcopy(b0);b0['source_provenance']={'sha256':model.sha(source/'b0.json'),'reference':source_b0};b0['native_identity']=identity;b0['network_sha256']=identity['network_sha256'];b0['revision']=identity['revision']
  b0['signal_programs']=[{'id':t.get('id'),'program':t.get('programID'),'offset_s':float(t.get('offset','0')),'phases':[{'duration_s':float(p.get('duration')),'state':p.get('state')} for p in t.findall('phase')]} for t in net['root'].findall('tlLogic')];model.save(dest/'b0.json',b0)
  profiles=model.load(source/'profiles.json');profiles['source_provenance']={'sha256':model.sha(source/'profiles.json')};profiles.update(native_identity=identity,revision=identity['revision'],network_sha256=identity['network_sha256'],map_manifest_sha256=identity['manifest_sha256'],b0_sha256=model.sha(dest/'b0.json'),od_sha256=model.sha(dest/'od.json'),route_policy_sha256=model.sha(folder/'geometry/route_policy.json'))
+ admitted={Path(r['source']).name.removesuffix('.rou.xml') for r in reports}
+ profiles['profiles']={name:row for name,row in profiles['profiles'].items() if name in admitted}
  for name,row in profiles['profiles'].items():row['source_sha256']=row['sha256'];row['sha256']=model.sha(dest/(name+'.rou.xml'))
  model.save(dest/'profiles.json',profiles)
  event_reports=[]
@@ -401,3 +479,33 @@ def derive(workspace,setup,folder,manifest,canonical,out):
  model.save(out/'remap.json',report)
  files={p.relative_to(out).as_posix():model.sha(p) for p in out.rglob('*') if p.is_file() and p.name!='manifest.json'};model.save(out/'manifest.json',{'native_identity':identity,'implementation_sha256':model.sha(Path(__file__)),'files':files})
  return report
+
+
+def main():
+ from argparse import ArgumentParser
+ from maps import registry
+
+ parser=ArgumentParser(description='Admit official demand against a published native map')
+ parser.add_argument('--setup',type=Path,required=True)
+ parser.add_argument('--map',choices=tuple(registry.MAPS),required=True)
+ args=parser.parse_args()
+ root=Path(__file__).resolve().parents[2]
+ setup=args.setup.resolve()
+ registry.scenario_catalog(root)
+ entry=registry.catalog(root)['maps'][args.map]
+ folder,manifest=registry.native_package(setup,entry)
+ pin=entry['canonical']
+ canonical=registry.resolve_path(setup/'Data/Compiled'/pin['revision'],pin['path'])
+ if (model.sha(canonical.parent.parent/'manifest.json')!=pin['manifest_sha256']
+     or model.sha(canonical)!=manifest['identity']['canonical_sha256']):
+  raise ValueError('canonical identity differs from the native build')
+ out=setup/'Data/Runtime'/('scenario-'+manifest['revision'])
+ if out.exists():
+  parser.error(f'derived destination already exists: {out}')
+ selection=dict(profiles={'low','normal','peak'},event_cases=set()) if args.map=='m01' else {}
+ derive(root,setup,folder,manifest,model.load(canonical),out,**selection)
+ print(out)
+
+
+if __name__=='__main__':
+ main()

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json,math,xml.etree.ElementTree as ET
 from pathlib import Path
 from maps.canonical import model
+from maps.registry import MAPS
 from maps.native_compiler import native
 from maps.geometry.finishing import Index
 from core.simulation.native_scenario import ScheduledClosure,NativeLaneSensors,event_target,legal_path
@@ -24,7 +25,7 @@ def validate_coordination(graph, net, graphs, policy):
             raise ValueError("coordination turns " + cls)
 
 
-def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coordination=None):
+def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coordination=None,profile=None):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     netpath=folder/"compile/network.net.xml"
     if model.sha(netpath)!=manifest["network_sha256"]:raise ValueError("runtime network mismatch")
@@ -34,7 +35,7 @@ def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coor
     source=model.load(folder/"smoke/route_inventory.json")
     routes=list(source.values())
     plan=None
-    if manifest["map_key"]=="m02" and not probes_only:
+    if manifest["map_key"]=="m02" and not probes_only and profile is None:
         old=model.load(workspace/"scenarios/events/construction/plan.json")
         plan=event_target(net,policy,old)
         # Same OD, explicit pre-admission of both arms. During closure, the
@@ -73,19 +74,53 @@ def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coor
     devices=[{"id":"sensor:"+lid,"lane_id":lid,"position_xyz_m":byid[lid]["shape_xyz_m"][len(byid[lid]["shape_xyz_m"])//2],
               "provenance":"MODELED_NATIVE_LANE"} for lid in selected]
     doc={"network_sha256":manifest["network_sha256"],"revision":manifest["revision"],"map_key":manifest["map_key"],
-         "map_id":manifest.get("map_id") or {"m01":"dn-urban-arterial","m02":"dn-hoaxuan-construction"}[manifest["map_key"]],
+         "map_id":manifest.get("map_id") or MAPS[manifest["map_key"]],
          "geometry_sha256":manifest["geometry_sha256"],"map_hash":model.sha(folder/"manifest.json"),"seed":101,"step_ms":500,
          "event":plan,"route_inventory":inv,"route_sha256":model.sha(out/"live.rou.xml"),"config_sha256":model.sha(out/"live.sumocfg"),"network_path":str(netpath.resolve()),"devices":devices,"signal_ids":tls,
          "scope":"synthetic admitted native probe demand, modeled lane sensors, no calibrated R2 demand remap"}
     if remapped is not None:
         from maps.native_compiler.scenario_remap import validate_catalog
         receipt=model.load(remapped/'manifest.json')
-        if receipt['native_identity']['network_sha256']!=doc['network_sha256']:raise ValueError('runtime remap native identity')
+        identity=dict(map_key=doc['map_key'],revision=doc['revision'],network_sha256=doc['network_sha256'],manifest_sha256=doc['map_hash'])
+        if receipt['native_identity']!=identity:raise ValueError('runtime remap native identity')
         for name,h in receipt['files'].items():
             if model.sha(remapped/name)!=h:raise ValueError('runtime remap artifact changed')
         catalog=model.load(remapped/'infrastructure.json')
         validate_catalog(catalog,Path(catalog['source_provenance']['path']),net)
         doc.update(infrastructure=catalog,remap_manifest_path=str((remapped/'manifest.json').resolve()),remap_manifest_sha256=model.sha(remapped/'manifest.json'),geometry_path=str((folder/'geometry/native_geometry.json').resolve()),scope='native probes for interactive controls; full protected scenario remap bound separately; original modeled device identities and sensor ranges active')
+        if profile:
+            import shutil
+            arm = None
+            profiles = model.load(remapped/'demand/profiles.json')
+            if profile in profiles['profiles']:
+                name = f'demand/{profile}.rou.xml'
+                from core.traffic.scenario import Scenario
+                r2 = Scenario.load(workspace/'scenarios'/doc['map_id']/'r2/scenario.json')
+                seed_record = dict(seed=profiles['profiles'][profile]['seed'],step_ms=r2.step_ms)
+            else:
+                case, sep, arm = profile.rpartition('-')
+                if not sep or not case.isascii() or not case.isalnum() or arm not in ('b0','event'):
+                    raise ValueError('unknown native scenario profile')
+                plan_name = f'events/{case}/plan.json'
+                if plan_name not in receipt['files']:
+                    raise ValueError('native event is not admitted for this map')
+                seed_record = model.load(remapped/plan_name)
+                if seed_record['native_identity'] != identity:
+                    raise ValueError('native event identity')
+                name = f'events/{case}/{arm}.rou.xml'
+            if name not in receipt['files']:
+                raise ValueError('native demand missing from remap manifest')
+            shutil.copyfile(remapped/name,out/'live.rou.xml')
+            if arm:
+                ET.SubElement(cfg,'processing').append(ET.Element('time-to-teleport',value=str(seed_record['teleport_wait_s'])))
+                ET.ElementTree(cfg).write(out/'live.sumocfg',encoding='utf-8',xml_declaration=True)
+            doc.update(profile=profile, event=None, event_plan=seed_record if arm else None, event_arm=arm,
+                       seed=seed_record['seed'],step_ms=seed_record['step_ms'],
+                       route_inventory=None,route_sha256=model.sha(out/'live.rou.xml'),
+                       config_sha256=model.sha(out/'live.sumocfg'),
+                       scope='official uncalibrated demand and modeled devices remapped from protected R2 inputs')
+    elif profile:
+        raise ValueError('native scenario profile requires a verified remap')
     model.save(out/"runtime.json",doc)
     return doc
 
@@ -108,10 +143,18 @@ def make_kernel(runtime,doc):
         def open(self):
             result=super().open()
             if doc["event"]:self.event_engine=ScheduledClosure(self.conn,doc["event"])
+            if doc.get('event_plan'):
+                from scripts.compile_events import EventEngine
+                try:
+                    self.event_engine=EventEngine(self.conn,doc['event_plan'],doc['event_arm'])
+                except BaseException:
+                    super().close()
+                    raise
             return result
         def close(self):
             try:
-                if self.event_engine is not None:self.event_engine.restore(self.last_simulation_s)
+                if self.event_engine is not None and self.event_engine.phase=="ACTIVE":
+                    self.event_engine.restore(self.last_simulation_s)
             finally:super().close()
     def factory(s):
         nonlocal logs

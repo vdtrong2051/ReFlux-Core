@@ -254,6 +254,12 @@ def geometry_only_candidate(old,path,folder):
     save(folder/"geometry_only_changes.json",report)
     return dest,updates
 
+def modeled_structure(net,way):
+    edges=net["byway"].get(way,[])
+    need(edges,"missing native structure "+way)
+    return any(n.permitted(l.attrib,cl) for eid in edges
+               for l in net["normal"][eid].findall("lane") for cl in n.CLASSES)
+
 def probe_routes(old_b2,net,profile,policy,patched_edges):
     old=read(old_b2/"smoke/route_inventory.json");routes=list(old.values())
     graphs=n.graphs(net)
@@ -266,6 +272,9 @@ def probe_routes(old_b2,net,profile,policy,patched_edges):
         for w in net["ids"][eid]:
             if profile.ways[w]["structure"]["bridge"] not in (None,"no"):candidates.add(w)
     for w in sorted(candidates,key=int):
+        if not modeled_structure(net,w):
+            print("[STRUCTURE] no modeled vehicle class admitted",w,flush=True)
+            continue
         chosen=None
         for eid in sorted(net["byway"].get(w,[])):
             edge=net["normal"][eid]
@@ -419,7 +428,7 @@ def build_candidate(workspace,setup,home,run,b1,old_b2,old_manifest,code_hashes)
                     "--tripinfo-output.write-unfinished","true","--summary-output",tmp/"summary.xml"],tmp,tmp/"sumo.log",360)
         result=n.verify_smoke(tmp/"tripinfo.xml",tmp/"summary.xml",inv)
         need(result["arrived"]==len(inv),"SUMO probe arrival inventory")
-        tunnel_ids={w for w,v in prof.ways.items() if v["structure"]["tunnel"] not in (None,"no")}
+        tunnel_ids={w for w,v in prof.ways.items() if v["structure"]["tunnel"] not in (None,"no") and modeled_structure(net,w)}
         tunnel_probes={vid:row["role"].split(":",1)[1] for vid,row in inv.items()
                        if row["role"].startswith("structure:") and row["role"].split(":",1)[1] in tunnel_ids}
         samples=collections.Counter()

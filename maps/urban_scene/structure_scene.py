@@ -17,7 +17,7 @@ def registry(canonical,profile,geometry,edges):
         for a,b in zip(profile.refs[w["id"]],profile.refs[w["id"]][1:]):
             if a==b:continue
             inc[a].append((b,w["id"]));inc[b].append((a,w["id"]))
-    seen=set();rings=[];reviews=[]
+    seen=set();rings=[];reviews=[];open_arcs=[]
     for first in sorted(inc):
         if first in seen:continue
         stack=[first];group=set();wids=set()
@@ -26,6 +26,10 @@ def registry(canonical,profile,geometry,edges):
             if n in group:continue
             group.add(n);seen.add(n)
             for b,w in inc[n]:wids.add(w);stack.append(b) if b not in group else None
+        ends=sorted(n for n in group if len(inc[n])==1)
+        if len(ends)==2 and all(len(inc[n])<=2 for n in group):
+            open_arcs.append({"ways":sorted(wids),"endpoints":ends})
+            continue
         if len(group)<3 or any(len(inc[n])!=2 for n in group):
             reviews.append({"ways":sorted(wids),"reason":"SOURCE_CYCLE_NOT_SIMPLE"});continue
         order=[first];prev=None;cur=first
@@ -71,7 +75,8 @@ def registry(canonical,profile,geometry,edges):
     for eid,role in edge_roles.items():
         if role=="tunnel":
             e=edges[eid];portal_sides[eid]=[len(tunnel_neighbors[e.get(k)])==1 for k in ("from","to")]
-    return {"rings":rings,"unresolved_cycles":reviews,"edge_roles":edge_roles,"portal_sides":portal_sides,
+    return {"rings":rings,"unresolved_cycles":reviews,**({"open_arcs":open_arcs} if open_arcs else {}),
+            "edge_roles":edge_roles,"portal_sides":portal_sides,
             "merge_junctions":merges,"tunnels":tunnels,"bridges":bridges}
 
 class Islands:

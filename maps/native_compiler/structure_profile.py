@@ -68,6 +68,8 @@ class Profile:
         self.ledger=ledger
         selected=set(ledger["selected_ids"]);self.ways={w["id"]:w for w in canonical["ways"] if w["id"] in selected}
         self.refs=ledger["way_nodes"]
+        from .native import coincident_approaches
+        self.aliases=coincident_approaches(ledger|{"selected":self.ways})
         proj=Transformer.from_crs(4326,location.get("projParameter") or 32649,always_xy=True)
         ox,oy=map(float,location["netOffset"].split(","))
         self.xy={}
@@ -104,6 +106,8 @@ class Profile:
         return self.old[a]+f*(self.old[b]-self.old[a])
     def edge_interval(self,w,a,b):
         refs=self.refs[w];ia=[i for i,v in enumerate(refs) if v==a];ib=[i for i,v in enumerate(refs) if v==b]
+        if not ia:ia=[i for i,v in enumerate(refs) if v in self.aliases.get(a,())]
+        if not ib:ib=[i for i,v in enumerate(refs) if v in self.aliases.get(b,())]
         pairs=[(i,j) for i in ia for j in ib if i!=j]
         need(pairs,"native endpoint not mapped to staged way: "+str((w,a,b)))
         i,j=min(pairs,key=lambda t:abs(t[1]-t[0]))
@@ -271,6 +275,27 @@ class Profile:
             i,f=self.locate(wb,ib,pb);sb=self.station(wb,i,f)
             violations.append({"movement":[c[k] for k in ("from","fromLane","to","toLane")],"stations":[sa,sb],
                 "offsets":[pa[2]-self.old_height(sa),pb[2]-self.old_height(sb)],"length_m":length,"grade":grade})
+        if not violations:
+            # Legal longitudinal grades can still form a steep transverse
+            # triangle. Couple only the mouths of those junctions, using
+            # the same source-station constraints as the via-chain solve.
+            from maps.road_model.junction_patch import geometry_clusters,JunctionPatch
+            import numpy as np
+            for jid,cluster in geometry_clusters(geometry).items():
+                keys=list(cluster["ports"])
+                ports=[endpoints[key] for key in keys]
+                if not ports or max(x[0] for x in ports)-min(x[0] for x in ports)<1e-7:continue
+                patch=JunctionPatch([[p[0],p[1],z] for z,_,_,p in ports],
+                                    [(np.asarray(l["shape_xyz_m"]),l["width_m"]) for l in cluster["lanes"].values()])
+                if patch.max_gradient<=.20+1e-7:continue
+                anchors=[]
+                for _,way,indices,point in ports:
+                    i,f=self.locate(way,indices,point)
+                    station=self.station(way,i,f)
+                    anchors.append((station,point[2]-self.old_height(station)))
+                for j,(station,offset) in enumerate(anchors[1:],1):
+                    violations.append(dict(movement=["junction",jid,j],stations=[anchors[0][0],station],
+                                           offsets=[anchors[0][1],offset],length_m=0.,grade=patch.max_gradient))
         return violations,maximum
     def delta(self,w,indices,p):
         i,f=self.locate(w,indices,p)

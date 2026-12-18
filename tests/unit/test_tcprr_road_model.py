@@ -8,6 +8,13 @@ from maps.road_model.ports import Port
 from maps.road_model.validation import check_partition
 
 class RoadModelTests(unittest.TestCase):
+    def test_open_roundabout_arc_does_not_close_or_hide_complete_ring(self):
+        ways=[dict(id=str(i),nodes=nodes,directions=['forward'],tags={'junction':'roundabout'})
+              for i,nodes in enumerate([['a','b'],['b','c'],['x','y','z','x']])]
+        self.assertEqual([cycle.ways for cycle in extract_cycles(ways,allow_open=True)],[('2',)])
+        with self.assertRaises(ValueError):
+            extract_cycles(ways+[dict(ways[0],id='3',nodes=['a','d'])],allow_open=True)
+
     def test_circle_has_real_island(self):
         a=np.linspace(0,2*np.pi,13)
         pts=np.c_[2.2*np.cos(a),2.2*np.sin(a)]

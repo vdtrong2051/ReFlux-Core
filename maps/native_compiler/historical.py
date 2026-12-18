@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from maps.canonical import model
 from . import native,compiler
 
-SLUG={"m01":"dn-urban-arterial","m02":"dn-hoaxuan-construction"}
+from maps.registry import MAPS as SLUG
 
 def history(workspace,key):
     folder=workspace/"scenarios"/SLUG[key]/"r2";manifest=model.load(folder/"manifest.json")

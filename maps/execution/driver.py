@@ -65,7 +65,7 @@ def execute(workspace,setup,map_key,stage,run,native_input=None):
             model_inputs=identity(workspace,'source_model',{'canonical':sha(cf),'width_reference':width_hash},versions,{'corrections':corrections})
             def fit(folder):
                 plan=source_model.build_plan(data,widths)
-                if plan['errors'] or plan['missing_segments'] or plan['chains']!=plan['chains_pass'] or any(r['status']!='PASS' for r in plan['rings']):raise ValueError('source model rejected')
+                if plan['errors'] or plan['missing_segments'] or plan['chains']!=plan['chains_pass'] or any(r['status']!='PASS' for r in plan['rings']):raise ValueError('source model rejected: '+str(plan['errors'][:6]))
                 save(folder/'plan.json',plan);return {k:plan[k] for k in ('chains','chains_pass','directed_edges','errors','missing_segments')}
             folder,receipt=execution.store.run('source_model',model_inputs,fit);execution.stop=stage;execution.record('source_model',folder,receipt);plan=read(folder/'plan.json')
             # Base compilation has an existing smoke/export sequence. Only its

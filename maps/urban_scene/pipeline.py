@@ -65,9 +65,11 @@ def assets(workspace):
         p=root/name;need(p.is_file() and sha(p)==h,"asset hash mismatch "+name)
         license=root/name.split("/")[0]/"SOURCES.md";need("CC0" in license.read_text(encoding="utf-8-sig"),"asset license missing")
         rows[name]={"sha256":h,"license":"CC0-1.0 per repository source receipt","receipt":str(license.relative_to(root))}
-    car="car-kit/Models/GLB format/sedan.glb";license=root/"car-kit/License.txt"
+    license=root/"car-kit/License.txt"
     need("Creative Commons Zero" in license.read_text(encoding="utf-8-sig"),"Kenney license missing")
-    rows[car]={"sha256":sha(root/car),"license":"CC0-1.0","receipt":"car-kit/License.txt"}
+    for name in ("sedan.glb", "suv.glb"):
+        car = "car-kit/Models/GLB format/" + name
+        rows[car] = {"sha256":sha(root/car),"license":"CC0-1.0","receipt":"car-kit/License.txt"}
     need((root/"car-kit/Models/GLB format/Textures/colormap.png").is_file(),"Kenney texture missing")
     rows["car-kit/Models/GLB format/Textures/colormap.png"]={"sha256":sha(root/"car-kit/Models/GLB format/Textures/colormap.png"),"license":"CC0-1.0","receipt":"car-kit/License.txt"}
     return rows

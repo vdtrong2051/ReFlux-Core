@@ -484,6 +484,21 @@ def prepare_plain_lane_shapes(folder):
     return {"ordinary_shapes_regenerated":removed,"custom_lanes":len(custom)}
 
 
+def single_lane_axis_path(p,axis,width):
+    """Keep the directed source hairpin when a single-lane offset crosses itself."""
+    from shapely.ops import substring
+    ref=LineString(np.asarray(axis)[:,:2])
+    a,b=[ref.project(Point(x[:2])) for x in (p[0],p[-1])]
+    if not ref.is_simple or b<=a or any(ref.distance(Point(x[:2]))>width for x in (p[0],p[-1])):
+        raise ValueError("single lane ports outside directed axis")
+    xy=np.array(substring(ref,a,b).coords)
+    xy[0],xy[-1]=p[0,:2],p[-1,:2]
+    if not LineString(xy).is_simple:raise ValueError("non-simple single lane axis")
+    if np.ptp(p[:,2])>PORT_EPS:raise ValueError("nonplanar single lane offset")
+    q=np.column_stack((xy,np.full(len(xy),p[0,2])))
+    q[-1]=p[-1]
+    return q,LineString(xy).hausdorff_distance(LineString(p[:,:2]))
+
 def repair_native_offsets(net,source_axis):
     """Validate all lanes; repair defective normal offsets without moving ports.
 
@@ -498,7 +513,15 @@ def repair_native_offsets(net,source_axis):
         if line.is_simple:continue
         eid=net['lane_edge'][lid][0]
         if eid not in net['normal']:raise ValueError('non-simple internal lane '+lid)
-        q,error=regularize_offset_path(p,float(lane.get('width','3.2')),source_axis(eid))
+        width=float(lane.get('width','3.2'))
+        edge=net['normal'][eid]
+        try:
+            q,error=regularize_offset_path(p,width,source_axis(eid))
+        except ValueError as exc:
+            if (str(exc)!="intersection is not a localized offset loop" or
+                    edge.get("type")!="highway.track" or len(edge.findall("lane"))!=1):
+                raise
+            q,error=single_lane_axis_path(p,source_axis(eid),width)
         if not np.array_equal(p[[0,-1]],q[[0,-1]]):raise ValueError('offset port mutation '+lid)
         ref=LineString(np.asarray(source_axis(eid))[:,:2]);candidate=LineString(q[:,:2])
         stations=[ref.project(candidate.interpolate(t)) for t in np.linspace(0,candidate.length,max(2,int(candidate.length/.5)+1))]

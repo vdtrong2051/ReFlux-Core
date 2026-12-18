@@ -54,8 +54,14 @@ def b1_inputs(setup,workspace):
     for field,rel in (("region_config_sha256","config/maps/canonical_regions.json"),("schema_sha256","config/maps/canonical.schema.json")):
         need(sha(workspace/rel)==manifest["inputs"][field],"B1 config changed: "+rel)
     evidence=setup/"Evidence/S1/B1/20261213T070015698600Z/LATEST.json"
-    if not evidence.is_file():raise BlockedData("accepted B1 Verify evidence missing: "+str(evidence))
-    r=read(evidence);need(r["phase"]=="S1-B1" and r["status"]=="PASS" and r["mode"]=="Verify" and r["summary"]["PASS"]==17
+    if not evidence.is_file():
+        from maps.registry import catalog
+        for key,entry in catalog(workspace)["maps"].items():
+            pin=entry["canonical"]
+            need((pin["revision"],pin["manifest_sha256"],pin["path"])==
+                 (B1_REV,B1_SHA,key+"/canonical.json"),"canonical catalog mismatch: "+key)
+    else:
+        r=read(evidence);need(r["phase"]=="S1-B1" and r["status"]=="PASS" and r["mode"]=="Verify" and r["summary"]["PASS"]==17
                           and r["checks"]["verify_reproducibility"]["detail"]["sha256"]==B1_SHA,"B1 acceptance mismatch")
     return folder,manifest,{"revision":B1_REV,"manifest_sha256":B1_SHA,"files_verified":len(expected),
                             "source_sha256":manifest["source"]["sha256"],"pbf_rescan":False,"canonical_code_verification":code_status}

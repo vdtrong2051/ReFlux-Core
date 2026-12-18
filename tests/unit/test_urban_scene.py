@@ -9,6 +9,24 @@ def ref():
                             "netOffset":"-194816.728299,-1771238.100381",
                             "convBoundary":"0,0,200,200","origBoundary":"108,16,108.1,16.1"})
 
+class VehicleAssetTests(unittest.TestCase):
+    def test_passenger_models_resolve_registered_textures_and_license(self):
+        import json
+        workspace = Path(__file__).resolve().parents[2]
+        assets = pipeline.assets(workspace)
+        root = workspace / "apps/urban-simulator/frontend/public/assets"
+        for name in ("sedan.glb", "suv.glb"):
+            path = Path("car-kit/Models/GLB format") / name
+            entry = assets[path.as_posix()]
+            self.assertEqual(entry["receipt"], "car-kit/License.txt")
+            data = (root / path).read_bytes()
+            self.assertEqual(data[:4], b"glTF")
+            length, kind = struct.unpack_from("<I4s", data, 12)
+            self.assertEqual(kind, b"JSON")
+            document = json.loads(data[20:20 + length])
+            for image in document["images"]:
+                self.assertIn((path.parent / image["uri"]).as_posix(), assets)
+
 class MeshTests(unittest.TestCase):
     def test_straight_and_sharp_join(self):
         p=[(0,0,0),(10,0,1),(0.1,.1,2),(5,8,3)]
