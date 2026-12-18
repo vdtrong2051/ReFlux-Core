@@ -16,6 +16,8 @@ from .uav import UavUnit
 class ObservationClass(str, Enum):
     SUMO_GROUND_TRUTH = "SUMO_GROUND_TRUTH"
     SENSOR_OBSERVATION = "SENSOR_OBSERVATION"
+    FIXED_SENSOR_OBSERVATION = "FIXED_SENSOR_OBSERVATION"
+    UAV_SENSOR_OBSERVATION = "UAV_SENSOR_OBSERVATION"
     ESTIMATED_OBSERVATION = "ESTIMATED_OBSERVATION"
     UNAVAILABLE_OBSERVATION = "UNAVAILABLE_OBSERVATION"
 
@@ -94,11 +96,12 @@ class CameraSensorContract:
                 "speed_mps": None,
                 "count": None,
             }
-        obs_cls = (
-            ObservationClass.ESTIMATED_OBSERVATION
-            if raw_cls == ObservationClass.ESTIMATED_OBSERVATION.value
-            else ObservationClass.SENSOR_OBSERVATION
-        )
+        keep = {
+            ObservationClass.ESTIMATED_OBSERVATION.value,
+            ObservationClass.FIXED_SENSOR_OBSERVATION.value,
+            ObservationClass.UAV_SENSOR_OBSERVATION.value,
+        }
+        obs_cls = ObservationClass(raw_cls) if raw_cls in keep else ObservationClass.SENSOR_OBSERVATION
         return obs_cls, dict(packet, freshness_s=round((now_sim_ms - sample_ms) / 1000.0, 3))
 
     @classmethod

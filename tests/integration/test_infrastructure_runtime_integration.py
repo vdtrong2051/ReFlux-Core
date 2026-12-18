@@ -43,8 +43,12 @@ class InfrastructureRuntimeIntegrationTests(unittest.TestCase):
             try:
                 k.action("start")
                 # Dispatch one SCOUT UAV and step 300 ticks (30s at 100ms) on the single kernel clock
-                st_id = k.infrastructure_stations()[0]["station_id"]
-                uav = k.infrastructure.station_manager.dispatch_uav(st_id, "SCOUT", "smoke-mis-1", (100.0, 50.0, 45.0))
+                st = k.infrastructure_stations()[0]
+                st_id = st["station_id"]
+                st_pos = st["position_xyz_m"]
+                uav = k.infrastructure.station_manager.dispatch_uav(
+                    st_id, "SCOUT", "smoke-mis-1", (st_pos[0] + 100.0, st_pos[1] + 50.0, 45.0), loiter_s=10.0
+                )
                 uav.transition(uav.state.__class__("TAKEOFF"))
 
                 for _ in range(300):
@@ -58,6 +62,9 @@ class InfrastructureRuntimeIntegrationTests(unittest.TestCase):
                 self.assertEqual(opt_st["mode"], "OBSERVE")
                 self.assertEqual(opt_st["counters"]["executed"], 0)
                 self.assertLess(uav.battery_pct, 100.0)
+                obs_page = k.infrastructure_observations(limit=50)
+                self.assertGreater(obs_page["total"], 0)
+                self.assertIn("observations_summary", k.infrastructure_telemetry())
 
                 view = k.view("observation")
                 self.assertNotIn("traffic", view)
@@ -99,9 +106,13 @@ class InfrastructureHttpApiTests(unittest.IsolatedAsyncioTestCase):
 
                 return await asyncio.to_thread(send)
 
-            async def post(path, token):
+            async def post(path, token, payload=None):
                 def send():
-                    r = Request(f"http://127.0.0.1:{port}{path}", headers={"X-Reflux-Token": token}, method="POST")
+                    data = None if payload is None else json.dumps(payload).encode("utf-8")
+                    hdrs = {"X-Reflux-Token": token}
+                    if data is not None:
+                        hdrs["Content-Type"] = "application/json"
+                    r = Request(f"http://127.0.0.1:{port}{path}", data=data, headers=hdrs, method="POST")
                     with urlopen(r, timeout=45) as resp:
                         return json.load(resp)
 
@@ -127,6 +138,33 @@ class InfrastructureHttpApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertGreater(len(uavs), 0)
                 self.assertEqual(len(stations), 2)
                 self.assertEqual(opt["mode"], "OBSERVE")
+
+                # New OC-05B endpoints
+                obs = await get("/api/v1/infrastructure/observations?limit=20", observer)
+                tel = await get("/api/v1/infrastructure/telemetry", observer)
+                cmds = await get("/api/v1/infrastructure/commands", observer)
+                self.assertGreater(obs["total"], 0)
+                self.assertIn("observations_summary", tel)
+                self.assertEqual(cmds["total"], 0)
+
+                st0 = stations[0]
+                mis_res = await post(
+                    "/api/v1/infrastructure/mission",
+                    admin,
+                    {
+                        "station_id": st0["station_id"],
+                        "role": "SCOUT",
+                        "mission_id": "api-mis-1",
+                        "target_xyz_m": [st0["position_xyz_m"][0] + 60.0, st0["position_xyz_m"][1], 45.0],
+                        "loiter_s": 5.0,
+                    },
+                )
+                self.assertEqual(mis_res["mission_id"], "api-mis-1")
+
+                from urllib.error import HTTPError
+                with self.assertRaises(HTTPError) as ctx:
+                    await post("/api/v1/infrastructure/vms", observer, {"device_id": "x"})
+                self.assertEqual(ctx.exception.code, 403)
 
                 await post("/api/v1/session/stop", admin)
             finally:

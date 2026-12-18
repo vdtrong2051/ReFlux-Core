@@ -55,7 +55,12 @@ class IntegratedKernel(Kernel):
             if self.pipeline is not None:
                 self.pipeline.update(self.session(), self.runtime.snapshot, notice)
             if self.infrastructure is not None:
-                self.infrastructure.step(self.session(), self.runtime.snapshot)
+                self.infrastructure.step(
+                    self.session(),
+                    self.runtime.snapshot,
+                    engine=self.runtime.engine,
+                    optimizer=self.optimizer,
+                )
             if self.optimizer is not None:
                 self.optimizer.step(self.session(), self.runtime.snapshot, self.runtime.engine)
         except Exception:
@@ -116,6 +121,52 @@ class IntegratedKernel(Kernel):
 
     def infrastructure_stations(self):
         return self._require_infrastructure().stations_list()
+
+    def infrastructure_observations(self, device_id=None, kind=None, offset=0, limit=100):
+        return self._require_infrastructure().observations_page(
+            device_id=device_id, kind=kind, offset=offset, limit=limit
+        )
+
+    def infrastructure_telemetry(self):
+        return self._require_infrastructure().telemetry()
+
+    def infrastructure_commands(self, limit=100):
+        return self._require_infrastructure().commands_page(limit=limit)
+
+    def infrastructure_dispatch_mission(
+        self,
+        station_id,
+        role,
+        mission_id,
+        target_xyz_m,
+        waypoints=(),
+        loiter_s=None,
+        auto_start=True,
+    ):
+        return self._require_infrastructure().dispatch_mission(
+            station_id,
+            role,
+            mission_id,
+            tuple(float(v) for v in target_xyz_m),
+            waypoints=tuple(tuple(float(v) for v in w) for w in waypoints),
+            loiter_s=loiter_s,
+            auto_start=bool(auto_start),
+        )
+
+    def infrastructure_submit_command(
+        self, device_id, actor, actor_type, action_type, payload, ttl_ms=15000
+    ):
+        infra = self._require_infrastructure()
+        conn = getattr(self.runtime.engine, "conn", None) if self.runtime.engine is not None else None
+        return infra.submit_command(
+            device_id=device_id,
+            actor=actor,
+            actor_type=actor_type,
+            action_type=action_type,
+            payload=dict(payload),
+            conn=conn,
+            ttl_ms=int(ttl_ms),
+        )
 
     def _require_optimizer(self):
         self._assert_owner()

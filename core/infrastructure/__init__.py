@@ -1,6 +1,7 @@
 """GD2 map-bound configured infrastructure and OC-05A unified device/UAV foundation."""
 
-from .assets import AssetRef, AssetRegistry
+from .actuators import AdvisoryBoardManager, DeviceCommand, DeviceCommandBus, FixedSignalExecutor
+from .assets import AssetRef, AssetRegistry, AssetResolver
 from .contracts import (
     AdvisorySignContract,
     CameraSensorContract,
@@ -13,13 +14,18 @@ from .runtime import InfrastructureRuntime
 from .uav import GuardStation, StationResourceManager, UavSpecs, UavState, UavUnit
 
 __all__ = [
+    "AdvisoryBoardManager",
     "AdvisorySignContract",
     "AssetRef",
     "AssetRegistry",
+    "AssetResolver",
     "CameraSensorContract",
     "DeviceAuthorityPolicy",
+    "DeviceCommand",
+    "DeviceCommandBus",
     "DeviceRecord",
     "DeviceType",
+    "FixedSignalExecutor",
     "GuardStation",
     "InfrastructureRegistry",
     "InfrastructureRuntime",

@@ -176,6 +176,85 @@ def create_app(service, tokens, *, root: Path | None = None, shutdown=None):
         auth(request)
         return await invoke("infrastructure_stations")
 
+    @app.get("/api/v1/infrastructure/observations")
+    async def infrastructure_observations(
+        request: Request,
+        device_id: str | None = None,
+        kind: str | None = None,
+        offset: int = 0,
+        limit: int = 100,
+    ):
+        auth(request)
+        return await invoke("infrastructure_observations", device_id, kind, offset, limit)
+
+    @app.get("/api/v1/infrastructure/telemetry")
+    async def infrastructure_telemetry(request: Request):
+        auth(request)
+        return await invoke("infrastructure_telemetry")
+
+    @app.get("/api/v1/infrastructure/commands")
+    async def infrastructure_commands(request: Request, limit: int = 100):
+        auth(request)
+        return await invoke("infrastructure_commands", limit)
+
+    @app.post("/api/v1/infrastructure/mission")
+    async def infrastructure_mission(request: Request):
+        auth(request, True)
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        if not isinstance(body, dict) or not body.get("station_id") or not body.get("mission_id") or not body.get("target_xyz_m"):
+            raise HTTPException(400, "MISSION_FIELDS_REQUIRED")
+        return await invoke(
+            "infrastructure_dispatch_mission",
+            body["station_id"],
+            body.get("role", "SCOUT"),
+            body["mission_id"],
+            body["target_xyz_m"],
+            body.get("waypoints", []),
+            body.get("loiter_s"),
+            body.get("auto_start", True),
+        )
+
+    @app.post("/api/v1/infrastructure/signal")
+    async def infrastructure_signal(request: Request):
+        role = auth(request, True)
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        if not isinstance(body, dict) or not body.get("device_id") or not body.get("action_type"):
+            raise HTTPException(400, "SIGNAL_COMMAND_FIELDS_REQUIRED")
+        return await invoke(
+            "infrastructure_submit_command",
+            body["device_id"],
+            body.get("actor", role["actor"]),
+            body.get("actor_type", "IOC"),
+            body["action_type"],
+            body.get("payload", {}),
+            body.get("ttl_ms", 15000),
+        )
+
+    @app.post("/api/v1/infrastructure/vms")
+    async def infrastructure_vms(request: Request):
+        role = auth(request, True)
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        if not isinstance(body, dict) or not body.get("device_id"):
+            raise HTTPException(400, "VMS_DEVICE_REQUIRED")
+        return await invoke(
+            "infrastructure_submit_command",
+            body["device_id"],
+            body.get("actor", role["actor"]),
+            body.get("actor_type", "IOC"),
+            body.get("action_type", "PUBLISH_ADVISORY"),
+            body.get("payload", {}),
+            body.get("ttl_ms", 15000),
+        )
+
     @app.post("/api/v1/shutdown")
     async def stop_server(request: Request):
         auth(request, True)

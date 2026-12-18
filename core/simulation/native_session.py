@@ -139,14 +139,17 @@ def make_kernel(runtime,doc,*,optimizer_config=None,enable_infrastructure=False)
         needed={r['lane_id'] for d in catalog['devices'] for r in d['lane_segment_refs']}
         lane_shapes={l['id']:l['shape_xyz_m'] for l in model.load(Path(doc['geometry_path']))['lanes'] if l['id'] in needed}
     optimizer_factory=None
-    if optimizer_config is not None:
-        from core.optimizer import OptimizerTopology, TrafficOptimizerEngine
+    topo=None
+    if optimizer_config is not None or (enable_infrastructure and catalog):
+        from core.optimizer import OptimizerTopology
         coord_path=(doc.get("coordination") or {}).get("network.json",{}).get("path")
         policy_path=doc.get("route_policy_path")
         if not policy_path:
             candidate_policy=Path(doc["network_path"]).resolve().parents[1]/"geometry/route_policy.json"
             if candidate_policy.is_file():policy_path=str(candidate_policy)
         topo=OptimizerTopology.from_files(doc["network_path"],policy_path,coord_path)
+    if optimizer_config is not None:
+        from core.optimizer import TrafficOptimizerEngine
         preassigned=frozenset((doc.get("event_plan") or {}).get("diverted_vehicle_ids",()))
         def optimizer_factory(session):
             eng=TrafficOptimizerEngine(topo,optimizer_config,preassigned_diversion_ids=preassigned)
@@ -155,10 +158,10 @@ def make_kernel(runtime,doc,*,optimizer_config=None,enable_infrastructure=False)
     infrastructure_factory=None
     if enable_infrastructure and catalog:
         from core.infrastructure.runtime import InfrastructureRuntime
-        infra_template=InfrastructureRuntime.from_runtime_doc(doc)
+        infra_template=InfrastructureRuntime.from_runtime_doc(doc,topology=topo,lane_shapes=lane_shapes)
         def infrastructure_factory(session):
-            rt=InfrastructureRuntime(infra_template.registry)
-            rt.bind_run(session.get("run_id"),session.get("simulation_ms",0))
+            rt=InfrastructureRuntime(infra_template.registry,step_ms=int(doc["step_ms"]),topology=topo,lane_shapes=lane_shapes)
+            rt.bind_run(session.get("run_id"),session.get("simulation_ms",0),seed=int(doc.get("seed",101)))
             return rt
     logs=0
     class EventAdapter(SumoAdapter):
