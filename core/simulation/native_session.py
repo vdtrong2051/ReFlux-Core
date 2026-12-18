@@ -160,7 +160,7 @@ def make_kernel(runtime,doc,*,optimizer_config=None,enable_infrastructure=False)
         from core.infrastructure.runtime import InfrastructureRuntime
         infra_template=InfrastructureRuntime.from_runtime_doc(doc,topology=topo,lane_shapes=lane_shapes)
         def infrastructure_factory(session):
-            rt=InfrastructureRuntime(infra_template.registry,step_ms=int(doc["step_ms"]),topology=topo,lane_shapes=lane_shapes)
+            rt=InfrastructureRuntime(infra_template.registry,step_ms=int(doc["step_ms"]),topology=topo,lane_shapes=lane_shapes,service_links=catalog.get("service_links"))
             rt.bind_run(session.get("run_id"),session.get("simulation_ms",0),seed=int(doc.get("seed",101)))
             return rt
     logs=0

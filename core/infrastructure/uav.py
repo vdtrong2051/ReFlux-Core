@@ -138,6 +138,7 @@ class UavUnit:
     holding_for_dock: bool = False
     dock_wait_s: float = 0.0
     forced_landing: bool = False
+    hibernated: bool = False
     energy_by_phase_pct: dict[str, float] = field(default_factory=lambda: defaultdict(float))
     mission_history: list[dict[str, Any]] = field(default_factory=list)
     events: list[dict[str, Any]] = field(default_factory=list)
@@ -697,6 +698,7 @@ class StationResourceManager:
         *,
         waypoints: tuple[tuple[float, float, float], ...] = (),
         loiter_s: float | None = None,
+        preferred_uav_id: str | None = None,
     ) -> UavUnit:
         st = self.stations.get(station_id)
         need(st is not None, f"unknown station {station_id}")
@@ -705,7 +707,9 @@ class StationResourceManager:
         need(bool(candidates), f"no READY UAV with role={role} at {station_id}")
         feasible = [u for u in candidates if u.can_accept(target_xyz_m, waypoints, loiter_s)[0]]
         need(bool(feasible), f"no UAV with role={role} at {station_id} has energy for the mission round trip")
-        chosen = max(feasible, key=lambda u: (u.battery_pct, u.uav_id))
+        chosen = next((u for u in feasible if u.uav_id == preferred_uav_id), None) if preferred_uav_id else None
+        if chosen is None:
+            chosen = max(feasible, key=lambda u: (u.battery_pct, u.uav_id))
         chosen.assign_mission(mission_id, target_xyz_m, waypoints=waypoints, loiter_s=loiter_s)
         st.active_missions[mission_id] = chosen.uav_id
         return chosen
@@ -790,7 +794,7 @@ class StationResourceManager:
                     if u.battery_pct < u.specs.min_dispatch_battery_pct:
                         if self.request_dock(u):
                             u.transition(UavState.CHARGING)
-                    elif u.state == UavState.IDLE:
+                    elif u.state == UavState.IDLE and not u.hibernated:
                         u.transition(UavState.READY)
             st.dock_queue = [
                 uid for uid in st.dock_queue

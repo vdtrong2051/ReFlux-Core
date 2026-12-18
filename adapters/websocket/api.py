@@ -197,6 +197,11 @@ def create_app(service, tokens, *, root: Path | None = None, shutdown=None):
         auth(request)
         return await invoke("infrastructure_commands", limit)
 
+    @app.get("/api/v1/infrastructure/coordination")
+    async def infrastructure_coordination(request: Request):
+        auth(request)
+        return await invoke("infrastructure_coordination")
+
     @app.post("/api/v1/infrastructure/mission")
     async def infrastructure_mission(request: Request):
         auth(request, True)

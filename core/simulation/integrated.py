@@ -55,7 +55,7 @@ class IntegratedKernel(Kernel):
             if self.pipeline is not None:
                 self.pipeline.update(self.session(), self.runtime.snapshot, notice)
             if self.infrastructure is not None:
-                self.infrastructure.step(
+                self.infrastructure.step_observe(
                     self.session(),
                     self.runtime.snapshot,
                     engine=self.runtime.engine,
@@ -63,6 +63,12 @@ class IntegratedKernel(Kernel):
                 )
             if self.optimizer is not None:
                 self.optimizer.step(self.session(), self.runtime.snapshot, self.runtime.engine)
+            if self.infrastructure is not None:
+                self.infrastructure.step_coordinate(
+                    self.session(),
+                    optimizer=self.optimizer,
+                    engine=self.runtime.engine,
+                )
         except Exception:
             self.close()
             raise
@@ -132,6 +138,9 @@ class IntegratedKernel(Kernel):
 
     def infrastructure_commands(self, limit=100):
         return self._require_infrastructure().commands_page(limit=limit)
+
+    def infrastructure_coordination(self):
+        return self._require_infrastructure().coordination_status()
 
     def infrastructure_dispatch_mission(
         self,

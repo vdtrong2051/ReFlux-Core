@@ -9,6 +9,11 @@ from .actuators import AdvisoryBoardManager, DeviceCommandBus, FixedSignalExecut
 from .assets import AssetRegistry
 from .catalog import need
 from .contracts import AdvisorySignContract, CameraSensorContract, SignalActuatorContract
+from .coordination import (
+    ClusterStationBinder,
+    CoordinationConfig,
+    DistributedMissionCoordinator,
+)
 from .registry import DeviceType, InfrastructureRegistry
 from .uav import StationResourceManager, UavSpecs
 
@@ -114,14 +119,20 @@ class InfrastructureRuntime:
         *,
         step_ms: int = 500,
         topology: Any = None,
+        cluster_topology: Any = None,
         lane_shapes: dict[str, list[tuple[float, float, float]]] | None = None,
+        service_links: list[dict[str, Any]] | None = None,
         uav_specs: UavSpecs | None = None,
+        coordination_config: CoordinationConfig | None = None,
     ) -> None:
         self.registry = registry
         self.step_ms = step_ms
         self.topology = topology
+        self.cluster_topology = cluster_topology
         self.lane_shapes = lane_shapes or {}
+        self.service_links = service_links
         self.uav_specs = uav_specs
+        self.coordination_config = coordination_config
         self.station_manager = StationResourceManager(registry, specs=uav_specs)
         self.sensors: dict[str, CameraSensorContract] = {}
         self.signals: dict[str, SignalActuatorContract] = {}
@@ -137,6 +148,22 @@ class InfrastructureRuntime:
         self.signal_exec = FixedSignalExecutor(registry, topology=topology)
         self.board_mgr = AdvisoryBoardManager(registry, topology=topology)
         self.command_bus = DeviceCommandBus(registry, self.signal_exec, self.board_mgr)
+        self.cluster_binder = ClusterStationBinder(
+            registry,
+            topology=topology,
+            cluster_topology=cluster_topology,
+            lane_shapes=self.lane_shapes,
+            service_links=service_links,
+        )
+        self.coordinator = DistributedMissionCoordinator(
+            registry,
+            self.station_manager,
+            self.cluster_binder,
+            config=coordination_config,
+            signal_exec=self.signal_exec,
+            board_mgr=self.board_mgr,
+            command_bus=self.command_bus,
+        )
         self.run_id: str | None = None
         self.last_tick: int = -1
         self.last_sim_ms: int = 0
@@ -170,19 +197,30 @@ class InfrastructureRuntime:
         self.signal_exec = FixedSignalExecutor(self.registry, topology=self.topology, optimizer=optimizer)
         self.board_mgr = AdvisoryBoardManager(self.registry, topology=self.topology, optimizer=optimizer, seed=seed)
         self.command_bus = DeviceCommandBus(self.registry, self.signal_exec, self.board_mgr)
+        self.coordinator = DistributedMissionCoordinator(
+            self.registry,
+            self.station_manager,
+            self.cluster_binder,
+            config=self.coordination_config,
+            signal_exec=self.signal_exec,
+            board_mgr=self.board_mgr,
+            command_bus=self.command_bus,
+        )
+        self.coordinator.bind_run(run_id, simulation_ms)
 
     def attach_optimizer(self, optimizer: Any) -> None:
         if optimizer is not None:
             self.signal_exec.set_signal_opt(optimizer)
             self.board_mgr.set_route_opt(optimizer)
 
-    def step(
+    def step_observe(
         self,
         session: dict[str, Any],
         snapshot: Any = None,
         engine: Any = None,
         optimizer: Any = None,
-    ) -> dict[str, Any]:
+    ) -> None:
+        """Phase 1 of closed tick: UAV kinematics/energy, fixed/UAV sensing & advisory panel execution."""
         tick = session["tick"]
         sim_ms = session["simulation_ms"]
         if self.run_id != session.get("run_id"):
@@ -198,10 +236,7 @@ class InfrastructureRuntime:
         self.last_tick = tick
         self.last_sim_ms = sim_ms
 
-        # 1. Kinematic & energy step for all UAVs + GuardStations on authoritative clock
         self.station_manager.step_all(sim_ms)
-
-        # 2. Sensor & camera observations (private vehicle list never leaks out)
         vehicles = getattr(getattr(snapshot, "engine", None), "vehicles", ()) or ()
         self.obs_engine.update(sim_ms, vehicles, self.station_manager.uavs)
         for did, pkt in self.obs_engine.latest.items():
@@ -210,10 +245,42 @@ class InfrastructureRuntime:
                 rec.timestamp_sim_ms = pkt["sample_sim_ms"]
                 rec.freshness_s = round((sim_ms - pkt["sample_sim_ms"]) / 1000.0, 3)
 
-        # 3. Advisory VMS/Directional Board exposure, compliance & validated route execution
         conn = getattr(engine, "conn", None) if engine is not None else None
         est = getattr(getattr(optimizer, "estimator", None), "_latest", None) if optimizer is not None else None
         self.board_mgr.step(sim_ms, vehicles, conn, estimate=est)
+
+    def step_coordinate(
+        self,
+        session: dict[str, Any],
+        *,
+        optimizer: Any = None,
+        engine: Any = None,
+        coordination_mode: str | None = None,
+    ) -> dict[str, Any]:
+        """Phase 2 of closed tick: consume fresh detections & coverage gaps at same simulation_ms."""
+        sim_ms = session["simulation_ms"]
+        dets = optimizer.detector.active_detections() if optimizer is not None and hasattr(optimizer, "detector") else ()
+        conn = getattr(engine, "conn", None) if engine is not None else None
+        return self.coordinator.step(
+            sim_ms,
+            detections=dets,
+            obs_engine=self.obs_engine,
+            optimizer=optimizer,
+            conn=conn,
+            coordination_mode=coordination_mode,
+        )
+
+    def step(
+        self,
+        session: dict[str, Any],
+        snapshot: Any = None,
+        engine: Any = None,
+        optimizer: Any = None,
+        *,
+        coordination_mode: str | None = None,
+    ) -> dict[str, Any]:
+        self.step_observe(session, snapshot, engine=engine, optimizer=optimizer)
+        self.step_coordinate(session, optimizer=optimizer, engine=engine, coordination_mode=coordination_mode)
         return self.summary()
 
     # ------------------------------------------------------------------ operations
@@ -320,13 +387,18 @@ class InfrastructureRuntime:
             "temporary_leases": dict(self.signal_exec.active_leases),
             "vms_messages": {k: v.to_dict() for k, v in sorted(self.board_mgr.messages.items())},
             "recent_vms_vehicle_events": self.board_mgr.vehicle_events[-20:],
+            "coordination": self.coordinator.status(),
         }
+
+    def coordination_status(self) -> dict[str, Any]:
+        return self.coordinator.status()
 
     def commands_page(self, limit: int = 100) -> dict[str, Any]:
         items = self.command_bus.log(limit=limit)
         return {"total": len(self.command_bus.commands), "items": items}
 
     def summary(self) -> dict[str, Any]:
+        coord_st = self.coordinator.status()
         return {
             "schema_version": 1,
             "run_id": self.run_id,
@@ -348,6 +420,13 @@ class InfrastructureRuntime:
                 "commands_total": len(self.command_bus.commands),
                 "active_vms": sum(1 for m in self.board_mgr.messages.values() if m.active),
                 "temporary_leases": len(self.signal_exec.active_leases),
+            },
+            "coordination": {
+                "optimizer_mode": coord_st["optimizer_mode"],
+                "ioc_available": coord_st["ioc_available"],
+                "active_missions_count": coord_st["active_missions_count"],
+                "request_counts": coord_st["request_counts"],
+                "cluster_station_mappings": coord_st["cluster_station_mappings"],
             },
         }
 
@@ -388,8 +467,10 @@ class InfrastructureRuntime:
         *,
         asset_registry: AssetRegistry | None = None,
         topology: Any = None,
+        cluster_topology: Any = None,
         lane_shapes: dict[str, list[tuple[float, float, float]]] | None = None,
         uav_specs: UavSpecs | None = None,
+        coordination_config: CoordinationConfig | None = None,
     ) -> InfrastructureRuntime:
         catalog = doc.get("infrastructure")
         if not catalog:
@@ -406,6 +487,9 @@ class InfrastructureRuntime:
             reg,
             step_ms=int(doc.get("step_ms", 500)),
             topology=topology,
+            cluster_topology=cluster_topology,
             lane_shapes=lane_shapes,
+            service_links=catalog.get("service_links"),
             uav_specs=uav_specs,
+            coordination_config=coordination_config,
         )
