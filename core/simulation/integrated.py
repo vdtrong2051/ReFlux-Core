@@ -4,29 +4,35 @@ from .kernel import Kernel
 
 
 class IntegratedKernel(Kernel):
-    def __init__(self, *args, pipeline_factory=None, **kwargs):
+    def __init__(self, *args, pipeline_factory=None, optimizer_factory=None, **kwargs):
         self.pipeline_factory = pipeline_factory
+        self.optimizer_factory = optimizer_factory
         self.pipeline = None
+        self.optimizer = None
         super().__init__(*args, **kwargs)
 
     def _dispose_pipeline(self):
         p, self.pipeline = self.pipeline, None
         if p is not None:
             p.close()
+        self.optimizer = None
 
     def _bind_run(self):
         self._dispose_pipeline()
         super()._bind_run()
-        if self.pipeline_factory is not None:
+        if self.pipeline_factory is not None or self.optimizer_factory is not None:
             try:
-                self.pipeline = self.pipeline_factory(self.session())
+                if self.pipeline_factory is not None:
+                    self.pipeline = self.pipeline_factory(self.session())
+                if self.optimizer_factory is not None:
+                    self.optimizer = self.optimizer_factory(self.session())
                 self._sample()
             except Exception:
                 self.close()
                 raise
 
     def _sample(self):
-        if self.pipeline is None or self.status not in ("RUNNING", "PAUSED"):
+        if self.status not in ("RUNNING", "PAUSED"):
             return
         event = getattr(self.runtime.engine, "event_engine", None)
         notice = None
@@ -35,7 +41,10 @@ class IntegratedKernel(Kernel):
                 source="MODELED_SCENARIO_NOTICE", case=event.plan["case"], phase=event.phase
             )
         try:
-            self.pipeline.update(self.session(), self.runtime.snapshot, notice)
+            if self.pipeline is not None:
+                self.pipeline.update(self.session(), self.runtime.snapshot, notice)
+            if self.optimizer is not None:
+                self.optimizer.step(self.session(), self.runtime.snapshot, self.runtime.engine)
         except Exception:
             self.close()
             raise
@@ -54,10 +63,50 @@ class IntegratedKernel(Kernel):
     def view(self, audience):
         self._assert_owner()
         if self.pipeline is not None and self.status in ("RUNNING", "PAUSED"):
-            self._observation = self.pipeline.summary()
+            obs = dict(self.pipeline.summary())
         else:
-            self._observation = {"status": "UNAVAILABLE", "reason": "NO_ACTIVE_PERCEPTION_RUN"}
+            obs = {"status": "UNAVAILABLE", "reason": "NO_ACTIVE_PERCEPTION_RUN"}
+        if self.optimizer is not None and self.status in ("RUNNING", "PAUSED"):
+            opt = self.optimizer.status()
+            obs["optimizer"] = {
+                "mode": opt["mode"],
+                "fallback_active": opt["fallback_active"],
+                "fallback_reason": opt["fallback_reason"],
+                "counters": opt["counters"],
+                "detections": opt["detections"],
+                "coordination_directives": opt["coordination_directives"],
+                "traffic_state": opt["traffic_state"],
+                "pending_proposals_count": len(opt["pending_proposals"]),
+                "recent_executed_count": len(opt["recent_executed"]),
+            }
+        self._observation = obs
         return super().view(audience)
+
+    def _require_optimizer(self):
+        self._assert_owner()
+        if self.optimizer is None or self.status not in ("RUNNING", "PAUSED"):
+            raise ValueError("NO_ACTIVE_OPTIMIZER")
+        return self.optimizer
+
+    def optimizer_status(self):
+        return self._require_optimizer().status()
+
+    def optimizer_decisions(self, status=None, offset=0, limit=100):
+        return self._require_optimizer().decisions(
+            approval_state=status, offset=offset, limit=limit
+        )
+
+    def optimizer_set_mode(self, mode, actor="operator"):
+        return self._require_optimizer().set_mode(mode, actor=actor)
+
+    def optimizer_approve(self, decision_id, actor="ioc"):
+        opt = self._require_optimizer()
+        sim_s = self.session()["simulation_ms"] / 1000.0
+        conn = getattr(self.runtime.engine, "conn", None) if self.runtime.engine is not None else None
+        return opt.approve_decision(decision_id, actor, simulation_s=sim_s, conn=conn)
+
+    def optimizer_reject(self, decision_id, actor="ioc", reason="operator_rejected"):
+        return self._require_optimizer().reject_decision(decision_id, actor, reason=reason)
 
     def observation_page(self, kind, offset=0, limit=100):
         self._assert_owner()

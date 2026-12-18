@@ -106,6 +106,50 @@ def create_app(service, tokens, *, root: Path | None = None, shutdown=None):
         await invoke("heartbeat")
         return {"status": "OK"}
 
+    @app.get("/api/v1/optimizer")
+    async def optimizer_status(request: Request):
+        auth(request)
+        return await invoke("optimizer_status")
+
+    @app.get("/api/v1/optimizer/decisions")
+    async def optimizer_decisions(
+        request: Request, status: str | None = None, offset: int = 0, limit: int = 100
+    ):
+        auth(request)
+        return await invoke("optimizer_decisions", status, offset, limit)
+
+    @app.post("/api/v1/optimizer/mode")
+    async def optimizer_mode(request: Request):
+        role = auth(request, True)
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        if not isinstance(body, dict) or not isinstance(body.get("mode"), str):
+            raise HTTPException(400, "MODE_REQUIRED")
+        return await invoke("optimizer_set_mode", body["mode"], role["actor"])
+
+    @app.post("/api/v1/optimizer/decisions/{decision_id}/approve")
+    async def optimizer_approve(decision_id: str, request: Request):
+        role = auth(request, True)
+        return await invoke("optimizer_approve", decision_id, role["actor"])
+
+    @app.post("/api/v1/optimizer/decisions/{decision_id}/reject")
+    async def optimizer_reject(decision_id: str, request: Request):
+        role = auth(request, True)
+        reason = "operator_rejected"
+        raw = await request.body()
+        if raw:
+            try:
+                import json
+
+                body = json.loads(raw)
+                if isinstance(body, dict) and isinstance(body.get("reason"), str):
+                    reason = body["reason"]
+            except Exception as exc:
+                raise HTTPException(400, "INVALID_JSON") from exc
+        return await invoke("optimizer_reject", decision_id, role["actor"], reason)
+
     @app.post("/api/v1/shutdown")
     async def stop_server(request: Request):
         auth(request, True)

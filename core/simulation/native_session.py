@@ -76,7 +76,7 @@ def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coor
     doc={"network_sha256":manifest["network_sha256"],"revision":manifest["revision"],"map_key":manifest["map_key"],
          "map_id":manifest.get("map_id") or MAPS[manifest["map_key"]],
          "geometry_sha256":manifest["geometry_sha256"],"map_hash":model.sha(folder/"manifest.json"),"seed":101,"step_ms":500,
-         "event":plan,"route_inventory":inv,"route_sha256":model.sha(out/"live.rou.xml"),"config_sha256":model.sha(out/"live.sumocfg"),"network_path":str(netpath.resolve()),"devices":devices,"signal_ids":tls,
+         "event":plan,"route_inventory":inv,"route_sha256":model.sha(out/"live.rou.xml"),"config_sha256":model.sha(out/"live.sumocfg"),"network_path":str(netpath.resolve()),"route_policy_path":str((folder/"geometry/route_policy.json").resolve()),"devices":devices,"signal_ids":tls,
          "scope":"synthetic admitted native probe demand, modeled lane sensors, no calibrated R2 demand remap"}
     if remapped is not None:
         from maps.native_compiler.scenario_remap import validate_catalog
@@ -124,7 +124,7 @@ def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coor
     model.save(out/"runtime.json",doc)
     return doc
 
-def make_kernel(runtime,doc):
+def make_kernel(runtime,doc,*,optimizer_config=None):
     from core.simulation.integrated import IntegratedKernel
     from core.traffic.scenario import Scenario
     from core.traffic.sumo_adapter import SumoAdapter,SumoInstallation
@@ -138,6 +138,20 @@ def make_kernel(runtime,doc):
         if model.sha(Path(doc['geometry_path']))!=doc['geometry_sha256'] or model.sha(Path(doc['remap_manifest_path']))!=doc['remap_manifest_sha256']:raise ValueError('runtime sensor input identity')
         needed={r['lane_id'] for d in catalog['devices'] for r in d['lane_segment_refs']}
         lane_shapes={l['id']:l['shape_xyz_m'] for l in model.load(Path(doc['geometry_path']))['lanes'] if l['id'] in needed}
+    optimizer_factory=None
+    if optimizer_config is not None:
+        from core.optimizer import OptimizerTopology, TrafficOptimizerEngine
+        coord_path=(doc.get("coordination") or {}).get("network.json",{}).get("path")
+        policy_path=doc.get("route_policy_path")
+        if not policy_path:
+            candidate_policy=Path(doc["network_path"]).resolve().parents[1]/"geometry/route_policy.json"
+            if candidate_policy.is_file():policy_path=str(candidate_policy)
+        topo=OptimizerTopology.from_files(doc["network_path"],policy_path,coord_path)
+        preassigned=frozenset((doc.get("event_plan") or {}).get("diverted_vehicle_ids",()))
+        def optimizer_factory(session):
+            eng=TrafficOptimizerEngine(topo,optimizer_config,preassigned_diversion_ids=preassigned)
+            eng.bind_run(session.get("run_id"))
+            return eng
     logs=0
     class EventAdapter(SumoAdapter):
         def open(self):
@@ -162,7 +176,8 @@ def make_kernel(runtime,doc):
         return EventAdapter(s,install,runtime/f"sumo-live-{logs}.log")
     return IntegratedKernel(doc["map_key"],scenario,doc["map_hash"],doc["geometry_sha256"],doc["network_sha256"],
         factory,runtime/"commands.sqlite",
-        pipeline_factory=lambda session:NativeLaneSensors(session,[d["lane_id"] for d in doc["devices"]],doc["signal_ids"],catalog,lane_shapes))
+        pipeline_factory=lambda session:NativeLaneSensors(session,[d["lane_id"] for d in doc["devices"]],doc["signal_ids"],catalog,lane_shapes),
+        optimizer_factory=optimizer_factory)
 
 def smoke(runtime,doc,scene,report):
     """Actual live TraCI verification; never substitute mock results for this gate."""

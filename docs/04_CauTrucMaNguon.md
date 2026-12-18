@@ -2,6 +2,7 @@
 | Vị trí | Trách nhiệm |
 |---|---|
 | `core/simulation/` | Kernel, event bus, chủ sở hữu phiên và pipeline quan sát |
+| `core/optimizer/` | Ước lượng trạng thái giao thông, phát hiện ùn tắc/sự cố, điều khiển tín hiệu, định tuyến động và vòng đời quyết định |
 | `core/traffic/` | Mạng SUMO, scenario, adapter và trạng thái native |
 | `core/perception/` | Cảm biến, quan sát, trạm gác và hợp nhất mẫu |
 | `core/infrastructure/` | Catalog, trạng thái thiết bị |
@@ -70,3 +71,6 @@ migration lịch sử, không phải dependency của runner hiện tại.
 `maps/road_model/port_surface.py` vá khe tại điểm nối làn cùng cao độ theo connection native và thu dần biên ở các làn ngoài kết thúc trước vòng xuyến. Bước semantic domains tiếp tục cắt các đảo nguồn trước khi chia tam giác.
 
 `core/graphs/coordination.py` dựng đồ thị điều phối theo cạnh có hướng và lượt rẽ native. Các nhánh nhỏ chỉ rời đồ thị chính khi chúng bám vào một nút và mọi hành trình xuyên nhánh đều có lượt rẽ thay thế đã tồn tại cho từng loại xe. Các cạnh có ràng buộc lịch sử tuyến, nằm trên demand đã nạp, hoặc phục vụ đèn tín hiệu, vòng xuyến và công trình giao thông được bảo vệ. Cạnh và nút giữ nguyên ID native. Tuyến đã được admission có thể tách thành các đoạn điều phối và đoạn tiếp cận địa phương để khôi phục đúng thứ tự và OD.
+
+### OC-04 Traffic Optimizer
+`core/optimizer/` bổ sung `TrafficStateEstimator`, `CongestionDetector`, `CorridorCoordinator`, `AdaptiveSignalOptimizer`, `DynamicRouteOptimizer` và `TrafficOptimizerEngine` chạy đồng bộ trên owner thread qua `IntegratedKernel` và `SumoAdapter` duy nhất. Mọi đề xuất tín hiệu dùng `safe_successor` và `setPhaseDuration` có giới hạn min/max green và Readback; mọi định tuyến động bảo toàn OD, kiểm tra `LaneAccess` và `route_policy_violations`. API local qua `adapters/websocket/api.py` cung cấp `/api/v1/optimizer`, `/api/v1/optimizer/decisions`, `/api/v1/optimizer/mode`, `/api/v1/optimizer/decisions/{id}/approve` và `/reject`. `scripts/s1/run_oc04_experiments.py` chạy thí nghiệm đối chứng ghép cặp trên M01–M04.
