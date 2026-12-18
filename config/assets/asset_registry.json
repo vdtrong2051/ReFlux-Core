@@ -1,0 +1,575 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-18T12:45:45Z",
+  "assets": {
+    "FIXED_CAMERA": {
+      "asset_id": "asset-cctv-v2",
+      "category": "FIXED_CAMERA",
+      "status": "AVAILABLE",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/visual_v2/cctv.glb",
+      "web_url": "/assets/visual_v2/cctv.glb",
+      "format": "glb",
+      "bytes": 1427996,
+      "sha256": "4a21658242ca3c14bb2a9ca076fb4f55c7c88deed2dc1c93900d384caa1fe2c7",
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/visual_v2/cctv_diffuse.jpg",
+        "apps/urban-simulator/frontend/public/assets/visual_v2/cctv_normal.jpg",
+        "apps/urban-simulator/frontend/public/assets/visual_v2/cctv_orm.jpg"
+      ],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "COMMAND_UAV": {
+      "asset_id": "asset-quadcopter-v2",
+      "category": "UAV_AIRFRAME_SHARED",
+      "status": "AVAILABLE",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter.glb",
+      "web_url": "/assets/visual_v2/quadcopter.glb",
+      "format": "glb",
+      "bytes": 1491348,
+      "sha256": "dc4883f0099edb965c38d5a6963f1028b0234594d260a27e409635b3e205dbd0",
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter_diffuse.jpg",
+        "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter_normal.jpg",
+        "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter_orm.jpg"
+      ],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.35,
+          1.35,
+          1.35
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "MEMBER_UAV": {
+      "asset_id": "asset-quadcopter-v2",
+      "category": "UAV_AIRFRAME",
+      "status": "AVAILABLE",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter.glb",
+      "web_url": "/assets/visual_v2/quadcopter.glb",
+      "format": "glb",
+      "bytes": 1491348,
+      "sha256": "dc4883f0099edb965c38d5a6963f1028b0234594d260a27e409635b3e205dbd0",
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter_diffuse.jpg",
+        "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter_normal.jpg",
+        "apps/urban-simulator/frontend/public/assets/visual_v2/quadcopter_orm.jpg"
+      ],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "FIXED_TRAFFIC_SIGNAL": {
+      "asset_id": "asset-kenney-traffic-light",
+      "category": "FIXED_TRAFFIC_SIGNAL",
+      "status": "AVAILABLE",
+      "workspace": "_reference_ReFlux",
+      "relative_path": "05-assets/kenney/city-kit-roads/Models/GLB format/traffic-light.glb",
+      "web_url": null,
+      "format": "glb",
+      "bytes": 20344,
+      "sha256": "6c9ee253b7370e1043168493b2e662b349484a0cdd02100cff04d9d8d1bd9abb",
+      "texture_dependencies": [
+        "05-assets/kenney/city-kit-roads/Models/GLB format/Textures/colormap.png"
+      ],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "VARIABLE_MESSAGE_SIGN": {
+      "asset_id": "asset-kenney-sign-highway-wide",
+      "category": "VARIABLE_MESSAGE_SIGN",
+      "status": "AVAILABLE",
+      "workspace": "_reference_ReFlux",
+      "relative_path": "05-assets/kenney/city-kit-roads/Models/GLB format/sign-highway-wide.glb",
+      "web_url": null,
+      "format": "glb",
+      "bytes": 13968,
+      "sha256": "9b133033576388d10fdced59d2ef92bc30409fda3dfb40d6334f35276729d1fd",
+      "texture_dependencies": [
+        "05-assets/kenney/city-kit-roads/Models/GLB format/Textures/colormap.png"
+      ],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "CONSTRUCTION_BARRIER": {
+      "asset_id": "asset-kenney-barrier",
+      "category": "BARRIER",
+      "status": "AVAILABLE",
+      "workspace": "_reference_ReFlux",
+      "relative_path": "05-assets/kenney/city-kit-roads/Models/GLB format/construction-barrier.glb",
+      "web_url": null,
+      "format": "glb",
+      "bytes": 7052,
+      "sha256": "906f73a6d62d8de58a4c5a19e76ff95b460c42b37e5fa37478b8612f06793f26",
+      "texture_dependencies": [],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "CONSTRUCTION_CONE": {
+      "asset_id": "asset-kenney-cone",
+      "category": "CONE",
+      "status": "AVAILABLE",
+      "workspace": "_reference_ReFlux",
+      "relative_path": "05-assets/kenney/city-kit-roads/Models/GLB format/construction-cone.glb",
+      "web_url": null,
+      "format": "glb",
+      "bytes": 7056,
+      "sha256": "50ceae45cd1d71f738a8f7c40f8b6b46f360063c2754bf717aae54013d6f2ee4",
+      "texture_dependencies": [],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "VEHICLE_SEDAN": {
+      "asset_id": "asset-kenney-sedan",
+      "category": "VEHICLE",
+      "status": "AVAILABLE",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/car-kit/Models/GLB format/sedan.glb",
+      "web_url": "/assets/car-kit/Models/GLB format/sedan.glb",
+      "format": "glb",
+      "bytes": 172216,
+      "sha256": "b532ea7d2c59f7f6b22b138cf1955218a2c1898f1cea932af4d3fd563c3959b7",
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/car-kit/Models/GLB format/Textures/colormap.png"
+      ],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "VEHICLE_SUV": {
+      "asset_id": "asset-kenney-suv",
+      "category": "VEHICLE",
+      "status": "AVAILABLE",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/car-kit/Models/GLB format/suv.glb",
+      "web_url": "/assets/car-kit/Models/GLB format/suv.glb",
+      "format": "glb",
+      "bytes": 207572,
+      "sha256": "9df31f6e89e927a8176fc792aa125f0b19dc1ba29d2025bfef7c4f4d6ab1778a",
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/car-kit/Models/GLB format/Textures/colormap.png"
+      ],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "VEHICLE_BUS": {
+      "asset_id": "asset-bus-v2",
+      "category": "VEHICLE",
+      "status": "AVAILABLE",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/visual_v2/bus.glb",
+      "web_url": "/assets/visual_v2/bus.glb",
+      "format": "glb",
+      "bytes": 39956,
+      "sha256": "68e48d3d9a555033a0713ee2ce024ab55f66ddb88c672f7e56f84732c05a980e",
+      "texture_dependencies": [],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "VEHICLE_TRUCK": {
+      "asset_id": "asset-truck-v2",
+      "category": "VEHICLE",
+      "status": "AVAILABLE",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/visual_v2/truck.glb",
+      "web_url": "/assets/visual_v2/truck.glb",
+      "format": "glb",
+      "bytes": 41708,
+      "sha256": "2c6204ddbfd19dcc358622ded1405c4e575bd6725f252318055e2c183ebc9e2c",
+      "texture_dependencies": [],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "VEHICLE_SCOOTER": {
+      "asset_id": "asset-scooter-v2",
+      "category": "VEHICLE",
+      "status": "AVAILABLE",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/visual_v2/scooter.glb",
+      "web_url": "/assets/visual_v2/scooter.glb",
+      "format": "glb",
+      "bytes": 1339312,
+      "sha256": "ea7ccb1804ce41b3703e76da7df9774f2276e5c4fcd5148af5303562bad9612c",
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/visual_v2/scooter_diffuse.jpg",
+        "apps/urban-simulator/frontend/public/assets/visual_v2/scooter_normal.jpg",
+        "apps/urban-simulator/frontend/public/assets/visual_v2/scooter_orm.jpg"
+      ],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "VEHICLE_AMBULANCE": {
+      "asset_id": "asset-kenney-ambulance",
+      "category": "EMERGENCY_VEHICLE",
+      "status": "AVAILABLE",
+      "workspace": "_reference_ReFlux",
+      "relative_path": "05-assets/kenney/car-kit/Models/GLB format/ambulance.glb",
+      "web_url": null,
+      "format": "glb",
+      "bytes": 233612,
+      "sha256": "9e429e2b6202c0d78d0c38b2adbaae6b77716bb2a0f6fbb2811556e1fb31edba",
+      "texture_dependencies": [],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "VEHICLE_POLICE": {
+      "asset_id": "asset-kenney-police",
+      "category": "EMERGENCY_VEHICLE",
+      "status": "AVAILABLE",
+      "workspace": "_reference_ReFlux",
+      "relative_path": "05-assets/kenney/car-kit/Models/GLB format/police.glb",
+      "web_url": null,
+      "format": "glb",
+      "bytes": 195336,
+      "sha256": "a617b880594f56239b7ac4cf6fd4d74ebdae3ba6c5d842e77c76a5906eff352a",
+      "texture_dependencies": [],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "STREET_LAMP": {
+      "asset_id": "asset-streetlamp-v3",
+      "category": "ROADSIDE_POLE",
+      "status": "AVAILABLE",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/visual_v3/streetlamp.glb",
+      "web_url": "/assets/visual_v3/streetlamp.glb",
+      "format": "glb",
+      "bytes": 16072,
+      "sha256": "6187c15c04bc8d4883bd1a27a1d9789d98aa7c2599531dca77b9b58e7bf3d61f",
+      "texture_dependencies": [],
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "license": "CC0-1.0",
+      "renderer_compatibility": [
+        "CesiumJS_glTF",
+        "ThreeJS_GLTFLoader",
+        "Godot4_GLB"
+      ]
+    },
+    "GUARD_STATION": {
+      "asset_id": "placeholder-guard-station",
+      "category": "GUARD_STATION",
+      "status": "PLACEHOLDER_REQUIRED",
+      "fallback_primitive": "box_shelter_with_antenna_marker",
+      "notes": "No dedicated roadside guard station GLB; shop.glb/streetlamp.glb or primitive geometry may serve as temporary proxy in OC-06.",
+      "license": "N/A"
+    },
+    "UAV_DOCK": {
+      "asset_id": "placeholder-uav-dock",
+      "category": "UAV_DOCK",
+      "status": "PLACEHOLDER_REQUIRED",
+      "fallback_primitive": "landing_pad_cylinder_marker",
+      "notes": "No dedicated UAV docking/charging pad GLB in any workspace.",
+      "license": "N/A"
+    },
+    "UAV_CAMERA": {
+      "asset_id": "placeholder-uav-gimbal",
+      "category": "UAV_CAMERA",
+      "status": "PLACEHOLDER_REQUIRED",
+      "fallback_primitive": "attached_to_uav_airframe_pose",
+      "notes": "Attached to quadcopter.glb pose; no separate gimbal GLB.",
+      "license": "N/A"
+    },
+    "TRAFFIC_SENSOR": {
+      "asset_id": "placeholder-traffic-detector",
+      "category": "TRAFFIC_SENSOR",
+      "status": "PLACEHOLDER_REQUIRED",
+      "fallback_primitive": "pole_mounted_box_or_road_loop_marker",
+      "notes": "No dedicated inductive loop/radar detector GLB.",
+      "license": "N/A"
+    },
+    "TEMPORARY_TRAFFIC_SIGNAL": {
+      "asset_id": "placeholder-portable-signal",
+      "category": "TEMPORARY_TRAFFIC_SIGNAL",
+      "status": "PLACEHOLDER_REQUIRED",
+      "proxy_asset_ref": "asset-kenney-traffic-light",
+      "notes": "No dedicated wheeled/portable traffic light GLB; can temporarily proxy with traffic-light.glb + construction-cone.glb.",
+      "license": "CC0-1.0 (proxy)"
+    },
+    "DIRECTIONAL_BOARD": {
+      "asset_id": "placeholder-directional-board",
+      "category": "DIRECTIONAL_BOARD",
+      "status": "PLACEHOLDER_REQUIRED",
+      "proxy_asset_ref": "asset-kenney-sign-highway-wide",
+      "notes": "No dedicated dynamic arrow board GLB; sign-highway-wide.glb or road-sign-warning.glb available as static proxy.",
+      "license": "CC0-1.0 (proxy)"
+    },
+    "COMMUNICATION_NODE": {
+      "asset_id": "placeholder-comm-cabinet",
+      "category": "COMMUNICATION_NODE",
+      "status": "PLACEHOLDER_REQUIRED",
+      "fallback_primitive": "roadside_cabinet_box",
+      "notes": "No dedicated roadside cabinet/antenna GLB.",
+      "license": "N/A"
+    },
+    "IOC": {
+      "asset_id": "placeholder-ioc-hub",
+      "category": "IOC",
+      "status": "PLACEHOLDER_REQUIRED",
+      "fallback_primitive": "command_hub_marker",
+      "notes": "Logical command hub; optional tower.glb/house.glb proxy if rendered.",
+      "license": "N/A"
+    }
+  },
+  "provenance_notes": "All canonical assets verified present by SHA-256; MISSING/PLACEHOLDER_REQUIRED entries explicitly flagged."
+}

@@ -4,11 +4,15 @@ from .kernel import Kernel
 
 
 class IntegratedKernel(Kernel):
-    def __init__(self, *args, pipeline_factory=None, optimizer_factory=None, **kwargs):
+    def __init__(
+        self, *args, pipeline_factory=None, optimizer_factory=None, infrastructure_factory=None, **kwargs
+    ):
         self.pipeline_factory = pipeline_factory
         self.optimizer_factory = optimizer_factory
+        self.infrastructure_factory = infrastructure_factory
         self.pipeline = None
         self.optimizer = None
+        self.infrastructure = None
         super().__init__(*args, **kwargs)
 
     def _dispose_pipeline(self):
@@ -16,16 +20,23 @@ class IntegratedKernel(Kernel):
         if p is not None:
             p.close()
         self.optimizer = None
+        self.infrastructure = None
 
     def _bind_run(self):
         self._dispose_pipeline()
         super()._bind_run()
-        if self.pipeline_factory is not None or self.optimizer_factory is not None:
+        if (
+            self.pipeline_factory is not None
+            or self.optimizer_factory is not None
+            or self.infrastructure_factory is not None
+        ):
             try:
                 if self.pipeline_factory is not None:
                     self.pipeline = self.pipeline_factory(self.session())
                 if self.optimizer_factory is not None:
                     self.optimizer = self.optimizer_factory(self.session())
+                if self.infrastructure_factory is not None:
+                    self.infrastructure = self.infrastructure_factory(self.session())
                 self._sample()
             except Exception:
                 self.close()
@@ -43,6 +54,8 @@ class IntegratedKernel(Kernel):
         try:
             if self.pipeline is not None:
                 self.pipeline.update(self.session(), self.runtime.snapshot, notice)
+            if self.infrastructure is not None:
+                self.infrastructure.step(self.session(), self.runtime.snapshot)
             if self.optimizer is not None:
                 self.optimizer.step(self.session(), self.runtime.snapshot, self.runtime.engine)
         except Exception:
@@ -79,8 +92,30 @@ class IntegratedKernel(Kernel):
                 "pending_proposals_count": len(opt["pending_proposals"]),
                 "recent_executed_count": len(opt["recent_executed"]),
             }
+        if self.infrastructure is not None and self.status in ("RUNNING", "PAUSED"):
+            obs["infrastructure"] = self.infrastructure.summary()
         self._observation = obs
         return super().view(audience)
+
+    def _require_infrastructure(self):
+        self._assert_owner()
+        if self.infrastructure is None or self.status not in ("RUNNING", "PAUSED"):
+            raise ValueError("NO_ACTIVE_INFRASTRUCTURE")
+        return self.infrastructure
+
+    def infrastructure_summary(self):
+        return self._require_infrastructure().summary()
+
+    def infrastructure_devices(self, device_type=None, station_id=None, offset=0, limit=100):
+        return self._require_infrastructure().devices_page(
+            device_type=device_type, station_id=station_id, offset=offset, limit=limit
+        )
+
+    def infrastructure_uavs(self):
+        return self._require_infrastructure().uavs_list()
+
+    def infrastructure_stations(self):
+        return self._require_infrastructure().stations_list()
 
     def _require_optimizer(self):
         self._assert_owner()

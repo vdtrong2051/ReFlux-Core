@@ -74,7 +74,7 @@ def make_app(setup,scene,runtime,admin,observer,*,graph=None,shutdown=None,optim
     ref=build.Reference(model.load(scene/"scene.json")["native_location"])
     from core.optimizer import OptimizerConfig, OptimizerMode
     opt_cfg=OptimizerConfig(mode=OptimizerMode(optimizer_mode))
-    service=SessionService(lambda:make_kernel(runtime,doc,optimizer_config=opt_cfg),live=True)
+    service=SessionService(lambda:make_kernel(runtime,doc,optimizer_config=opt_cfg,enable_infrastructure=bool(doc.get("infrastructure"))),live=True)
     app=create_app(service,{admin:{"audience":"truth","actor":"ioc","admin":True},
                             observer:{"audience":"observation","actor":"observer","admin":False}},root=ROOT,shutdown=shutdown)
     if graph is not None:

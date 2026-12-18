@@ -150,6 +150,32 @@ def create_app(service, tokens, *, root: Path | None = None, shutdown=None):
                 raise HTTPException(400, "INVALID_JSON") from exc
         return await invoke("optimizer_reject", decision_id, role["actor"], reason)
 
+    @app.get("/api/v1/infrastructure/summary")
+    async def infrastructure_summary(request: Request):
+        auth(request)
+        return await invoke("infrastructure_summary")
+
+    @app.get("/api/v1/infrastructure/devices")
+    async def infrastructure_devices(
+        request: Request,
+        device_type: str | None = None,
+        station_id: str | None = None,
+        offset: int = 0,
+        limit: int = 100,
+    ):
+        auth(request)
+        return await invoke("infrastructure_devices", device_type, station_id, offset, limit)
+
+    @app.get("/api/v1/infrastructure/uavs")
+    async def infrastructure_uavs(request: Request):
+        auth(request)
+        return await invoke("infrastructure_uavs")
+
+    @app.get("/api/v1/infrastructure/stations")
+    async def infrastructure_stations(request: Request):
+        auth(request)
+        return await invoke("infrastructure_stations")
+
     @app.post("/api/v1/shutdown")
     async def stop_server(request: Request):
         auth(request, True)

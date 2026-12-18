@@ -124,7 +124,7 @@ def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coor
     model.save(out/"runtime.json",doc)
     return doc
 
-def make_kernel(runtime,doc,*,optimizer_config=None):
+def make_kernel(runtime,doc,*,optimizer_config=None,enable_infrastructure=False):
     from core.simulation.integrated import IntegratedKernel
     from core.traffic.scenario import Scenario
     from core.traffic.sumo_adapter import SumoAdapter,SumoInstallation
@@ -152,6 +152,14 @@ def make_kernel(runtime,doc,*,optimizer_config=None):
             eng=TrafficOptimizerEngine(topo,optimizer_config,preassigned_diversion_ids=preassigned)
             eng.bind_run(session.get("run_id"))
             return eng
+    infrastructure_factory=None
+    if enable_infrastructure and catalog:
+        from core.infrastructure.runtime import InfrastructureRuntime
+        infra_template=InfrastructureRuntime.from_runtime_doc(doc)
+        def infrastructure_factory(session):
+            rt=InfrastructureRuntime(infra_template.registry)
+            rt.bind_run(session.get("run_id"),session.get("simulation_ms",0))
+            return rt
     logs=0
     class EventAdapter(SumoAdapter):
         def open(self):
@@ -177,7 +185,8 @@ def make_kernel(runtime,doc,*,optimizer_config=None):
     return IntegratedKernel(doc["map_key"],scenario,doc["map_hash"],doc["geometry_sha256"],doc["network_sha256"],
         factory,runtime/"commands.sqlite",
         pipeline_factory=lambda session:NativeLaneSensors(session,[d["lane_id"] for d in doc["devices"]],doc["signal_ids"],catalog,lane_shapes),
-        optimizer_factory=optimizer_factory)
+        optimizer_factory=optimizer_factory,
+        infrastructure_factory=infrastructure_factory)
 
 def smoke(runtime,doc,scene,report):
     """Actual live TraCI verification; never substitute mock results for this gate."""
