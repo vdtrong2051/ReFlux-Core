@@ -49,7 +49,8 @@ class IntegratedKernel(Kernel):
         self._reset_analytics()
         super()._bind_run()
         self.event_manager.bind_run(self.session().get("run_id"))
-        self.field_ops.bind_run(self.session().get("run_id"), self.session().get("map_revision"))
+        sess = self.session()
+        self.field_ops.bind_run(sess.get("run_id"), sess.get("map_revision"), map_key=sess.get("scenario_id"))
         if (
             self.pipeline_factory is not None
             or self.optimizer_factory is not None
@@ -491,41 +492,49 @@ class IntegratedKernel(Kernel):
         self.pipeline.set_fault(device_id, fault, self.session()["tick"])
         self._sample()
 
-    def field_overview(self):
+    def field_overview(self, actor=None, actor_area=None, is_admin=False, is_supervisor=False):
         self._assert_owner()
-        return self.field_ops.summary()
+        return self.field_ops.summary(actor=actor, actor_area=actor_area, is_admin=is_admin, is_supervisor=is_supervisor)
 
-    def field_tasks(self):
+    def field_tasks(self, actor=None, actor_area=None, is_admin=False, is_supervisor=False):
         self._assert_owner()
-        return {"items": self.field_ops.tasks_list()}
+        return {"items": self.field_ops.tasks_list(actor=actor, actor_area=actor_area, is_admin=is_admin, is_supervisor=is_supervisor)}
 
-    def field_task_create(self, payload, actor="csgt", actor_area=None, is_admin=False):
+    def field_task_get(self, task_id, actor=None, actor_area=None, is_admin=False, is_supervisor=False):
+        self._assert_owner()
+        return self.field_ops.get_task(task_id, actor=actor, actor_area=actor_area, is_admin=is_admin, is_supervisor=is_supervisor)
+
+    def field_task_create(self, payload, actor="", actor_area=None, is_admin=False, is_supervisor=False):
         self._assert_owner()
         sim_s = self.session().get("simulation_ms", 0) / 1000.0
-        return self.field_ops.create_task(payload, actor=actor, sim_s=sim_s, actor_area=actor_area, is_admin=is_admin)
+        return self.field_ops.create_task(payload, actor=actor, sim_s=sim_s, actor_area=actor_area, is_admin=is_admin, is_supervisor=is_supervisor)
 
-    def field_task_status(self, task_id, new_status, actor="csgt", note="", actor_area=None, is_admin=False):
+    def field_task_status(self, task_id, new_status, actor="", note="", actor_area=None, is_admin=False, is_supervisor=False):
         self._assert_owner()
         sim_s = self.session().get("simulation_ms", 0) / 1000.0
-        return self.field_ops.update_task_status(task_id, new_status, actor=actor, sim_s=sim_s, note=note, actor_area=actor_area, is_admin=is_admin)
+        return self.field_ops.update_task_status(task_id, new_status, actor=actor, sim_s=sim_s, note=note, actor_area=actor_area, is_admin=is_admin, is_supervisor=is_supervisor)
 
-    def field_reports(self):
+    def field_reports(self, actor=None, actor_area=None, is_admin=False, is_supervisor=False):
         self._assert_owner()
-        return {"items": self.field_ops.reports_list()}
+        return {"items": self.field_ops.reports_list(actor=actor, actor_area=actor_area, is_admin=is_admin, is_supervisor=is_supervisor)}
 
-    def field_report_submit(self, payload, actor="csgt", actor_area=None, is_admin=False):
+    def field_report_get(self, report_id, actor=None, actor_area=None, is_admin=False, is_supervisor=False):
+        self._assert_owner()
+        return self.field_ops.get_report(report_id, actor=actor, actor_area=actor_area, is_admin=is_admin, is_supervisor=is_supervisor)
+
+    def field_report_submit(self, payload, actor="", actor_area=None, is_admin=False):
         self._assert_owner()
         sim_s = self.session().get("simulation_ms", 0) / 1000.0
         return self.field_ops.submit_report(payload, actor=actor, sim_s=sim_s, actor_area=actor_area, is_admin=is_admin)
 
-    def field_report_confirm(self, report_id, action="CONFIRM", actor="csgt", actor_area=None, is_admin=False):
+    def field_report_confirm(self, report_id, action="CONFIRM", actor="", actor_area=None, is_admin=False, is_supervisor=False):
         self._assert_owner()
         sim_s = self.session().get("simulation_ms", 0) / 1000.0
-        return self.field_ops.confirm_report(report_id, action, actor=actor, sim_s=sim_s, actor_area=actor_area, is_admin=is_admin)
+        return self.field_ops.confirm_report(report_id, action, actor=actor, sim_s=sim_s, actor_area=actor_area, is_admin=is_admin, is_supervisor=is_supervisor)
 
-    def field_audit(self, limit=100):
+    def field_audit(self, limit=100, actor=None, actor_area=None, is_admin=False, is_supervisor=False):
         self._assert_owner()
-        return {"items": self.field_ops.audit_list(limit=limit)}
+        return {"items": self.field_ops.audit_list(limit=limit, actor=actor, actor_area=actor_area, is_admin=is_admin, is_supervisor=is_supervisor)}
 
     def close(self):
         self._assert_owner()

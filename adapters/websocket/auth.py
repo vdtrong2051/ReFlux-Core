@@ -23,7 +23,7 @@ COOKIE_NAME = "reflux_sid"
 CSRF_HEADER = "x-reflux-csrf"
 TOKEN_HEADER = "x-reflux-token"
 ALLOWED_APPS = frozenset({"urban", "command", "csgt", "cli"})
-ALLOWED_CAPABILITIES = frozenset({"session.lifecycle", "field.operate"})
+ALLOWED_CAPABILITIES = frozenset({"session.lifecycle", "field.operate", "field.supervise"})
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "[::1]"})
 
 
@@ -113,7 +113,8 @@ class Principal:
                 "read_truth": self.audience == "truth",
                 "operate": self.role >= Role.OPERATOR,
                 "session_lifecycle": self.has_capability("session.lifecycle"),
-                "field_operate": self.has_capability("field.operate") or self.role >= Role.OPERATOR,
+                "field_operate": self.has_capability("field.operate") or self.has_capability("field.supervise"),
+                "field_supervise": self.has_capability("field.supervise"),
                 "admin": self.role >= Role.ADMIN,
             },
         }
@@ -229,6 +230,17 @@ class SessionAuthStore:
             raise ValueError(f"INVALID_CAPABILITIES:{sorted(caps - ALLOWED_CAPABILITIES)}")
         if r == Role.OBSERVER and caps:
             raise ValueError("OBSERVER_CANNOT_RECEIVE_CAPABILITIES")
+        norm_area = str(area_scope).strip().lower() if area_scope else None
+        if norm_area is not None:
+            if norm_area == "*":
+                if r < Role.ADMIN:
+                    raise ValueError("WILDCARD_SCOPE_ADMIN_ONLY")
+            else:
+                from core.simulation.field_ops import normalize_scope
+
+                norm_area = normalize_scope(norm_area)
+        if app == "csgt" and r < Role.ADMIN and not norm_area:
+            raise ValueError("CSGT_AREA_SCOPE_REQUIRED")
         ticket = secrets.token_urlsafe(32)
         exp = _now_ms() + int((self._bootstrap_ttl_ms if ttl_s is None else ttl_s * 1000))
         entry = _BootstrapEntry(
@@ -240,7 +252,7 @@ class SessionAuthStore:
             expires_at_ms=exp,
             run_scope=run_scope,
             capabilities=caps,
-            area_scope=str(area_scope).strip().lower() if area_scope else None,
+            area_scope=norm_area,
         )
         self._cleanup()
         self._bootstraps[entry.ticket_hash] = entry

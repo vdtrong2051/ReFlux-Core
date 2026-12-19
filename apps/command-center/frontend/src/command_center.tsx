@@ -250,18 +250,42 @@ function CommandCenterApp() {
     setAuditRows([]);
   }, [snap.runId]);
 
+  const moduleAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      moduleAbortRef.current?.abort();
+    };
+  }, []);
+
   const refreshModuleData = useCallback(async (targetNav: NavId) => {
-    if (!client.getSnapshot().auth) return;
+    const cur = client.getSnapshot();
+    if (!cur.auth || cur.connectionState !== 'connected') return;
+    const st = String(cur.session?.status ?? '');
+    if (st === 'SWITCHING' || st === 'INITIALIZING') return;
+    moduleAbortRef.current?.abort();
+    const ac = new AbortController();
+    moduleAbortRef.current = ac;
+    const gen = cur.runGeneration;
+    const isCurrent = () => !ac.signal.aborted && client.getSnapshot().runGeneration === gen;
+    const isExpectedAbort = (err: unknown) => {
+      const s = String(err ?? '');
+      return ac.signal.aborted || s.includes('AbortError') || s.includes('STALE_RESPONSE_DISCARDED') || s.includes('RUN_EXPIRED_LOCAL');
+    };
+    const runActive = st === 'RUNNING' || st === 'PAUSED';
+    const opt = { signal: ac.signal, expectedRunId: cur.runId };
+
     if (targetNav === 'infrastructure' || targetNav === 'cameras' || targetNav === 'stations' || targetNav === 'uavs') {
-      void client.requestJson<ReconciliationPayload>('/api/v1/infrastructure/reconciliation').then(setReconciliation).catch(() => {});
-      void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/devices?limit=500').then((r) => setInfraDevices(r.items ?? [])).catch(() => setInfraDevices([]));
-      void client.requestJson<Array<Record<string, unknown>>>('/api/v1/infrastructure/stations').then((r) => setStationsList(Array.isArray(r) ? r : [])).catch(() => setStationsList([]));
+      void client.requestJson<ReconciliationPayload>('/api/v1/infrastructure/reconciliation', opt).then((r) => { if (isCurrent()) setReconciliation(r); }).catch((e) => { if (!isExpectedAbort(e)) { /* preserve last valid state on transient error */ } });
+      void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/devices?limit=500', opt).then((r) => { if (isCurrent()) setInfraDevices(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setInfraDevices([]); });
+      void client.requestJson<Array<Record<string, unknown>>>('/api/v1/infrastructure/stations', opt).then((r) => { if (isCurrent()) setStationsList(Array.isArray(r) ? r : []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setStationsList([]); });
     }
     if (targetNav === 'cameras') {
-      void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/observations?limit=150').then((r) => setObsItems(r.items ?? [])).catch(() => setObsItems([]));
+      void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/observations?limit=150', opt).then((r) => { if (isCurrent()) setObsItems(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setObsItems([]); });
     }
     if (targetNav === 'analytics' || targetNav === 'overview') {
-      void client.requestJson<TrafficAnalyticsPayload>('/api/v1/traffic/analytics').then((r) => {
+      void client.requestJson<TrafficAnalyticsPayload>('/api/v1/traffic/analytics', opt).then((r) => {
+        if (!isCurrent()) return;
         setAnalytics(r);
         if (r.status === 'AVAILABLE') {
           setSeries((prev) => {
@@ -284,22 +308,27 @@ function CommandCenterApp() {
       }).catch(() => {});
     }
     if (targetNav === 'operations' || targetNav === 'ioc') {
-      void client.requestJson<Record<string, unknown>>('/api/v1/optimizer').then(setOptStatusFull).catch(() => setOptStatusFull(null));
-      void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/optimizer/decisions?limit=100').then((r) => setOptDecisions(r.items ?? [])).catch(() => setOptDecisions([]));
+      void client.requestJson<Record<string, unknown>>('/api/v1/optimizer', opt).then((r) => { if (isCurrent()) setOptStatusFull(r); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setOptStatusFull(null); });
+      if (runActive) {
+        void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/optimizer/decisions?limit=100', opt).then((r) => { if (isCurrent()) setOptDecisions(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setOptDecisions([]); });
+      } else if (isCurrent()) {
+        setOptDecisions([]);
+      }
     }
     if (targetNav === 'ioc' || targetNav === 'stations' || targetNav === 'clusters') {
-      void client.requestJson<ClusterSummaryPayload>('/api/v1/clusters/summary').then(setClusters).catch(() => setClusters(null));
-      void client.requestJson<Array<Record<string, unknown>>>('/api/v1/infrastructure/stations').then((r) => setStationsList(Array.isArray(r) ? r : [])).catch(() => {});
+      void client.requestJson<ClusterSummaryPayload>('/api/v1/clusters/summary', opt).then((r) => { if (isCurrent()) setClusters(r); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setClusters(null); });
+      void client.requestJson<Array<Record<string, unknown>>>('/api/v1/infrastructure/stations', opt).then((r) => { if (isCurrent()) setStationsList(Array.isArray(r) ? r : []); }).catch(() => {});
     }
     if (targetNav === 'audit') {
-      void client.requestJson<{ items: UnifiedAuditRow[] }>('/api/v1/audit?limit=150').then((r) => setAuditRows(r.items ?? [])).catch(() => setAuditRows([]));
+      void client.requestJson<{ items: UnifiedAuditRow[] }>('/api/v1/audit?limit=150', opt).then((r) => { if (isCurrent()) setAuditRows(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setAuditRows([]); });
     }
     if (targetNav === 'events' || targetNav === 'overview') {
-      void client.requestJson<{ road_notice?: Record<string, unknown> | null }>('/api/v1/events/scenario').then((r) => setScenarioNotice(r.road_notice ?? null)).catch(() => setScenarioNotice(null));
+      void client.requestJson<{ road_notice?: Record<string, unknown> | null }>('/api/v1/events/scenario', opt).then((r) => { if (isCurrent()) setScenarioNotice(r.road_notice ?? null); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setScenarioNotice(null); });
     }
     if (targetNav === 'events') {
-      void client.requestJson<Record<string, unknown>>('/api/v1/events/managed').then(setManagedEvents).catch(() => setManagedEvents(null));
-      void client.requestJson<{ categories: Record<string, Record<string, unknown>> | Array<Record<string, unknown>> }>('/api/v1/events/capabilities').then((r) => {
+      void client.requestJson<Record<string, unknown>>('/api/v1/events/managed', opt).then((r) => { if (isCurrent()) setManagedEvents(r); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setManagedEvents(null); });
+      void client.requestJson<{ categories: Record<string, Record<string, unknown>> | Array<Record<string, unknown>> }>('/api/v1/events/capabilities', { signal: ac.signal }).then((r) => {
+        if (!isCurrent()) return;
         const cats = r.categories;
         if (Array.isArray(cats)) {
           setEvCapabilities(cats);
@@ -308,27 +337,41 @@ function CommandCenterApp() {
         } else {
           setEvCapabilities([]);
         }
-      }).catch(() => setEvCapabilities([]));
+      }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setEvCapabilities([]); });
     }
     if (targetNav === 'experiments') {
-      void client.requestJson<{ builtins?: Array<Record<string, unknown>>; user?: Array<Record<string, unknown>>; items?: Array<Record<string, unknown>> }>('/api/v1/scenarios').then((r) => {
+      void client.requestJson<{ builtins?: Array<Record<string, unknown>>; user?: Array<Record<string, unknown>>; items?: Array<Record<string, unknown>> }>('/api/v1/scenarios', { signal: ac.signal }).then((r) => {
+        if (!isCurrent()) return;
         const merged = [...(r.builtins ?? []), ...(r.user ?? []), ...(r.items ?? [])];
         setScenarios(merged);
-      }).catch(() => setScenarios([]));
+      }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setScenarios([]); });
     }
   }, [client]);
 
   // Fetch reconciliation once per map revision so registry counts stay accurate in READY state
   useEffect(() => {
-    if (!snap.auth || !snap.mapRevision) return;
-    void client.requestJson<ReconciliationPayload>('/api/v1/infrastructure/reconciliation').then(setReconciliation).catch(() => {});
-  }, [snap.auth, snap.mapRevision, client]);
+    if (!snap.auth || !snap.mapRevision || snap.connectionState !== 'connected') return;
+    const ac = new AbortController();
+    const gen = snap.runGeneration;
+    void client.requestJson<ReconciliationPayload>('/api/v1/infrastructure/reconciliation', { signal: ac.signal, expectedRunId: snap.runId })
+      .then((r) => { if (!ac.signal.aborted && client.getSnapshot().runGeneration === gen) setReconciliation(r); })
+      .catch(() => {});
+    return () => ac.abort();
+  }, [snap.auth, snap.mapRevision, snap.runId, snap.runGeneration, snap.connectionState, client]);
+
+  // Abort pending module requests during run/map transitions
+  useEffect(() => {
+    const st = String(snap.session?.status ?? '');
+    if (st === 'SWITCHING' || st === 'INITIALIZING') {
+      moduleAbortRef.current?.abort();
+    }
+  }, [snap.session?.status]);
 
   // Load module data on navigation / run / map change
   useEffect(() => {
-    if (!snap.auth) return;
+    if (!snap.auth || snap.connectionState !== 'connected') return;
     void refreshModuleData(nav);
-  }, [nav, snap.auth, snap.runId, snap.mapRevision, refreshModuleData]);
+  }, [nav, snap.auth, snap.connectionState, snap.runId, snap.mapRevision, snap.runGeneration, refreshModuleData]);
 
   // Push live bounded time-series samples directly from WS V2 traffic_metrics (zero extra polling!)
   useEffect(() => {

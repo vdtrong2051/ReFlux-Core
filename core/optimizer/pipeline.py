@@ -525,9 +525,10 @@ class TrafficOptimizerEngine:
         est = self.estimator.latest()
         now_s = simulation_s if simulation_s is not None else (est.simulation_s if est else rec.simulation_s)
         if now_s > rec.expires_at_s or rec.approval_state == "EXPIRED":
+            if rec.approval_state != "EXPIRED":
+                self._counters["expired"] += 1
             rec.approval_state = "EXPIRED"
             rec.execution_result = "REJECTED"
-            self._counters["expired"] += 1
             raise ValueError("DECISION_EXPIRED")
 
         rec.approval_state = "APPROVED"

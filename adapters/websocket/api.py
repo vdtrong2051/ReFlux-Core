@@ -345,7 +345,7 @@ def create_app(
 
     @app.get("/api/v1/audit")
     async def audit_list(request: Request, limit: int = 120):
-        _auth(request, Role.OBSERVER)
+        p = _auth(request, Role.OBSERVER)
         lim = max(1, min(500, limit))
         cur_sess = None
         try:
@@ -448,7 +448,7 @@ def create_app(
         except Exception:
             pass
         try:
-            for fa in (await service.call("field_audit", lim)).get("items", []):
+            for fa in (await service.call("field_audit", lim, p.actor, p.area_scope, p.is_admin, p.has_capability("field.supervise"))).get("items", []):
                 _push(fa)
         except Exception:
             pass
@@ -499,16 +499,50 @@ def create_app(
         except Exception:
             return {"schema_version": 1, "status": "UNAVAILABLE", "reason": "NO_PROVIDER"}
 
-    # ------------------------------------------------------------------ CSGT Field Operations (OC-06E.3)
+    # ------------------------------------------------------------------ CSGT Field Operations (OC-06E.3 / OC-AUD-A)
+    async def _require_field_access(p, request: Request, *, require_supervisor: bool = False) -> None:
+        if p.is_admin:
+            return
+        if require_supervisor:
+            if not p.has_capability("field.supervise"):
+                _emit_reliable("AUTH_REJECTED", {"reason": "SUPERVISOR_REQUIRED", "actor": p.actor, "path": request.url.path})
+                raise HTTPException(403, "SUPERVISOR_REQUIRED")
+        elif not (p.has_capability("field.operate") or p.has_capability("field.supervise")):
+            _emit_reliable("AUTH_REJECTED", {"reason": "FIELD_CAPABILITY_REQUIRED", "actor": p.actor, "path": request.url.path})
+            raise HTTPException(403, "FIELD_CAPABILITY_REQUIRED")
+        if not p.area_scope or p.area_scope == "*":
+            _emit_reliable("AUTH_REJECTED", {"reason": "MISSING_AREA_SCOPE", "actor": p.actor, "path": request.url.path})
+            raise HTTPException(403, "MISSING_AREA_SCOPE")
+        from core.simulation.field_ops import normalize_scope, scope_map_key
+
+        try:
+            norm_area = normalize_scope(p.area_scope)
+        except ValueError as exc:
+            _emit_reliable("AUTH_REJECTED", {"reason": "INVALID_AREA_SCOPE", "actor": p.actor, "area_scope": p.area_scope, "path": request.url.path})
+            raise HTTPException(403, f"INVALID_AREA_SCOPE:{p.area_scope}") from exc
+        cur = await invoke("session")
+        cur_map = str(cur.get("scenario_id") or "").strip().lower()
+        if cur_map and scope_map_key(norm_area) != cur_map:
+            _emit_reliable("AUTH_REJECTED", {"reason": "CROSS_AREA_FORBIDDEN", "actor": p.actor, "area_scope": norm_area, "map_key": cur_map, "path": request.url.path})
+            raise HTTPException(403, f"CROSS_AREA_FORBIDDEN:{norm_area}!={cur_map}")
+
     @app.get("/api/v1/field/overview")
     async def field_overview(request: Request):
-        _auth(request, Role.OBSERVER)
-        return await invoke("field_overview")
+        p = _auth(request, Role.OBSERVER)
+        await _require_field_access(p, request)
+        return await _invoke_field("field_overview", request, p.actor, p.actor, p.area_scope, p.is_admin, p.has_capability("field.supervise"))
 
     @app.get("/api/v1/field/tasks")
     async def field_tasks(request: Request):
-        _auth(request, Role.OBSERVER)
-        return await invoke("field_tasks")
+        p = _auth(request, Role.OBSERVER)
+        await _require_field_access(p, request)
+        return await _invoke_field("field_tasks", request, p.actor, p.actor, p.area_scope, p.is_admin, p.has_capability("field.supervise"))
+
+    @app.get("/api/v1/field/tasks/{task_id}")
+    async def field_task_detail(task_id: str, request: Request):
+        p = _auth(request, Role.OBSERVER)
+        await _require_field_access(p, request)
+        return await _invoke_field("field_task_get", request, p.actor, task_id, p.actor, p.area_scope, p.is_admin, p.has_capability("field.supervise"))
 
     async def _invoke_field(method, request: Request, actor: str, *args):
         try:
@@ -527,42 +561,49 @@ def create_app(
     async def field_task_create(request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)
         await _check_expected_identity(request, p.actor)
-        await _check_csgt_area_scope(p, request)
+        await _require_field_access(p, request)
         try:
             body = await request.json()
         except Exception as exc:
             raise HTTPException(400, "INVALID_JSON") from exc
         if not isinstance(body, dict):
             raise HTTPException(400, "INVALID_JSON")
-        res = await _invoke_field("field_task_create", request, p.actor, body, p.actor, p.area_scope, p.is_admin)
-        _emit_reliable("FIELD_TASK_CREATED", {"actor": p.actor, "run_id": res.get("run_id"), "task_id": res.get("task_id"), "title": res.get("title")})
+        res = await _invoke_field("field_task_create", request, p.actor, body, p.actor, p.area_scope, p.is_admin, p.has_capability("field.supervise"))
+        _emit_reliable("FIELD_TASK_CREATED", {"actor": p.actor, "run_id": res.get("run_id"), "task_id": res.get("task_id"), "title": res.get("title"), "scope": res.get("scope")})
         return res
 
     @app.post("/api/v1/field/tasks/{task_id}/status")
     async def field_task_status(task_id: str, request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)
         await _check_expected_identity(request, p.actor)
-        await _check_csgt_area_scope(p, request)
+        await _require_field_access(p, request)
         try:
             body = await request.json()
         except Exception as exc:
             raise HTTPException(400, "INVALID_JSON") from exc
         if not isinstance(body, dict) or not body.get("status"):
             raise HTTPException(400, "STATUS_REQUIRED")
-        res = await _invoke_field("field_task_status", request, p.actor, task_id, str(body["status"]), p.actor, str(body.get("note", "")), p.area_scope, p.is_admin)
-        _emit_reliable("FIELD_TASK_STATUS", {"actor": p.actor, "run_id": res.get("run_id"), "task_id": task_id, "status": res.get("status")})
+        res = await _invoke_field("field_task_status", request, p.actor, task_id, str(body["status"]), p.actor, str(body.get("note", "")), p.area_scope, p.is_admin, p.has_capability("field.supervise"))
+        _emit_reliable("FIELD_TASK_STATUS", {"actor": p.actor, "run_id": res.get("run_id"), "task_id": task_id, "status": res.get("status"), "scope": res.get("scope")})
         return res
 
     @app.get("/api/v1/field/reports")
     async def field_reports(request: Request):
-        _auth(request, Role.OBSERVER)
-        return await invoke("field_reports")
+        p = _auth(request, Role.OBSERVER)
+        await _require_field_access(p, request)
+        return await _invoke_field("field_reports", request, p.actor, p.actor, p.area_scope, p.is_admin, p.has_capability("field.supervise"))
+
+    @app.get("/api/v1/field/reports/{report_id}")
+    async def field_report_detail(report_id: str, request: Request):
+        p = _auth(request, Role.OBSERVER)
+        await _require_field_access(p, request)
+        return await _invoke_field("field_report_get", request, p.actor, report_id, p.actor, p.area_scope, p.is_admin, p.has_capability("field.supervise"))
 
     @app.post("/api/v1/field/reports")
     async def field_report_submit(request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)
         await _check_expected_identity(request, p.actor)
-        await _check_csgt_area_scope(p, request)
+        await _require_field_access(p, request)
         try:
             body = await request.json()
         except Exception as exc:
@@ -570,14 +611,14 @@ def create_app(
         if not isinstance(body, dict):
             raise HTTPException(400, "INVALID_JSON")
         res = await _invoke_field("field_report_submit", request, p.actor, body, p.actor, p.area_scope, p.is_admin)
-        _emit_reliable("FIELD_REPORT_SUBMITTED", {"actor": p.actor, "run_id": res.get("run_id"), "report_id": res.get("report_id"), "location": res.get("location")})
+        _emit_reliable("FIELD_REPORT_SUBMITTED", {"actor": p.actor, "run_id": res.get("run_id"), "report_id": res.get("report_id"), "location": res.get("location"), "scope": res.get("scope")})
         return res
 
     @app.post("/api/v1/field/reports/{report_id}/confirm")
     async def field_report_confirm(report_id: str, request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)
         await _check_expected_identity(request, p.actor)
-        await _check_csgt_area_scope(p, request)
+        await _require_field_access(p, request, require_supervisor=True)
         body = {}
         raw = await request.body()
         if raw:
@@ -585,8 +626,10 @@ def create_app(
                 body = json.loads(raw)
             except Exception as exc:
                 raise HTTPException(400, "INVALID_JSON") from exc
-        res = await _invoke_field("field_report_confirm", request, p.actor, report_id, str((body or {}).get("action", "CONFIRM")), p.actor, p.area_scope, p.is_admin)
-        _emit_reliable("FIELD_REPORT_CONFIRMED", {"actor": p.actor, "run_id": res.get("run_id"), "report_id": report_id, "status": res.get("status")})
+            if not isinstance(body, dict):
+                raise HTTPException(400, "INVALID_JSON")
+        res = await _invoke_field("field_report_confirm", request, p.actor, report_id, str(body.get("action", "CONFIRM")), p.actor, p.area_scope, p.is_admin, p.has_capability("field.supervise"))
+        _emit_reliable("FIELD_REPORT_CONFIRMED", {"actor": p.actor, "run_id": res.get("run_id"), "report_id": report_id, "status": res.get("status"), "scope": res.get("scope")})
         return res
 
     @app.get("/api/v1/config/overlays")
@@ -682,14 +725,25 @@ def create_app(
         return res
 
     async def _check_csgt_area_scope(p, request: Request) -> None:
-        if p.is_admin or not p.area_scope or p.area_scope == "*":
+        if p.is_admin:
             return
+        if p.app == "csgt":
+            await _require_field_access(p, request)
+            return
+        if not p.area_scope:
+            return
+        from core.simulation.field_ops import normalize_scope, scope_map_key
+
+        try:
+            norm_area = normalize_scope(p.area_scope)
+        except ValueError as exc:
+            _emit_reliable("AUTH_REJECTED", {"reason": "INVALID_AREA_SCOPE", "actor": p.actor, "area_scope": p.area_scope, "path": request.url.path})
+            raise HTTPException(403, f"INVALID_AREA_SCOPE:{p.area_scope}") from exc
         cur = await invoke("session")
         cur_map = str(cur.get("scenario_id") or "").strip().lower()
-        norm_area = p.area_scope.split(":", 1)[0].strip().lower()
-        if cur_map and norm_area and cur_map != norm_area:
-            _emit_reliable("AUTH_REJECTED", {"reason": "CROSS_AREA_FORBIDDEN", "actor": p.actor, "area_scope": p.area_scope, "map_key": cur_map, "path": request.url.path})
-            raise HTTPException(403, f"CROSS_AREA_FORBIDDEN:{p.area_scope}!={cur_map}")
+        if cur_map and scope_map_key(norm_area) != cur_map:
+            _emit_reliable("AUTH_REJECTED", {"reason": "CROSS_AREA_FORBIDDEN", "actor": p.actor, "area_scope": norm_area, "map_key": cur_map, "path": request.url.path})
+            raise HTTPException(403, f"CROSS_AREA_FORBIDDEN:{norm_area}!={cur_map}")
 
     @app.post("/api/v1/optimizer/decisions/{decision_id}/approve")
     async def optimizer_approve(decision_id: str, request: Request):

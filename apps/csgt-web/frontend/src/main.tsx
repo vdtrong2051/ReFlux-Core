@@ -200,7 +200,11 @@ function CsgtApp() {
 
   const fmtErrVi = (e: unknown): string => {
     const s = String(e ?? '');
-    if (s.includes('CROSS_AREA_FORBIDDEN')) return 'Từ chối: thao tác nằm ngoài khu vực được phân công.';
+    if (s.includes('FIELD_CAPABILITY_REQUIRED')) return 'Tài khoản chưa được cấp quyền thao tác hiện trường (field.operate).';
+    if (s.includes('SUPERVISOR_REQUIRED')) return 'Chỉ cán bộ giám sát (field.supervise) hoặc Quản trị mới được xác nhận báo cáo.';
+    if (s.includes('MISSING_AREA_SCOPE') || s.includes('INVALID_AREA_SCOPE')) return 'Tài khoản thiếu hoặc có phạm vi khu vực không hợp lệ.';
+    if (s.includes('INVALID_REPORT_ACTION')) return 'Hành động xác nhận báo cáo không hợp lệ.';
+    if (s.includes('CROSS_AREA_FORBIDDEN') || s.includes('CROSS_MAP_FORBIDDEN')) return 'Từ chối: thao tác nằm ngoài khu vực được phân công.';
     if (s.includes('TASK_NOT_ASSIGNED_TO_ACTOR')) return 'Từ chối: nhiệm vụ được giao cho cán bộ khác.';
     if (s.includes('TASK_EXPIRED') || s.includes('DECISION_EXPIRED')) return 'Lệnh/đề xuất đã hết hạn theo đồng hồ mô phỏng.';
     if (s.includes('DUPLICATE_OR_ALREADY_APPROVED')) return 'Đề xuất này đã được phê duyệt trước đó.';
@@ -208,6 +212,16 @@ function CsgtApp() {
     if (s.includes('OPERATOR_REQUIRED') || s.includes('ADMIN_REQUIRED')) return 'Không đủ thẩm quyền thực hiện thao tác này.';
     return 'Thao tác không thể hoàn tất. Vui lòng kiểm tra trạng thái phiên và thử lại.';
   };
+
+  // Clear run-scoped state immediately when switching runs/maps so stale records never leak across runs
+  useEffect(() => {
+    abortRef.current?.abort();
+    setGis(null);
+    setTasks([]);
+    setReports([]);
+    setDecisions([]);
+    setAudit([]);
+  }, [snap.runGeneration]);
 
   const loadAll = useCallback(async () => {
     const cur = client.getSnapshot();
@@ -221,36 +235,62 @@ function CsgtApp() {
     runGenRef.current = gen;
     const runActive = st === 'RUNNING' || st === 'PAUSED';
     const isCurrent = () => !ac.signal.aborted && client.getSnapshot().runGeneration === gen;
+    const handleReadErr = (e: unknown, allowNoOptimizer = false) => {
+      if (!isCurrent()) return;
+      const s = String(e ?? '');
+      if (s.includes('AbortError') || s.includes('STALE_RESPONSE_DISCARDED') || s.includes('RUN_EXPIRED_LOCAL')) return;
+      if (allowNoOptimizer && s.includes('NO_ACTIVE_OPTIMIZER')) return;
+      if (s.includes('HTTP_401') || s.includes('HTTP_403') || s.includes('HTTP_500') || s.includes('HTTP_503')) {
+        setMsg({ tone: 'bad', text: fmtErrVi(e) });
+      }
+    };
+    const opt = { signal: ac.signal, expectedRunId: cur.runId };
+    // AUD-A6 scope guard: do not request field data outside the authenticated map.
+    const identity = cur.auth as unknown as { area_scope?: string; role?: string };
+    const session = cur.session as unknown as { scenario_id?: string } | null;
+    const assignedMap = identity.area_scope?.split(':')[0]?.toLowerCase();
+    const currentMap = session?.scenario_id?.toLowerCase();
+    if (assignedMap && currentMap && assignedMap !== currentMap && identity.role !== 'ADMIN') {
+      setTasks([]); setReports([]); setDecisions([]); setAudit([]);
+      setMsg({ tone: 'bad', text: 'Phiên hiện tại nằm ngoài khu vực được phân công.' });
+      return;
+    }
 
-    void client.requestJson<{ items: FieldTask[] }>('/api/v1/field/tasks', { signal: ac.signal })
+
+    void client.requestJson<{ items: FieldTask[] }>('/api/v1/field/tasks', opt)
       .then((r) => { if (isCurrent()) setTasks(r.items ?? []); })
-      .catch(() => {});
-    void client.requestJson<{ items: FieldReport[] }>('/api/v1/field/reports', { signal: ac.signal })
+      .catch((e) => handleReadErr(e));
+    void client.requestJson<{ items: FieldReport[] }>('/api/v1/field/reports', opt)
       .then((r) => { if (isCurrent()) setReports(r.items ?? []); })
-      .catch(() => {});
-    // F2 fix: only query optimizer decisions when a run is actually active (avoids HTTP 409 NO_ACTIVE_OPTIMIZER in READY/switching)
+      .catch((e) => handleReadErr(e));
+    // Only query optimizer decisions when a run is actually active (avoids HTTP 409 NO_ACTIVE_OPTIMIZER in READY/switching)
     if (runActive) {
-      void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/optimizer/decisions?limit=50', { signal: ac.signal })
+      void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/optimizer/decisions?limit=50', opt)
         .then((r) => { if (isCurrent()) setDecisions(r.items ?? []); })
-        .catch(() => {});
+        .catch((e) => handleReadErr(e, true));
     } else if (isCurrent()) {
       setDecisions([]);
     }
-    void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/audit?limit=80', { signal: ac.signal })
+    void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/audit?limit=80', opt)
       .then((r) => { if (isCurrent()) setAudit(r.items ?? []); })
-      .catch(() => {});
+      .catch((e) => handleReadErr(e));
   }, [client]);
 
   useEffect(() => {
+    const st = String(snap.session?.status ?? '');
+    if (st === 'SWITCHING' || st === 'INITIALIZING') {
+      abortRef.current?.abort();
+      return;
+    }
     if (!snap.auth || snap.connectionState !== 'connected') return;
     const ac = new AbortController();
     const gen = snap.runGeneration;
-    void client.requestJson<GisBrief>('/api/v1/gis/overview', { signal: ac.signal })
+    void client.requestJson<GisBrief>('/api/v1/gis/overview', { signal: ac.signal, expectedRunId: snap.runId })
       .then((g) => { if (!ac.signal.aborted && client.getSnapshot().runGeneration === gen) setGis(g); })
       .catch(() => {});
     void loadAll();
     return () => ac.abort();
-  }, [snap.auth, snap.connectionState, snap.mapRevision, snap.runId, snap.session?.status, client, loadAll]);
+  }, [snap.auth, snap.connectionState, snap.mapRevision, snap.runId, snap.runGeneration, snap.session?.status, client, loadAll]);
 
   useEffect(() => {
     if (!snap.auth || snap.connectionState !== 'connected') return;

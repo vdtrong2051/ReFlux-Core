@@ -32,6 +32,10 @@ ADDITIONAL = [
     "session_kernel",
     "foundation_pipeline",
 ]
+OC06_SECURITY = [
+    "oc06c_desktop_and_security",
+    "oc06e_finalfix_authority",
+]
 
 
 def main():
@@ -52,6 +56,11 @@ def main():
     if not result.wasSuccessful() or result.skipped:
         return 1
     print(f"A2_ADDITIONAL={result.testsRun}", flush=True)
+    oc06_suite = unittest.TestSuite(loader.loadTestsFromName("test_" + n) for n in OC06_SECURITY)
+    result = unittest.TextTestRunner(verbosity=2).run(oc06_suite)
+    if not result.wasSuccessful() or result.skipped:
+        return 1
+    print(f"OC06_SECURITY={result.testsRun}", flush=True)
     return 0
 
 
