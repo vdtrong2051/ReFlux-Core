@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 import asyncio
 import json
 from pathlib import Path
+import time
 from typing import Any, Callable
 import uuid
 
@@ -29,7 +30,10 @@ def create_app(
     auth_store: SessionAuthStore | None = None,
     auto_browser_role: str | None = None,
     catalog_provider: Callable[[], dict[str, Any]] | None = None,
+    catalog_profiles_provider: Callable[[], dict[str, Any]] | None = None,
     map_summary_provider: Callable[[], dict[str, Any] | None] | None = None,
+    geo_fn_provider: Callable[[], Callable[[Any], Any] | None] | None = None,
+    switch_map_provider: Callable[[str, str | None, str | None], Any] | None = None,
 ):
     # tokens: {secret: {'audience': ..., 'actor': ..., 'admin': bool, 'role'?: ...}}
     if not tokens or any(not isinstance(t, str) or len(t) < 16 for t in tokens):
@@ -117,6 +121,7 @@ def create_app(
                 coord = await service.call("infrastructure_coordination")
             except Exception:
                 coord = None
+        geo_fn = geo_fn_provider() if geo_fn_provider is not None else None
         return build_state_payload(
             view=view,
             audience=audience,
@@ -124,6 +129,7 @@ def create_app(
             uavs=uavs,
             observations=obs,
             coordination=coord,
+            geo_fn=geo_fn,
         )
 
     def _emit_reliable(kind: str, payload: dict[str, Any]) -> None:
@@ -164,6 +170,39 @@ def create_app(
         _set_session_cookie(response, sid)
         return principal.to_public_dict()
 
+    @app.post("/api/v1/auth/issue-bootstrap")
+    async def auth_issue_bootstrap(request: Request):
+        _auth(request, Role.ADMIN, mutate=True)
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        if not isinstance(body, dict):
+            raise HTTPException(400, "INVALID_JSON")
+        app_name = str(body.get("app", "urban"))
+        role_name = str(body.get("role", "OPERATOR"))
+        ttl_s = int(body.get("ttl_s", 60))
+        ttl_s = max(5, min(300, ttl_s))
+        caps = body.get("capabilities")
+        run_scope = body.get("run_scope")
+        try:
+            ticket, exp = store.issue_bootstrap(
+                app=app_name,
+                role=role_name,
+                ttl_s=ttl_s,
+                run_scope=run_scope,
+                capabilities=caps,
+            )
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {
+            "ticket": ticket,
+            "app": app_name,
+            "role": role_name.upper(),
+            "capabilities": sorted(caps or []),
+            "expires_at_ms": exp,
+        }
+
     @app.post("/api/v1/auth/elevate")
     async def auth_elevate(request: Request, response: Response):
         p = _auth(request, Role.OBSERVER, mutate=True)
@@ -203,6 +242,56 @@ def create_app(
         if root is None or not (root / "config/maps/catalog.json").is_file():
             raise HTTPException(501, "UNAVAILABLE:MAP_CATALOG")
         return json.loads((root / "config/maps/catalog.json").read_text(encoding="utf-8"))
+
+    @app.get("/api/v1/catalog/profiles")
+    async def catalog_profiles(request: Request):
+        _auth(request, Role.OBSERVER)
+        if catalog_profiles_provider is None:
+            raise HTTPException(501, "UNAVAILABLE:CATALOG_PROFILES")
+        return catalog_profiles_provider()
+
+    @app.post("/api/v1/session/switch-map")
+    async def session_switch_map(request: Request):
+        p = _auth(request, Role.OPERATOR, mutate=True)
+        if not (p.is_admin or (p.app == "urban" and p.has_capability("session.lifecycle"))):
+            raise HTTPException(403, "LIFECYCLE_CAPABILITY_REQUIRED")
+        if switch_map_provider is None:
+            raise HTTPException(501, "UNSUPPORTED:MAP_SWITCH_UNAVAILABLE")
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        if not isinstance(body, dict) or not isinstance(body.get("map_key"), str):
+            raise HTTPException(400, "MAP_KEY_REQUIRED")
+        map_key = body["map_key"].strip().lower()
+        profile = body.get("profile")
+        if profile is not None and (not isinstance(profile, str) or not profile.strip()):
+            profile = None
+        opt_mode = body.get("optimizer_mode")
+        try:
+            res = await switch_map_provider(map_key, profile, opt_mode)
+        except (ValueError, KeyError, FileNotFoundError) as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        _emit_reliable("SESSION_MAP_SWITCHED", {"actor": p.actor, "role": p.role.name, **res})
+        return res
+
+    @app.post("/api/v1/session/speed")
+    async def session_speed(request: Request):
+        p = _auth(request, Role.OPERATOR, mutate=True)
+        if not (p.is_admin or (p.app == "urban" and p.has_capability("session.lifecycle"))):
+            raise HTTPException(403, "LIFECYCLE_CAPABILITY_REQUIRED")
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        rate = body.get("playback_rate") if isinstance(body, dict) else None
+        if not isinstance(rate, (int, float)):
+            raise HTTPException(400, "PLAYBACK_RATE_REQUIRED")
+        res = await invoke("set_playback_rate", float(rate))
+        _emit_reliable("SESSION_SPEED_CHANGED", {"actor": p.actor, "playback_rate": res["playback_rate"]})
+        return res
 
     @app.get("/api/v1/session/map-summary")
     async def session_map_summary(request: Request):
@@ -273,10 +362,12 @@ def create_app(
 
     @app.post("/api/v1/session/{action}")
     async def action(action: str, request: Request):
-        min_r = Role.OPERATOR if action in {"pause", "resume", "step"} else Role.ADMIN
-        p = _auth(request, min_r, mutate=True)
         if action not in {"start", "pause", "resume", "reset", "step", "stop"}:
             raise HTTPException(404, "UNKNOWN_ACTION")
+        p = _auth(request, Role.OPERATOR, mutate=True)
+        if action not in {"pause", "resume", "step"}:
+            if not (p.is_admin or (p.app == "urban" and p.has_capability("session.lifecycle"))):
+                raise HTTPException(403, "ADMIN_REQUIRED")
         res = await invoke("action", action)
         _emit_reliable("SESSION_ACTION", {"action": action, "actor": p.actor, "role": p.role.name, "session": res})
         return res
@@ -544,9 +635,37 @@ def create_app(
                             elif ctype == "resync":
                                 hub.request_resync(v2_cid)
                             elif ctype == "ping":
-                                await ws.send_json({"protocol": 2, "kind": "heartbeat", "seq": hub._seq, "pong": True})
+                                await ws.send_json({
+                                    "protocol": 2,
+                                    "kind": "heartbeat",
+                                    "seq": hub._seq,
+                                    "base_seq": client_state.last_sent_seq,
+                                    "run_id": client_state.last_sent_run_id,
+                                    "map_revision": None,
+                                    "sent_ms": int(time.time() * 1000),
+                                    "payload": {"pong": True},
+                                })
                     except asyncio.TimeoutError:
                         pass
+
+                    # Keep heartbeat responsive without blocking on service.lock during swap_kernel / SUMO startup
+                    if service.lock.locked() or service.kernel is None:
+                        now_hb = time.monotonic()
+                        if (now_hb - getattr(client_state, "_last_swap_hb", 0.0)) >= 0.5:
+                            client_state._last_swap_hb = now_hb  # type: ignore[attr-defined]
+                            hb = {
+                                "protocol": 2,
+                                "kind": "heartbeat",
+                                "seq": hub._seq,
+                                "base_seq": client_state.last_sent_seq,
+                                "run_id": client_state.last_sent_run_id,
+                                "map_revision": None,
+                                "sent_ms": int(time.time() * 1000),
+                                "payload": {"status": "SWITCHING", "swapping": True},
+                            }
+                            await asyncio.wait_for(ws.send_json(hb), 2)
+                        await asyncio.sleep(0.1)
+                        continue
 
                     curr = await _collect_v2_state(principal.audience, client_state.channels)
                     msgs = hub.build_messages_for_client(v2_cid, curr)

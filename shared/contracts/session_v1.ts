@@ -45,10 +45,12 @@ export interface AuthPrincipal {
   expires_at_ms: number | null;
   run_scope: string | null;
   csrf_token: string | null;
+  capabilities?: string[];
   permissions: {
     read_observation: boolean;
     read_truth: boolean;
     operate: boolean;
+    session_lifecycle?: boolean;
     admin: boolean;
   };
 }
@@ -75,6 +77,7 @@ export interface VehiclePoseV2 {
   type_id: string;
   lane_id: string;
   position_sumo: [number, number, number] | number[];
+  position?: [number, number, number];
   heading_deg: number;
   speed_mps: number;
 }
@@ -90,6 +93,7 @@ export interface UavStateV2 {
   role: string;
   state: string;
   position_xyz_m: number[];
+  position?: [number, number, number];
   battery_pct: number;
   [key: string]: unknown;
 }

@@ -23,6 +23,7 @@ COOKIE_NAME = "reflux_sid"
 CSRF_HEADER = "x-reflux-csrf"
 TOKEN_HEADER = "x-reflux-token"
 ALLOWED_APPS = frozenset({"urban", "command", "csgt", "cli"})
+ALLOWED_CAPABILITIES = frozenset({"session.lifecycle"})
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "[::1]"})
 
 
@@ -85,10 +86,14 @@ class Principal:
     csrf_token: str | None = None
     expires_at_ms: int | None = None
     run_scope: str | None = None
+    capabilities: frozenset[str] = frozenset()
 
     @property
     def is_admin(self) -> bool:
         return self.role >= Role.ADMIN
+
+    def has_capability(self, cap: str) -> bool:
+        return self.role >= Role.ADMIN or cap in self.capabilities
 
     def to_public_dict(self) -> dict[str, Any]:
         return {
@@ -100,10 +105,12 @@ class Principal:
             "expires_at_ms": self.expires_at_ms,
             "run_scope": self.run_scope,
             "csrf_token": self.csrf_token,
+            "capabilities": sorted(self.capabilities),
             "permissions": {
                 "read_observation": True,
                 "read_truth": self.audience == "truth",
                 "operate": self.role >= Role.OPERATOR,
+                "session_lifecycle": self.has_capability("session.lifecycle"),
                 "admin": self.role >= Role.ADMIN,
             },
         }
@@ -118,6 +125,7 @@ class _BootstrapEntry:
     app: str
     expires_at_ms: int
     run_scope: str | None = None
+    capabilities: frozenset[str] = frozenset()
     consumed: bool = False
 
 
@@ -131,6 +139,7 @@ class _SessionEntry:
     csrf_token: str
     expires_at_ms: int
     run_scope: str | None = None
+    capabilities: frozenset[str] = frozenset()
     revoked: bool = False
 
 
@@ -179,12 +188,14 @@ class SessionAuthStore:
         for key, meta in self._tokens.items():
             if hmac.compare_digest(secret, key):
                 role = self.role_from_token_meta(meta)
+                caps = frozenset(str(c) for c in meta.get("capabilities", ())) & ALLOWED_CAPABILITIES
                 return Principal(
                     role=role,
                     audience=meta["audience"],
                     actor=meta["actor"],
                     app=str(meta.get("app", "cli")),
                     auth_method="token",
+                    capabilities=caps,
                 )
         return None
 
@@ -197,6 +208,7 @@ class SessionAuthStore:
         audience: str | None = None,
         ttl_s: int | None = None,
         run_scope: str | None = None,
+        capabilities: list[str] | tuple[str, ...] | set[str] | frozenset[str] | None = None,
     ) -> tuple[str, int]:
         if app not in ALLOWED_APPS:
             raise ValueError(f"INVALID_APP:{app}")
@@ -206,6 +218,11 @@ class SessionAuthStore:
             raise ValueError(f"INVALID_AUDIENCE:{aud}")
         if r == Role.OBSERVER and aud == "truth":
             raise ValueError("OBSERVER_CANNOT_RECEIVE_TRUTH")
+        caps = frozenset(str(c) for c in (capabilities or ()))
+        if not caps.issubset(ALLOWED_CAPABILITIES):
+            raise ValueError(f"INVALID_CAPABILITIES:{sorted(caps - ALLOWED_CAPABILITIES)}")
+        if r == Role.OBSERVER and caps:
+            raise ValueError("OBSERVER_CANNOT_RECEIVE_CAPABILITIES")
         ticket = secrets.token_urlsafe(32)
         exp = _now_ms() + int((self._bootstrap_ttl_ms if ttl_s is None else ttl_s * 1000))
         entry = _BootstrapEntry(
@@ -216,6 +233,7 @@ class SessionAuthStore:
             app=app,
             expires_at_ms=exp,
             run_scope=run_scope,
+            capabilities=caps,
         )
         self._cleanup()
         self._bootstraps[entry.ticket_hash] = entry
@@ -253,6 +271,7 @@ class SessionAuthStore:
             actor=entry.actor,
             app=entry.app,
             run_scope=entry.run_scope,
+            capabilities=entry.capabilities,
         )
 
     def auto_bootstrap(self, *, app: str, run_scope: str | None = None) -> tuple[str, Principal]:
@@ -269,6 +288,7 @@ class SessionAuthStore:
             actor=f"{app}-{r.name.lower()}",
             app=app,
             run_scope=run_scope,
+            capabilities=frozenset(),
         )
 
     def _create_session(
@@ -279,6 +299,7 @@ class SessionAuthStore:
         actor: str,
         app: str,
         run_scope: str | None = None,
+        capabilities: frozenset[str] = frozenset(),
     ) -> tuple[str, Principal]:
         self._cleanup()
         sid = secrets.token_urlsafe(32)
@@ -294,6 +315,7 @@ class SessionAuthStore:
             csrf_token=csrf,
             expires_at_ms=exp,
             run_scope=run_scope,
+            capabilities=capabilities,
         )
         return sid, Principal(
             role=role,
@@ -305,6 +327,7 @@ class SessionAuthStore:
             csrf_token=csrf,
             expires_at_ms=exp,
             run_scope=run_scope,
+            capabilities=capabilities,
         )
 
     def elevate_session(self, current: Principal, ticket: str) -> tuple[str, Principal]:
@@ -336,6 +359,7 @@ class SessionAuthStore:
             csrf_token=entry.csrf_token,
             expires_at_ms=entry.expires_at_ms,
             run_scope=entry.run_scope,
+            capabilities=entry.capabilities,
         )
 
     def authenticate(

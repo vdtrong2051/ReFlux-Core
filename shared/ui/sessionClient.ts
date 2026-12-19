@@ -43,6 +43,8 @@ export interface ClientSnapshotState {
   mapRevision: string | null;
   gaps: number;
   resyncs: number;
+  discardedStale: number;
+  runGeneration: number;
   stale: boolean;
   lastReceivedAtMs: number | null;
   latencyMs: number | null;
@@ -77,6 +79,8 @@ function emptyState(): ClientSnapshotState {
     mapRevision: null,
     gaps: 0,
     resyncs: 0,
+    discardedStale: 0,
+    runGeneration: 0,
     stale: false,
     lastReceivedAtMs: null,
     latencyMs: null,
@@ -95,6 +99,8 @@ export class SessionClient {
   private disposed = true;
   private generation = 0;
   private lastMsgPerf = 0;
+  private expiredRunIds = new Set<string>();
+  private lastIdentitySentMs = 0;
 
   constructor(opts: SessionClientOptions) {
     this.opts = {
@@ -120,8 +126,46 @@ export class SessionClient {
     for (const fn of this.listeners) fn();
   }
 
+  private consumeHashTicket(): string | undefined {
+    const raw = window.location.hash || '';
+    if (!raw.startsWith('#')) return undefined;
+    const params = new URLSearchParams(raw.slice(1));
+    const ticket = params.get('bt') || undefined;
+    if (ticket) {
+      params.delete('bt');
+      const rest = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search + (rest ? `#${rest}` : ''),
+      );
+    }
+    return ticket;
+  }
+
   async bootstrap(ticket?: string): Promise<AuthPrincipal> {
-    const body = ticket ? { app: this.opts.app, ticket } : { app: this.opts.app };
+    const effectiveTicket = ticket ?? this.consumeHashTicket();
+    // If no fresh launcher ticket is in the URL fragment, check existing HttpOnly cookie first
+    // so reloading an authenticated window does not downgrade to ticketless OBSERVER.
+    if (!effectiveTicket) {
+      try {
+        const me = await fetch('/api/v1/auth/me', {
+          method: 'GET',
+          credentials: 'same-origin',
+          signal: AbortSignal.timeout(4000),
+        });
+        if (me.ok) {
+          const existing = (await me.json()) as AuthPrincipal;
+          if (existing.app === this.opts.app) {
+            this.emit({ auth: existing, error: null });
+            return existing;
+          }
+        }
+      } catch {
+        // Proceed to ticketless bootstrap fallback (OBSERVER).
+      }
+    }
+    const body = effectiveTicket ? { app: this.opts.app, ticket: effectiveTicket } : { app: this.opts.app };
     const r = await fetch('/api/v1/auth/bootstrap', {
       method: 'POST',
       credentials: 'same-origin',
@@ -148,15 +192,25 @@ export class SessionClient {
     return principal;
   }
 
-  async requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  async requestJson<T>(path: string, init?: RequestInit & { expectedRunId?: string | null }): Promise<T> {
     const method = (init?.method ?? 'GET').toUpperCase();
+    const expectedRun = init?.expectedRunId;
+    if (expectedRun && this.state.runId && expectedRun !== this.state.runId) {
+      this.emit({ discardedStale: this.state.discardedStale + 1 });
+      throw new Error(`RUN_EXPIRED_LOCAL:${expectedRun}!=${this.state.runId}`);
+    }
     const headers = new Headers(init?.headers);
     if (init?.body && !headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }
+    if (expectedRun) {
+      headers.set('X-Reflux-Expected-Run-Id', expectedRun);
+    }
     if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && this.state.auth?.csrf_token) {
       headers.set('X-Reflux-CSRF', this.state.auth.csrf_token);
     }
+    const startRunId = this.state.runId;
+    const startGen = this.state.runGeneration;
     const r = await fetch(path, {
       ...init,
       method,
@@ -168,7 +222,13 @@ export class SessionClient {
       const txt = await r.text();
       throw new Error(`HTTP_${r.status}: ${txt.slice(0, 180)}`);
     }
-    return (await r.json()) as T;
+    const json = (await r.json()) as T;
+    // Discard delayed async responses belonging to a superseded run if caller bound expectedRunId
+    if (expectedRun && (this.state.runGeneration !== startGen || this.state.runId !== startRunId)) {
+      this.emit({ discardedStale: this.state.discardedStale + 1 });
+      throw new Error(`STALE_RESPONSE_DISCARDED:${expectedRun}`);
+    }
+    return json;
   }
 
   async start(): Promise<void> {
@@ -299,7 +359,20 @@ export class SessionClient {
     const nowMs = Date.now();
     const latencyMs = Math.max(0, nowMs - msg.sent_ms);
 
+    // Reject delayed messages from explicitly expired runs (snapshots, deltas, or run-scoped events)
+    const msgRunId = msg.run_id || null;
+    if (msgRunId && this.expiredRunIds.has(msgRunId)) {
+      this.emit({ discardedStale: this.state.discardedStale + 1 });
+      return;
+    }
+
     if (msg.kind === 'event') {
+      const evPayload = msg.payload as unknown as ReliableEventV2 & { run_id?: string; session?: { run_id?: string } };
+      const evRun = evPayload?.run_id ?? evPayload?.session?.run_id ?? msgRunId;
+      if (evRun && this.expiredRunIds.has(evRun)) {
+        this.emit({ discardedStale: this.state.discardedStale + 1 });
+        return;
+      }
       const nextRel = [...this.state.reliableEvents.slice(-127), msg.payload as unknown as ReliableEventV2];
       this.emit({ reliableEvents: nextRel, lastReceivedAtMs: nowMs, latencyMs });
       return;
@@ -322,10 +395,26 @@ export class SessionClient {
     }
 
     const identityChanged =
-      (this.state.runId !== null && this.state.runId !== msg.run_id) ||
-      (this.state.mapRevision !== null && this.state.mapRevision !== msg.map_revision);
+      (this.state.runId !== null && msg.run_id !== null && this.state.runId !== msg.run_id) ||
+      (this.state.mapRevision !== null && msg.map_revision !== null && this.state.mapRevision !== msg.map_revision);
 
     if (msg.kind === 'snapshot' || msg.kind === 'resync_required') {
+      // If a snapshot carries a different run_id AND an older timestamp than our current run, discard it as delayed!
+      if (identityChanged && this.lastIdentitySentMs > 0 && msg.sent_ms < this.lastIdentitySentMs) {
+        this.emit({ discardedStale: this.state.discardedStale + 1 });
+        return;
+      }
+      let nextRunGen = this.state.runGeneration;
+      if (identityChanged) {
+        if (this.state.runId) this.expiredRunIds.add(this.state.runId);
+        nextRunGen += 1;
+        // Bound expiredRunIds memory
+        if (this.expiredRunIds.size > 64) {
+          const oldest = this.expiredRunIds.values().next().value;
+          if (oldest) this.expiredRunIds.delete(oldest);
+        }
+      }
+      this.lastIdentitySentMs = Math.max(this.lastIdentitySentMs, msg.sent_ms);
       const p = msg.payload as Record<string, unknown>;
       const vehicles = new Map<string, VehiclePoseV2>();
       if (Array.isArray(p.traffic)) {
@@ -342,18 +431,19 @@ export class SessionClient {
       this.emit({
         connectionState: 'connected',
         stale: false,
-        session: (p.session as RunSession) ?? this.state.session,
-        observation: (p.observation as Record<string, unknown>) ?? this.state.observation,
+        session: (p.session as RunSession) ?? (identityChanged ? null : this.state.session),
+        observation: (p.observation as Record<string, unknown>) ?? (identityChanged ? null : this.state.observation),
         vehicles,
         signals,
         uavs,
-        sensors: p.sensors !== undefined ? (p.sensors as Record<string, unknown>) : this.state.sensors,
-        optimizer: p.optimizer !== undefined ? (p.optimizer as Record<string, unknown>) : this.state.optimizer,
-        coordination: p.coordination !== undefined ? (p.coordination as Record<string, unknown>) : this.state.coordination,
-        events: Array.isArray(p.events) ? (p.events as Record<string, unknown>[]) : this.state.events,
+        sensors: p.sensors !== undefined ? (p.sensors as Record<string, unknown>) : (identityChanged ? null : this.state.sensors),
+        optimizer: p.optimizer !== undefined ? (p.optimizer as Record<string, unknown>) : (identityChanged ? null : this.state.optimizer),
+        coordination: p.coordination !== undefined ? (p.coordination as Record<string, unknown>) : (identityChanged ? null : this.state.coordination),
+        events: Array.isArray(p.events) ? (p.events as Record<string, unknown>[]) : (identityChanged ? [] : this.state.events),
         stateSeq: msg.seq,
         runId: msg.run_id,
         mapRevision: msg.map_revision,
+        runGeneration: nextRunGen,
         resyncs: this.state.resyncs + (msg.kind === 'resync_required' ? 1 : 0),
         lastReceivedAtMs: nowMs,
         latencyMs,
@@ -367,6 +457,7 @@ export class SessionClient {
       this.emit({
         gaps: this.state.gaps + 1,
         resyncs: this.state.resyncs + 1,
+        discardedStale: this.state.discardedStale + (identityChanged ? 1 : 0),
         ...(identityChanged ? this.clearDynamicForIdentityChange() : {}),
       });
       this.requestResync();

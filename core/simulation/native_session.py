@@ -1,12 +1,13 @@
 """Run admitted native map revisions through the existing single-owner kernel."""
 from __future__ import annotations
-import json,math,xml.etree.ElementTree as ET
+import copy,json,math,xml.etree.ElementTree as ET
 from pathlib import Path
 from maps.canonical import model
 from maps.registry import MAPS
 from maps.native_compiler import native
 from maps.geometry.finishing import Index
 from core.simulation.native_scenario import ScheduledClosure,NativeLaneSensors,event_target,legal_path
+from core.simulation.static_cache import STATIC_CACHE
 
 def validate_coordination(graph, net, graphs, policy):
     retained = graph["edges"]
@@ -25,12 +26,34 @@ def validate_coordination(graph, net, graphs, policy):
             raise ValueError("coordination turns " + cls)
 
 
+def _load_net_bundle(netpath: Path, net_sha: str, policy_path: Path, policy_sha: str):
+    """Cache strictly immutable parsed net, graphs, and route policy keyed by content SHA-256."""
+    def _build():
+        net = native.read_net(netpath)
+        policy = model.load(policy_path)
+        graphs = native.graphs(net)
+        return net, policy, graphs
+    return STATIC_CACHE.get_or_build(("net_bundle", net_sha, policy_sha), _build)
+
+
+def _load_geo_bundle(geo_path: Path, geo_sha: str):
+    """Cache strictly immutable lane geometry lookup keyed by geometry SHA-256."""
+    def _build():
+        geo = model.load(geo_path)
+        tls = sorted({c["tl"] for c in geo["connections"] if c.get("tl")})
+        byid = {l["id"]: l for l in geo["lanes"]}
+        return tls, byid
+    return STATIC_CACHE.get_or_build(("geo_bundle", geo_sha), _build)
+
+
 def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coordination=None,profile=None):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     netpath=folder/"compile/network.net.xml"
-    if model.sha(netpath)!=manifest["network_sha256"]:raise ValueError("runtime network mismatch")
-    net=native.read_net(netpath)
-    policy=model.load(folder/"geometry/route_policy.json")
+    net_sha=STATIC_CACHE.file_sha256(netpath)
+    if net_sha!=manifest["network_sha256"]:raise ValueError("runtime network mismatch")
+    policy_path=folder/"geometry/route_policy.json"
+    policy_sha=STATIC_CACHE.file_sha256(policy_path)
+    net,policy,graphs=_load_net_bundle(netpath,net_sha,policy_path,policy_sha)
     if policy["network_sha256"]!=manifest["network_sha256"]:raise ValueError("runtime route policy mismatch")
     source=model.load(folder/"smoke/route_inventory.json")
     routes=list(source.values())
@@ -38,20 +61,16 @@ def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coor
     if manifest["map_key"]=="m02" and not probes_only and profile is None:
         old=model.load(workspace/"scenarios/events/construction/plan.json")
         plan=event_target(net,policy,old)
-        # Same OD, explicit pre-admission of both arms. During closure, the
-        # event vehicle is admitted on the alternate path, never blind rerouted.
         routes=[{"class":"passenger","role":"construction_control","edges":plan["base_path"]},
                 {"class":"passenger","role":"construction_diverted","edges":plan["alternate_path"]}]+routes
-    graphs=native.graphs(net)
     if coordination is not None:
-        validate_coordination(coordination, net, graphs, policy)
+        coord_sha=manifest.get("coordination_sha256") or manifest["network_sha256"]
+        STATIC_CACHE.get_or_build(("coord_validated",net_sha,policy_sha,coord_sha),lambda:(validate_coordination(coordination,net,graphs,policy),True)[1])
     for r in routes:
         if not legal_path(graphs[r["class"]],policy,r["class"],r["edges"]):raise ValueError("runtime route illegal")
     inv=native.write_routes(out/"live.rou.xml",routes)
     tree=ET.parse(out/"live.rou.xml")
     if plan:
-        # Control vehicle uses original route before event; diverted one
-        # departs strictly during event. Other smoke vehicles begin after 10s.
         for i,v in enumerate(tree.getroot().findall("vehicle")):
             v.set("depart",str(0 if i==0 else 5 if i==1 else 12+3*(i-2)))
         tree.write(out/"live.rou.xml",encoding="utf-8",xml_declaration=True)
@@ -64,30 +83,32 @@ def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coor
         for edge in r["edges"]:
             lanes.update(l.get("id") for l in net["normal"][edge].findall("lane"))
     if plan:lanes.add(plan["lane_id"])
-    # Select modeled devices on actual native lanes; old R2 catalog is not
-    # blindly attached to an incompatible native network.
-    geo=model.load(folder/"geometry/native_geometry.json")
-    tls=sorted({c["tl"] for c in geo["connections"] if c.get("tl")})
-    byid={l["id"]:l for l in geo["lanes"]}
+    geo_path=folder/"geometry/native_geometry.json"
+    geo_sha=STATIC_CACHE.file_sha256(geo_path)
+    tls,byid=_load_geo_bundle(geo_path,geo_sha)
     selected=sorted(lanes)[:256]
     if plan and plan["lane_id"] not in selected:selected.append(plan["lane_id"])
     devices=[{"id":"sensor:"+lid,"lane_id":lid,"position_xyz_m":byid[lid]["shape_xyz_m"][len(byid[lid]["shape_xyz_m"])//2],
               "provenance":"MODELED_NATIVE_LANE"} for lid in selected]
+    map_hash=STATIC_CACHE.file_sha256(folder/"manifest.json")
     doc={"network_sha256":manifest["network_sha256"],"revision":manifest["revision"],"map_key":manifest["map_key"],
          "map_id":manifest.get("map_id") or MAPS[manifest["map_key"]],
-         "geometry_sha256":manifest["geometry_sha256"],"map_hash":model.sha(folder/"manifest.json"),"seed":101,"step_ms":500,
-         "event":plan,"route_inventory":inv,"route_sha256":model.sha(out/"live.rou.xml"),"config_sha256":model.sha(out/"live.sumocfg"),"network_path":str(netpath.resolve()),"route_policy_path":str((folder/"geometry/route_policy.json").resolve()),"devices":devices,"signal_ids":tls,
+         "geometry_sha256":manifest["geometry_sha256"],"map_hash":map_hash,"seed":101,"step_ms":500,
+         "event":plan,"route_inventory":inv,"route_sha256":STATIC_CACHE.file_sha256(out/"live.rou.xml"),"config_sha256":STATIC_CACHE.file_sha256(out/"live.sumocfg"),"network_path":str(netpath.resolve()),"route_policy_path":str(policy_path.resolve()),"devices":devices,"signal_ids":tls,
          "scope":"synthetic admitted native probe demand, modeled lane sensors, no calibrated R2 demand remap"}
     if remapped is not None:
         from maps.native_compiler.scenario_remap import validate_catalog
+        remap_manifest_sha=STATIC_CACHE.file_sha256(remapped/'manifest.json')
         receipt=model.load(remapped/'manifest.json')
         identity=dict(map_key=doc['map_key'],revision=doc['revision'],network_sha256=doc['network_sha256'],manifest_sha256=doc['map_hash'])
         if receipt['native_identity']!=identity:raise ValueError('runtime remap native identity')
         for name,h in receipt['files'].items():
-            if model.sha(remapped/name)!=h:raise ValueError('runtime remap artifact changed')
-        catalog=model.load(remapped/'infrastructure.json')
-        validate_catalog(catalog,Path(catalog['source_provenance']['path']),net)
-        doc.update(infrastructure=catalog,remap_manifest_path=str((remapped/'manifest.json').resolve()),remap_manifest_sha256=model.sha(remapped/'manifest.json'),geometry_path=str((folder/'geometry/native_geometry.json').resolve()),scope='native probes for interactive controls; full protected scenario remap bound separately; original modeled device identities and sensor ranges active')
+            if STATIC_CACHE.file_sha256(remapped/name)!=h:raise ValueError('runtime remap artifact changed')
+        catalog=STATIC_CACHE.get_or_build(
+            ("remap_catalog",remap_manifest_sha),
+            lambda:(lambda c:(validate_catalog(c,Path(c['source_provenance']['path']),net),c)[1])(model.load(remapped/'infrastructure.json'))
+        )
+        doc.update(infrastructure=catalog,remap_manifest_path=str((remapped/'manifest.json').resolve()),remap_manifest_sha256=remap_manifest_sha,geometry_path=str(geo_path.resolve()),scope='native probes for interactive controls; full protected scenario remap bound separately; original modeled device identities and sensor ranges active')
         if profile:
             import shutil
             arm = None
@@ -116,8 +137,8 @@ def prepare(workspace,folder,manifest,out,remapped=None,*,probes_only=False,coor
                 ET.ElementTree(cfg).write(out/'live.sumocfg',encoding='utf-8',xml_declaration=True)
             doc.update(profile=profile, event=None, event_plan=seed_record if arm else None, event_arm=arm,
                        seed=seed_record['seed'],step_ms=seed_record['step_ms'],
-                       route_inventory=None,route_sha256=model.sha(out/'live.rou.xml'),
-                       config_sha256=model.sha(out/'live.sumocfg'),
+                       route_inventory=None,route_sha256=STATIC_CACHE.file_sha256(out/'live.rou.xml'),
+                       config_sha256=STATIC_CACHE.file_sha256(out/'live.sumocfg'),
                        scope='official uncalibrated demand and modeled devices remapped from protected R2 inputs')
     elif profile:
         raise ValueError('native scenario profile requires a verified remap')
@@ -129,15 +150,17 @@ def make_kernel(runtime,doc,*,optimizer_config=None,enable_infrastructure=False)
     from core.traffic.scenario import Scenario
     from core.traffic.sumo_adapter import SumoAdapter,SumoInstallation
     runtime=Path(runtime)
-    if model.sha(runtime/"live.rou.xml")!=doc["route_sha256"]:raise ValueError("runtime route hash")
-    if model.sha(runtime/"live.sumocfg")!=doc["config_sha256"] or model.sha(Path(doc["network_path"]))!=doc["network_sha256"]:raise ValueError("runtime configuration/network hash")
+    if STATIC_CACHE.file_sha256(runtime/"live.rou.xml")!=doc["route_sha256"]:raise ValueError("runtime route hash")
+    if STATIC_CACHE.file_sha256(runtime/"live.sumocfg")!=doc["config_sha256"] or STATIC_CACHE.file_sha256(Path(doc["network_path"]))!=doc["network_sha256"]:raise ValueError("runtime configuration/network hash")
     scenario=Scenario(doc["map_id"],doc["revision"],runtime/"live.sumocfg",doc["step_ms"],doc["seed"])
     install=SumoInstallation.from_environment()
     catalog=doc.get('infrastructure');lane_shapes={}
     if catalog:
-        if model.sha(Path(doc['geometry_path']))!=doc['geometry_sha256'] or model.sha(Path(doc['remap_manifest_path']))!=doc['remap_manifest_sha256']:raise ValueError('runtime sensor input identity')
-        needed={r['lane_id'] for d in catalog['devices'] for r in d['lane_segment_refs']}
-        lane_shapes={l['id']:l['shape_xyz_m'] for l in model.load(Path(doc['geometry_path']))['lanes'] if l['id'] in needed}
+        geo_path=Path(doc['geometry_path'])
+        if STATIC_CACHE.file_sha256(geo_path)!=doc['geometry_sha256'] or STATIC_CACHE.file_sha256(Path(doc['remap_manifest_path']))!=doc['remap_manifest_sha256']:raise ValueError('runtime sensor input identity')
+        needed=frozenset(r['lane_id'] for d in catalog['devices'] for r in d['lane_segment_refs'])
+        _,byid=_load_geo_bundle(geo_path,doc['geometry_sha256'])
+        lane_shapes={lid:byid[lid]['shape_xyz_m'] for lid in needed if lid in byid}
     optimizer_factory=None
     topo=None
     if optimizer_config is not None or (enable_infrastructure and catalog):
@@ -147,7 +170,13 @@ def make_kernel(runtime,doc,*,optimizer_config=None,enable_infrastructure=False)
         if not policy_path:
             candidate_policy=Path(doc["network_path"]).resolve().parents[1]/"geometry/route_policy.json"
             if candidate_policy.is_file():policy_path=str(candidate_policy)
-        topo=OptimizerTopology.from_files(doc["network_path"],policy_path,coord_path)
+        policy_sha=STATIC_CACHE.file_sha256(policy_path) if policy_path else None
+        coord_sha=STATIC_CACHE.file_sha256(coord_path) if coord_path else None
+        def _build_topo():
+            net,policy,_=_load_net_bundle(Path(doc["network_path"]),doc["network_sha256"],Path(policy_path),policy_sha) if policy_path else (native.read_net(Path(doc["network_path"])),None,None)
+            coord_data=model.load(Path(coord_path)) if coord_path else None
+            return OptimizerTopology(net,policy,coord_data)
+        topo=STATIC_CACHE.get_or_build(("optimizer_topo",doc["network_sha256"],policy_sha,coord_sha),_build_topo)
     if optimizer_config is not None:
         from core.optimizer import TrafficOptimizerEngine
         preassigned=frozenset((doc.get("event_plan") or {}).get("diverted_vehicle_ids",()))
@@ -158,9 +187,14 @@ def make_kernel(runtime,doc,*,optimizer_config=None,enable_infrastructure=False)
     infrastructure_factory=None
     if enable_infrastructure and catalog:
         from core.infrastructure.runtime import InfrastructureRuntime
-        infra_template=InfrastructureRuntime.from_runtime_doc(doc,topology=topo,lane_shapes=lane_shapes)
+        infra_template=STATIC_CACHE.get_or_build(
+            ("infra_registry_template",doc["network_sha256"],doc.get("remap_manifest_sha256")),
+            lambda:InfrastructureRuntime.from_runtime_doc(doc,topology=topo,lane_shapes=lane_shapes).registry,
+        )
         def infrastructure_factory(session):
-            rt=InfrastructureRuntime(infra_template.registry,step_ms=int(doc["step_ms"]),topology=topo,lane_shapes=lane_shapes,service_links=catalog.get("service_links"))
+            # Deep-copy cached template so device failures / health mutations never leak across runs
+            fresh_registry=copy.deepcopy(infra_template)
+            rt=InfrastructureRuntime(fresh_registry,step_ms=int(doc["step_ms"]),topology=topo,lane_shapes=lane_shapes,service_links=catalog.get("service_links"))
             rt.bind_run(session.get("run_id"),session.get("simulation_ms",0),seed=int(doc.get("seed",101)))
             return rt
     logs=0

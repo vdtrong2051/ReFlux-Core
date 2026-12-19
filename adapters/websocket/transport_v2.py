@@ -53,6 +53,7 @@ def build_state_payload(
     uavs: list[dict[str, Any]] | None = None,
     observations: dict[str, Any] | None = None,
     coordination: dict[str, Any] | None = None,
+    geo_fn: Any = None,
 ) -> dict[str, Any]:
     """Extract normalized channel dictionaries for snapshot/delta computation."""
     session = view["session"]
@@ -62,14 +63,22 @@ def build_state_payload(
     if traffic is not None:
         for v in traffic.get("vehicles", []):
             vid = v["vehicle_id"]
-            vehs[vid] = {
+            pos_sumo = _round_pos(v.get("position_sumo"))
+            entry: dict[str, Any] = {
                 "vehicle_id": vid,
                 "type_id": v.get("type_id", "car"),
                 "lane_id": v.get("lane_id", ""),
-                "position_sumo": _round_pos(v.get("position_sumo")),
+                "position_sumo": pos_sumo,
                 "heading_deg": round(float(v.get("heading_deg", 0.0)), 1),
                 "speed_mps": round(float(v.get("speed_mps", 0.0)), 2),
             }
+            if geo_fn is not None and len(pos_sumo) >= 2:
+                try:
+                    gp = geo_fn(v.get("position_sumo"))
+                    entry["position"] = [round(float(gp[0]), 7), round(float(gp[1]), 7), round(float(gp[2]), 2)]
+                except Exception:
+                    pass
+            vehs[vid] = entry
         for s in traffic.get("signals", []):
             sid = s.get("signal_id") or s.get("id")
             if sid:
@@ -78,7 +87,18 @@ def build_state_payload(
                     "phase": s.get("phase"),
                     "state": s.get("state", ""),
                 }
-    uav_map = {u["uav_id"]: u for u in (uavs or []) if isinstance(u, dict) and "uav_id" in u}
+    uav_map: dict[str, dict[str, Any]] = {}
+    for u in uavs or []:
+        if isinstance(u, dict) and "uav_id" in u:
+            uc = dict(u)
+            up = u.get("position_xyz_m")
+            if geo_fn is not None and isinstance(up, (list, tuple)) and len(up) >= 3:
+                try:
+                    gp = geo_fn(up)
+                    uc["position"] = [round(float(gp[0]), 7), round(float(gp[1]), 7), round(float(gp[2]), 2)]
+                except Exception:
+                    pass
+            uav_map[u["uav_id"]] = uc
     return {
         "session": session,
         "observation": view.get("observation"),

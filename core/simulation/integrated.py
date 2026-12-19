@@ -1,6 +1,7 @@
 """Integrate one native owner with run-scoped, observation-only processing."""
 
 from .kernel import Kernel
+from .event_manager import OperationalEventManager
 
 
 class IntegratedKernel(Kernel):
@@ -13,6 +14,7 @@ class IntegratedKernel(Kernel):
         self.pipeline = None
         self.optimizer = None
         self.infrastructure = None
+        self.event_manager = OperationalEventManager()
         super().__init__(*args, **kwargs)
 
     def _dispose_pipeline(self):
@@ -25,6 +27,7 @@ class IntegratedKernel(Kernel):
     def _bind_run(self):
         self._dispose_pipeline()
         super()._bind_run()
+        self.event_manager.bind_run(self.session().get("run_id"))
         if (
             self.pipeline_factory is not None
             or self.optimizer_factory is not None
@@ -52,6 +55,13 @@ class IntegratedKernel(Kernel):
                 source="MODELED_SCENARIO_NOTICE", case=event.plan["case"], phase=event.phase
             )
         try:
+            sim_s = self.session()["simulation_ms"] / 1000.0
+            self.event_manager.step(
+                sim_s,
+                engine=self.runtime.engine,
+                infrastructure=self.infrastructure,
+                optimizer=self.optimizer,
+            )
             if self.pipeline is not None:
                 self.pipeline.update(self.session(), self.runtime.snapshot, notice)
             if self.infrastructure is not None:
@@ -182,6 +192,37 @@ class IntegratedKernel(Kernel):
         if self.optimizer is None or self.status not in ("RUNNING", "PAUSED"):
             raise ValueError("NO_ACTIVE_OPTIMIZER")
         return self.optimizer
+
+    def managed_events_snapshot(self):
+        self._assert_owner()
+        return self.event_manager.snapshot()
+
+    def managed_event_submit(self, payload, actor="operator"):
+        self._assert_owner()
+        if self.status not in ("RUNNING", "PAUSED"):
+            raise ValueError("RUN_NOT_ACTIVE")
+        sim_s = self.session()["simulation_ms"] / 1000.0
+        return self.event_manager.submit(
+            payload,
+            sim_s=sim_s,
+            actor=actor,
+            engine=self.runtime.engine,
+            infrastructure=self.infrastructure,
+            optimizer=self.optimizer,
+        )
+
+    def managed_event_restore(self, event_id):
+        self._assert_owner()
+        if self.status not in ("RUNNING", "PAUSED"):
+            raise ValueError("RUN_NOT_ACTIVE")
+        sim_s = self.session()["simulation_ms"] / 1000.0
+        return self.event_manager.restore(
+            event_id,
+            sim_s=sim_s,
+            engine=self.runtime.engine,
+            infrastructure=self.infrastructure,
+            optimizer=self.optimizer,
+        )
 
     def optimizer_status(self):
         return self._require_optimizer().status()

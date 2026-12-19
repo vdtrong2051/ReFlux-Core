@@ -1,0 +1,113 @@
+/* ReFlux S1 — Shared Engineering Workstation Design Tokens (OC-06C.Fix01)
+ * Reusable by both Urban Simulator and Command Center (OC-06E).
+ * Light neutral GIS/Digital Twin palette, Vietnamese-complete system font stack.
+ */
+:root {
+  /* Surfaces */
+  --rf-bg: #eef2f6;
+  --rf-panel: #ffffff;
+  --rf-panel-subtle: #f8fafc;
+  --rf-header-bg: #142642;
+  --rf-header-border: #0f1d33;
+  --rf-overlay: rgba(255, 255, 255, 0.94);
+
+  /* Typography */
+  --rf-font-sans: "Segoe UI", "Noto Sans", system-ui, -apple-system, Arial, sans-serif;
+  --rf-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --rf-text-base: 13px;
+  --rf-text-sm: 12px;
+  --rf-text-xs: 11px;
+  --rf-text-lg: 15px;
+  --rf-text-xl: 18px;
+
+  /* Brand & Neutrals */
+  --rf-navy: #142642;
+  --rf-text: #172b4d;
+  --rf-text-muted: #475569;
+  --rf-text-subtle: #64748b;
+  --rf-border: #cbd5e1;
+  --rf-border-soft: #e2e8f0;
+
+  /* Interactive & Semantic States */
+  --rf-primary: #2563eb;
+  --rf-primary-hover: #1d4ed8;
+  --rf-primary-soft: #eff6ff;
+  --rf-primary-border: #bfdbfe;
+
+  --rf-ok: #15803d;
+  --rf-ok-soft: #f0fdf4;
+  --rf-ok-border: #bbf7d0;
+
+  --rf-warn: #b45309;
+  --rf-warn-soft: #fffbeb;
+  --rf-warn-border: #fde68a;
+
+  --rf-danger: #b91c1c;
+  --rf-danger-soft: #fef2f2;
+  --rf-danger-border: #fecaca;
+
+  --rf-info: #0f766e;
+  --rf-info-soft: #f0fdfa;
+  --rf-info-border: #99f6e4;
+
+  /* Dimensions & Spacing */
+  --rf-header-h: 44px;
+  --rf-toolbar-h: 42px;
+  --rf-statusbar-h: 28px;
+  --rf-nav-w: 192px;
+  --rf-nav-collapsed-w: 52px;
+  --rf-inspector-w: 304px;
+  --rf-radius: 5px;
+  --rf-radius-sm: 4px;
+  --rf-shadow-sm: 0 1px 2px rgba(20, 38, 66, 0.08);
+  --rf-shadow-md: 0 3px 10px rgba(20, 38, 66, 0.12);
+  --rf-icon-sm: 15px;
+  --rf-icon-md: 17px;
+  --rf-icon-lg: 20px;
+
+  font-family: var(--rf-font-sans);
+  font-size: var(--rf-text-base);
+  color: var(--rf-text);
+  background: var(--rf-bg);
+}
+
+/* Shared reusable primitive utilities */
+.rf-u-mono { font-family: var(--rf-font-mono); font-size: var(--rf-text-xs); }
+.rf-u-muted { color: var(--rf-text-muted); font-size: var(--rf-text-sm); }
+.rf-u-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--rf-text-muted);
+  font-size: var(--rf-text-sm);
+  background: var(--rf-panel-subtle);
+  border: 1px dashed var(--rf-border);
+  border-radius: var(--rf-radius);
+}
+.rf-u-progress {
+  width: 100%;
+  height: 4px;
+  background: var(--rf-border-soft);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.rf-u-progress-bar {
+  height: 100%;
+  background: var(--rf-primary);
+  transition: width 180ms ease;
+}
+.rf-u-progress-bar.indeterminate {
+  width: 35%;
+  animation: rf-slide 1.2s ease-in-out infinite;
+}
+@keyframes rf-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(310%); }
+}
+.rf-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}

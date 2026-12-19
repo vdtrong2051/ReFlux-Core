@@ -30,6 +30,31 @@ class SessionService:
                 raise RuntimeError("SERVICE_CLOSED")
             return await self._run(getattr(self.kernel, method), *args)
 
+    async def swap_kernel(self, factory):
+        """Atomically stop/close the active kernel and start a replacement on the same owner thread."""
+        async with self.lock:
+            if self.closed:
+                raise RuntimeError("SERVICE_CLOSED")
+            old = self.kernel
+            self.kernel = None
+            if old is not None:
+                await self._run(old.close)
+            self.error = None
+            created = None
+            try:
+                created = await self._run(factory)
+                self.factory = factory
+                self.kernel = created
+                return await self._run(self.kernel.session)
+            except BaseException:
+                if created is not None:
+                    try:
+                        await self._run(created.close)
+                    except Exception:
+                        pass
+                self.kernel = None
+                raise
+
     async def _cycle(self):
         session = self.kernel.session()
         if session["status"] == "RUNNING":
@@ -46,6 +71,8 @@ class SessionService:
                 async with self.lock:
 
                     def cycle():
+                        if self.kernel is None:
+                            return {"status": "UNAVAILABLE", "step_ms": 100, "playback_rate": 1}
                         s = self.kernel.session()
                         if s["status"] == "RUNNING":
                             return self.kernel.advance()

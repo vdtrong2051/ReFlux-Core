@@ -122,6 +122,16 @@ class Kernel:
         self._event("simulation.tick")
         return self.session()
 
+    def set_playback_rate(self, rate: float) -> dict:
+        self._assert_owner()
+        val = float(rate)
+        if not (0.25 <= val <= 8.0):
+            raise ValueError("INVALID_PLAYBACK_RATE")
+        self.playback_rate = val
+        self._refresh()
+        self._event("simulation.playback_rate", {"playback_rate": val})
+        return self.session()
+
     def action(self, action: str) -> dict:
         self._assert_owner()
         allowed = {
