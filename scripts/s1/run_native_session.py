@@ -666,6 +666,52 @@ def make_app(
                     switch_state.update(phase="FAILED", recovered_as_new_run=False, error=err_msg)
                 raise
 
+    def get_infrastructure_reconciliation() -> dict:
+        from collections import Counter
+        from core.infrastructure.runtime import InfrastructureRuntime
+
+        d = ctx["doc"]
+        mk = str(d.get("map_key") or "m01").lower()
+        rev = str(d.get("native_revision") or d.get("revision") or "")
+        infra = d.get("infrastructure") or {}
+        scen_devs = infra.get("devices") or []
+        scen_ids = {str(x.get("device_id")) for x in scen_devs if x.get("device_id")}
+        scen_tls = {str(x.get("native_tls_id")) for x in scen_devs if x.get("native_tls_id")}
+        reg = STATIC_CACHE.get_or_build(
+            ("infra_registry_template", d["network_sha256"], d.get("remap_manifest_sha256")),
+            lambda: InfrastructureRuntime.from_runtime_doc({**d, "revision": rev}).registry,
+        )
+        all_devs = reg.all_devices()
+        native_tls_total = sum(1 for dv in all_devs if dv.device_type.value == "FIXED_TRAFFIC_SIGNAL")
+        derived = [dv for dv in all_devs if dv.device_id not in scen_ids]
+        derived_non_tls = [dv for dv in derived if dv.device_type.value != "FIXED_TRAFFIC_SIGNAL"]
+        studio_overlays = overlay_store.list_devices(mk)
+        return {
+            "schema_version": 1,
+            "map_key": mk,
+            "native_revision": rev,
+            "source_of_truth": "InfrastructureRegistry (OC-05 unified registry)",
+            "rules": {
+                "scenario_catalog": "Scenario infrastructure.json modeled devices (provenance=MODELED_GD2_NOT_SURVEYED + pre-bound TRAFFIC_LIGHT subset).",
+                "native_tls_controllers": "Authoritative SUMO tls_programs; mapped 1:1 to FIXED_TRAFFIC_SIGNAL without duplication.",
+                "derived_overlays": "Runtime UAV_CAMERA and UAV_DOCK records generated per station/UAV (provenance=SIMULATED_OVERLAY).",
+                "studio_config_only_overlays": "User-defined Scenario Studio overlays; NEVER counted as active runtime actuators.",
+            },
+            "counts": {
+                "scenario_devices": len(scen_ids),
+                "scenario_prebound_tls": len(scen_tls),
+                "native_tls_controllers": native_tls_total,
+                "unbound_native_tls_added": max(0, native_tls_total - len(scen_tls)),
+                "derived_overlays_total": len(derived_non_tls),
+                "oc05_registry_total": len(all_devs),
+                "studio_config_only_overlays": len(studio_overlays),
+            },
+            "derived_by_type": dict(sorted(Counter(dv.device_type.value for dv in derived_non_tls).items())),
+            "registry_by_type": dict(sorted(Counter(dv.device_type.value for dv in all_devs).items())),
+            "registry_by_provenance": dict(sorted(Counter(dv.provenance for dv in all_devs).items())),
+            "registry_by_state": dict(sorted(Counter(dv.operational_state for dv in all_devs).items())),
+        }
+
     # Expose internal fault-test helper on app.state (NOT an unrestricted HTTP route)
     _switch_internal_ref = switch_map_handler
 
@@ -679,6 +725,7 @@ def make_app(
         catalog_profiles_provider=get_catalog_profiles,
         geo_fn_provider=lambda: _safe_geo,
         switch_map_provider=switch_map_handler,
+        reconciliation_provider=get_infrastructure_reconciliation,
     )
     auth_store = app.state.auth_store
     app.state.service = service
@@ -1020,36 +1067,245 @@ def make_app(
         mk = (map_key or ctx["doc"].get("map_key") or "m01").lower()
         if mk not in registry.MAPS:
             raise HTTPException(404, "UNKNOWN_MAP")
-        entry = registry.catalog(ROOT)["maps"][mk]
-        scene_p = registry.resolve_path(Path(setup).resolve() / "Data/Compiled", entry["scene"]["revision"])
-        rn_path = scene_p / "road_lines.json"
-        if not rn_path.is_file():
-            # Fallback to active coordination road-lines if available
-            g = ctx["doc"].get("coordination")
-            if mk == ctx["doc"].get("map_key") and g and Path(g["road-lines.json"]["path"]).is_file():
-                rn_path = Path(g["road-lines.json"]["path"])
-            else:
-                return {"map_key": mk, "lines": [], "bounds": None}
-        data = model.load(rn_path)
-        raw_lines = data if isinstance(data, list) else data.get("lines", [])
+        g = ctx["doc"].get("coordination")
+        rn_path = Path(g["road-lines.json"]["path"]) if (mk == ctx["doc"].get("map_key") and g and Path(g["road-lines.json"]["path"]).is_file()) else None
+        if rn_path is None:
+            entry = registry.catalog(ROOT)["maps"][mk]
+            nat_rev = entry["native"]["revision"]
+            cand = Path(setup).resolve() / "Data/Compiled/coordination" / nat_rev / "road-lines.json"
+            rn_path = cand if cand.is_file() else None
+        if rn_path is None:
+            return {"map_key": mk, "lines": [], "bounds": None}
+        data = STATIC_CACHE.get_or_build(("road_lines_raw", str(rn_path)), lambda: model.load(rn_path))
+        raw_lines = data.get("lines", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
         xs: list[float] = []
         ys: list[float] = []
         compact = []
-        for item in raw_lines[:2400]:
-            pts = item.get("points") if isinstance(item, dict) else (item[1] if isinstance(item, list) and len(item) >= 2 else [])
+        for item in raw_lines:
+            if isinstance(item, (list, tuple)) and len(item) >= 2:
+                lvl = int(item[0])
+                pts = item[1]
+            elif isinstance(item, dict):
+                lvl = int(item.get("level", 3))
+                pts = item.get("points") or []
+            else:
+                continue
             if len(pts) < 2:
                 continue
+            if lvl > 2 and len(compact) >= 6000:
+                continue
             step = max(1, len(pts) // 6)
-            sub = [[round(float(p[0]), 1), round(float(p[1]), 1)] for p in pts[::step]]
-            if sub[-1] != [round(float(pts[-1][0]), 1), round(float(pts[-1][1]), 1)]:
-                sub.append([round(float(pts[-1][0]), 1), round(float(pts[-1][1]), 1)])
+            sub = [[round(float(p[0]), 6), round(float(p[1]), 6)] for p in pts[::step]]
+            end = [round(float(pts[-1][0]), 6), round(float(pts[-1][1]), 6)]
+            if sub[-1] != end:
+                sub.append(end)
             for x, y in sub:
                 xs.append(x)
                 ys.append(y)
-            lvl = int(item.get("level", 3)) if isinstance(item, dict) else 3
             compact.append({"lvl": lvl, "pts": sub})
         bounds = {"minx": min(xs), "maxx": max(xs), "miny": min(ys), "maxy": max(ys)} if xs else None
         return {"map_key": mk, "bounds": bounds, "lines": compact}
+
+    _gis_overview_cache: dict[tuple[str, str], dict] = {}
+
+    @app.get("/api/v1/gis/overview")
+    async def gis_overview(request: Request):
+        _auth_any(request, Role.OBSERVER)
+        d = ctx["doc"]
+        mk = str(d.get("map_key") or "m01").lower()
+        nat_rev = str(d.get("native_revision") or d.get("revision") or "")
+        sc_rev = str(ctx["scene_doc"].get("revision") or "")
+        r = ctx["ref"]
+        ck = (mk, nat_rev)
+        base_gis = _gis_overview_cache.get(ck)
+        if base_gis is None:
+            g = d.get("coordination")
+            rn_path = Path(g["road-lines.json"]["path"]) if (g and Path(g["road-lines.json"]["path"]).is_file()) else None
+            if rn_path is None:
+                cand = Path(setup).resolve() / "Data/Compiled/coordination" / nat_rev / "road-lines.json"
+                rn_path = cand if cand.is_file() else None
+            lines_out: list[list] = []
+            lons: list[float] = []
+            lats: list[float] = []
+            if rn_path is not None:
+                rl_data = STATIC_CACHE.get_or_build(("road_lines_raw", str(rn_path)), lambda: model.load(rn_path))
+                raw_lines = rl_data.get("lines", []) if isinstance(rl_data, dict) else []
+                # Prioritize major roads (lvl <= 2), include continuous secondary roads up to compact budget
+                ordered = sorted(raw_lines, key=lambda x: int(x[0]) if isinstance(x, (list, tuple)) and x else 9)
+                for item in ordered:
+                    if not (isinstance(item, (list, tuple)) and len(item) >= 2):
+                        continue
+                    lvl = int(item[0])
+                    pts = item[1]
+                    if len(pts) < 2:
+                        continue
+                    if lvl > 2 and len(lines_out) >= 9000:
+                        continue
+                    max_pts = 8 if lvl <= 2 else 4
+                    step = max(1, len(pts) // max_pts)
+                    sub = [[round(float(p[0]), 5), round(float(p[1]), 5)] for p in pts[::step]]
+                    end = [round(float(pts[-1][0]), 5), round(float(pts[-1][1]), 5)]
+                    if sub[-1] != end:
+                        sub.append(end)
+                    lons.append(sub[0][0]); lons.append(end[0])
+                    lats.append(sub[0][1]); lats.append(end[1])
+                    lines_out.append([lvl, sub])
+
+            # Non-internal junctions & signal controllers from cached geometry bundle
+            junc_out: list[list] = []
+            tls_out: list[dict] = []
+            geo_path = d.get("geometry_path") or str(Path(d["network_path"]).resolve().parents[1] / "geometry/native_geometry.json")
+            if Path(geo_path).is_file():
+                geo_sha = d["geometry_sha256"]
+                raw_j = STATIC_CACHE.get_or_build(
+                    ("geo_raw_junctions", geo_sha),
+                    lambda: model.load(Path(geo_path)).get("junctions", []),
+                )
+                for j in raw_j:
+                    jid = str(j.get("id", ""))
+                    if not jid or jid.startswith(":"):
+                        continue
+                    pos = j.get("pos_xyz_m") or (j.get("shape_xyz_m")[0] if j.get("shape_xyz_m") else None)
+                    gp = _safe_geo(pos)
+                    if gp is None:
+                        continue
+                    junc_out.append([jid, round(gp[0], 6), round(gp[1], 6), str(j.get("type") or "")])
+                def _build_tls_centers():
+                    g_obj = model.load(Path(geo_path))
+                    jmap = {
+                        str(j.get("id", "")): (j.get("pos_xyz_m") or (j.get("shape_xyz_m")[0] if j.get("shape_xyz_m") else None))
+                        for j in g_obj.get("junctions", [])
+                        if j.get("id") and not str(j.get("id", "")).startswith(":")
+                    }
+                    lmap = {
+                        l["id"]: l["shape_xyz_m"][-1]
+                        for l in g_obj.get("lanes", [])
+                        if l.get("shape_xyz_m")
+                    }
+                    acc: dict[str, list] = {}
+                    tl_ids: set[str] = set()
+                    for c in g_obj.get("connections", []):
+                        tl = c.get("tl")
+                        if not tl:
+                            continue
+                        tl_s = str(tl)
+                        tl_ids.add(tl_s)
+                        frm = c.get("from")
+                        frm_lane = f"{frm}_{c.get('fromLane', '0')}" if frm else ""
+                        via = c.get("via") or ""
+                        pt = lmap.get(frm_lane) or lmap.get(via) or jmap.get(tl_s)
+                        if pt is not None:
+                            acc.setdefault(tl_s, []).append(pt)
+                    # Fallback for joined TLS controllers whose connections reference non-lane keys
+                    for tl_id in tl_ids:
+                        if tl_id in acc:
+                            continue
+                        pos = jmap.get(tl_id)
+                        if pos is not None:
+                            acc.setdefault(tl_id, []).append(pos)
+                    return {
+                        tl: [
+                            sum(p[0] for p in pts) / len(pts),
+                            sum(p[1] for p in pts) / len(pts),
+                            len(pts),
+                        ]
+                        for tl, pts in acc.items()
+                        if pts
+                    }
+
+                tls_conns = STATIC_CACHE.get_or_build(("geo_tls_centers", geo_sha), _build_tls_centers)
+                for tl_id, xyz_n in tls_conns.items():
+                    gp = _safe_geo([xyz_n[0], xyz_n[1], 0.0])
+                    if gp is not None:
+                        tls_out.append({"tls_id": tl_id, "lon": round(gp[0], 6), "lat": round(gp[1], 6), "heads": int(xyz_n[2])})
+
+            # Configured infrastructure devices (always visible even in READY state!)
+            devices_out: list[dict] = []
+            infra = d.get("infrastructure") or {}
+            for dv in infra.get("devices", []):
+                pos = dv.get("position_xyz_m")
+                gp = _safe_geo(pos)
+                if gp is None:
+                    continue
+                devices_out.append({
+                    "device_id": str(dv.get("device_id", "")),
+                    "device_type": str(dv.get("device_type") or dv.get("subtype") or "UNKNOWN"),
+                    "legacy_subtype": str(dv.get("subtype") or ""),
+                    "display_name": str(dv.get("display_name") or dv.get("device_id") or ""),
+                    "station_id": dv.get("parent_station_id") or dv.get("station_id"),
+                    "cluster_id": dv.get("cluster_id"),
+                    "lon": round(gp[0], 6),
+                    "lat": round(gp[1], 6),
+                    "z": round(gp[2], 2),
+                    "operational_state": str(dv.get("deployment_state") or dv.get("operational_state") or "CONFIGURED_ONLY"),
+                    "provenance": str(dv.get("provenance") or "MAP_NATIVE_BOUND"),
+                })
+
+            bounds = {
+                "minLon": min(lons) if lons else 108.15,
+                "maxLon": max(lons) if lons else 108.26,
+                "minLat": min(lats) if lats else 15.98,
+                "maxLat": max(lats) if lats else 16.08,
+            }
+            origin = {
+                "lon": round((bounds["minLon"] + bounds["maxLon"]) / 2.0, 6),
+                "lat": round((bounds["minLat"] + bounds["maxLat"]) / 2.0, 6),
+            }
+            base_gis = {
+                "schema_version": 1,
+                "map_key": mk,
+                "native_revision": nat_rev,
+                "scene_revision": sc_rev,
+                "bounds": bounds,
+                "origin": origin,
+                "lines": lines_out,
+                "lines_total_in_source": len(raw_lines) if rn_path is not None else 0,
+                "junctions": junc_out,
+                "signal_controllers": tls_out,
+                "devices": devices_out,
+                "clusters": list(infra.get("clusters") or []),
+                "service_links_count": len(infra.get("service_links") or []),
+            }
+            _gis_overview_cache[ck] = base_gis
+
+        # Attach scenario event plan & affected lane geometry (lightweight per request)
+        plan = d.get("event_plan") or d.get("event")
+        ev_info = None
+        if isinstance(plan, dict):
+            aff = _extract_event_lanes(plan)
+            ev_lines: list[list] = []
+            geo_path = d.get("geometry_path") or str(Path(d["network_path"]).resolve().parents[1] / "geometry/native_geometry.json")
+            if aff and Path(geo_path).is_file():
+                _, byid = STATIC_CACHE.get_or_build(
+                    ("geo_bundle", d["geometry_sha256"]),
+                    lambda: (lambda g: (sorted({c["tl"] for c in g["connections"] if c.get("tl")}), {l["id"]: l for l in g["lanes"]}))(model.load(Path(geo_path))),
+                )
+                for lid in aff[:120]:
+                    lobj = byid.get(lid)
+                    if not lobj:
+                        continue
+                    pts = lobj.get("shape_xyz_m") or []
+                    coords = []
+                    for pt in pts[::max(1, len(pts) // 8)]:
+                        gp = _safe_geo(pt)
+                        if gp is not None:
+                            coords.append([round(gp[0], 6), round(gp[1], 6)])
+                    if len(coords) >= 2:
+                        ev_lines.append(coords)
+            ev_info = {
+                "case": plan.get("case"),
+                "start_s": plan.get("start_s") or plan.get("activate_s"),
+                "end_s": plan.get("end_s") or plan.get("restore_s"),
+                "affected_lanes": aff,
+                "polylines": ev_lines,
+            }
+
+        return {
+            **base_gis,
+            "profile": d.get("profile"),
+            "event_arm": d.get("event_arm"),
+            "event_plan": ev_info,
+        }
 
     @app.get("/api/v1/map/objects")
     async def map_objects_search(request: Request, q: str = "", kind: str = "all", limit: int = 40):

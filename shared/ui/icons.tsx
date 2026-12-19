@@ -34,7 +34,9 @@ export type IconName =
   | 'alert'
   | 'info'
   | 'check'
-  | 'follow';
+  | 'follow'
+  | 'sliders'
+  | 'shield';
 
 export function Icon({
   name,
@@ -123,6 +125,10 @@ export function Icon({
       return <svg {...props}>{label}<path d="M5 12l5 5 9-10" /></svg>;
     case 'follow':
       return <svg {...props}>{label}<path d="M12 3l3 6 6 1-4.5 4.5 1 6.5L12 18l-5.5 3 1-6.5L3 10l6-1 3-6z" /></svg>;
+    case 'sliders':
+      return <svg {...props}>{label}<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></svg>;
+    case 'shield':
+      return <svg {...props}>{label}<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>;
     default:
       return <svg {...props}>{label}<circle cx="12" cy="12" r="6" /></svg>;
   }

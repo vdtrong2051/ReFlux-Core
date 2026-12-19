@@ -23,7 +23,7 @@ COOKIE_NAME = "reflux_sid"
 CSRF_HEADER = "x-reflux-csrf"
 TOKEN_HEADER = "x-reflux-token"
 ALLOWED_APPS = frozenset({"urban", "command", "csgt", "cli"})
-ALLOWED_CAPABILITIES = frozenset({"session.lifecycle"})
+ALLOWED_CAPABILITIES = frozenset({"session.lifecycle", "field.operate"})
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "[::1]"})
 
 
@@ -87,6 +87,7 @@ class Principal:
     expires_at_ms: int | None = None
     run_scope: str | None = None
     capabilities: frozenset[str] = frozenset()
+    area_scope: str | None = None
 
     @property
     def is_admin(self) -> bool:
@@ -104,6 +105,7 @@ class Principal:
             "auth_method": self.auth_method,
             "expires_at_ms": self.expires_at_ms,
             "run_scope": self.run_scope,
+            "area_scope": self.area_scope,
             "csrf_token": self.csrf_token,
             "capabilities": sorted(self.capabilities),
             "permissions": {
@@ -111,6 +113,7 @@ class Principal:
                 "read_truth": self.audience == "truth",
                 "operate": self.role >= Role.OPERATOR,
                 "session_lifecycle": self.has_capability("session.lifecycle"),
+                "field_operate": self.has_capability("field.operate") or self.role >= Role.OPERATOR,
                 "admin": self.role >= Role.ADMIN,
             },
         }
@@ -126,6 +129,7 @@ class _BootstrapEntry:
     expires_at_ms: int
     run_scope: str | None = None
     capabilities: frozenset[str] = frozenset()
+    area_scope: str | None = None
     consumed: bool = False
 
 
@@ -140,6 +144,7 @@ class _SessionEntry:
     expires_at_ms: int
     run_scope: str | None = None
     capabilities: frozenset[str] = frozenset()
+    area_scope: str | None = None
     revoked: bool = False
 
 
@@ -209,6 +214,7 @@ class SessionAuthStore:
         ttl_s: int | None = None,
         run_scope: str | None = None,
         capabilities: list[str] | tuple[str, ...] | set[str] | frozenset[str] | None = None,
+        area_scope: str | None = None,
     ) -> tuple[str, int]:
         if app not in ALLOWED_APPS:
             raise ValueError(f"INVALID_APP:{app}")
@@ -234,6 +240,7 @@ class SessionAuthStore:
             expires_at_ms=exp,
             run_scope=run_scope,
             capabilities=caps,
+            area_scope=str(area_scope).strip().lower() if area_scope else None,
         )
         self._cleanup()
         self._bootstraps[entry.ticket_hash] = entry
@@ -272,6 +279,7 @@ class SessionAuthStore:
             app=entry.app,
             run_scope=entry.run_scope,
             capabilities=entry.capabilities,
+            area_scope=entry.area_scope,
         )
 
     def auto_bootstrap(self, *, app: str, run_scope: str | None = None) -> tuple[str, Principal]:
@@ -300,6 +308,7 @@ class SessionAuthStore:
         app: str,
         run_scope: str | None = None,
         capabilities: frozenset[str] = frozenset(),
+        area_scope: str | None = None,
     ) -> tuple[str, Principal]:
         self._cleanup()
         sid = secrets.token_urlsafe(32)
@@ -316,6 +325,7 @@ class SessionAuthStore:
             expires_at_ms=exp,
             run_scope=run_scope,
             capabilities=capabilities,
+            area_scope=area_scope,
         )
         return sid, Principal(
             role=role,
@@ -328,6 +338,7 @@ class SessionAuthStore:
             expires_at_ms=exp,
             run_scope=run_scope,
             capabilities=capabilities,
+            area_scope=area_scope,
         )
 
     def elevate_session(self, current: Principal, ticket: str) -> tuple[str, Principal]:
@@ -360,6 +371,7 @@ class SessionAuthStore:
             expires_at_ms=entry.expires_at_ms,
             run_scope=entry.run_scope,
             capabilities=entry.capabilities,
+            area_scope=entry.area_scope,
         )
 
     def authenticate(

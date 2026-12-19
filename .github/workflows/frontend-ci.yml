@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        app: [command-center, urban-simulator]
+        app: [command-center, urban-simulator, csgt-web]
     defaults:
       run:
         working-directory: apps/${{ matrix.app }}/frontend

@@ -34,6 +34,7 @@ def create_app(
     map_summary_provider: Callable[[], dict[str, Any] | None] | None = None,
     geo_fn_provider: Callable[[], Callable[[Any], Any] | None] | None = None,
     switch_map_provider: Callable[[str, str | None, str | None], Any] | None = None,
+    reconciliation_provider: Callable[[], dict[str, Any]] | None = None,
 ):
     # tokens: {secret: {'audience': ..., 'actor': ..., 'admin': bool, 'role'?: ...}}
     if not tokens or any(not isinstance(t, str) or len(t) < 16 for t in tokens):
@@ -76,16 +77,38 @@ def create_app(
     def _auth(request: Request, min_role: Role = Role.OBSERVER, *, mutate: bool = False):
         ok_ho, ho_err = is_valid_host_and_origin(request.headers, require_origin_for_mutation=mutate)
         if not ok_ho:
+            if mutate:
+                _emit_reliable("AUTH_REJECTED", {"reason": ho_err, "path": request.url.path, "method": request.method})
             raise HTTPException(403, ho_err)
         p = store.authenticate(headers=request.headers, cookies=request.cookies)
         if p is None:
+            if mutate:
+                _emit_reliable("AUTH_REJECTED", {"reason": "TOKEN_REQUIRED", "path": request.url.path, "method": request.method})
             raise HTTPException(401, "TOKEN_REQUIRED")
         if mutate and not store.verify_csrf(p, request.headers):
+            _emit_reliable("AUTH_REJECTED", {"reason": "CSRF_REQUIRED", "actor": p.actor, "role": p.role.name, "path": request.url.path})
             raise HTTPException(403, "CSRF_REQUIRED")
         if p.role < min_role:
             code = "ADMIN_REQUIRED" if min_role == Role.ADMIN else "OPERATOR_REQUIRED"
+            if mutate:
+                _emit_reliable("AUTH_REJECTED", {"reason": code, "actor": p.actor, "role": p.role.name, "path": request.url.path})
             raise HTTPException(403, code)
         return p
+
+    async def _check_expected_identity(request: Request, actor: str) -> None:
+        exp_run = request.headers.get("X-Reflux-Expected-Run-Id")
+        exp_rev = request.headers.get("X-Reflux-Expected-Map-Revision")
+        if not exp_run and not exp_rev:
+            return
+        cur = await invoke("session")
+        cur_run = cur.get("run_id")
+        cur_rev = cur.get("map_revision")
+        if exp_run and exp_run != cur_run:
+            _emit_reliable("COMMAND_REJECTED", {"reason": "RUN_EXPIRED", "actor": actor, "path": request.url.path, "expected_run_id": exp_run, "actual_run_id": cur_run})
+            raise HTTPException(409, f"RUN_EXPIRED:{exp_run}!={cur_run}")
+        if exp_rev and exp_rev != cur_rev:
+            _emit_reliable("COMMAND_REJECTED", {"reason": "MAP_REVISION_MISMATCH", "actor": actor, "path": request.url.path, "expected_map_revision": exp_rev, "actual_map_revision": cur_rev})
+            raise HTTPException(409, f"MAP_REVISION_MISMATCH:{exp_rev}!={cur_rev}")
 
     async def invoke(method, *args):
         try:
@@ -185,13 +208,17 @@ def create_app(
         ttl_s = max(5, min(300, ttl_s))
         caps = body.get("capabilities")
         run_scope = body.get("run_scope")
+        area_scope = body.get("area_scope")
+        actor_override = body.get("actor")
         try:
             ticket, exp = store.issue_bootstrap(
                 app=app_name,
                 role=role_name,
+                actor=str(actor_override) if actor_override else None,
                 ttl_s=ttl_s,
                 run_scope=run_scope,
                 capabilities=caps,
+                area_scope=str(area_scope) if area_scope else None,
             )
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
@@ -199,6 +226,7 @@ def create_app(
             "ticket": ticket,
             "app": app_name,
             "role": role_name.upper(),
+            "area_scope": str(area_scope).strip().lower() if area_scope else None,
             "capabilities": sorted(caps or []),
             "expires_at_ms": exp,
         }
@@ -316,28 +344,250 @@ def create_app(
         }
 
     @app.get("/api/v1/audit")
-    async def audit_list(request: Request, limit: int = 100):
+    async def audit_list(request: Request, limit: int = 120):
         _auth(request, Role.OBSERVER)
         lim = max(1, min(500, limit))
-        decisions = []
-        commands = []
+        cur_sess = None
         try:
-            decisions = (await service.call("optimizer_decisions", None, 0, lim)).get("items", [])
+            cur_sess = await service.call("session")
+        except Exception:
+            cur_sess = None
+        cur_run_id = cur_sess.get("run_id") if isinstance(cur_sess, dict) else None
+        rows: list[dict[str, Any]] = []
+        seen_keys: set[str] = set()
+
+        def _push(row: dict[str, Any]) -> None:
+            dedup = f"{row.get('source')}|{row.get('id')}|{row.get('action')}|{row.get('status')}|{row.get('at_s')}"
+            if dedup in seen_keys:
+                return
+            seen_keys.add(dedup)
+            rows.append(row)
+
+        try:
+            for d in (await service.call("optimizer_decisions", None, 0, lim)).get("items", []):
+                exec_res = str(d.get("execution_result") or "")
+                sev = "ERROR" if exec_res == "FAILED" else ("WARN" if exec_res == "REJECTED" or d.get("approval_state") == "EXPIRED" else "INFO")
+                _push({
+                    "source": "optimizer",
+                    "category": "optimizer",
+                    "severity": sev,
+                    "id": d.get("decision_id"),
+                    "run_id": cur_run_id,
+                    "at_s": d.get("simulation_s"),
+                    "wall_ms": None,
+                    "actor": d.get("approved_by") or "optimizer",
+                    "action": d.get("action_type"),
+                    "target": d.get("target"),
+                    "status": exec_res or d.get("approval_state"),
+                    "approval": d.get("approval_state"),
+                    "detail": d,
+                })
         except Exception:
             pass
         try:
-            commands = (await service.call("infrastructure_commands", lim)).get("items", [])
+            for c in (await service.call("infrastructure_commands", lim)).get("items", []):
+                st = str(c.get("status") or "")
+                sev = "ERROR" if st == "FAILED" else ("WARN" if st in ("REJECTED", "EXPIRED", "FALLBACK", "UNSUPPORTED_LOCATION") else "INFO")
+                _push({
+                    "source": "infrastructure",
+                    "category": "actuator",
+                    "severity": sev,
+                    "id": c.get("command_id"),
+                    "run_id": cur_run_id,
+                    "at_s": (c.get("issued_sim_ms") or 0) / 1000.0,
+                    "wall_ms": None,
+                    "actor": c.get("actor"),
+                    "action": c.get("action_type"),
+                    "target": c.get("device_id"),
+                    "status": st,
+                    "approval": c.get("actor_type"),
+                    "detail": c,
+                })
         except Exception:
             pass
-        rows = [
-            {"source": "optimizer", "id": d.get("decision_id"), "at_s": d.get("simulation_s"), "action": d.get("action_type"), "target": d.get("target"), "status": d.get("execution_result"), "approval": d.get("approval_state"), "detail": d}
-            for d in decisions
-        ] + [
-            {"source": "infrastructure", "id": c.get("command_id"), "at_s": (c.get("issued_sim_ms") or 0) / 1000.0, "action": c.get("action_type"), "target": c.get("device_id"), "status": c.get("status"), "approval": c.get("actor"), "detail": c}
-            for c in commands
-        ]
-        rows.sort(key=lambda r: float(r.get("at_s") or 0.0), reverse=True)
-        return {"schema_version": 1, "total": len(rows), "items": rows[:lim]}
+        try:
+            coord = await service.call("infrastructure_coordination")
+            for ev in coord.get("recent_events") or []:
+                ev_type = str(ev.get("event") or ev.get("kind") or "COORD_EVENT")
+                sev = "WARN" if "UNAVAILABLE" in ev_type or "FAIL" in ev_type else "INFO"
+                _push({
+                    "source": "coordination",
+                    "category": "coordination",
+                    "severity": sev,
+                    "id": f"coord-{ev.get('request_id') or ev.get('mission_id') or ev.get('sim_ms')}",
+                    "run_id": coord.get("run_id") or cur_run_id,
+                    "at_s": (ev.get("sim_ms") or 0) / 1000.0,
+                    "wall_ms": None,
+                    "actor": "coordinator",
+                    "action": ev_type,
+                    "target": ev.get("uav_id") or ev.get("cluster_id") or ev.get("station_id") or "—",
+                    "status": ev.get("reason") or "OK",
+                    "approval": ev.get("station_id"),
+                    "detail": ev,
+                })
+        except Exception:
+            pass
+        try:
+            mev = await service.call("managed_events_snapshot")
+            for a in mev.get("audit") or []:
+                _push({
+                    "source": "events",
+                    "category": "event",
+                    "severity": "WARN" if a.get("status") in ("FAILED", "REJECTED") else "INFO",
+                    "id": f"ev-{a.get('event_id')}-{a.get('at_s')}",
+                    "run_id": mev.get("run_id") or cur_run_id,
+                    "at_s": a.get("at_s"),
+                    "wall_ms": None,
+                    "actor": a.get("actor") or "event_manager",
+                    "action": a.get("action") or a.get("event_type"),
+                    "target": a.get("event_id"),
+                    "status": a.get("status"),
+                    "approval": None,
+                    "detail": a,
+                })
+        except Exception:
+            pass
+        try:
+            for fa in (await service.call("field_audit", lim)).get("items", []):
+                _push(fa)
+        except Exception:
+            pass
+        for rev_ev in hub.recent_reliable(lim):
+            kind = str(rev_ev.get("event_kind") or "SYSTEM")
+            pl = rev_ev.get("payload") or {}
+            sev = "ERROR" if kind == "AUTH_REJECTED" else ("WARN" if "REJECT" in kind or "FALLBACK" in kind else "INFO")
+            cat = "auth" if "AUTH" in kind or "REJECT" in kind else ("optimizer" if "OPTIMIZER" in kind else ("uav" if "UAV" in kind else "session"))
+            res_obj = pl.get("result") if isinstance(pl.get("result"), dict) else {}
+            st_val = pl.get("reason") or res_obj.get("status") or res_obj.get("execution_result") or ("OK" if sev == "INFO" else "REJECTED")
+            _push({
+                "source": "transport",
+                "category": cat,
+                "severity": sev,
+                "id": f"ws-{rev_ev.get('at_ms')}-{kind}",
+                "run_id": pl.get("run_id") or ((pl.get("session") or {}).get("run_id") if isinstance(pl.get("session"), dict) else None) or cur_run_id,
+                "at_s": ((pl.get("session") or {}).get("simulation_ms", 0) / 1000.0) if isinstance(pl.get("session"), dict) else None,
+                "wall_ms": rev_ev.get("at_ms"),
+                "actor": pl.get("actor") or "system",
+                "action": kind,
+                "target": pl.get("decision_id") or pl.get("mission_id") or res_obj.get("device_id") or pl.get("path") or pl.get("mode") or "—",
+                "status": st_val,
+                "approval": pl.get("role"),
+                "detail": pl,
+            })
+
+        rows.sort(key=lambda r: (float(r.get("wall_ms") or 0.0) / 1000.0, float(r.get("at_s") or 0.0)), reverse=True)
+        return {"schema_version": 1, "run_id": cur_run_id, "total": len(rows), "items": rows[:lim]}
+
+    @app.get("/api/v1/traffic/analytics")
+    async def traffic_analytics(request: Request):
+        _auth(request, Role.OBSERVER)
+        return await invoke("traffic_analytics")
+
+    @app.get("/api/v1/clusters/summary")
+    async def clusters_summary(request: Request):
+        _auth(request, Role.OBSERVER)
+        return await invoke("clusters_summary")
+
+    @app.get("/api/v1/infrastructure/reconciliation")
+    async def infrastructure_reconciliation(request: Request):
+        _auth(request, Role.OBSERVER)
+        if reconciliation_provider is not None:
+            return reconciliation_provider()
+        try:
+            summ = await service.call("infrastructure_summary")
+            return {"schema_version": 1, "status": "PARTIAL", "runtime_registry": summ.get("registry")}
+        except Exception:
+            return {"schema_version": 1, "status": "UNAVAILABLE", "reason": "NO_PROVIDER"}
+
+    # ------------------------------------------------------------------ CSGT Field Operations (OC-06E.3)
+    @app.get("/api/v1/field/overview")
+    async def field_overview(request: Request):
+        _auth(request, Role.OBSERVER)
+        return await invoke("field_overview")
+
+    @app.get("/api/v1/field/tasks")
+    async def field_tasks(request: Request):
+        _auth(request, Role.OBSERVER)
+        return await invoke("field_tasks")
+
+    async def _invoke_field(method, request: Request, actor: str, *args):
+        try:
+            return await service.call(method, *args)
+        except PermissionError as exc:
+            _emit_reliable("AUTH_REJECTED", {"reason": str(exc), "actor": actor, "path": request.url.path})
+            raise HTTPException(403, str(exc)) from exc
+        except KeyError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(503, str(exc)) from exc
+
+    @app.post("/api/v1/field/tasks")
+    async def field_task_create(request: Request):
+        p = _auth(request, Role.OPERATOR, mutate=True)
+        await _check_expected_identity(request, p.actor)
+        await _check_csgt_area_scope(p, request)
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        if not isinstance(body, dict):
+            raise HTTPException(400, "INVALID_JSON")
+        res = await _invoke_field("field_task_create", request, p.actor, body, p.actor, p.area_scope, p.is_admin)
+        _emit_reliable("FIELD_TASK_CREATED", {"actor": p.actor, "run_id": res.get("run_id"), "task_id": res.get("task_id"), "title": res.get("title")})
+        return res
+
+    @app.post("/api/v1/field/tasks/{task_id}/status")
+    async def field_task_status(task_id: str, request: Request):
+        p = _auth(request, Role.OPERATOR, mutate=True)
+        await _check_expected_identity(request, p.actor)
+        await _check_csgt_area_scope(p, request)
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        if not isinstance(body, dict) or not body.get("status"):
+            raise HTTPException(400, "STATUS_REQUIRED")
+        res = await _invoke_field("field_task_status", request, p.actor, task_id, str(body["status"]), p.actor, str(body.get("note", "")), p.area_scope, p.is_admin)
+        _emit_reliable("FIELD_TASK_STATUS", {"actor": p.actor, "run_id": res.get("run_id"), "task_id": task_id, "status": res.get("status")})
+        return res
+
+    @app.get("/api/v1/field/reports")
+    async def field_reports(request: Request):
+        _auth(request, Role.OBSERVER)
+        return await invoke("field_reports")
+
+    @app.post("/api/v1/field/reports")
+    async def field_report_submit(request: Request):
+        p = _auth(request, Role.OPERATOR, mutate=True)
+        await _check_expected_identity(request, p.actor)
+        await _check_csgt_area_scope(p, request)
+        try:
+            body = await request.json()
+        except Exception as exc:
+            raise HTTPException(400, "INVALID_JSON") from exc
+        if not isinstance(body, dict):
+            raise HTTPException(400, "INVALID_JSON")
+        res = await _invoke_field("field_report_submit", request, p.actor, body, p.actor, p.area_scope, p.is_admin)
+        _emit_reliable("FIELD_REPORT_SUBMITTED", {"actor": p.actor, "run_id": res.get("run_id"), "report_id": res.get("report_id"), "location": res.get("location")})
+        return res
+
+    @app.post("/api/v1/field/reports/{report_id}/confirm")
+    async def field_report_confirm(report_id: str, request: Request):
+        p = _auth(request, Role.OPERATOR, mutate=True)
+        await _check_expected_identity(request, p.actor)
+        await _check_csgt_area_scope(p, request)
+        body = {}
+        raw = await request.body()
+        if raw:
+            try:
+                body = json.loads(raw)
+            except Exception as exc:
+                raise HTTPException(400, "INVALID_JSON") from exc
+        res = await _invoke_field("field_report_confirm", request, p.actor, report_id, str((body or {}).get("action", "CONFIRM")), p.actor, p.area_scope, p.is_admin)
+        _emit_reliable("FIELD_REPORT_CONFIRMED", {"actor": p.actor, "run_id": res.get("run_id"), "report_id": report_id, "status": res.get("status")})
+        return res
 
     @app.get("/api/v1/config/overlays")
     async def config_overlays_unsupported(request: Request):
@@ -420,6 +670,7 @@ def create_app(
     @app.post("/api/v1/optimizer/mode")
     async def optimizer_mode(request: Request):
         p = _auth(request, Role.ADMIN, mutate=True)
+        await _check_expected_identity(request, p.actor)
         try:
             body = await request.json()
         except Exception as exc:
@@ -430,9 +681,21 @@ def create_app(
         _emit_reliable("OPTIMIZER_MODE_CHANGED", {"actor": p.actor, "mode": body["mode"]})
         return res
 
+    async def _check_csgt_area_scope(p, request: Request) -> None:
+        if p.is_admin or not p.area_scope or p.area_scope == "*":
+            return
+        cur = await invoke("session")
+        cur_map = str(cur.get("scenario_id") or "").strip().lower()
+        norm_area = p.area_scope.split(":", 1)[0].strip().lower()
+        if cur_map and norm_area and cur_map != norm_area:
+            _emit_reliable("AUTH_REJECTED", {"reason": "CROSS_AREA_FORBIDDEN", "actor": p.actor, "area_scope": p.area_scope, "map_key": cur_map, "path": request.url.path})
+            raise HTTPException(403, f"CROSS_AREA_FORBIDDEN:{p.area_scope}!={cur_map}")
+
     @app.post("/api/v1/optimizer/decisions/{decision_id}/approve")
     async def optimizer_approve(decision_id: str, request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)
+        await _check_expected_identity(request, p.actor)
+        await _check_csgt_area_scope(p, request)
         res = await invoke("optimizer_approve", decision_id, p.actor)
         _emit_reliable("OPTIMIZER_DECISION_APPROVED", {"decision_id": decision_id, "actor": p.actor, "result": res})
         return res
@@ -440,6 +703,8 @@ def create_app(
     @app.post("/api/v1/optimizer/decisions/{decision_id}/reject")
     async def optimizer_reject(decision_id: str, request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)
+        await _check_expected_identity(request, p.actor)
+        await _check_csgt_area_scope(p, request)
         reason = "operator_rejected"
         raw = await request.body()
         if raw:
@@ -508,6 +773,7 @@ def create_app(
     @app.post("/api/v1/infrastructure/mission")
     async def infrastructure_mission(request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)
+        await _check_expected_identity(request, p.actor)
         try:
             body = await request.json()
         except Exception as exc:
@@ -530,6 +796,7 @@ def create_app(
     @app.post("/api/v1/infrastructure/signal")
     async def infrastructure_signal(request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)
+        await _check_expected_identity(request, p.actor)
         try:
             body = await request.json()
         except Exception as exc:
@@ -551,6 +818,7 @@ def create_app(
     @app.post("/api/v1/infrastructure/vms")
     async def infrastructure_vms(request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)
+        await _check_expected_identity(request, p.actor)
         try:
             body = await request.json()
         except Exception as exc:
@@ -700,7 +968,7 @@ def create_app(
             clients.discard(ws)
 
     if root is not None:
-        for prefix, name in [("urban", "urban-simulator"), ("command", "command-center")]:
+        for prefix, name in [("urban", "urban-simulator"), ("command", "command-center"), ("csgt", "csgt-web")]:
             dist = root / "apps" / name / "frontend" / "dist"
             if dist.is_dir():
                 app.mount("/" + prefix, StaticFiles(directory=dist, html=True), name=prefix)

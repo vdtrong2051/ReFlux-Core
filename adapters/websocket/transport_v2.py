@@ -244,6 +244,7 @@ class TransportV2Hub:
         self._clients: dict[str, V2ClientState] = {}
         self._serialized_cache_key: tuple[Any, ...] | None = None
         self._serialized_cache: dict[tuple[str, tuple[str, ...]], str] = {}
+        self._recent_reliable: deque[dict[str, Any]] = deque(maxlen=256)
         self._stats = {
             "serialization_samples": 0,
             "last_serialization_ms": 0.0,
@@ -296,6 +297,7 @@ class TransportV2Hub:
             "at_ms": int(time.time() * 1000),
             "payload": payload,
         }
+        self._recent_reliable.append(rec)
         for st in self._clients.values():
             if audience is not None and st.audience != audience:
                 continue
@@ -436,6 +438,10 @@ class TransportV2Hub:
         if elapsed_ms > self._stats["max_serialization_ms"]:
             self._stats["max_serialization_ms"] = round(elapsed_ms, 3)
         return out
+
+    def recent_reliable(self, limit: int = 120) -> list[dict[str, Any]]:
+        items = list(self._recent_reliable)
+        return list(reversed(items[-max(1, min(256, limit)) :]))
 
     def stats(self) -> dict[str, Any]:
         return {
