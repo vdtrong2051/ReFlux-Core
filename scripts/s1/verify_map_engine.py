@@ -10,12 +10,16 @@ def run(names,expected=None):
     if any(g.countTestCases()==0 for g in groups):raise SystemExit("empty test module")
     suite=unittest.TestSuite(groups)
     count=suite.countTestCases()
-    if expected is not None and count!=expected:raise SystemExit("test inventory differs")
+    if expected is not None and count != expected:
+        raise SystemExit(
+            f"test inventory differs: {names}; "
+            f"expected={expected}; discovered={count}"
+        )
     r=unittest.TextTestRunner(verbosity=2).run(suite)
     if not r.wasSuccessful() or r.testsRun!=count or r.skipped:raise SystemExit(1)
     return r.testsRun
 if __name__=="__main__":
-    a=run(old,110)
+    a=run(old,113)
     b=run(("test_map_reconstruction",),14)
     c=run(("test_corridor_engine",),11)
     d=run(("test_b1_provenance",),5)

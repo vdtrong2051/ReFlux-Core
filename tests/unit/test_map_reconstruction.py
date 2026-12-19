@@ -80,11 +80,11 @@ class ReconstructionTests(unittest.TestCase):
         self.assertEqual(classify_scenario("scenarios/demand/m02/probe.rou.xml"),("demand","m02"))
         self.assertEqual(classify_scenario("scenarios/events/construction/plan.json"),("events","construction"))
         self.assertEqual(classify_scenario("scenarios/dn-hoaxuan-construction/r2/network.net.xml"),("packages","m02"))
-    def test_catalog_pins_native_and_scene_for_first_two_maps(self):
+    def test_catalog_pins_native_and_scene_for_all_maps(self):
         data=catalog()
         self.assertEqual(set(data["maps"]),{"m01","m02","m03","m04"})
         self.assertEqual(data["maps"]["m02"]["package"],"scenarios/dn-hoaxuan-construction")
-        for key in ("m01", "m02"):
+        for key in ("m01", "m02", "m03", "m04"):
             for kind in ("native", "scene"):
                 pin = data["maps"][key][kind]
                 self.assertTrue(pin["revision"].startswith(f"{kind}-{key}-"))
@@ -119,9 +119,19 @@ class ReconstructionTests(unittest.TestCase):
         self.assertTrue(all(x["edges"]==["a","b","c"] for x in result))
     def test_native_package_rejects_unadmitted_maps_before_file_access(self):
         from maps.registry import native_package
+        from unittest.mock import patch
+
         with tempfile.TemporaryDirectory() as d:
-            for key in ("m03", "m04"):
-                with self.assertRaisesRegex(ValueError, "not admitted for " + key):
-                    native_package(Path(d), catalog()["maps"][key])
+            for key in ("m01", "m02", "m03", "m04"):
+                entry = dict(catalog()["maps"][key])
+                entry["native"] = None
+
+                with patch("maps.registry.read") as mock_read:
+                    with self.assertRaisesRegex(
+                        ValueError, "not admitted for " + key
+                    ):
+                        native_package(Path(d), entry)
+
+                    mock_read.assert_not_called()
 
 if __name__=="__main__":unittest.main()

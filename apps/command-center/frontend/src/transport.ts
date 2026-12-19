@@ -1,5 +1,5 @@
 import { type Frame, type Metrics, type Status, type ObserverMap, type Packet } from './contracts.ts';
-import { SessionClient } from '../../../../shared/ui/sessionClient';
+import { SessionClient } from '../../../../shared/ui/sessionClient.ts';
 
 export const sessionClient = new SessionClient({
   app: 'command',
