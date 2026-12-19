@@ -102,3 +102,34 @@ Hoàn tất kết nối cả 13 mô-đun Command Center tới backend thực (T�
 
 ### OC-06E-FinalFix Technical Debt Closure & Hardening
 Đã đóng `TD-E11` (phạm vi `area_scope`, capability `field.operate`, `CROSS_AREA_FORBIDDEN` `403`, chống giả mạo `assigned_to`), `TD-E12` (hết hạn nhiệm vụ theo đồng hồ mô phỏng `TASK_EXPIRED`/`TASK_ALREADY_EXPIRED` `409`, chống trùng ID & chuyển trạng thái sai), `TD-E15` (`apps/csgt-web/frontend` độc lập hoàn toàn với `package-lock.json`, `tsc --noEmit && vite build` `621 ms` và thêm vào `.github/workflows/frontend-ci.yml`). Kiểm chứng sống `m01 peak` xác nhận phê duyệt thật `dec-000002` ngay trên UI CSGT Web (`Phê duyệt dec-000002: EXECUTED.`, `csgt-m01-ui`, TraCI readback `next_switch_s: 37.7 == expected_next_switch_s: 37.7`), nhận log live trên Command Center, `cross_area` `403/403/403`, `expired/dup/bad_transition` `409/409/409`, `15/15` Python `test_oc06*.py`, `110/110` protected hashes và shutdown sạch (`sumo_procs=0`, cổng `8767`). `TD-E13` giảm từ `5` lỗi HTTP `409` còn `1` race in-flight duy nhất lúc `switch-map` (`zero_409_in_ready_state=true`, `0` 404, `0` page error; không tắt cảnh báo console hay nới lỏng 409 backend). Sẵn sàng chuyển sang `OC-06F`.
+
+### OC-AUD-B Repository & Workspace Consolidation
+Kiểm toán phụ thuộc đã quét 727 tệp mã/cấu hình và ghi nhận 9,732 cạnh static
+dependency, không phát hiện source hoặc asset nào đủ bằng chứng để xóa bắt buộc
+trong phạm vi AUD-B. Các entrypoint, backend, module D2 nghiên cứu, `d2-gis`,
+historical script, test và asset GIS vẫn là consumer hoặc bằng chứng provenance,
+nên giữ ở trạng thái ACTIVE/SHARED_DEPENDENCY/RESEARCH_REQUIRED/HISTORICAL_REQUIRED
+hoặc UNCERTAIN theo manifest AUD-B thay vì đổi sang DEAD.
+
+AUD-B đã dọn cache Python/pytest, thư mục `.work-*` tạm của execution cache và
+log/npm temporary; không dọn bản đồ compiled, evidence research, runtime
+dependencies, SUMO tools, profile trình duyệt hoặc reference implementation
+chưa xác nhận redundant. Ba build frontend và 28 targeted Python tests cộng
+15 Command Center Node tests đã PASS. Baseline 110/110 protected hashes giữ
+nguyên SHA-256. Kết quả chi tiết, inventory trước/sau và cleanup manifest nằm
+ngoài Git tại `_setup_ReFlux/Evidence/S1/OC-AUD-B/`.
+
+### TD-E14 và các khoản nợ chưa đóng
+`TD-E14` được đánh giá là tài liệu checkpoint và shutdown cleanup; checkpoint
+AUD-B, evidence, process check và protected-hash verification thay thế tài liệu
+không đầy đủ cũ. Các khoản nợ chưa đóng không được ghi là CLOSED:
+
+- `AUD-C`: frontend HTTP 403/409 handling trong map transitions và đồng bộ map
+  revision chéo application.
+- `OC-06F`: surveillance rendering, camera models, occlusion và dedicated 3D assets.
+- `OC-06G`: sensor-driven optimization, authoritative corridor validation,
+  integrated actuator expiration, emergency/weather behavior và M04 coordination
+  limitations.
+- `OC-06H`: performance, memory, replay và map-switch latency/cold-start.
+- `OC-06I`: product acceptance.
+- `OC-07`: multi-seed experiments, baseline comparisons, ablation và statistical analysis.

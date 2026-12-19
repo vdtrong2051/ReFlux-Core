@@ -25,6 +25,14 @@ Không dùng tên phiên làm tên chức năng mới. Các helper còn được
 `maps/road_model/native_adapter.py` sửa cusp offset bằng splice cục bộ theo source axis có hướng; kiểm tra toàn bộ lane trước publication và chỉ sửa shape lỗi đã xác minh. Giữ endpoint và logical SUMO length để bảo toàn ngữ nghĩa vị trí/departPos; final native geometry là đầu vào hình học của scene. Overlap, loop nguồn mơ hồ và giao cắt khác cao độ phải bị từ chối.
 
 `maps/urban_scene/` sinh scene từ native geometry, địa hình và footprint canonical. Preview Cesium local độc lập tại `apps/urban-simulator/frontend/public/map-preview/`; chưa thay viewer runtime R2.\n
+
+AUD-B xác nhận ba application entrypoint:
+Urban Simulator từ `apps/urban-simulator/frontend/`, Command Center từ
+`apps/command-center/frontend/` và CSGT Web từ `apps/csgt-web/frontend/`.
+`reflux.ps1` là launcher vận hành, backend native là source thực thi chính, còn
+module D2/legacy chỉ giữ khi dependency audit hoặc test/provenance chứng minh
+consumer. Thư mục build `dist/`, `node_modules/` và Python cache không thay thế
+source entrypoint hoặc manifest.
 B3-R: `surface.py` thực hiện overlay mặt đường theo cao độ; `recovery.py` kiểm toán scene bị từ chối và xuất đối chiếu native/before/after. Giữ nguyên mạng B2.
 
 ### B4-1: Map Engine and logical scenario layout
