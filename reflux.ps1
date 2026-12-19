@@ -4,7 +4,14 @@ param(
     [string]$SetupRoot='E:\1_BigProject\_setup_ReFlux',
     [ValidateSet('m01','m02','m03','m04')][string]$Map='m02',
     [ValidateSet('r2','native')][string]$Mode='r2',
-    [int]$Port=8767,[int]$Ticks=600,[string]$Profile='', [string]$Policy=''
+    [int]$Port=8767,
+    [int]$Ticks=600,
+    [string]$Profile='',
+    [string]$Policy='',
+    [ValidateSet('DISABLED','OBSERVE','MANUAL','AUTOMATIC')][string]$OptimizerMode='OBSERVE',
+    [switch]$ReadOnly,
+    [switch]$OpenBrowser,
+    [switch]$ForceCleanStale
 )
 $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
@@ -19,6 +26,17 @@ $env:PYTHONPATH="$root;$root\apps\urban-simulator\backend;$root\apps\command-cen
 $env:PIP_CACHE_DIR=$config.pip_cache
 $env:npm_config_cache=$config.npm_cache
 $active=Join-Path $SetupRoot 'Environment\config\s1-active.json'
+
+function Test-PortInUse([int]$p) {
+    $tcp = New-Object System.Net.Sockets.TcpClient
+    try {
+        $iar = $tcp.BeginConnect('127.0.0.1', $p, $null, $null)
+        $connected = $iar.AsyncWaitHandle.WaitOne(250, $false)
+        if ($connected -and $tcp.Connected) { $tcp.EndConnect($iar); return $true }
+        return $false
+    } catch { return $false } finally { $tcp.Close() }
+}
+
 Push-Location $root
 try {
     if ($Mode -eq 'native' -and $Action -eq 'headless') {throw 'Native probes require start'}
@@ -48,12 +66,47 @@ try {
         & $config.python -m unittest discover -s tests/integration -v
         exit $LASTEXITCODE
     }
-    if ($Action -eq 'start' -and (Test-Path -LiteralPath $active)) {throw 'S1 server active or stale marker; use status/stop first'}
+    if ($Action -eq 'start' -and (Test-Path -LiteralPath $active)) {
+        $existing=Get-Content -LiteralPath $active -Raw -Encoding UTF8 | ConvertFrom-Json
+        $proc=Get-Process -Id $existing.pid -ErrorAction SilentlyContinue
+        if ($proc) {
+            throw "S1 server already running (PID $($existing.pid), port $($existing.port)). Use status/stop first."
+        }
+        if ($ForceCleanStale) {
+            Remove-Item -LiteralPath $active -Force
+            Write-Host "Removed stale marker for dead PID $($existing.pid)"
+        } else {
+            throw "Stale marker detected for dead PID $($existing.pid). Re-run with -ForceCleanStale."
+        }
+    }
+    if ($Action -eq 'start' -and (Test-PortInUse $Port)) {
+        throw "Port $Port on 127.0.0.1 is already in use. Choose a different -Port or stop the occupying process."
+    }
     $out=Join-Path $SetupRoot ('Data\Runs\'+[DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ'))
     if ($Mode -eq 'native') {
         if ($Policy) {throw 'Native mode does not accept an R2 policy'}
-        $nativeArgs = @()
-        if ($Profile) {$nativeArgs += @('--profile',$Profile)}
+        $nativeArgs = @('--optimizer-mode', $OptimizerMode)
+        if ($Profile) {$nativeArgs += @('--profile', $Profile)}
+        if ($ReadOnly) {$nativeArgs += @('--read-only')}
+        if ($OpenBrowser) {
+            $healthUrl = "http://127.0.0.1:$Port/health"
+            Start-Job -ScriptBlock {
+                param($u, $p)
+                for ($i=0; $i -lt 120; $i++) {
+                    try {
+                        $h = Invoke-RestMethod -Uri $u -TimeoutSec 2
+                        if ($h.status -eq 'READY') {
+                            Start-Process "http://127.0.0.1:$p/urban"
+                            Start-Process "http://127.0.0.1:$p/command"
+                            break
+                        }
+                    } catch {}
+                    Start-Sleep -Milliseconds 500
+                }
+            } -ArgumentList $healthUrl, $Port | Out-Null
+        }
+        $profLabel = if ($Profile) { $Profile } else { 'probes' }
+        Write-Host "Launching ReFlux native ($Map, profile=$profLabel, optimizer=$OptimizerMode, port=$Port)..."
         & $config.python -m scripts.s1.run_native_session --setup $SetupRoot --map $Map.ToLowerInvariant() --runtime $out --port $Port --active-file $active @nativeArgs
         exit $LASTEXITCODE
     }

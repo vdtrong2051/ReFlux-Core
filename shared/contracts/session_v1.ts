@@ -31,3 +31,71 @@ export function validateView(raw: unknown, audience: 'truth' | 'observation'): O
   if (audience==='truth' && v.traffic!==null && (!Array.isArray(v.traffic.vehicles) || !Array.isArray(v.traffic.signals) || v.traffic.simulation_ms!==s.simulation_ms)) throw new Error('INVALID_TRAFFIC');
   return v;
 }
+
+export type RoleName = 'OBSERVER' | 'OPERATOR' | 'ADMIN';
+export type ChannelName = 'session' | 'traffic' | 'signals' | 'uavs' | 'sensors' | 'optimizer' | 'coordination' | 'events';
+export type WsV2Kind = 'snapshot' | 'delta' | 'heartbeat' | 'event' | 'resync_required' | 'error';
+
+export interface AuthPrincipal {
+  role: RoleName;
+  audience: 'observation' | 'truth';
+  actor: string;
+  app: string;
+  auth_method: 'cookie' | 'token';
+  expires_at_ms: number | null;
+  run_scope: string | null;
+  csrf_token: string | null;
+  permissions: {
+    read_observation: boolean;
+    read_truth: boolean;
+    operate: boolean;
+    admin: boolean;
+  };
+}
+
+export interface WsV2Envelope<T = Record<string, unknown>> {
+  protocol: 2;
+  kind: WsV2Kind;
+  seq: number;
+  base_seq: number | null;
+  session_id: string;
+  run_id: string | null;
+  map_id: string;
+  map_revision: string;
+  network_hash: string;
+  tick: number;
+  simulation_ms: number;
+  sent_ms: number;
+  channels: ChannelName[];
+  payload: T;
+}
+
+export interface VehiclePoseV2 {
+  vehicle_id: string;
+  type_id: string;
+  lane_id: string;
+  position_sumo: [number, number, number] | number[];
+  heading_deg: number;
+  speed_mps: number;
+}
+
+export interface SignalStateV2 {
+  signal_id: string;
+  phase: number;
+  state: string;
+}
+
+export interface UavStateV2 {
+  uav_id: string;
+  role: string;
+  state: string;
+  position_xyz_m: number[];
+  battery_pct: number;
+  [key: string]: unknown;
+}
+
+export interface ReliableEventV2 {
+  event_kind: string;
+  at_ms: number;
+  payload: Record<string, unknown>;
+}

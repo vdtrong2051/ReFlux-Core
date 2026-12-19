@@ -106,3 +106,42 @@ def validate_projection(view: dict, audience: str) -> dict:
         "OBSERVATION",
     )
     return json_copy(view)
+
+
+V2_KINDS = frozenset({"snapshot", "delta", "heartbeat", "event", "resync_required", "error"})
+
+
+def validate_v2_envelope(msg: dict) -> dict:
+    """Validate additive WebSocket Transport V2 wire envelope."""
+    req = {
+        "protocol",
+        "kind",
+        "seq",
+        "base_seq",
+        "session_id",
+        "run_id",
+        "map_id",
+        "map_revision",
+        "network_hash",
+        "tick",
+        "simulation_ms",
+        "sent_ms",
+        "channels",
+        "payload",
+    }
+    check(isinstance(msg, dict) and set(msg) == req, "V2_FIELDS")
+    check(type(msg["protocol"]) is int and msg["protocol"] == 2, "V2_PROTOCOL")
+    check(msg["kind"] in V2_KINDS, "V2_KIND")
+    check(type(msg["seq"]) is int and msg["seq"] >= 1, "V2_SEQ")
+    check(msg["base_seq"] is None or (type(msg["base_seq"]) is int and msg["base_seq"] >= 0), "V2_BASE_SEQ")
+    if msg["kind"] == "delta":
+        check(msg["base_seq"] is not None, "DELTA_REQUIRES_BASE_SEQ")
+    for k in ("session_id", "map_id", "map_revision"):
+        check(identifier(msg[k]), k)
+    check(msg["run_id"] is None or identifier(msg["run_id"]), "run_id")
+    check(isinstance(msg["network_hash"], str) and re.fullmatch("[a-f0-9]{64}", msg["network_hash"]) is not None, "network_hash")
+    for k in ("tick", "simulation_ms", "sent_ms"):
+        check(type(msg[k]) is int and msg[k] >= 0, k)
+    check(isinstance(msg["channels"], list) and all(isinstance(c, str) for c in msg["channels"]), "V2_CHANNELS")
+    check(isinstance(msg["payload"], dict), "V2_PAYLOAD")
+    return json_copy(msg)

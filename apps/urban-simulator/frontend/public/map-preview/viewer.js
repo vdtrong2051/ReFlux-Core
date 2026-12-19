@@ -326,19 +326,21 @@ async function init(){
  await camera(qs.get('camera')||'CAM01');await settle();if(liveMode)await startLive();
 }
 async function startLive(){
- const token=prompt('Urban session token (printed in PowerShell)');if(!token)return;
+ const bootRes=await fetch('/api/v1/auth/bootstrap',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({app:'urban'})});
+ if(!bootRes.ok)throw Error('Auto bootstrap failed: HTTP '+bootRes.status);
+ const principal=await bootRes.json();
+ const csrfHeaders={'x-reflux-csrf':principal.csrf_token||''};
  $('play').hidden=true;$('time').hidden=true;
  const bar=document.createElement('div');bar.className='buttons';
- const headers={'x-reflux-token':token};
  for(const action of ['start','pause','step','resume','reset','stop']){
-  const b=document.createElement('button');b.textContent=action;b.dataset.sessionAction=action;b.onclick=async()=>{try{const r=await fetch('/api/v1/session/'+action,{method:'POST',headers});if(!r.ok)throw Error(await r.text());}catch(e){fail(e);}};bar.append(b);
+  const b=document.createElement('button');b.textContent=action;b.dataset.sessionAction=action;b.onclick=async()=>{try{const r=await fetch('/api/v1/session/'+action,{method:'POST',credentials:'same-origin',headers:csrfHeaders});if(!r.ok)throw Error(await r.text());}catch(e){fail(e);}};bar.append(b);
  }
  $('clock').before(bar);
  // Runtime adapter publishes already transformed geographic poses through
  // the same owner service. No replay or fabricated pose in live mode.
  async function poll(){
   try{
-   const r=await fetch('/api/v1/native-frame',{headers});
+   const r=await fetch('/api/v1/native-frame',{credentials:'same-origin'});
    if(!r.ok)throw Error(await r.text());
    const frame=await r.json();
    if(frame.network_sha256!==state.manifest.network_sha256)throw Error('Live/scene identity mismatch');
