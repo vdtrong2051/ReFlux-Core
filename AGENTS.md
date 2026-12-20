@@ -1,6 +1,6 @@
 # Quy tắc làm việc với ReFlux
 
-Tài liệu này là chính sách canonical cho mọi agent làm việc trong ReFlux (OpenCode, Antigravity, GitHub Copilot); không tạo tệp chỉ dẫn riêng khác trừ khi công cụ chủ yếu cầu và khi đó phải trỏ về đây. Chi tiết Reference-First: `E:\1_BigProject\_reference_ReFlux\REUSE_POLICY.md`.
+Tài liệu này là chính sách canonical cho mọi agent làm việc trong ReFlux (OpenCode, Antigravity, GitHub Copilot); không tạo tệp chỉ dẫn riêng khác trừ khi công cụ chủ yếu cầu và khi đó phải trỏ về đây. Chi tiết Reference-First: `E:\1_BigProject\_reference_ReFlux\REUSE_POLICY.md`; chính sách vòng đời workspace (Workspace-First): `E:\1_BigProject\_setup_ReFlux\WORKSPACE_POLICY.md`.
 
 ## 1. Nguồn sự thật và môi trường
 
@@ -93,3 +93,40 @@ Không tuyên bố đã tái sử dụng nếu thiếu thay đổi implementatio
 - Bảo toàn các scenario M01–M04, identity, native network, scene và artifact checksum đã được nghiệm thu.
 - Ưu tiên tính đúng hình học và khả năng chạy SUMO; không đặt yêu cầu độ chính xác kích thước ngoài phạm vi đặc tả.
 - Tối ưu hiệu năng phải dựa trên phép đo trước/sau, không chỉ dựa trên nhận định hoặc số liệu từ demo bên ngoài.
+
+
+## 8. Workspace-First — Bắt buộc tra cứu và báo cáo tài nguyên workspace
+
+Chính sách đầy đủ 12 quy tắc vòng đời: `E:\1_BigProject\_setup_ReFlux\WORKSPACE_POLICY.md`; registry máy đọc: `E:\1_BigProject\_setup_ReFlux\WORKSPACE_REGISTRY.json`; công cụ tra cứu/cập nhật: `E:\1_BigProject\_setup_ReFlux\Tools\workspace_registry.py` (dùng Python chung trong `Environment\python`).
+
+Trước khi tạo, tái sử dụng, sửa hoặc dọn tài nguyên trong `_setup_ReFlux`:
+
+1. **Truy vấn registry trước khi quét workspace:** `workspace_registry.py query --capability ...` và `show <resource-id>`; ưu tiên `REUSE_EXISTING` → `REUSE_REFERENCE` → `ADAPT_REFERENCE` → `BUILD_NEW` (ghi lý do).
+2. **Kiểm tra canonical path, validation, retention, dependency và phạm vi bảo vệ** trước khi ghi. Không tạo bản sao song song, không hard-link tới file runtime dễ thay đổi, không đổi đường dẫn vật lý đang được launcher/script tham chiếu nếu chưa xử lý tương thích.
+3. **Không xóa/ghi đè khi thiếu bằng chứng:** chỉ xóa bản trùng khớp SHA-256 đã xác minh hoặc scratch đã siêu dẫn và ghi vào `CLEANUP_MANIFEST.json`; giữ nguyên `Environment`, `Profiles`, `Data/Sources`, runtime scenario, protected artifacts, baseline 110 hash, ZIP/evidence đã nghiệm thu và file chưa rõ (`UNRESOLVED`).
+4. **Cập nhật có kiểm toán:** dùng `workspace_registry.py update <id> --set ... --reason "..."`, sau đó `validate`; ghi `SOURCE_CHANGES.json` và Evidence của task. Không tự commit/push/reset/stash.
+
+Mục `WORKSPACE_USAGE` bắt buộc trong mọi báo cáo triển khai/dọn dẹp:
+
+- `REUSED`: resource ID, canonical path và bằng chứng xác minh đã dùng nguyên trạng.
+- `UPDATED`: tài nguyên sửa tại chỗ, lý do và kiểm tra trước/sau.
+- `CREATED`: tệp/tài nguyên mới, đường dẫn chuẩn, SHA-256 và cập nhật registry.
+- `REMOVED`: đường dẫn/entry đã xóa, batch manifest, SHA-256 và canonical replacement (hoặc `none`).
+- `RETAINED_WITH_REASON`: ứng viên đã xem xét nhưng giữ lại kèm lý do (hoặc `none`).
+
+Evidence lifecycle:
+
+- Keep current unfinished task evidence only under `Evidence/Active`.
+- Keep completed R4, S1, audit, fix and reference evidence only under
+  `_setup_ReFlux/Evidence/History`; remove the completed task folder after
+  verified incremental consolidation.
+- Retain final acceptance, unique scientific measurements/raw data,
+  reproducibility seeds/configuration, protected baselines, defect closure,
+  essential screenshots and unique technical findings.
+- Remove superseded reports, routine logs, redundant screenshots, duplicate
+  ZIPs, one-time scripts and redundant inventories after migration.
+- Deduplicate retained historical payloads by SHA-256 in one
+  `HISTORICAL_EVIDENCE.zip`; preserve historical logical paths in
+  `PROVENANCE_INDEX.json`.
+- Do not create a permanent folder for each Fix or regenerate workspace-wide
+  inventories during ordinary development. Update registry entries incrementally.
