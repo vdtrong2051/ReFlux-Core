@@ -130,3 +130,10 @@ Evidence lifecycle:
   `PROVENANCE_INDEX.json`.
 - Do not create a permanent folder for each Fix or regenerate workspace-wide
   inventories during ordinary development. Update registry entries incrementally.
+
+Evidence exports:
+
+- Export task evidence only to `_setup_ReFlux/Evidence/Exports/<TASK>_Evidence.zip`.
+- Keep unfinished evidence under `_setup_ReFlux/Evidence/Active/<TASK>`.
+- Consolidate completed evidence into `_setup_ReFlux/Evidence/History`.
+- Never place evidence exports under `Data/Runs`, `Cache`, `Tools` or repository directories.

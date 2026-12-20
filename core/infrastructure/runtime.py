@@ -393,6 +393,12 @@ class InfrastructureRuntime:
     def coordination_status(self) -> dict[str, Any]:
         return self.coordinator.status()
 
+    def coordination_request(self, request_id: str) -> dict[str, Any]:
+        return self.coordinator.get_request(request_id)
+
+    def coordination_request_by_mission(self, mission_id: str) -> dict[str, Any]:
+        return self.coordinator.get_request_by_mission(mission_id)
+
     def commands_page(self, limit: int = 100) -> dict[str, Any]:
         items = self.command_bus.log(limit=limit)
         return {"total": len(self.command_bus.commands), "items": items}

@@ -676,7 +676,7 @@ class DistributedMissionCoordinator:
             uav = self.station_manager.uavs.get(req.assigned_uav_id)
             if uav is not None and uav.camera_id and obs_engine is not None and uav.state == UavState.ON_MISSION:
                 pkt = obs_engine.read(uav.camera_id, sim_ms)
-                if pkt.get("status") == "AVAILABLE":
+                if req.uav_feedback is None and pkt.get("status") == "AVAILABLE":
                     m = pkt["measurement"]
                     req.uav_feedback = {
                         "sim_ms": pkt["sample_sim_ms"],
@@ -912,6 +912,21 @@ class DistributedMissionCoordinator:
             old = self._request_order.pop(0)
             self._requests.pop(old, None)
 
+    def get_request(self, request_id: str) -> dict[str, Any]:
+        """Retrieve one retained request regardless of recent_requests window."""
+        req = self._requests.get(request_id)
+        if req is None:
+            raise KeyError(f"COORDINATION_REQUEST_NOT_FOUND:{request_id}")
+        return req.to_dict()
+
+    def get_request_by_mission(self, mission_id: str) -> dict[str, Any]:
+        """Retrieve the request associated with an exact mission_id."""
+        for request_id in reversed(self._request_order):
+            req = self._requests.get(request_id)
+            if req is not None and req.mission_id == mission_id:
+                return req.to_dict()
+        raise KeyError(f"COORDINATION_MISSION_NOT_FOUND:{mission_id}")
+
     def status(self) -> dict[str, Any]:
         counts: dict[str, int] = defaultdict(int)
         for r in self._requests.values():
@@ -929,6 +944,7 @@ class DistributedMissionCoordinator:
             "active_missions_count": len(self._active_by_key),
             "pending_manual_proposals": list(self._manual_proposals.values()),
             "request_counts": dict(sorted(counts.items())),
+            "retained_request_count": len(self._requests),
             "recent_requests": [self._requests[k].to_dict() for k in reversed(self._request_order[-15:]) if k in self._requests],
             "recent_events": list(self.events[-20:]),
         }

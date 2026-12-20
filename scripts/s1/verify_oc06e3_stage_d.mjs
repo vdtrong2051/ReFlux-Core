@@ -32,8 +32,10 @@ async function api(baseUrl, token, method, urlPath, body, extraHeaders = {}) {
   return { status: res.status, ok: res.ok, json };
 }
 
-async function issueTicket(baseUrl, adminToken, app, role = 'OPERATOR', capabilities = []) {
-  const r = await api(baseUrl, adminToken, 'POST', '/api/v1/auth/issue-bootstrap', { app, role, ttl_s: 120, capabilities });
+async function issueTicket(baseUrl, adminToken, app, role = 'OPERATOR', capabilities = [], areaScope = null) {
+  const body = { app, role, ttl_s: 120, capabilities };
+  if (areaScope) body.area_scope = areaScope;
+  const r = await api(baseUrl, adminToken, 'POST', '/api/v1/auth/issue-bootstrap', body);
   if (!r.ok) throw new Error(`issue-bootstrap HTTP ${r.status}`);
   return r.json.ticket;
 }
@@ -91,7 +93,7 @@ async function main() {
 
     const uT = await issueTicket(baseUrl, adminToken, 'urban', 'OPERATOR', ['session.lifecycle']);
     const cT = await issueTicket(baseUrl, adminToken, 'command', 'OPERATOR', []);
-    const fT = await issueTicket(baseUrl, adminToken, 'csgt', 'OPERATOR', []);
+    const fT = await issueTicket(baseUrl, adminToken, 'csgt', 'OPERATOR', ['field.operate'], 'm01');
 
     await uPage.goto(`${baseUrl}/urban#bt=${uT}`, { waitUntil: 'domcontentloaded' });
     await cPage.goto(`${baseUrl}/command#bt=${cT}`, { waitUntil: 'domcontentloaded' });

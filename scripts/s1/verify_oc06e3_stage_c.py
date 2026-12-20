@@ -91,7 +91,7 @@ def main():
     c3_checks["observer_missing_csrf"] = {"http": s_nc, "detail": (j_nc or {}).get("detail")}
 
     # 3c. Ticketed OPERATOR with VALID CSRF -> mode change & session start must be 403 ADMIN_REQUIRED
-    _, t_op, _ = req("POST", "/api/v1/auth/issue-bootstrap", {"app": "csgt", "role": "OPERATOR", "ttl_s": 120, "capabilities": []}, headers=admin_hdr)
+    _, t_op, _ = req("POST", "/api/v1/auth/issue-bootstrap", {"app": "csgt", "role": "OPERATOR", "ttl_s": 120, "capabilities": [], "area_scope": "m01"}, headers=admin_hdr)
     _, op_p, op_hdrs = req("POST", "/api/v1/auth/bootstrap", {"app": "csgt", "ticket": t_op["ticket"]})
     op_hdr = {"Cookie": cookie_val(op_hdrs), "X-Reflux-CSRF": (op_p or {}).get("csrf_token", "")}
     s_om, j_om, _ = req("POST", "/api/v1/optimizer/mode", {"mode": "MANUAL"}, headers=op_hdr)

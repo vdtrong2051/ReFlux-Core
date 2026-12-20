@@ -824,6 +824,16 @@ def create_app(
         _auth(request, Role.OBSERVER)
         return await invoke("infrastructure_coordination")
 
+    @app.get("/api/v1/infrastructure/coordination/request/{request_id}")
+    async def infrastructure_coordination_request(request: Request, request_id: str):
+        _auth(request, Role.OBSERVER)
+        return await invoke("infrastructure_coordination_request", request_id)
+
+    @app.get("/api/v1/infrastructure/coordination/mission/{mission_id}")
+    async def infrastructure_coordination_mission(request: Request, mission_id: str):
+        _auth(request, Role.OBSERVER)
+        return await invoke("infrastructure_coordination_request_by_mission", mission_id)
+
     @app.post("/api/v1/infrastructure/mission")
     async def infrastructure_mission(request: Request):
         p = _auth(request, Role.OPERATOR, mutate=True)

@@ -22,7 +22,7 @@ from core.infrastructure import (
 )
 from core.infrastructure.actuators import DeviceCommandBus
 from core.infrastructure.contracts import DeviceAuthorityPolicy
-from core.infrastructure.coordination import ClusterStationBinder
+from core.infrastructure.coordination import ClusterStationBinder, MissionRequest
 from core.infrastructure.state import DeviceHealth
 from core.optimizer.config import OptimizerConfig, OptimizerMode
 from core.optimizer.detector import CongestionState, DetectionRecord, DetectionSource
@@ -146,6 +146,89 @@ def fake_opt(mode: OptimizerMode, detections=()):
 
 
 class DistributedCoordinationTests(unittest.TestCase):
+    def test_feedback_retention_and_request_specific_retrieval(self):
+        rt = build_coord_runtime()
+        coordinator = rt.coordinator
+        uav = rt.station_manager.uavs["st-1-scout-1"]
+        uav.camera_id = "st-1-cam-1"
+        uav.state = UavState.ON_MISSION
+        uav.mission_id = "mis-creq-00001"
+        station = rt.station_manager.stations["st-1"]
+        station.active_missions["mis-creq-00001"] = uav.uav_id
+
+        req = MissionRequest(
+            request_id="creq-00001",
+            request_key="OBSERVE:test",
+            kind="OBSERVE_CONGESTION",
+            priority=70,
+            cluster_id="cluster-001-01",
+            responsible_station_id="st-1",
+            target_edge_id="E_BLIND",
+            target_device_id=None,
+            target_xyz_m=(150.0, 0.0, 0.0),
+            required_role="SCOUT",
+            input_provenance="SENSOR_OBSERVATION_GAP",
+            created_sim_ms=1000,
+            status="DISPATCHED",
+            assigned_uav_id=uav.uav_id,
+            assigned_station_id="st-1",
+            mission_id="mis-creq-00001",
+        )
+        coordinator._register_req(req)
+        coordinator._active_by_key[req.request_key] = req.request_id
+
+        packets = [
+            {
+                "status": "AVAILABLE",
+                "sample_sim_ms": 2000,
+                "observation_class": "UAV_SENSOR_OBSERVATION",
+                "measurement": {
+                    "vehicle_count": 3,
+                    "mean_speed_mps": 12.5,
+                    "queue_estimate_m": 8.0,
+                },
+            },
+            {"status": "UNAVAILABLE", "observation_class": "UNAVAILABLE_OBSERVATION"},
+        ]
+        class ObsEngine:
+            def read(self, camera_id, sim_ms):
+                return packets.pop(0)
+
+        coordinator._reconcile_active_missions(2000, ObsEngine())
+        accepted = coordinator.get_request("creq-00001")
+        self.assertEqual(accepted["uav_feedback"]["observation_class"], "UAV_SENSOR_OBSERVATION")
+        self.assertEqual(coordinator.get_request_by_mission("mis-creq-00001")["uav_feedback"]["vehicle_count"], 3)
+
+        station.active_missions.clear()
+        uav.mission_id = None
+        uav.state = UavState.RETURNING
+        coordinator._reconcile_active_missions(3000, ObsEngine())
+        completed = coordinator.get_request("creq-00001")
+        self.assertEqual(completed["status"], "COMPLETED")
+        self.assertEqual(completed["uav_feedback"]["vehicle_count"], 3)
+
+        for i in range(2, 220):
+            extra = MissionRequest(
+                request_id=f"creq-{i:05d}",
+                request_key=f"OBSERVE:bulk-{i}",
+                kind="OBSERVE_CONGESTION",
+                priority=50,
+                cluster_id="cluster-001-01",
+                responsible_station_id="st-1",
+                target_edge_id=f"E_BULK_{i}",
+                target_device_id=None,
+                target_xyz_m=(0.0, 0.0, 0.0),
+                required_role="SCOUT",
+                input_provenance="SUMO_GROUND_TRUTH_DETECTION",
+                created_sim_ms=i,
+                status="UNAVAILABLE",
+            )
+            coordinator._register_req(extra)
+        status = coordinator.status()
+        self.assertLessEqual(len(status["recent_requests"]), 15)
+        self.assertEqual(coordinator.get_request("creq-00001")["request_id"], "creq-00001")
+        self.assertEqual(coordinator.get_request_by_mission("mis-creq-00001")["mission_id"], "mis-creq-00001")
+
     def test_cluster_station_mapping_keeps_distinct_namespaces(self):
         rt = build_coord_runtime()
         binder = rt.cluster_binder

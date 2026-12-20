@@ -380,6 +380,12 @@ class IntegratedKernel(Kernel):
     def infrastructure_coordination(self):
         return self._require_infrastructure().coordination_status()
 
+    def infrastructure_coordination_request(self, request_id):
+        return self._require_infrastructure().coordination_request(request_id)
+
+    def infrastructure_coordination_request_by_mission(self, mission_id):
+        return self._require_infrastructure().coordination_request_by_mission(mission_id)
+
     def infrastructure_dispatch_mission(
         self,
         station_id,
