@@ -133,3 +133,18 @@ không đầy đủ cũ. Các khoản nợ chưa đóng không được ghi là 
 - `OC-06H`: performance, memory, replay và map-switch latency/cold-start.
 - `OC-06I`: product acceptance.
 - `OC-07`: multi-seed experiments, baseline comparisons, ablation và statistical analysis.
+
+### OC-AUD-C Frontend and Legacy Status
+OC-AUD-C xác nhận entrypoint production và các consumer legacy theo dependency
+thực tế. Command Center production entrypoint là `apps/command-center/frontend/src/command_center.tsx`;
+Urban Simulator production renderer là `apps/urban-simulator/frontend/src/cesium_engine.ts`.
+Các module không còn entrypoint/test/launcher consumer và không phải nguồn D2
+GIS đã được đánh dấu DEAD_CONFIRMED và loại bỏ trong phạm vi OC-06F.1;
+`transport.ts` và `contracts.ts` được giữ là SHARED_DEPENDENCY vì test consumer
+còn truy cập chúng. `public/map-preview/viewer.js`, Godot và D2 datasets được giữ.
+
+OC-06F.1 đã hoàn tất nền asset: registry xác nhận 23/23 loại tài nguyên có
+representation model hoặc procedural, thay thế các placeholder 8 loại bằng
+giao diện hình học nhận diện được; 6 GLB Kenney được publish dưới
+`/assets/infra/kenney/` với CC0-1.0, SHA-256 và provenance. Urban Cesium renderer
+dùng hợp đồng registry cho model URL, transform, attachment và fallback.

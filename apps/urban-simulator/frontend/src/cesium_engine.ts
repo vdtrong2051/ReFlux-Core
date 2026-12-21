@@ -49,10 +49,26 @@ const TILE_GROUPS: Record<string, LayerKey> = {
 const VEHICLE_ASSETS: Record<string, string> = {
   passenger: '/assets/car-kit/Models/GLB format/sedan.glb',
   car: '/assets/car-kit/Models/GLB format/sedan.glb',
+  suv: '/assets/car-kit/Models/GLB format/suv.glb',
   motorcycle: '/assets/visual_v2/scooter.glb',
   bus: '/assets/visual_v2/bus.glb',
   truck: '/assets/visual_v2/truck.glb',
+  ambulance: '/assets/infra/kenney/vehicles/ambulance.glb',
+  police: '/assets/infra/kenney/vehicles/police.glb',
 };
+
+const VEHICLE_CONTRACT_KEYS: Record<string, string> = {
+  passenger: 'VEHICLE_SEDAN',
+  car: 'VEHICLE_SEDAN',
+  suv: 'VEHICLE_SUV',
+  motorcycle: 'VEHICLE_SCOOTER',
+  bus: 'VEHICLE_BUS',
+  truck: 'VEHICLE_TRUCK',
+  ambulance: 'VEHICLE_AMBULANCE',
+  police: 'VEHICLE_POLICE',
+};
+
+const UAV_CAMERA_OFFSET_M = -0.9;
 
 const AIRBORNE_STATES = new Set(['TAKEOFF', 'TRANSIT', 'ON_MISSION', 'RETURNING', 'LANDING']);
 
@@ -138,6 +154,92 @@ function deviceProxyStyle(type: string): { color: string; size: number; useModel
   return { color: '#64748b', size: 9, placeholder: true };
 }
 
+function contractScale(contract: any, fallback = 1): number {
+  const s = Number(contract?.transform_metadata?.scale_xyz?.[0]);
+  return Number.isFinite(s) && s > 0 ? s : fallback;
+}
+
+function contractOrientation(pos: any, contract: any, C: any, headingDeg = 0): any {
+  const rot = contract?.transform_metadata?.rotation_offset_deg ?? [0, 0, 0];
+  const h = C.Math.toRadians(headingDeg + Number(rot[0] ?? 0));
+  const p = C.Math.toRadians(Number(rot[1] ?? 0));
+  const r = C.Math.toRadians(Number(rot[2] ?? 0));
+  return C.Transforms.headingPitchRollQuaternion(pos, new C.HeadingPitchRoll(h, p, r));
+}
+
+function offsetPositionEnu(origin: any, east: number, north: number, up: number, C: any): any {
+  const enu = C.Transforms.eastNorthUpToFixedFrame(origin);
+  return C.Matrix4.multiplyByPoint(enu, new C.Cartesian3(east, north, up), new C.Cartesian3());
+}
+
+/** Build recognizable multi-part procedural Cesium entity specs around ground/parent origin. */
+function buildProceduralParts(type: string, origin: any, C: any): Array<{ suffix: string; spec: any }> {
+  const t = type.toUpperCase();
+  const at = (e: number, n: number, u: number) => offsetPositionEnu(origin, e, n, u, C);
+  const css = (hex: string, alpha = 1) => C.Color.fromCssColorString(hex).withAlpha(alpha);
+  const parts: Array<{ suffix: string; spec: any }> = [];
+
+  if (t.includes('GUARD_STATION')) {
+    parts.push({ suffix: '', spec: { position: at(0, 0, 1.8), box: { dimensions: new C.Cartesian3(5.0, 4.0, 3.2), material: css('#1e3a8a'), outline: true, outlineColor: C.Color.WHITE }, label: { text: 'Trạm gác', font: '600 11px Segoe UI', fillColor: C.Color.WHITE, showBackground: true, pixelOffset: new C.Cartesian2(0, -28), distanceDisplayCondition: new C.DistanceDisplayCondition(0, 1200) } } });
+    parts.push({ suffix: 'roof', spec: { position: at(0, 0, 3.65), box: { dimensions: new C.Cartesian3(6.2, 5.2, 0.45), material: css('#0f172a'), outline: true, outlineColor: css('#60a5fa') } } });
+    parts.push({ suffix: 'door', spec: { position: at(0, -2.05, 1.15), box: { dimensions: new C.Cartesian3(1.2, 0.2, 2.2), material: css('#f8fafc') } } });
+    for (const [idx, [px, py]] of [[-2.6, -2.1], [2.6, -2.1], [-2.6, 2.1], [2.6, 2.1]].entries()) {
+      parts.push({ suffix: `pillar-${idx}`, spec: { position: at(px, py, 1.75), cylinder: { length: 3.5, topRadius: 0.16, bottomRadius: 0.18, material: css('#cbd5e1') } } });
+    }
+    parts.push({ suffix: 'antenna', spec: { position: at(1.8, 1.4, 5.1), cylinder: { length: 2.6, topRadius: 0.05, bottomRadius: 0.1, material: css('#38bdf8') } } });
+    return parts;
+  }
+  if (t.includes('UAV_DOCK')) {
+    parts.push({ suffix: '', spec: { position: at(0, 0, 0.35), cylinder: { length: 0.7, topRadius: 4.5, bottomRadius: 4.8, material: css('#0d9488'), outline: true, outlineColor: C.Color.WHITE } } });
+    parts.push({ suffix: 'ring', spec: { position: at(0, 0, 0.72), ellipse: { semiMajorAxis: 3.4, semiMinorAxis: 3.4, material: css('#0f172a', 0.45), outline: true, outlineColor: css('#facc15') } } });
+    for (const [idx, [px, py]] of [[-4.2, 0], [4.2, 0], [0, -4.2], [0, 4.2]].entries()) {
+      parts.push({ suffix: `pylon-${idx}`, spec: { position: at(px, py, 1.0), cylinder: { length: 1.5, topRadius: 0.18, bottomRadius: 0.22, material: css('#334155') } } });
+    }
+    parts.push({ suffix: 'beacon', spec: { position: at(4.2, 0, 1.9), ellipsoid: { radii: new C.Cartesian3(0.25, 0.25, 0.25), material: css('#22c55e') } } });
+    return parts;
+  }
+  if (t.includes('UAV_CAMERA')) {
+    parts.push({ suffix: '', spec: { position: at(0, 0, 0), ellipsoid: { radii: new C.Cartesian3(0.45, 0.45, 0.38), material: css('#111827'), outline: true, outlineColor: css('#60a5fa') } } });
+    parts.push({ suffix: 'lens', spec: { position: at(0, 0.38, -0.1), cylinder: { length: 0.35, topRadius: 0.2, bottomRadius: 0.22, material: css('#38bdf8') } } });
+    return parts;
+  }
+  if (t.includes('TRAFFIC_SENSOR')) {
+    parts.push({ suffix: '', spec: { position: at(0, 0, 2.2), cylinder: { length: 4.4, topRadius: 0.12, bottomRadius: 0.18, material: css('#475569') } } });
+    parts.push({ suffix: 'box', spec: { position: at(0, 0.35, 3.6), box: { dimensions: new C.Cartesian3(0.9, 0.65, 1.0), material: css('#0284c7'), outline: true, outlineColor: C.Color.WHITE } } });
+    parts.push({ suffix: 'radar', spec: { position: at(0, 0.72, 3.85), box: { dimensions: new C.Cartesian3(0.75, 0.2, 0.55), material: css('#e0f2fe'), outline: true, outlineColor: css('#0369a1') } } });
+    return parts;
+  }
+  if (t.includes('COMMUNICATION_NODE')) {
+    parts.push({ suffix: '', spec: { position: at(0, 0, 1.3), box: { dimensions: new C.Cartesian3(1.8, 1.4, 2.6), material: css('#334155'), outline: true, outlineColor: css('#22d3ee') } } });
+    parts.push({ suffix: 'mast', spec: { position: at(0.4, 0, 4.1), cylinder: { length: 3.4, topRadius: 0.08, bottomRadius: 0.14, material: css('#94a3b8') } } });
+    parts.push({ suffix: 'status-ok', spec: { position: at(0.4, 0, 5.9), ellipsoid: { radii: new C.Cartesian3(0.2, 0.2, 0.2), material: css('#22c55e') } } });
+    parts.push({ suffix: 'status-link', spec: { position: at(-0.4, -0.75, 2.1), ellipsoid: { radii: new C.Cartesian3(0.14, 0.14, 0.14), material: css('#38bdf8') } } });
+    return parts;
+  }
+  if (t === 'IOC') {
+    parts.push({ suffix: '', spec: { position: at(0, 0, 3.5), box: { dimensions: new C.Cartesian3(10, 8, 7), material: css('#142642'), outline: true, outlineColor: css('#60a5fa') } } });
+    parts.push({ suffix: 'penthouse', spec: { position: at(0, 0, 7.6), box: { dimensions: new C.Cartesian3(6.2, 4.8, 1.4), material: css('#1e3a8a'), outline: true, outlineColor: C.Color.WHITE } } });
+    for (const [idx, px] of [-2.2, 0, 2.2].entries()) {
+      parts.push({ suffix: `array-${idx}`, spec: { position: at(px, 1.2, 9.6), cylinder: { length: 2.8, topRadius: 0.08, bottomRadius: 0.16, material: css('#38bdf8') } } });
+    }
+    return parts;
+  }
+  if (t.includes('TEMPORARY_TRAFFIC_SIGNAL')) {
+    parts.push({ suffix: '', spec: { position: at(0, 0, 1.7), cylinder: { length: 3.4, topRadius: 0.1, bottomRadius: 0.15, material: css('#f59e0b') } } });
+    parts.push({ suffix: 'head', spec: { position: at(0, 0, 3.3), box: { dimensions: new C.Cartesian3(0.65, 0.5, 1.4), material: css('#1f2937'), outline: true, outlineColor: css('#f59e0b') } } });
+    parts.push({ suffix: 'tripod-base', spec: { position: at(0, 0, 0.2), cylinder: { length: 0.4, topRadius: 0.25, bottomRadius: 0.9, material: css('#d97706') } } });
+    return parts;
+  }
+  if (t.includes('DIRECTIONAL_BOARD')) {
+    parts.push({ suffix: '', spec: { position: at(0, 0, 4.0), box: { dimensions: new C.Cartesian3(5.6, 0.35, 1.8), material: css('#1d4ed8'), outline: true, outlineColor: C.Color.WHITE } } });
+    for (const [idx, px] of [-2.0, 2.0].entries()) {
+      parts.push({ suffix: `post-${idx}`, spec: { position: at(px, 0, 1.7), cylinder: { length: 3.4, topRadius: 0.12, bottomRadius: 0.16, material: css('#64748b') } } });
+    }
+    return parts;
+  }
+  return [{ suffix: '', spec: { position: at(0, 0, 1.5), box: { dimensions: new C.Cartesian3(3, 3, 3), material: css('#475569'), outline: true, outlineColor: C.Color.WHITE } } }];
+}
+
 export class UrbanCesiumEngine {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private viewer: any;
@@ -160,12 +262,15 @@ export class UrbanCesiumEngine {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private vehMotion = new Map<string, { start: any; end: any; at: number }>();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private uavs = new Map<string, { entity: any; drop: any; disc: any; trail: any; trailPos: any[]; state: string }>();
+  private uavs = new Map<string, { entity: any; camera: any; cameraLens: any; drop: any; disc: any; trail: any; trailPos: any[]; state: string }>();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private devices = new Map<string, { entity: any; layer: LayerKey; meta: OverlayDevice }>();
+  private devices = new Map<string, { entity: any; entities: any[]; layer: LayerKey; meta: OverlayDevice }>();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private eventMarkers = new Map<string, any>();
+  private assetContracts = new Map<string, any>();
+  private assetContractsByCategory = new Map<string, any>();
+  private assetContractsReady: Promise<void>;
+  private pendingOverlayDevices: OverlayDevice[] | null = null;
   private layers: Record<LayerKey, boolean>;
   private serial = 0;
   private pending = 0;
@@ -205,6 +310,7 @@ export class UrbanCesiumEngine {
     this.layers = { ...initialLayers };
     this.onSelect = onSelect;
     this.onMetrics = onMetrics;
+    this.assetContractsReady = this.loadAssetContracts();
 
     this.viewer = new C.Viewer(container, {
       scene3DOnly: true,
@@ -321,6 +427,41 @@ export class UrbanCesiumEngine {
         this.emitMetrics();
       }
     }, 950);
+  }
+
+  private async loadAssetContracts(): Promise<void> {
+    try {
+      const response = await fetch('/api/v1/assets', { credentials: 'same-origin' });
+      if (!response.ok) throw new Error(`ASSET_CONTRACT_HTTP_${response.status}`);
+      const payload = await response.json();
+      this.assetContracts.clear();
+      this.assetContractsByCategory.clear();
+      for (const row of payload.assets ?? []) {
+        const regKey = String(row.registry_key ?? row.device_type ?? '').toUpperCase();
+        const catKey = String(row.category ?? '').toUpperCase();
+        if (regKey) this.assetContracts.set(regKey, row);
+        if (catKey && !this.assetContractsByCategory.has(catKey)) {
+          this.assetContractsByCategory.set(catKey, row);
+        }
+      }
+      if (!this.viewer?.isDestroyed?.() && this.pendingOverlayDevices) {
+        const queued = this.pendingOverlayDevices;
+        this.pendingOverlayDevices = null;
+        this.setOverlayDevices(queued);
+      }
+    } catch (error) {
+      this.error = `Không tải được hợp đồng tài nguyên: ${String(error)}`;
+      this.emitMetrics();
+    }
+  }
+
+  getAssetContractsReady(): Promise<void> {
+    return this.assetContractsReady;
+  }
+
+  resolveAssetContract(type: string): any | null {
+    const key = String(type || '').toUpperCase();
+    return this.assetContracts.get(key) ?? this.assetContractsByCategory.get(key) ?? null;
   }
 
   private updateCameraScale(): void {
@@ -812,19 +953,25 @@ export class UrbanCesiumEngine {
     } else if (key === 'signals') {
       for (const rec of this.signals) rec.entity.show = on && this.mode === 'detail';
       for (const row of this.devices.values()) {
-        if (row.layer === 'signals') row.entity.show = on;
+        if (row.layer === 'signals') {
+          for (const ent of row.entities) ent.show = on;
+        }
       }
     } else if (key === 'uavs') {
       for (const u of this.uavs.values()) {
         const airborne = AIRBORNE_STATES.has(u.state);
         u.entity.show = on;
+        u.camera.show = on;
+        u.cameraLens.show = on;
         u.drop.show = on && airborne;
         u.disc.show = on && airborne;
         u.trail.show = on && airborne;
       }
     } else {
       for (const row of this.devices.values()) {
-        if (row.layer === key) row.entity.show = on;
+        if (row.layer === key) {
+          for (const ent of row.entities) ent.show = on;
+        }
       }
     }
     if (!this.viewer.isDestroyed()) this.viewer.scene.requestRender();
@@ -847,10 +994,13 @@ export class UrbanCesiumEngine {
         new C.HeadingPitchRoll(C.Math.toRadians((v.heading_deg ?? 0) - 90), 0, 0),
       );
       const vClass = v.type_id === 'car' ? 'passenger' : v.type_id;
+      const isSuv = vClass === 'passenger' && /[048]$/.test(id);
+      const vehKey = isSuv ? 'VEHICLE_SUV' : (VEHICLE_CONTRACT_KEYS[vClass] ?? 'VEHICLE_SEDAN');
+      const vehContract = this.resolveAssetContract(vehKey);
       const uri =
-        vClass === 'passenger' && /[048]$/.test(id)
-          ? '/assets/car-kit/Models/GLB format/suv.glb'
-          : (VEHICLE_ASSETS[vClass] ?? VEHICLE_ASSETS.passenger);
+        vehContract?.web_url ??
+        (isSuv ? VEHICLE_ASSETS.suv : (VEHICLE_ASSETS[vClass] ?? VEHICLE_ASSETS.passenger));
+      const vehScale = contractScale(vehContract, 1);
       const meta: SelectedEntity = {
         category: 'Phương tiện giao thông',
         id,
@@ -872,7 +1022,7 @@ export class UrbanCesiumEngine {
           id: `veh-${id}`,
           position: endPos,
           orientation,
-          model: { uri, scale: 1, minimumPixelSize: 8 },
+          model: { uri, scale: vehScale, minimumPixelSize: 8 },
           properties: { refluxMeta: meta },
           show: this.layers.vehicles,
         });
@@ -959,14 +1109,29 @@ export class UrbanCesiumEngine {
         ],
       };
       let rec = this.uavs.get(uid);
+      const camAlt = Math.max(0.2, alt + UAV_CAMERA_OFFSET_M);
+      const posCam = this.cart([u.position[0], u.position[1], camAlt]);
+      const posCamLens = offsetPositionEnu(posCam, 0, 0.38, -0.1, C);
       if (!rec) {
+        const uavContract = this.resolveAssetContract(isCmd ? 'COMMAND_UAV' : 'MEMBER_UAV');
+        const uavCamContract = this.resolveAssetContract('UAV_CAMERA');
+        const uavUrl = uavContract?.web_url || '/assets/visual_v2/quadcopter.glb';
+        const uavScale = contractScale(uavContract, isCmd ? 1.35 : 1.0);
+        const uavOri = contractOrientation(posAir, uavContract, C, 0);
         const entity = this.viewer.entities.add({
           id: `uav-${uid}`,
           position: posAir,
+          orientation: uavOri,
           model: {
-            uri: '/assets/visual_v2/quadcopter.glb',
-            scale: isCmd ? 1.6 : 1.2,
+            uri: uavUrl,
+            scale: uavScale,
             minimumPixelSize: 22,
+          },
+          point: {
+            pixelSize: 10,
+            color: C.Color.fromCssColorString(isCmd ? '#2563eb' : '#0f766e'),
+            outlineColor: C.Color.WHITE,
+            outlineWidth: 1,
           },
           label: {
             text: isCmd ? `UAV chỉ huy` : uid.split('-').slice(-2).join('-'),
@@ -979,7 +1144,43 @@ export class UrbanCesiumEngine {
             distanceDisplayCondition: new C.DistanceDisplayCondition(0, 900),
             show: this.selectedId === uid || airborne,
           },
-          properties: { refluxMeta: meta },
+          properties: {
+            refluxMeta: meta,
+            refluxAssetKey: isCmd ? 'COMMAND_UAV' : 'MEMBER_UAV',
+            refluxScale: uavScale,
+          },
+          show: this.layers.uavs,
+        });
+        const camera = this.viewer.entities.add({
+          id: `uav-camera-${uid}`,
+          position: posCam,
+          ellipsoid: {
+            radii: new C.Cartesian3(0.45, 0.45, 0.38),
+            material: C.Color.fromCssColorString('#111827'),
+            outline: true,
+            outlineColor: C.Color.fromCssColorString('#60a5fa'),
+          },
+          properties: {
+            refluxParentUav: uid,
+            refluxAttachment: uavCamContract?.attachment ?? 'parent_uav',
+            refluxOffsetZ: UAV_CAMERA_OFFSET_M,
+            refluxAssetKey: 'UAV_CAMERA',
+          },
+          show: this.layers.uavs,
+        });
+        const cameraLens = this.viewer.entities.add({
+          id: `uav-camera-lens-${uid}`,
+          position: posCamLens,
+          cylinder: {
+            length: 0.35,
+            topRadius: 0.2,
+            bottomRadius: 0.22,
+            material: C.Color.fromCssColorString('#38bdf8'),
+          },
+          properties: {
+            refluxParentUav: uid,
+            refluxAttachment: 'parent_uav',
+          },
           show: this.layers.uavs,
         });
         const drop = this.viewer.entities.add({
@@ -1010,11 +1211,13 @@ export class UrbanCesiumEngine {
           },
           show: this.layers.uavs && airborne,
         });
-        rec = { entity, drop, disc, trail, trailPos, state: uState };
+        rec = { entity, camera, cameraLens, drop, disc, trail, trailPos, state: uState };
         this.uavs.set(uid, rec);
       } else {
         rec.state = uState;
         rec.entity.position = posAir;
+        rec.camera.position = posCam;
+        rec.cameraLens.position = posCamLens;
         rec.entity.properties.refluxMeta = meta;
         if (rec.entity.label) rec.entity.label.show = this.selectedId === uid || airborne;
         rec.drop.polyline.positions = [posGround, posAir];
@@ -1028,6 +1231,8 @@ export class UrbanCesiumEngine {
           }
         }
         rec.entity.show = this.layers.uavs;
+        rec.camera.show = this.layers.uavs;
+        rec.cameraLens.show = this.layers.uavs;
         rec.drop.show = this.layers.uavs && airborne;
         rec.disc.show = this.layers.uavs && airborne;
         rec.trail.show = this.layers.uavs && airborne;
@@ -1036,6 +1241,8 @@ export class UrbanCesiumEngine {
     for (const [uid, rec] of this.uavs) {
       if (!seenUav.has(uid)) {
         this.viewer.entities.remove(rec.entity);
+        this.viewer.entities.remove(rec.camera);
+        this.viewer.entities.remove(rec.cameraLens);
         this.viewer.entities.remove(rec.drop);
         this.viewer.entities.remove(rec.disc);
         this.viewer.entities.remove(rec.trail);
@@ -1049,8 +1256,11 @@ export class UrbanCesiumEngine {
 
   setOverlayDevices(items: OverlayDevice[]): void {
     if (this.viewer.isDestroyed()) return;
+    if (this.assetContracts.size === 0) {
+      this.pendingOverlayDevices = items;
+    }
     for (const row of this.devices.values()) {
-      this.viewer.entities.remove(row.entity);
+      for (const ent of row.entities) this.viewer.entities.remove(ent);
     }
     this.devices.clear();
 
@@ -1059,7 +1269,11 @@ export class UrbanCesiumEngine {
       const layer = deviceLayer(d.device_type);
       if (!layer) continue;
       const style = deviceProxyStyle(d.device_type);
-      const pos = this.cart([d.geo[0], d.geo[1], d.geo[2] ?? 4]);
+      const contract = this.resolveAssetContract(d.device_type);
+      const modelUrl = contract?.web_url || style.useModel;
+      const repType = contract?.representation_type || (style.placeholder ? 'procedural' : 'model');
+      const groundZ = repType === 'procedural' ? (d.geo[2] ?? 0) : (d.geo[2] ?? 4);
+      const pos = this.cart([d.geo[0], d.geo[1], groundZ]);
       const fields: Array<{ key: string; value: string }> = [
         { key: 'Mã thiết bị', value: d.device_id },
         { key: 'Loại thiết bị', value: d.device_type },
@@ -1068,7 +1282,7 @@ export class UrbanCesiumEngine {
         { key: 'Kết nối', value: tStatus(d.connectivity_state) },
         { key: 'Trạm / Cụm', value: String(d.station_id ?? d.cluster_id ?? '—') },
         { key: 'Nguồn gốc', value: tProvenance(d.source_provenance ?? 'SIMULATED') },
-        { key: 'Mô hình 3D', value: style.placeholder ? tProvenance('PLACEHOLDER_PROXY') : 'Mô hình GLB' },
+        { key: 'Mô hình 3D', value: repType === 'procedural' ? 'Hình học thủ tục' : 'Mô hình GLB' },
       ];
       if (d.battery_pct != null) fields.push({ key: 'Mức pin', value: `${Number(d.battery_pct).toFixed(1)}%` });
       if (d.mission_id) fields.push({ key: 'Nhiệm vụ', value: String(d.mission_id) });
@@ -1080,26 +1294,53 @@ export class UrbanCesiumEngine {
         geo: d.geo,
         fields,
       };
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const spec: any = {
-        id: `dev-${d.device_id}`,
-        position: pos,
-        properties: { refluxMeta: meta },
-        show: this.layers[layer] !== false,
-      };
-      if (style.useModel) {
-        spec.model = { uri: style.useModel, scale: 1.4, minimumPixelSize: 18 };
+      const show = this.layers[layer] !== false;
+      const entities: any[] = [];
+      if (modelUrl && repType !== 'procedural') {
+        const appliedScale = contractScale(contract, 1.4);
+        const ori = contractOrientation(pos, contract, C, 0);
+        const entity = this.viewer.entities.add({
+          id: `dev-${d.device_id}`,
+          position: pos,
+          orientation: ori,
+          properties: {
+            refluxMeta: meta,
+            refluxAssetKey: contract?.registry_key ?? d.device_type,
+            refluxScale: appliedScale,
+          },
+          show,
+          model: {
+            uri: modelUrl,
+            scale: appliedScale,
+            minimumPixelSize: 18,
+          },
+          point: {
+            pixelSize: style.size,
+            color: C.Color.fromCssColorString(style.color),
+            outlineColor: C.Color.WHITE,
+            outlineWidth: 1.5,
+            distanceDisplayCondition: new C.DistanceDisplayCondition(0, 6000),
+          },
+        });
+        entities.push(entity);
       } else {
-        spec.point = {
-          pixelSize: style.size,
-          color: C.Color.fromCssColorString(style.color),
-          outlineColor: C.Color.WHITE,
-          outlineWidth: 1.5,
-          distanceDisplayCondition: new C.DistanceDisplayCondition(0, 6000),
-        };
+        const parts = buildProceduralParts(d.device_type, pos, C);
+        for (const part of parts) {
+          const id = part.suffix ? `dev-${d.device_id}-${part.suffix}` : `dev-${d.device_id}`;
+          const entity = this.viewer.entities.add({
+            id,
+            ...part.spec,
+            properties: {
+              refluxMeta: meta,
+              refluxAssetKey: contract?.registry_key ?? d.device_type,
+              refluxProceduralPart: part.suffix || 'root',
+            },
+            show,
+          });
+          entities.push(entity);
+        }
       }
-      const entity = this.viewer.entities.add(spec);
-      this.devices.set(d.device_id, { entity, layer, meta: d });
+      this.devices.set(d.device_id, { entity: entities[0], entities, layer, meta: d });
     }
     this.viewer.scene.requestRender();
     this.emitMetrics();

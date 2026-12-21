@@ -294,6 +294,8 @@ export function App() {
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (window as any).__refluxUrban = {
+      getMetrics: () => engineRef.current?.getMetrics() ?? null,
+      getEngine: () => engineRef.current,
       setScreen,
       setLayerPanelOpen,
       selectFirstVehicle: () => {

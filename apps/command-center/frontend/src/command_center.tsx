@@ -180,6 +180,7 @@ function CommandCenterApp() {
   const [infraDevices, setInfraDevices] = useState<Array<Record<string, unknown>>>([]);
   const [stationsList, setStationsList] = useState<Array<Record<string, unknown>>>([]);
   const [obsItems, setObsItems] = useState<Array<Record<string, unknown>>>([]);
+  const [overlayGeoById, setOverlayGeoById] = useState<Map<string, { geo: [number, number, number]; orientation_deg?: [number, number, number]; fov_h_deg?: number; range_m?: number; parent_device_id?: string | null; connectivity_state?: string }>>(new Map());
   const [clusters, setClusters] = useState<ClusterSummaryPayload | null>(null);
   const [managedEvents, setManagedEvents] = useState<Record<string, unknown> | null>(null);
   const [evCapabilities, setEvCapabilities] = useState<Array<Record<string, unknown>>>([]);
@@ -236,6 +237,9 @@ function CommandCenterApp() {
     if (rev) loadedRevRef.current = rev;
     setSelection(null);
     setFollow(false);
+    setInfraDevices([]);
+    setObsItems([]);
+    setOverlayGeoById(new Map());
     void loadGisOverview(rev);
   }, [snap.auth, snap.mapRevision, loadGisOverview]);
 
@@ -247,6 +251,8 @@ function CommandCenterApp() {
     setAnalytics(null);
     setOptDecisions([]);
     setObsItems([]);
+    setOverlayGeoById(new Map());
+    setInfraDevices([]);
     setAuditRows([]);
   }, [snap.runId]);
 
@@ -277,11 +283,43 @@ function CommandCenterApp() {
 
     if (targetNav === 'infrastructure' || targetNav === 'cameras' || targetNav === 'stations' || targetNav === 'uavs') {
       void client.requestJson<ReconciliationPayload>('/api/v1/infrastructure/reconciliation', opt).then((r) => { if (isCurrent()) setReconciliation(r); }).catch((e) => { if (!isExpectedAbort(e)) { /* preserve last valid state on transient error */ } });
-      void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/devices?limit=500', opt).then((r) => { if (isCurrent()) setInfraDevices(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setInfraDevices([]); });
-      void client.requestJson<Array<Record<string, unknown>>>('/api/v1/infrastructure/stations', opt).then((r) => { if (isCurrent()) setStationsList(Array.isArray(r) ? r : []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setStationsList([]); });
+      if (runActive) {
+        void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/devices?limit=500', opt).then((r) => { if (isCurrent()) setInfraDevices(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setInfraDevices([]); });
+        void client.requestJson<Array<Record<string, unknown>>>('/api/v1/infrastructure/stations', opt).then((r) => { if (isCurrent()) setStationsList(Array.isArray(r) ? r : []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setStationsList([]); });
+      } else if (isCurrent()) {
+        setInfraDevices([]);
+        setStationsList([]);
+      }
     }
     if (targetNav === 'cameras') {
-      void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/observations?limit=150', opt).then((r) => { if (isCurrent()) setObsItems(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setObsItems([]); });
+      if (runActive) {
+        void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/observations?limit=150', opt).then((r) => { if (isCurrent()) setObsItems(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setObsItems([]); });
+      } else if (isCurrent()) {
+        setObsItems([]);
+      }
+      void client.requestJson<{ native_revision?: string; items: Array<Record<string, unknown>> }>('/api/v1/scene/overlay-devices?limit=800', opt).then((r) => {
+        if (!isCurrent()) return;
+        const activeRev = client.getSnapshot().mapRevision;
+        if (r.native_revision && activeRev && r.native_revision !== activeRev) return;
+        const m = new Map<string, { geo: [number, number, number]; orientation_deg?: [number, number, number]; fov_h_deg?: number; range_m?: number; parent_device_id?: string | null; connectivity_state?: string }>();
+        for (const item of r.items ?? []) {
+          const id = String(item.device_id ?? '');
+          const g = item.geo as number[] | undefined;
+          if (!id || !Array.isArray(g) || g.length < 2) continue;
+          const ori = item.orientation_deg as number[] | undefined;
+          const cap = (item.observation_capability ?? {}) as Record<string, unknown>;
+          const meta = (item.metadata ?? {}) as Record<string, unknown>;
+          m.set(id, {
+            geo: [Number(g[0]), Number(g[1]), Number(g[2] ?? 10)],
+            orientation_deg: Array.isArray(ori) && ori.length >= 2 ? [Number(ori[0]), Number(ori[1]), Number(ori[2] ?? 0)] : undefined,
+            fov_h_deg: typeof cap.fov_h_deg === 'number' ? cap.fov_h_deg : undefined,
+            range_m: typeof cap.range_m === 'number' ? cap.range_m : undefined,
+            parent_device_id: (item.parent_device_id as string | null | undefined) ?? (cap.owner_uav_id as string | undefined) ?? (meta.owner_uav_id as string | undefined) ?? null,
+            connectivity_state: typeof item.connectivity_state === 'string' ? item.connectivity_state : undefined,
+          });
+        }
+        setOverlayGeoById(m);
+      }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setOverlayGeoById(new Map()); });
     }
     if (targetNav === 'analytics' || targetNav === 'overview') {
       void client.requestJson<TrafficAnalyticsPayload>('/api/v1/traffic/analytics', opt).then((r) => {
@@ -317,7 +355,9 @@ function CommandCenterApp() {
     }
     if (targetNav === 'ioc' || targetNav === 'stations' || targetNav === 'clusters') {
       void client.requestJson<ClusterSummaryPayload>('/api/v1/clusters/summary', opt).then((r) => { if (isCurrent()) setClusters(r); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setClusters(null); });
-      void client.requestJson<Array<Record<string, unknown>>>('/api/v1/infrastructure/stations', opt).then((r) => { if (isCurrent()) setStationsList(Array.isArray(r) ? r : []); }).catch(() => {});
+      if (runActive) {
+        void client.requestJson<Array<Record<string, unknown>>>('/api/v1/infrastructure/stations', opt).then((r) => { if (isCurrent()) setStationsList(Array.isArray(r) ? r : []); }).catch(() => {});
+      }
     }
     if (targetNav === 'audit') {
       void client.requestJson<{ items: UnifiedAuditRow[] }>('/api/v1/audit?limit=150', opt).then((r) => { if (isCurrent()) setAuditRows(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setAuditRows([]); });
@@ -507,6 +547,7 @@ function CommandCenterApp() {
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (window as any).__refluxCommand = {
+      getClient: () => client,
       setNav: (id: NavId) => {
         setNav(id);
         if (id !== 'overview') { setSelection(null); setFollow(false); }
@@ -711,6 +752,14 @@ function CommandCenterApp() {
           observations={obsItems}
           gis={gis}
           onFocusOnMap={focusDeviceOnMap}
+          overlayGeoById={overlayGeoById}
+          vehicles={snap.vehicles}
+          uavs={snap.uavs}
+          signals={snap.signals}
+          runId={snap.runId}
+          mapId={snap.session?.map_id ?? null}
+          mapRevision={snap.mapRevision}
+          simulationMs={snap.coherentSimMs ?? snap.session?.simulation_ms ?? null}
         />
       );
     }

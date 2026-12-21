@@ -25,8 +25,10 @@ class UnifiedInfrastructureRegistryTests(unittest.TestCase):
         assets = AssetRegistry.load()
         self.assertEqual(assets.resolve("FIXED_CAMERA").status, "AVAILABLE")
         self.assertEqual(assets.resolve("COMMAND_UAV").status, "AVAILABLE")
-        self.assertEqual(assets.resolve("UAV_DOCK").status, "PLACEHOLDER_REQUIRED")
-        self.assertEqual(assets.resolve("DIRECTIONAL_BOARD").status, "PLACEHOLDER_REQUIRED")
+        self.assertEqual(assets.resolve("UAV_DOCK").status, "AVAILABLE")
+        self.assertEqual(assets.resolve("UAV_DOCK").representation_type, "procedural")
+        self.assertEqual(assets.resolve("DIRECTIONAL_BOARD").status, "AVAILABLE")
+        self.assertEqual(assets.resolve("DIRECTIONAL_BOARD").representation_type, "model")
 
     def test_schema_covers_all_thirteen_device_groups_and_direct_station_links(self):
         schema = InfrastructureRegistry.schema_dict()

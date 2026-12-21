@@ -39,6 +39,7 @@ export interface ClientSnapshotState {
   events: Record<string, unknown>[];
   reliableEvents: ReliableEventV2[];
   stateSeq: number;
+  coherentSimMs: number | null;
   runId: string | null;
   mapRevision: string | null;
   gaps: number;
@@ -75,6 +76,7 @@ function emptyState(): ClientSnapshotState {
     events: [],
     reliableEvents: [],
     stateSeq: 0,
+    coherentSimMs: null,
     runId: null,
     mapRevision: null,
     gaps: 0,
@@ -351,8 +353,9 @@ export class SessionClient {
     vehicles: Map<string, VehiclePoseV2>;
     signals: Map<string, SignalStateV2>;
     uavs: Map<string, UavStateV2>;
+    coherentSimMs: null;
   } {
-    return { vehicles: new Map(), signals: new Map(), uavs: new Map() };
+    return { vehicles: new Map(), signals: new Map(), uavs: new Map(), coherentSimMs: null };
   }
 
   private applyEnvelope(msg: WsV2Envelope): void {
@@ -441,6 +444,7 @@ export class SessionClient {
         coordination: p.coordination !== undefined ? (p.coordination as Record<string, unknown>) : (identityChanged ? null : this.state.coordination),
         events: Array.isArray(p.events) ? (p.events as Record<string, unknown>[]) : (identityChanged ? [] : this.state.events),
         stateSeq: msg.seq,
+        coherentSimMs: typeof msg.simulation_ms === 'number' ? msg.simulation_ms : ((p.session as RunSession | undefined)?.simulation_ms ?? null),
         runId: msg.run_id,
         mapRevision: msg.map_revision,
         runGeneration: nextRunGen,
@@ -503,6 +507,7 @@ export class SessionClient {
       coordination: p.coordination !== undefined ? (p.coordination as Record<string, unknown>) : this.state.coordination,
       events: mergedEvents,
       stateSeq: msg.seq,
+      coherentSimMs: typeof msg.simulation_ms === 'number' ? msg.simulation_ms : this.state.coherentSimMs,
       lastReceivedAtMs: nowMs,
       latencyMs,
       error: null,

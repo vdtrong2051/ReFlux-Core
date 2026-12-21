@@ -21,9 +21,17 @@ class AssetPortabilityTests(unittest.TestCase):
         self.assertEqual(cam["status"], "AVAILABLE")
         self.assertTrue(cam["exists_on_disk"])
         self.assertIsNotNone(cam["web_url"])
-        # Placeholder items stay explicitly flagged
-        self.assertEqual(by_cat["GUARD_STATION"]["status"], "PLACEHOLDER_REQUIRED")
-        self.assertFalse(by_cat["GUARD_STATION"]["exists_on_disk"])
+        # Procedural representations are available and do not masquerade as missing GLBs
+        guard = by_cat["GUARD_STATION"]
+        self.assertEqual(guard["status"], "AVAILABLE")
+        self.assertEqual(guard["representation_type"], "procedural")
+        self.assertEqual(guard["fallback_asset_id"], "procedural-guard-station")
+        self.assertEqual(len(reg.keys()), 23)
+        self.assertFalse(any(r["status"] == "PLACEHOLDER_REQUIRED" for r in rows))
+        for category in ("FIXED_TRAFFIC_SIGNAL", "VARIABLE_MESSAGE_SIGN", "BARRIER", "CONE", "EMERGENCY_VEHICLE"):
+            row = by_cat[category]
+            self.assertTrue(row["web_url"].startswith("/assets/"))
+            self.assertTrue(row["exists_on_disk"])
         # Lookup by logical asset_id
         by_id = reg.resolve_portable("asset-quadcopter-v2")
         self.assertEqual(by_id["category"], "UAV_AIRFRAME")

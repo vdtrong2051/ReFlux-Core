@@ -114,14 +114,14 @@
       "asset_id": "asset-kenney-traffic-light",
       "category": "FIXED_TRAFFIC_SIGNAL",
       "status": "AVAILABLE",
-      "workspace": "_reference_ReFlux",
-      "relative_path": "05-assets/kenney/city-kit-roads/Models/GLB format/traffic-light.glb",
-      "web_url": null,
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/traffic-light.glb",
+      "web_url": "/assets/infra/kenney/roads/traffic-light.glb",
       "format": "glb",
       "bytes": 20344,
       "sha256": "6c9ee253b7370e1043168493b2e662b349484a0cdd02100cff04d9d8d1bd9abb",
       "texture_dependencies": [
-        "05-assets/kenney/city-kit-roads/Models/GLB format/Textures/colormap.png"
+        "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/Textures/colormap.png"
       ],
       "transform_metadata": {
         "scale_xyz": [
@@ -138,6 +138,9 @@
         "up_axis": "Y_UP_GLTF"
       },
       "license": "CC0-1.0",
+      "provenance": "Kenney City Kit Roads 2.2 CC0-1.0",
+      "representation_type": "model",
+      "attachment": "ground",
       "renderer_compatibility": [
         "CesiumJS_glTF",
         "ThreeJS_GLTFLoader",
@@ -148,14 +151,14 @@
       "asset_id": "asset-kenney-sign-highway-wide",
       "category": "VARIABLE_MESSAGE_SIGN",
       "status": "AVAILABLE",
-      "workspace": "_reference_ReFlux",
-      "relative_path": "05-assets/kenney/city-kit-roads/Models/GLB format/sign-highway-wide.glb",
-      "web_url": null,
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/sign-highway-wide.glb",
+      "web_url": "/assets/infra/kenney/roads/sign-highway-wide.glb",
       "format": "glb",
       "bytes": 13968,
       "sha256": "9b133033576388d10fdced59d2ef92bc30409fda3dfb40d6334f35276729d1fd",
       "texture_dependencies": [
-        "05-assets/kenney/city-kit-roads/Models/GLB format/Textures/colormap.png"
+        "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/Textures/colormap.png"
       ],
       "transform_metadata": {
         "scale_xyz": [
@@ -172,6 +175,9 @@
         "up_axis": "Y_UP_GLTF"
       },
       "license": "CC0-1.0",
+      "provenance": "Kenney City Kit Roads 2.2 CC0-1.0",
+      "representation_type": "model",
+      "attachment": "ground",
       "renderer_compatibility": [
         "CesiumJS_glTF",
         "ThreeJS_GLTFLoader",
@@ -182,13 +188,15 @@
       "asset_id": "asset-kenney-barrier",
       "category": "BARRIER",
       "status": "AVAILABLE",
-      "workspace": "_reference_ReFlux",
-      "relative_path": "05-assets/kenney/city-kit-roads/Models/GLB format/construction-barrier.glb",
-      "web_url": null,
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/construction-barrier.glb",
+      "web_url": "/assets/infra/kenney/roads/construction-barrier.glb",
       "format": "glb",
       "bytes": 7052,
       "sha256": "906f73a6d62d8de58a4c5a19e76ff95b460c42b37e5fa37478b8612f06793f26",
-      "texture_dependencies": [],
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/Textures/colormap.png"
+      ],
       "transform_metadata": {
         "scale_xyz": [
           1.0,
@@ -204,6 +212,9 @@
         "up_axis": "Y_UP_GLTF"
       },
       "license": "CC0-1.0",
+      "provenance": "Kenney City Kit Roads 2.2 CC0-1.0",
+      "representation_type": "model",
+      "attachment": "ground",
       "renderer_compatibility": [
         "CesiumJS_glTF",
         "ThreeJS_GLTFLoader",
@@ -214,13 +225,15 @@
       "asset_id": "asset-kenney-cone",
       "category": "CONE",
       "status": "AVAILABLE",
-      "workspace": "_reference_ReFlux",
-      "relative_path": "05-assets/kenney/city-kit-roads/Models/GLB format/construction-cone.glb",
-      "web_url": null,
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/construction-cone.glb",
+      "web_url": "/assets/infra/kenney/roads/construction-cone.glb",
       "format": "glb",
       "bytes": 7056,
       "sha256": "50ceae45cd1d71f738a8f7c40f8b6b46f360063c2754bf717aae54013d6f2ee4",
-      "texture_dependencies": [],
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/Textures/colormap.png"
+      ],
       "transform_metadata": {
         "scale_xyz": [
           1.0,
@@ -236,6 +249,9 @@
         "up_axis": "Y_UP_GLTF"
       },
       "license": "CC0-1.0",
+      "provenance": "Kenney City Kit Roads 2.2 CC0-1.0",
+      "representation_type": "model",
+      "attachment": "ground",
       "renderer_compatibility": [
         "CesiumJS_glTF",
         "ThreeJS_GLTFLoader",
@@ -414,13 +430,15 @@
       "asset_id": "asset-kenney-ambulance",
       "category": "EMERGENCY_VEHICLE",
       "status": "AVAILABLE",
-      "workspace": "_reference_ReFlux",
-      "relative_path": "05-assets/kenney/car-kit/Models/GLB format/ambulance.glb",
-      "web_url": null,
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/infra/kenney/vehicles/ambulance.glb",
+      "web_url": "/assets/infra/kenney/vehicles/ambulance.glb",
       "format": "glb",
       "bytes": 233612,
       "sha256": "9e429e2b6202c0d78d0c38b2adbaae6b77716bb2a0f6fbb2811556e1fb31edba",
-      "texture_dependencies": [],
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/infra/kenney/vehicles/Textures/colormap.png"
+      ],
       "transform_metadata": {
         "scale_xyz": [
           1.0,
@@ -436,6 +454,9 @@
         "up_axis": "Y_UP_GLTF"
       },
       "license": "CC0-1.0",
+      "provenance": "Kenney Car Kit 3.1 CC0-1.0",
+      "representation_type": "model",
+      "attachment": "ground",
       "renderer_compatibility": [
         "CesiumJS_glTF",
         "ThreeJS_GLTFLoader",
@@ -446,13 +467,15 @@
       "asset_id": "asset-kenney-police",
       "category": "EMERGENCY_VEHICLE",
       "status": "AVAILABLE",
-      "workspace": "_reference_ReFlux",
-      "relative_path": "05-assets/kenney/car-kit/Models/GLB format/police.glb",
-      "web_url": null,
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/infra/kenney/vehicles/police.glb",
+      "web_url": "/assets/infra/kenney/vehicles/police.glb",
       "format": "glb",
       "bytes": 195336,
       "sha256": "a617b880594f56239b7ac4cf6fd4d74ebdae3ba6c5d842e77c76a5906eff352a",
-      "texture_dependencies": [],
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/infra/kenney/vehicles/Textures/colormap.png"
+      ],
       "transform_metadata": {
         "scale_xyz": [
           1.0,
@@ -468,6 +491,9 @@
         "up_axis": "Y_UP_GLTF"
       },
       "license": "CC0-1.0",
+      "provenance": "Kenney Car Kit 3.1 CC0-1.0",
+      "representation_type": "model",
+      "attachment": "ground",
       "renderer_compatibility": [
         "CesiumJS_glTF",
         "ThreeJS_GLTFLoader",
@@ -507,68 +533,227 @@
       ]
     },
     "GUARD_STATION": {
-      "asset_id": "placeholder-guard-station",
+      "asset_id": "procedural-guard-station",
       "category": "GUARD_STATION",
-      "status": "PLACEHOLDER_REQUIRED",
-      "fallback_primitive": "box_shelter_with_antenna_marker",
-      "notes": "No dedicated roadside guard station GLB; shop.glb/streetlamp.glb or primitive geometry may serve as temporary proxy in OC-06.",
-      "license": "N/A"
+      "status": "AVAILABLE",
+      "representation_type": "procedural",
+      "fallback_asset_id": "procedural-guard-station",
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP"
+      },
+      "attachment": "ground",
+      "fallback_primitive": "shelter_box_pillars_roof_antenna",
+      "notes": "Recognizable procedural shelter with pillars, roof, door and antenna; no generic cube-only fallback.",
+      "license": "REFLUX_PROCEDURAL",
+      "provenance": "ReFlux procedural geometry"
     },
     "UAV_DOCK": {
-      "asset_id": "placeholder-uav-dock",
+      "asset_id": "procedural-uav-dock",
       "category": "UAV_DOCK",
-      "status": "PLACEHOLDER_REQUIRED",
-      "fallback_primitive": "landing_pad_cylinder_marker",
-      "notes": "No dedicated UAV docking/charging pad GLB in any workspace.",
-      "license": "N/A"
+      "status": "AVAILABLE",
+      "representation_type": "procedural",
+      "fallback_asset_id": "procedural-uav-dock",
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP"
+      },
+      "attachment": "ground",
+      "fallback_primitive": "landing_pad_cylinder_perimeter_markers",
+      "notes": "Recognizable cylindrical landing pad with perimeter rails and charging pylons.",
+      "license": "REFLUX_PROCEDURAL",
+      "provenance": "ReFlux procedural geometry"
     },
     "UAV_CAMERA": {
-      "asset_id": "placeholder-uav-gimbal",
+      "asset_id": "procedural-uav-camera",
       "category": "UAV_CAMERA",
-      "status": "PLACEHOLDER_REQUIRED",
-      "fallback_primitive": "attached_to_uav_airframe_pose",
-      "notes": "Attached to quadcopter.glb pose; no separate gimbal GLB.",
-      "license": "N/A"
+      "status": "AVAILABLE",
+      "representation_type": "procedural",
+      "fallback_asset_id": "procedural-uav-camera",
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "parent_center",
+        "up_axis": "Y_UP"
+      },
+      "attachment": "parent_uav",
+      "fallback_primitive": "gimbal_camera_attached_to_parent_uav",
+      "notes": "Camera gimbal is parent-attached and follows the live UAV pose.",
+      "license": "REFLUX_PROCEDURAL",
+      "provenance": "ReFlux procedural geometry; parent: quadcopter"
     },
     "TRAFFIC_SENSOR": {
-      "asset_id": "placeholder-traffic-detector",
+      "asset_id": "procedural-traffic-sensor",
       "category": "TRAFFIC_SENSOR",
-      "status": "PLACEHOLDER_REQUIRED",
-      "fallback_primitive": "pole_mounted_box_or_road_loop_marker",
-      "notes": "No dedicated inductive loop/radar detector GLB.",
-      "license": "N/A"
+      "status": "AVAILABLE",
+      "representation_type": "procedural",
+      "fallback_asset_id": "procedural-traffic-sensor",
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP"
+      },
+      "attachment": "ground",
+      "fallback_primitive": "pole_mounted_sensor_radar_array",
+      "notes": "Recognizable roadside pole with sensor box and radar aperture.",
+      "license": "REFLUX_PROCEDURAL",
+      "provenance": "ReFlux procedural geometry"
     },
     "TEMPORARY_TRAFFIC_SIGNAL": {
       "asset_id": "placeholder-portable-signal",
       "category": "TEMPORARY_TRAFFIC_SIGNAL",
-      "status": "PLACEHOLDER_REQUIRED",
+      "status": "AVAILABLE",
+      "representation_type": "model",
+      "web_url": "/assets/infra/kenney/roads/traffic-light.glb",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/traffic-light.glb",
+      "sha256": "6c9ee253b7370e1043168493b2e662b349484a0cdd02100cff04d9d8d1bd9abb",
+      "transform_metadata": {
+        "scale_xyz": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "attachment": "ground",
+      "fallback_asset_id": "procedural-temporary-signal",
       "proxy_asset_ref": "asset-kenney-traffic-light",
-      "notes": "No dedicated wheeled/portable traffic light GLB; can temporarily proxy with traffic-light.glb + construction-cone.glb.",
-      "license": "CC0-1.0 (proxy)"
+      "fallback_primitive": "portable_signal_pole_tripod_cones",
+      "notes": "Uses the licensed traffic-light model with a bounded 0.8 scale and procedural portable fallback.",
+      "license": "CC0-1.0",
+      "provenance": "Kenney City Kit Roads 2.2 CC0-1.0 (proxy)",
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/Textures/colormap.png"
+      ]
     },
     "DIRECTIONAL_BOARD": {
-      "asset_id": "placeholder-directional-board",
+      "asset_id": "procedural-directional-board",
       "category": "DIRECTIONAL_BOARD",
-      "status": "PLACEHOLDER_REQUIRED",
+      "status": "AVAILABLE",
+      "representation_type": "model",
+      "web_url": "/assets/infra/kenney/roads/sign-highway-wide.glb",
+      "workspace": "ReFlux",
+      "relative_path": "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/sign-highway-wide.glb",
+      "sha256": "9b133033576388d10fdced59d2ef92bc30409fda3dfb40d6334f35276729d1fd",
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP_GLTF"
+      },
+      "attachment": "ground",
+      "fallback_asset_id": "procedural-directional-board",
       "proxy_asset_ref": "asset-kenney-sign-highway-wide",
-      "notes": "No dedicated dynamic arrow board GLB; sign-highway-wide.glb or road-sign-warning.glb available as static proxy.",
-      "license": "CC0-1.0 (proxy)"
+      "notes": "Uses a licensed highway sign model as a directional-board representation.",
+      "license": "CC0-1.0",
+      "provenance": "Kenney City Kit Roads 2.2 CC0-1.0 (proxy)",
+      "texture_dependencies": [
+        "apps/urban-simulator/frontend/public/assets/infra/kenney/roads/Textures/colormap.png"
+      ]
     },
     "COMMUNICATION_NODE": {
-      "asset_id": "placeholder-comm-cabinet",
+      "asset_id": "procedural-communication-node",
       "category": "COMMUNICATION_NODE",
-      "status": "PLACEHOLDER_REQUIRED",
-      "fallback_primitive": "roadside_cabinet_box",
-      "notes": "No dedicated roadside cabinet/antenna GLB.",
-      "license": "N/A"
+      "status": "AVAILABLE",
+      "representation_type": "procedural",
+      "fallback_asset_id": "procedural-communication-node",
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP"
+      },
+      "attachment": "ground",
+      "fallback_primitive": "cabinet_antenna_mast_status_lights",
+      "notes": "Recognizable roadside cabinet with antenna mast and status lights.",
+      "license": "REFLUX_PROCEDURAL",
+      "provenance": "ReFlux procedural geometry"
     },
     "IOC": {
-      "asset_id": "placeholder-ioc-hub",
+      "asset_id": "procedural-ioc-hub",
       "category": "IOC",
-      "status": "PLACEHOLDER_REQUIRED",
-      "fallback_primitive": "command_hub_marker",
-      "notes": "Logical command hub; optional tower.glb/house.glb proxy if rendered.",
-      "license": "N/A"
+      "status": "AVAILABLE",
+      "representation_type": "procedural",
+      "fallback_asset_id": "procedural-ioc-hub",
+      "transform_metadata": {
+        "scale_xyz": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation_offset_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pivot": "bottom_center",
+        "up_axis": "Y_UP"
+      },
+      "attachment": "ground",
+      "fallback_primitive": "command_hub_building_roof_arrays",
+      "notes": "Recognizable command-hub building with roof antenna arrays.",
+      "license": "REFLUX_PROCEDURAL",
+      "provenance": "ReFlux procedural geometry"
     }
   },
   "provenance_notes": "All canonical assets verified present by SHA-256; MISSING/PLACEHOLDER_REQUIRED entries explicitly flagged."

@@ -3,7 +3,7 @@
  * and Operations / Optimizer control modules.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '../../../../shared/ui/icons';
 import {
   EVENT_CASE_LABELS,
@@ -216,6 +216,11 @@ export function AnalyticsModule({
   );
 }
 
+import type { SignalStateV2, UavStateV2, VehiclePoseV2 } from '../../../../shared/contracts/session_v1';
+import type { CameraMode, Tuple3 } from '../../../../shared/camera/virtual_camera';
+import { VirtualCameraViewer, type VirtualCamSelectedDevice } from './virtual_camera_viewer';
+import { CameraWall, type WallLayout } from './camera_wall';
+
 export interface CameraDeviceRow {
   device_id: string;
   device_type: string;
@@ -224,6 +229,8 @@ export interface CameraDeviceRow {
   parent_device_id?: string | null;
   position_xyz_m?: number[];
   orientation_deg?: number[];
+  geo?: number[];
+  observation_capability?: { fov_h_deg?: number; range_m?: number; owner_uav_id?: string };
   connectivity_state?: string;
   operational_state?: string;
   provenance?: string;
@@ -275,14 +282,40 @@ export function CamerasModule({
   observations,
   gis,
   onFocusOnMap,
+  overlayGeoById,
+  vehicles,
+  uavs,
+  signals,
+  runId,
+  mapId,
+  mapRevision,
+  simulationMs,
 }: {
   devices: CameraDeviceRow[];
   observations: Array<Record<string, unknown>>;
   gis: GisOverviewPayload | null;
   onFocusOnMap: (deviceId: string) => void;
+  overlayGeoById?: Map<string, { geo: Tuple3; orientation_deg?: Tuple3; fov_h_deg?: number; range_m?: number; parent_device_id?: string | null; connectivity_state?: string }>;
+  vehicles?: Map<string, VehiclePoseV2>;
+  uavs?: Map<string, UavStateV2>;
+  signals?: Map<string, SignalStateV2>;
+  runId?: string | null;
+  mapId?: string | null;
+  mapRevision?: string | null;
+  simulationMs?: number | null;
 }) {
   const [filter, setFilter] = useState<'all' | 'FIXED_CAMERA' | 'UAV_CAMERA'>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [camMode, setCamMode] = useState<CameraMode>('FIXED_CCTV');
+  const [viewerOpen, setViewerOpen] = useState(true);
+  const [viewMode, setViewMode] = useState<'single' | 'wall'>('single');
+  const [wallLayout, setWallLayout] = useState<WallLayout>(4);
+
+  // Clear stale camera selection when mapRevision changes
+  useEffect(() => {
+    setSelectedId(null);
+    setCamMode('FIXED_CCTV');
+  }, [mapRevision]);
 
   // Merge runtime devices with READY-state GIS cameras so inventory is always honest & complete
   const cams: CameraDeviceRow[] =
@@ -298,6 +331,7 @@ export function CamerasModule({
             operational_state: d.operational_state,
             provenance: d.provenance,
             position_xyz_m: undefined,
+            geo: d.lon != null && d.lat != null ? [d.lon, d.lat, 10] : undefined,
           }));
 
   const filtered = cams.filter((c) => filter === 'all' || c.device_type === filter);
@@ -308,19 +342,44 @@ export function CamerasModule({
   }
   const activeCam = filtered.find((c) => c.device_id === selectedId) ?? filtered[0] ?? null;
   const activeObs = activeCam ? obsById.get(activeCam.device_id) : undefined;
+  const effectiveMode: CameraMode = activeCam?.device_type === 'UAV_CAMERA'
+    ? (camMode === 'FIXED_CCTV' ? 'UAV_FPV' : camMode)
+    : 'FIXED_CCTV';
+
+  const allWallDevices: VirtualCamSelectedDevice[] = cams.map((c) => {
+    const ov = overlayGeoById?.get(c.device_id);
+    const gisRow = (gis?.devices ?? []).find((d) => d.device_id === c.device_id);
+    const geo: Tuple3 | null = ov?.geo
+      ?? (c.geo && c.geo.length >= 2 ? [c.geo[0], c.geo[1], c.geo[2] ?? 10] : null)
+      ?? (gisRow && gisRow.lon != null && gisRow.lat != null ? [gisRow.lon, gisRow.lat, 10] : null);
+    const ori: Tuple3 | null = ov?.orientation_deg
+      ?? (c.orientation_deg && c.orientation_deg.length >= 2 ? [c.orientation_deg[0], c.orientation_deg[1], c.orientation_deg[2] ?? 0] : null);
+    return {
+      device_id: c.device_id,
+      device_type: c.device_type,
+      parent_station_id: c.parent_station_id,
+      parent_device_id: ov?.parent_device_id ?? c.parent_device_id ?? c.observation_capability?.owner_uav_id ?? null,
+      geo,
+      orientation_deg: ori,
+      fov_h_deg: ov?.fov_h_deg ?? c.observation_capability?.fov_h_deg,
+      range_m: ov?.range_m ?? c.observation_capability?.range_m,
+      connectivity_state: ov?.connectivity_state ?? c.connectivity_state ?? 'ONLINE',
+      operational_state: c.operational_state,
+    };
+  });
+
+  const virtualCamDevice: VirtualCamSelectedDevice | null = activeCam
+    ? (allWallDevices.find((d) => d.device_id === activeCam.device_id) ?? null)
+    : null;
 
   return (
     <div className="cc-module-page" data-screen="cameras">
       <div className="cc-module-head">
         <div>
           <h2>Giám sát camera &amp; Nguồn quan sát</h2>
-          <p>Theo dõi danh mục camera cố định/UAV, sức khỏe, độ tươi và nguồn gốc dữ liệu tổng hợp. Không trộn lẫn với ground truth SUMO.</p>
+          <p>Dựng hình camera ảo đơn lẻ trực tiếp từ cảnh 3D và telemetry thực (FIXED_CCTV / UAV_FPV / UAV_NADIR). Không trộn lẫn với ground truth SUMO.</p>
         </div>
         <span className="cc-pill info">{cams.length} camera đăng ký</span>
-      </div>
-
-      <div className="cc-notice warn">
-        Phiên này chỉ cung cấp danh mục camera và số liệu quan sát tổng hợp mô phỏng. Dựng hình CCTV ảo, FPV UAV và Camera Wall chưa được kích hoạt trong màn hình này (không hiển thị luồng video hay khung phát hiện giả).
       </div>
 
       <div className="cc-toolbar-row">
@@ -330,20 +389,73 @@ export function CamerasModule({
           <option value="UAV_CAMERA">Camera trên UAV ({cams.filter((c) => c.device_type === 'UAV_CAMERA').length})</option>
         </select>
         {activeCam && (
+          <button type="button" className="cc-btn-sm" onClick={() => setViewerOpen((v) => !v)}>
+            <Icon name="camera" size={13} /> {viewerOpen ? 'Ẩn camera ảo 3D' : 'Mở camera ảo 3D'}
+          </button>
+        )}
+        {activeCam && (
           <button type="button" className="cc-btn-sm" onClick={() => onFocusOnMap(activeCam.device_id)}>
             <Icon name="target" size={13} /> Xem trên bản đồ GIS
           </button>
         )}
+        <button type="button" className={`cc-btn-sm${viewMode === 'single' ? ' active' : ''}`} onClick={() => { setViewMode('single'); setViewerOpen(true); }}>
+          Camera đơn
+        </button>
+        <button type="button" className={`cc-btn-sm${viewMode === 'wall' && wallLayout === 1 ? ' active' : ''}`} onClick={() => { setViewMode('wall'); setWallLayout(1); }}>
+          Wall 1
+        </button>
+        <button type="button" className={`cc-btn-sm${viewMode === 'wall' && wallLayout === 4 ? ' active' : ''}`} onClick={() => { setViewMode('wall'); setWallLayout(4); }}>
+          Wall 2×2
+        </button>
+        <button type="button" className={`cc-btn-sm${viewMode === 'wall' && wallLayout === 9 ? ' active' : ''}`} onClick={() => { setViewMode('wall'); setWallLayout(9); }}>
+          Wall 3×3
+        </button>
       </div>
 
-      <div className="cc-cam-grid">
+      {viewMode === 'wall' && allWallDevices.length > 0 && (
+        <CameraWall
+          devices={allWallDevices}
+          layout={wallLayout}
+          onLayoutChange={(l) => setWallLayout(l)}
+          vehicles={vehicles ?? new Map()}
+          uavs={uavs ?? new Map()}
+          signals={signals ?? new Map()}
+          runId={runId ?? null}
+          mapId={mapId ?? null}
+          mapRevision={mapRevision ?? null}
+          simulationMs={simulationMs ?? null}
+          onSelectForMap={onFocusOnMap}
+        />
+      )}
+
+      {viewMode === 'single' && viewerOpen && virtualCamDevice && (
+        <VirtualCameraViewer
+          device={virtualCamDevice}
+          mode={effectiveMode}
+          onModeChange={(m) => setCamMode(m)}
+          vehicles={vehicles ?? new Map()}
+          uavs={uavs ?? new Map()}
+          signals={signals ?? new Map()}
+          runId={runId ?? null}
+          mapId={mapId ?? null}
+          mapRevision={mapRevision ?? null}
+          simulationMs={simulationMs ?? null}
+          onClose={() => setViewerOpen(false)}
+        />
+      )}
+
+      <div className="cc-cam-grid" style={{ marginTop: 12 }}>
         {filtered.map((cam) => (
           <CameraSelectionCard
             key={cam.device_id}
             cam={cam}
             obs={obsById.get(cam.device_id)}
             selected={activeCam?.device_id === cam.device_id}
-            onSelect={() => setSelectedId(cam.device_id)}
+            onSelect={() => {
+              setSelectedId(cam.device_id);
+              setCamMode(cam.device_type === 'UAV_CAMERA' ? 'UAV_FPV' : 'FIXED_CCTV');
+              setViewerOpen(true);
+            }}
           />
         ))}
         {filtered.length === 0 && (

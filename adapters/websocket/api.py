@@ -19,6 +19,7 @@ from .auth import (
     is_valid_host_and_origin,
 )
 from .transport_v2 import TransportV2Hub, build_state_payload
+from core.infrastructure.assets import AssetRegistry
 
 
 def create_app(
@@ -62,6 +63,21 @@ def create_app(
     app.state.auth_store = store
     app.state.transport_hub = hub
     clients = set()
+
+    @app.get("/api/v1/assets")
+    async def assets_contract(request: Request):
+        registry = AssetRegistry.load()
+        public_assets = []
+        for row in registry.audit_all():
+            public_row = dict(row)
+            public_row.pop("resolved_path", None)
+            public_row.pop("workspace", None)
+            public_assets.append(public_row)
+        return {
+            "session_id": getattr(getattr(service, "session", None), "session_id", None),
+            "assets": public_assets,
+            "summary": registry.summary(),
+        }
 
     def _set_session_cookie(response: Response, sid: str) -> None:
         response.set_cookie(
