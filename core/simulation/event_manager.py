@@ -313,7 +313,10 @@ class OperationalEventManager:
                         raise ValueError(f"UNKNOWN_DEVICE:{did}")
                     if did not in self._device_baseline:
                         self._device_baseline[did] = (str(rec.connectivity_state), rec.health)
-                    rec.connectivity_state = "OFFLINE"
+                    if hasattr(infrastructure, "obs_engine") and did in infrastructure.obs_engine.specs:
+                        infrastructure.set_sensor_fault(did, "OFFLINE")
+                    else:
+                        rec.connectivity_state = "OFFLINE"
                     rec.health = replace(
                         rec.health,
                         link_state="OFFLINE",
@@ -419,6 +422,8 @@ class OperationalEventManager:
                 for did in ev.targets:
                     rec = infrastructure.registry.get(did)
                     if rec is not None:
+                        if hasattr(infrastructure, "obs_engine") and did in infrastructure.obs_engine.specs:
+                            infrastructure.set_sensor_fault(did, None)
                         prev = self._device_baseline.pop(did, None)
                         if prev is not None:
                             rec.connectivity_state, rec.health = prev

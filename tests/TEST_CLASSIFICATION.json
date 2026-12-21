@@ -1,0 +1,890 @@
+{
+  "schema_version": 1,
+  "task": "OC-06G.0-Fix01",
+  "policy": "Auto-discover all tests/unit/test_*.py except explicit environment/research/historical exclusions listed below.",
+  "total_python_tests": 92,
+  "auto_discovered_unit_exclusions": {
+    "test_asset_portability": {
+      "path": "tests/unit/test_asset_portability.py",
+      "stem": "test_asset_portability",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_asset_portability"
+    },
+    "test_b1_provenance": {
+      "path": "tests/unit/test_b1_provenance.py",
+      "stem": "test_b1_provenance",
+      "classification": "historical",
+      "reason": "Historical milestone/provenance verification test.",
+      "required_environment": "portable",
+      "canonical_command": "python -m unittest tests.unit.test_b1_provenance"
+    },
+    "test_balanced_soak_fixture": {
+      "path": "tests/unit/test_balanced_soak_fixture.py",
+      "stem": "test_balanced_soak_fixture",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_balanced_soak_fixture"
+    },
+    "test_browser_benchmark_guard": {
+      "path": "tests/unit/test_browser_benchmark_guard.py",
+      "stem": "test_browser_benchmark_guard",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_browser_benchmark_guard"
+    },
+    "test_distributed_coordination": {
+      "path": "tests/unit/test_distributed_coordination.py",
+      "stem": "test_distributed_coordination",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_distributed_coordination"
+    },
+    "test_execution_runner": {
+      "path": "tests/unit/test_execution_runner.py",
+      "stem": "test_execution_runner",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_execution_runner"
+    },
+    "test_geospatial_foundation": {
+      "path": "tests/unit/test_geospatial_foundation.py",
+      "stem": "test_geospatial_foundation",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_geospatial_foundation"
+    },
+    "test_infrastructure_actuators": {
+      "path": "tests/unit/test_infrastructure_actuators.py",
+      "stem": "test_infrastructure_actuators",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_infrastructure_actuators"
+    },
+    "test_infrastructure_registry_unified": {
+      "path": "tests/unit/test_infrastructure_registry_unified.py",
+      "stem": "test_infrastructure_registry_unified",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_infrastructure_registry_unified"
+    },
+    "test_map_layout_migration": {
+      "path": "tests/unit/test_map_layout_migration.py",
+      "stem": "test_map_layout_migration",
+      "classification": "historical",
+      "reason": "Historical milestone/provenance verification test.",
+      "required_environment": "portable",
+      "canonical_command": "python -m unittest tests.unit.test_map_layout_migration"
+    },
+    "test_mixed_traffic_and_signals": {
+      "path": "tests/unit/test_mixed_traffic_and_signals.py",
+      "stem": "test_mixed_traffic_and_signals",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_mixed_traffic_and_signals"
+    },
+    "test_native_adoption": {
+      "path": "tests/unit/test_native_adoption.py",
+      "stem": "test_native_adoption",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_native_adoption"
+    },
+    "test_process_handoff": {
+      "path": "tests/unit/test_process_handoff.py",
+      "stem": "test_process_handoff",
+      "classification": "native_local",
+      "reason": "OS/Windows process supervision test.",
+      "required_environment": "windows",
+      "canonical_command": "python -m unittest tests.unit.test_process_handoff"
+    },
+    "test_process_supervision": {
+      "path": "tests/unit/test_process_supervision.py",
+      "stem": "test_process_supervision",
+      "classification": "native_local",
+      "reason": "OS/Windows process supervision test.",
+      "required_environment": "windows",
+      "canonical_command": "python -m unittest tests.unit.test_process_supervision"
+    },
+    "test_scenario_events": {
+      "path": "tests/unit/test_scenario_events.py",
+      "stem": "test_scenario_events",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_scenario_events"
+    },
+    "test_traffic_benchmark": {
+      "path": "tests/unit/test_traffic_benchmark.py",
+      "stem": "test_traffic_benchmark",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_traffic_benchmark"
+    },
+    "test_traffic_demand": {
+      "path": "tests/unit/test_traffic_demand.py",
+      "stem": "test_traffic_demand",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_traffic_demand"
+    },
+    "test_urban_world_geometry": {
+      "path": "tests/unit/test_urban_world_geometry.py",
+      "stem": "test_urban_world_geometry",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_urban_world_geometry"
+    }
+  },
+  "all_tests": [
+    {
+      "path": "tests/integration/test_distributed_coordination_runtime.py",
+      "stem": "test_distributed_coordination_runtime",
+      "classification": "integration",
+      "reason": "Integration suite (may require loopback/SUMO/native artifacts).",
+      "required_environment": "loopback_or_sumo",
+      "canonical_command": "python -m unittest tests.integration.test_distributed_coordination_runtime"
+    },
+    {
+      "path": "tests/integration/test_execution_preflight.py",
+      "stem": "test_execution_preflight",
+      "classification": "integration",
+      "reason": "Integration suite (may require loopback/SUMO/native artifacts).",
+      "required_environment": "loopback_or_sumo",
+      "canonical_command": "python -m unittest tests.integration.test_execution_preflight"
+    },
+    {
+      "path": "tests/integration/test_infrastructure_runtime_integration.py",
+      "stem": "test_infrastructure_runtime_integration",
+      "classification": "integration",
+      "reason": "Integration suite (may require loopback/SUMO/native artifacts).",
+      "required_environment": "loopback_or_sumo",
+      "canonical_command": "python -m unittest tests.integration.test_infrastructure_runtime_integration"
+    },
+    {
+      "path": "tests/integration/test_oc06b_live_transport.py",
+      "stem": "test_oc06b_live_transport",
+      "classification": "integration",
+      "reason": "Integration suite (may require loopback/SUMO/native artifacts).",
+      "required_environment": "loopback",
+      "canonical_command": "python -m unittest tests.integration.test_oc06b_live_transport"
+    },
+    {
+      "path": "tests/integration/test_optimizer_runtime_api.py",
+      "stem": "test_optimizer_runtime_api",
+      "classification": "integration",
+      "reason": "Integration suite (may require loopback/SUMO/native artifacts).",
+      "required_environment": "loopback_or_sumo",
+      "canonical_command": "python -m unittest tests.integration.test_optimizer_runtime_api"
+    },
+    {
+      "path": "tests/integration/test_session_transport.py",
+      "stem": "test_session_transport",
+      "classification": "integration",
+      "reason": "Integration suite (may require loopback/SUMO/native artifacts).",
+      "required_environment": "loopback",
+      "canonical_command": "python -m unittest tests.integration.test_session_transport"
+    },
+    {
+      "path": "tests/unit/test_adaptive_signal_control.py",
+      "stem": "test_adaptive_signal_control",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_asset_portability.py",
+      "stem": "test_asset_portability",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_asset_portability"
+    },
+    {
+      "path": "tests/unit/test_auth_and_transport_v2.py",
+      "stem": "test_auth_and_transport_v2",
+      "classification": "contract",
+      "reason": "API/protocol/authority/security contract test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_authority_and_control.py",
+      "stem": "test_authority_and_control",
+      "classification": "contract",
+      "reason": "API/protocol/authority/security contract test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_b1_provenance.py",
+      "stem": "test_b1_provenance",
+      "classification": "historical",
+      "reason": "Historical milestone/provenance verification test.",
+      "required_environment": "portable",
+      "canonical_command": "python -m unittest tests.unit.test_b1_provenance"
+    },
+    {
+      "path": "tests/unit/test_balanced_soak_fixture.py",
+      "stem": "test_balanced_soak_fixture",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_balanced_soak_fixture"
+    },
+    {
+      "path": "tests/unit/test_base_map_package.py",
+      "stem": "test_base_map_package",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_browser_benchmark_guard.py",
+      "stem": "test_browser_benchmark_guard",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_browser_benchmark_guard"
+    },
+    {
+      "path": "tests/unit/test_canonical_map.py",
+      "stem": "test_canonical_map",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_cluster_coordination.py",
+      "stem": "test_cluster_coordination",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_command_center_api.py",
+      "stem": "test_command_center_api",
+      "classification": "contract",
+      "reason": "API/protocol/authority/security contract test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_command_protocol.py",
+      "stem": "test_command_protocol",
+      "classification": "contract",
+      "reason": "API/protocol/authority/security contract test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_congestion_incident_detection.py",
+      "stem": "test_congestion_incident_detection",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_construction_map_package.py",
+      "stem": "test_construction_map_package",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_coordination_network.py",
+      "stem": "test_coordination_network",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_corridor_coordination.py",
+      "stem": "test_corridor_coordination",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_corridor_engine.py",
+      "stem": "test_corridor_engine",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_demand_integration.py",
+      "stem": "test_demand_integration",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_dependency_audit.py",
+      "stem": "test_dependency_audit",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_distributed_coordination.py",
+      "stem": "test_distributed_coordination",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_distributed_coordination"
+    },
+    {
+      "path": "tests/unit/test_dual_graphs.py",
+      "stem": "test_dual_graphs",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_dynamic_routing_validation.py",
+      "stem": "test_dynamic_routing_validation",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_event_integration.py",
+      "stem": "test_event_integration",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_event_signals.py",
+      "stem": "test_event_signals",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_execution_cache.py",
+      "stem": "test_execution_cache",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_execution_runner.py",
+      "stem": "test_execution_runner",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_execution_runner"
+    },
+    {
+      "path": "tests/unit/test_finishing.py",
+      "stem": "test_finishing",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_foundation_pipeline.py",
+      "stem": "test_foundation_pipeline",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_geospatial_foundation.py",
+      "stem": "test_geospatial_foundation",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_geospatial_foundation"
+    },
+    {
+      "path": "tests/unit/test_gis_package.py",
+      "stem": "test_gis_package",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_highway_map_package.py",
+      "stem": "test_highway_map_package",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_infrastructure_actuators.py",
+      "stem": "test_infrastructure_actuators",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_infrastructure_actuators"
+    },
+    {
+      "path": "tests/unit/test_infrastructure_catalog.py",
+      "stem": "test_infrastructure_catalog",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_infrastructure_registry_unified.py",
+      "stem": "test_infrastructure_registry_unified",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_infrastructure_registry_unified"
+    },
+    {
+      "path": "tests/unit/test_junction_height_fields.py",
+      "stem": "test_junction_height_fields",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_lane_continuation.py",
+      "stem": "test_lane_continuation",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_map_layout_migration.py",
+      "stem": "test_map_layout_migration",
+      "classification": "historical",
+      "reason": "Historical milestone/provenance verification test.",
+      "required_environment": "portable",
+      "canonical_command": "python -m unittest tests.unit.test_map_layout_migration"
+    },
+    {
+      "path": "tests/unit/test_map_reconstruction.py",
+      "stem": "test_map_reconstruction",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_mixed_traffic_and_signals.py",
+      "stem": "test_mixed_traffic_and_signals",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_mixed_traffic_and_signals"
+    },
+    {
+      "path": "tests/unit/test_native_adoption.py",
+      "stem": "test_native_adoption",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_native_adoption"
+    },
+    {
+      "path": "tests/unit/test_native_compiler.py",
+      "stem": "test_native_compiler",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_native_inventory.py",
+      "stem": "test_native_inventory",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_native_junction_coverage.py",
+      "stem": "test_native_junction_coverage",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_native_observation.py",
+      "stem": "test_native_observation",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_native_scenario.py",
+      "stem": "test_native_scenario",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_network_geometry.py",
+      "stem": "test_network_geometry",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_observer_and_registry.py",
+      "stem": "test_observer_and_registry",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_observer_startup.py",
+      "stem": "test_observer_startup",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_oc06c_desktop_and_security.py",
+      "stem": "test_oc06c_desktop_and_security",
+      "classification": "contract",
+      "reason": "API/protocol/authority/security contract test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_oc06d_fix01_correctness.py",
+      "stem": "test_oc06d_fix01_correctness",
+      "classification": "portable_unit",
+      "reason": "Portable unit test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_oc06d_studio_and_events.py",
+      "stem": "test_oc06d_studio_and_events",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_oc06e_finalfix_authority.py",
+      "stem": "test_oc06e_finalfix_authority",
+      "classification": "contract",
+      "reason": "API/protocol/authority/security contract test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_operator_workspace.py",
+      "stem": "test_operator_workspace",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_optimizer_lifecycle_and_safety.py",
+      "stem": "test_optimizer_lifecycle_and_safety",
+      "classification": "portable_unit",
+      "reason": "Portable unit test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_osm_acquisition.py",
+      "stem": "test_osm_acquisition",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_owner_memory.py",
+      "stem": "test_owner_memory",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_owner_pacing.py",
+      "stem": "test_owner_pacing",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_process_handoff.py",
+      "stem": "test_process_handoff",
+      "classification": "native_local",
+      "reason": "OS/Windows process supervision test.",
+      "required_environment": "windows",
+      "canonical_command": "python -m unittest tests.unit.test_process_handoff"
+    },
+    {
+      "path": "tests/unit/test_process_supervision.py",
+      "stem": "test_process_supervision",
+      "classification": "native_local",
+      "reason": "OS/Windows process supervision test.",
+      "required_environment": "windows",
+      "canonical_command": "python -m unittest tests.unit.test_process_supervision"
+    },
+    {
+      "path": "tests/unit/test_projection_clipping_vectors.py",
+      "stem": "test_projection_clipping_vectors",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_reconciliation_api.py",
+      "stem": "test_reconciliation_api",
+      "classification": "contract",
+      "reason": "API/protocol/authority/security contract test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_refined_map_package.py",
+      "stem": "test_refined_map_package",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_reliability_checks.py",
+      "stem": "test_reliability_checks",
+      "classification": "portable_unit",
+      "reason": "Portable unit test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_render_frame_encoding.py",
+      "stem": "test_render_frame_encoding",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_road_port_seams.py",
+      "stem": "test_road_port_seams",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_scenario_events.py",
+      "stem": "test_scenario_events",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_scenario_events"
+    },
+    {
+      "path": "tests/unit/test_sensor_and_actuator_contracts.py",
+      "stem": "test_sensor_and_actuator_contracts",
+      "classification": "contract",
+      "reason": "API/protocol/authority/security contract test.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_session_kernel.py",
+      "stem": "test_session_kernel",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_simulation_counters.py",
+      "stem": "test_simulation_counters",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_simulation_runtime.py",
+      "stem": "test_simulation_runtime",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_source_geometry.py",
+      "stem": "test_source_geometry",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_station_perception.py",
+      "stem": "test_station_perception",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_structure_recovery.py",
+      "stem": "test_structure_recovery",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_tcprr_native_adapter.py",
+      "stem": "test_tcprr_native_adapter",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_tcprr_network_surface.py",
+      "stem": "test_tcprr_network_surface",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_tcprr_road_model.py",
+      "stem": "test_tcprr_road_model",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_tcprr_source_model.py",
+      "stem": "test_tcprr_source_model",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_traffic_benchmark.py",
+      "stem": "test_traffic_benchmark",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_traffic_benchmark"
+    },
+    {
+      "path": "tests/unit/test_traffic_demand.py",
+      "stem": "test_traffic_demand",
+      "classification": "research",
+      "reason": "Research/benchmark/scenario fixture test.",
+      "required_environment": "portable_or_data",
+      "canonical_command": "python -m unittest tests.unit.test_traffic_demand"
+    },
+    {
+      "path": "tests/unit/test_traffic_state_estimation.py",
+      "stem": "test_traffic_state_estimation",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_uav_and_station_foundation.py",
+      "stem": "test_uav_and_station_foundation",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_urban_scene.py",
+      "stem": "test_urban_scene",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_urban_world_geometry.py",
+      "stem": "test_urban_world_geometry",
+      "classification": "native_local",
+      "reason": "References SUMO/netconvert or local setup workspace artifacts.",
+      "required_environment": "sumo_or_setup_workspace",
+      "canonical_command": "python -m unittest tests.unit.test_urban_world_geometry"
+    },
+    {
+      "path": "tests/unit/test_virtual_camera_f2.py",
+      "stem": "test_virtual_camera_f2",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_virtual_sensors.py",
+      "stem": "test_virtual_sensors",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    },
+    {
+      "path": "tests/unit/test_workspace_controller.py",
+      "stem": "test_workspace_controller",
+      "classification": "portable_unit",
+      "reason": "Portable unit test discovered automatically.",
+      "required_environment": "portable",
+      "canonical_command": "python scripts/s1/verify_regression.py"
+    }
+  ]
+}

@@ -673,14 +673,36 @@ def make_app(
         d = ctx["doc"]
         mk = str(d.get("map_key") or "m01").lower()
         rev = str(d.get("native_revision") or d.get("revision") or "")
-        infra = d.get("infrastructure") or {}
-        scen_devs = infra.get("devices") or []
+        infra = d.get("infrastructure")
+        scen_devs = infra.get("devices") if isinstance(infra, dict) else None
+        if not isinstance(scen_devs, list) or not scen_devs:
+            return {
+                "schema_version": 1,
+                "status": "UNAVAILABLE",
+                "reason": "NO_ACTIVE_INFRASTRUCTURE_CATALOG",
+                "map_key": mk,
+                "native_revision": rev,
+                "profile": d.get("profile"),
+                "counts": None,
+                "note": "Probe-mode session has no remapped scenario infrastructure catalog; no empty catalog fabricated.",
+            }
         scen_ids = {str(x.get("device_id")) for x in scen_devs if x.get("device_id")}
         scen_tls = {str(x.get("native_tls_id")) for x in scen_devs if x.get("native_tls_id")}
-        reg = STATIC_CACHE.get_or_build(
-            ("infra_registry_template", d["network_sha256"], d.get("remap_manifest_sha256")),
-            lambda: InfrastructureRuntime.from_runtime_doc({**d, "revision": rev}).registry,
-        )
+        try:
+            reg = STATIC_CACHE.get_or_build(
+                ("infra_registry_template", d["network_sha256"], d.get("remap_manifest_sha256")),
+                lambda: InfrastructureRuntime.from_runtime_doc({**d, "revision": rev}).registry,
+            )
+        except ValueError as exc:
+            return {
+                "schema_version": 1,
+                "status": "UNAVAILABLE",
+                "reason": f"INVALID_INFRASTRUCTURE_CATALOG:{exc}",
+                "map_key": mk,
+                "native_revision": rev,
+                "profile": d.get("profile"),
+                "counts": None,
+            }
         all_devs = reg.all_devices()
         native_tls_total = sum(1 for dv in all_devs if dv.device_type.value == "FIXED_TRAFFIC_SIGNAL")
         derived = [dv for dv in all_devs if dv.device_id not in scen_ids]
@@ -688,8 +710,10 @@ def make_app(
         studio_overlays = overlay_store.list_devices(mk)
         return {
             "schema_version": 1,
+            "status": "AVAILABLE",
             "map_key": mk,
             "native_revision": rev,
+            "profile": d.get("profile"),
             "source_of_truth": "InfrastructureRegistry (OC-05 unified registry)",
             "rules": {
                 "scenario_catalog": "Scenario infrastructure.json modeled devices (provenance=MODELED_GD2_NOT_SURVEYED + pre-bound TRAFFIC_LIGHT subset).",

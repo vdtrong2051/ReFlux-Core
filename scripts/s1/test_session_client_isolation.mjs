@@ -4,20 +4,28 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import vm from 'node:vm';
-
-const ts = fs.readFileSync('E:/1_BigProject/ReFlux/shared/ui/sessionClient.ts', 'utf-8');
-// Verify strict guards exist in source and simulate exact state transitions using ts-compiled logic
 import { execSync } from 'node:child_process';
 
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(here, '../..');
+const setupRoot = process.env.REFLUX_SETUP_ROOT || path.resolve(repoRoot, '..', '_setup_ReFlux');
+const cacheDir = path.join(setupRoot, 'Cache', 'test_sc');
+fs.mkdirSync(cacheDir, { recursive: true });
+const outFlagIdx = process.argv.indexOf('--out');
+const outFile = outFlagIdx >= 0 && process.argv[outFlagIdx + 1]
+  ? path.resolve(process.argv[outFlagIdx + 1])
+  : (process.env.REFLUX_SESSION_ISOLATION_OUT || path.join(cacheDir, 'SESSION_ISOLATION_RESULTS.json'));
+
 execSync(
-  'npx tsc E:/1_BigProject/ReFlux/shared/ui/sessionClient.ts --target ES2022 --module CommonJS --moduleResolution node --outDir E:/1_BigProject/_setup_ReFlux/Cache/test_sc --skipLibCheck',
-  { cwd: 'E:/1_BigProject/ReFlux/apps/urban-simulator/frontend', stdio: 'pipe' },
+  `npx tsc "${path.join(repoRoot, 'shared/ui/sessionClient.ts')}" --target ES2022 --module CommonJS --moduleResolution node --outDir "${cacheDir}" --skipLibCheck`,
+  { cwd: path.join(repoRoot, 'apps/urban-simulator/frontend'), stdio: 'pipe' },
 );
 
 const require = createRequire(import.meta.url);
-const { SessionClient } = require('E:/1_BigProject/_setup_ReFlux/Cache/test_sc/ui/sessionClient.js');
+const { SessionClient } = require(path.join(cacheDir, 'ui/sessionClient.js'));
 
 // Stub minimal browser globals
 globalThis.window = {
@@ -131,8 +139,9 @@ async function run() {
     run_generation_final: c.getSnapshot().runGeneration,
     run_generation_after_m02: genAfterSwitch,
   };
-  fs.writeFileSync('E:/1_BigProject/_setup_ReFlux/Evidence/S1/OC-06D-Fix01/20261219T062608Z/SESSION_ISOLATION_RESULTS.json', JSON.stringify(summary, null, 2), 'utf-8');
-  console.log('[SESSION ISOLATION] PASS:', JSON.stringify(summary.checks));
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, JSON.stringify(summary, null, 2), 'utf-8');
+  console.log('[SESSION ISOLATION] PASS:', JSON.stringify(summary.checks), 'out=', outFile);
 }
 
 run().catch((e) => { console.error(e); process.exit(1); });

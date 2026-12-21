@@ -217,8 +217,13 @@ export function AnalyticsModule({
 }
 
 import type { SignalStateV2, UavStateV2, VehiclePoseV2 } from '../../../../shared/contracts/session_v1';
-import type { CameraMode, Tuple3 } from '../../../../shared/camera/virtual_camera';
-import { VirtualCameraViewer, type VirtualCamSelectedDevice } from './virtual_camera_viewer';
+import {
+  mergeObservationPacket,
+  type CameraMode,
+  type SelectedObservationRecord,
+  type Tuple3,
+  type VirtualCamSelectedDevice,
+} from '../../../../shared/camera/virtual_camera';
 import { CameraWall, type WallLayout } from './camera_wall';
 
 export interface CameraDeviceRow {
@@ -233,6 +238,7 @@ export interface CameraDeviceRow {
   observation_capability?: { fov_h_deg?: number; range_m?: number; owner_uav_id?: string };
   connectivity_state?: string;
   operational_state?: string;
+  timestamp_sim_ms?: number | null;
   provenance?: string;
   health?: { link_state?: string; hardware_state?: string; observation_state?: string; reason?: string };
 }
@@ -286,6 +292,8 @@ export function CamerasModule({
   vehicles,
   uavs,
   signals,
+  connectionState,
+  lastReceivedAtMs,
   runId,
   mapId,
   mapRevision,
@@ -299,6 +307,8 @@ export function CamerasModule({
   vehicles?: Map<string, VehiclePoseV2>;
   uavs?: Map<string, UavStateV2>;
   signals?: Map<string, SignalStateV2>;
+  connectionState?: string;
+  lastReceivedAtMs?: number | null;
   runId?: string | null;
   mapId?: string | null;
   mapRevision?: string | null;
@@ -317,7 +327,7 @@ export function CamerasModule({
     setCamMode('FIXED_CCTV');
   }, [mapRevision]);
 
-  // Merge runtime devices with READY-state GIS cameras so inventory is always honest & complete
+  // Merge runtime devices with READY-state GIS cameras so inventory is honest (never invent missing altitude!)
   const cams: CameraDeviceRow[] =
     devices.length > 0
       ? devices.filter((d) => d.device_type === 'FIXED_CAMERA' || d.device_type === 'UAV_CAMERA')
@@ -331,15 +341,16 @@ export function CamerasModule({
             operational_state: d.operational_state,
             provenance: d.provenance,
             position_xyz_m: undefined,
-            geo: d.lon != null && d.lat != null ? [d.lon, d.lat, 10] : undefined,
+            geo: undefined,
           }));
 
   const filtered = cams.filter((c) => filter === 'all' || c.device_type === filter);
-  const obsById = new Map<string, Record<string, unknown>>();
+  const obsCache = new Map<string, SelectedObservationRecord>();
   for (const o of observations) {
-    const id = String(o.device_id ?? o.sensor_id ?? '');
-    if (id) obsById.set(id, o);
+    mergeObservationPacket(obsCache, o, runId ?? null, mapRevision ?? null);
   }
+  const obsById = new Map<string, Record<string, unknown>>();
+  for (const [did, rec] of obsCache) obsById.set(did, rec.raw);
   const activeCam = filtered.find((c) => c.device_id === selectedId) ?? filtered[0] ?? null;
   const activeObs = activeCam ? obsById.get(activeCam.device_id) : undefined;
   const effectiveMode: CameraMode = activeCam?.device_type === 'UAV_CAMERA'
@@ -348,12 +359,15 @@ export function CamerasModule({
 
   const allWallDevices: VirtualCamSelectedDevice[] = cams.map((c) => {
     const ov = overlayGeoById?.get(c.device_id);
-    const gisRow = (gis?.devices ?? []).find((d) => d.device_id === c.device_id);
-    const geo: Tuple3 | null = ov?.geo
-      ?? (c.geo && c.geo.length >= 2 ? [c.geo[0], c.geo[1], c.geo[2] ?? 10] : null)
-      ?? (gisRow && gisRow.lon != null && gisRow.lat != null ? [gisRow.lon, gisRow.lat, 10] : null);
+    const hasOvGeo = Boolean(ov?.geo && ov.geo.length >= 3 && Number.isFinite(ov.geo[2]));
+    const hasDevGeo = Boolean(c.geo && c.geo.length >= 3 && Number.isFinite(c.geo[2]));
+    const geo: Tuple3 | null = hasOvGeo
+      ? ov!.geo
+      : hasDevGeo
+        ? [c.geo![0], c.geo![1], c.geo![2]]
+        : null;
     const ori: Tuple3 | null = ov?.orientation_deg
-      ?? (c.orientation_deg && c.orientation_deg.length >= 2 ? [c.orientation_deg[0], c.orientation_deg[1], c.orientation_deg[2] ?? 0] : null);
+      ?? (c.orientation_deg && c.orientation_deg.length >= 2 ? [c.orientation_deg[0], c.orientation_deg[1], Number.isFinite(c.orientation_deg[2]) ? c.orientation_deg[2] : 0] : null);
     return {
       device_id: c.device_id,
       device_type: c.device_type,
@@ -363,8 +377,10 @@ export function CamerasModule({
       orientation_deg: ori,
       fov_h_deg: ov?.fov_h_deg ?? c.observation_capability?.fov_h_deg,
       range_m: ov?.range_m ?? c.observation_capability?.range_m,
-      connectivity_state: ov?.connectivity_state ?? c.connectivity_state ?? 'ONLINE',
+      connectivity_state: c.connectivity_state ?? ov?.connectivity_state ?? 'UNKNOWN',
       operational_state: c.operational_state,
+      timestamp_sim_ms: typeof c.timestamp_sim_ms === 'number' ? c.timestamp_sim_ms : null,
+      pose_source: geo && ori ? 'CONFIGURED' : 'UNAVAILABLE',
     };
   });
 
@@ -412,35 +428,25 @@ export function CamerasModule({
         </button>
       </div>
 
-      {viewMode === 'wall' && allWallDevices.length > 0 && (
+      {(viewMode === 'wall' || (viewMode === 'single' && viewerOpen)) && allWallDevices.length > 0 && (
         <CameraWall
           devices={allWallDevices}
-          layout={wallLayout}
-          onLayoutChange={(l) => setWallLayout(l)}
+          layout={viewMode === 'single' ? 1 : wallLayout}
+          onLayoutChange={(l) => { setViewMode(l === 1 ? 'single' : 'wall'); setWallLayout(l); }}
           vehicles={vehicles ?? new Map()}
           uavs={uavs ?? new Map()}
           signals={signals ?? new Map()}
+          observations={observations}
+          connectionState={connectionState}
+          lastReceivedAtMs={lastReceivedAtMs}
           runId={runId ?? null}
           mapId={mapId ?? null}
           mapRevision={mapRevision ?? null}
           simulationMs={simulationMs ?? null}
+          preferredCameraId={viewMode === 'single' ? virtualCamDevice?.device_id ?? null : null}
+          preferredMode={viewMode === 'single' ? effectiveMode : null}
+          showCoverageMinimap={viewMode === 'single'}
           onSelectForMap={onFocusOnMap}
-        />
-      )}
-
-      {viewMode === 'single' && viewerOpen && virtualCamDevice && (
-        <VirtualCameraViewer
-          device={virtualCamDevice}
-          mode={effectiveMode}
-          onModeChange={(m) => setCamMode(m)}
-          vehicles={vehicles ?? new Map()}
-          uavs={uavs ?? new Map()}
-          signals={signals ?? new Map()}
-          runId={runId ?? null}
-          mapId={mapId ?? null}
-          mapRevision={mapRevision ?? null}
-          simulationMs={simulationMs ?? null}
-          onClose={() => setViewerOpen(false)}
         />
       )}
 

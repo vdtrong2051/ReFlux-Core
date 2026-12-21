@@ -47,6 +47,7 @@ class VirtualCameraF2Tests(unittest.TestCase):
             configured_orientation_deg=(45.0, -18.0, 0.0),
             fov_h_deg=72.0,
             range_m=120.0,
+            connectivity_state="ONLINE",
             now_sim_ms=5000,
             sample_sim_ms=4500,
             run_id="run-1",
@@ -66,6 +67,7 @@ class VirtualCameraF2Tests(unittest.TestCase):
             camera_id="cam-uav-1",
             device_type=DeviceType.UAV_CAMERA,
             mode=CameraMode.UAV_FPV,
+            connectivity_state="ONLINE",
             now_sim_ms=12000,
             uav_unit=uav,
         )
@@ -73,6 +75,7 @@ class VirtualCameraF2Tests(unittest.TestCase):
             camera_id="cam-uav-1",
             device_type=DeviceType.UAV_CAMERA,
             mode=CameraMode.UAV_NADIR,
+            connectivity_state="ONLINE",
             now_sim_ms=12000,
             uav_unit=uav,
         )
@@ -108,6 +111,7 @@ class VirtualCameraF2Tests(unittest.TestCase):
             camera_id="c-np",
             device_type=DeviceType.UAV_CAMERA,
             mode=CameraMode.UAV_FPV,
+            connectivity_state="ONLINE",
             now_sim_ms=5000,
             uav_unit=None,
         )
@@ -118,11 +122,36 @@ class VirtualCameraF2Tests(unittest.TestCase):
             camera_id="c-stale",
             device_type=DeviceType.UAV_CAMERA,
             mode=CameraMode.UAV_FPV,
+            connectivity_state="ONLINE",
             now_sim_ms=10000,
             max_age_s=5.0,
             uav_unit=stale_uav,
         )
         self.assertEqual(stale.availability, CameraAvailability.STALE)
+
+        # OC-06G.0 C3: Unknown connectivity & missing/invalid pose must NEVER fabricate ONLINE/coords
+        unknown_conn = resolve_camera_pose(
+            camera_id="c-unk-conn",
+            device_type=DeviceType.FIXED_CAMERA,
+            mode=CameraMode.FIXED_CCTV,
+            configured_position_xyz_m=(10.0, 20.0, 8.0),
+            now_sim_ms=5000,
+            sample_sim_ms=5000,
+        )
+        self.assertEqual(unknown_conn.availability, CameraAvailability.UNAVAILABLE)
+        self.assertEqual(unknown_conn.reason, "CONNECTIVITY_UNKNOWN")
+
+        missing_pose = resolve_camera_pose(
+            camera_id="c-bad-pose",
+            device_type=DeviceType.FIXED_CAMERA,
+            mode=CameraMode.FIXED_CCTV,
+            configured_position_xyz_m=None,
+            connectivity_state="ONLINE",
+            now_sim_ms=5000,
+            sample_sim_ms=5000,
+        )
+        self.assertEqual(missing_pose.availability, CameraAvailability.UNAVAILABLE)
+        self.assertEqual(missing_pose.reason, "INVALID_OR_MISSING_POSE")
 
     def test_frustum_classifications_and_projection(self):
         cam = resolve_camera_pose(
@@ -134,6 +163,7 @@ class VirtualCameraF2Tests(unittest.TestCase):
             fov_h_deg=60.0,
             range_m=100.0,
             aspect=16.0 / 9.0,
+            connectivity_state="ONLINE",
             now_sim_ms=1000,
             sample_sim_ms=1000,
         )
@@ -166,6 +196,7 @@ class VirtualCameraF2Tests(unittest.TestCase):
             configured_orientation_deg=(0.0, 0.0, 0.0),
             fov_h_deg=70.0,
             range_m=100.0,
+            connectivity_state="ONLINE",
             now_sim_ms=1000,
             sample_sim_ms=1000,
         )

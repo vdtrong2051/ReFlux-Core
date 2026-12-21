@@ -229,7 +229,7 @@ class Kernel:
         from shared.contracts.command_v1 import validate, digest, result, validate_result, IDENTITY
         from shared.contracts.control_v1 import MUTATIONS
         from core.authority.gateway import Ledger
-        from cc_backend.command_service import Journal
+        from core.simulation.command_journal import Journal
 
         validate(command)
         if command["issuer_id"] != actor:

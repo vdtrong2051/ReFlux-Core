@@ -293,7 +293,7 @@ function CommandCenterApp() {
     }
     if (targetNav === 'cameras') {
       if (runActive) {
-        void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/observations?limit=150', opt).then((r) => { if (isCurrent()) setObsItems(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setObsItems([]); });
+        void client.requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/observations?kind=FIXED_CAMERA&limit=200', opt).then((r) => { if (isCurrent()) setObsItems(r.items ?? []); }).catch((e) => { if (!isExpectedAbort(e) && isCurrent()) setObsItems([]); });
       } else if (isCurrent()) {
         setObsItems([]);
       }
@@ -305,12 +305,12 @@ function CommandCenterApp() {
         for (const item of r.items ?? []) {
           const id = String(item.device_id ?? '');
           const g = item.geo as number[] | undefined;
-          if (!id || !Array.isArray(g) || g.length < 2) continue;
+          if (!id || !Array.isArray(g) || g.length < 3 || !Number.isFinite(Number(g[2]))) continue;
           const ori = item.orientation_deg as number[] | undefined;
           const cap = (item.observation_capability ?? {}) as Record<string, unknown>;
           const meta = (item.metadata ?? {}) as Record<string, unknown>;
           m.set(id, {
-            geo: [Number(g[0]), Number(g[1]), Number(g[2] ?? 10)],
+            geo: [Number(g[0]), Number(g[1]), Number(g[2])],
             orientation_deg: Array.isArray(ori) && ori.length >= 2 ? [Number(ori[0]), Number(ori[1]), Number(ori[2] ?? 0)] : undefined,
             fov_h_deg: typeof cap.fov_h_deg === 'number' ? cap.fov_h_deg : undefined,
             range_m: typeof cap.range_m === 'number' ? cap.range_m : undefined,
@@ -446,6 +446,51 @@ function CommandCenterApp() {
     const t = window.setInterval(() => void refreshModuleData(nav), 2000);
     return () => window.clearInterval(t);
   }, [nav, snap.auth, snap.session?.status, refreshModuleData]);
+
+  // Low-latency bounded, non-overlapping observation poll ONLY while Cameras view is active & RUNNING
+  // (reduces delivery latency from 2000ms to ~300ms for all fixed cameras without extra WS connections).
+  useEffect(() => {
+    const status = snap.session?.status;
+    if (nav !== 'cameras' || !snap.auth || status !== 'RUNNING' || snap.connectionState !== 'connected') return;
+    let alive = true;
+    let inFlight = false;
+    let ac: AbortController | null = null;
+    const pollObs = () => {
+      if (!alive || inFlight) return;
+      const cur = client.getSnapshot();
+      if (!cur.auth || cur.connectionState !== 'connected' || String(cur.session?.status ?? '') !== 'RUNNING') return;
+      const gen = cur.runGeneration;
+      inFlight = true;
+      ac = new AbortController();
+      void client
+        .requestJson<{ items: Array<Record<string, unknown>> }>('/api/v1/infrastructure/observations?kind=FIXED_CAMERA&limit=200', {
+          signal: ac.signal,
+          expectedRunId: cur.runId,
+        })
+        .then((r) => {
+          if (alive && client.getSnapshot().runGeneration === gen) {
+            setObsItems(r.items ?? []);
+          }
+        })
+        .catch(() => { /* abort or transient conflict discarded */ })
+        .finally(() => { inFlight = false; });
+    };
+    pollObs();
+    const timer = window.setInterval(pollObs, 300);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      ac?.abort();
+    };
+  }, [nav, snap.auth, snap.session?.status, snap.connectionState, snap.runId, snap.mapRevision, client]);
+
+  // Also merge live WS V2 'sensors' channel items when delivered on the existing WebSocket
+  const mergedObsItems = useMemo(() => {
+    const wsItems = Array.isArray((snap.sensors as { items?: unknown[] } | null)?.items)
+      ? ((snap.sensors as { items: Array<Record<string, unknown>> }).items)
+      : [];
+    return wsItems.length ? [...wsItems, ...obsItems] : obsItems;
+  }, [snap.sensors, obsItems]);
 
   const liveFresh = snap.connectionState === 'connected' && !snap.stale;
   const sessionStatus = snap.session?.status ?? 'LOADING';
@@ -749,13 +794,15 @@ function CommandCenterApp() {
       return (
         <CamerasModule
           devices={infraDevices as unknown as CameraDeviceRow[]}
-          observations={obsItems}
+          observations={mergedObsItems}
           gis={gis}
           onFocusOnMap={focusDeviceOnMap}
           overlayGeoById={overlayGeoById}
           vehicles={snap.vehicles}
           uavs={snap.uavs}
           signals={snap.signals}
+          connectionState={snap.connectionState}
+          lastReceivedAtMs={snap.lastReceivedAtMs}
           runId={snap.runId}
           mapId={snap.session?.map_id ?? null}
           mapRevision={snap.mapRevision}

@@ -1,0 +1,193 @@
+{
+  "schema_version": 2,
+  "description": "Shared Python/TypeScript convex projection, near-plane clipping, viewport containment, and no-center-rejection test vectors (OC-06G.0-Fix01 Task A).",
+  "cases": [
+    {
+      "id": "fully_visible_center",
+      "category": "fully_visible",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, 20, 1.25], "heading_deg": 0, "dims": [4.5, 1.9, 1.5]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": false,
+      "oracle_bbox_px": [580.67, 313.16, 699.33, 406.84],
+      "oracle_method": "hand_derived_pinhole_front_face"
+    },
+    {
+      "id": "fully_outside_viewport_right",
+      "category": "outside_viewport",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [40, 20, 0.5], "heading_deg": 0, "dims": [4.5, 1.9, 1.5]},
+      "expect_visible": false,
+      "expect_near_clipped": null,
+      "expect_viewport_clipped": null,
+      "oracle_bbox_px": null,
+      "oracle_method": "hand_derived_outside_hfov"
+    },
+    {
+      "id": "partial_left_edge",
+      "category": "partial_left",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [-11.5, 20, 0.5], "heading_deg": 90, "dims": [4.5, 1.9, 1.5]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "partial_right_edge",
+      "category": "partial_right",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [11.5, 20, 0.5], "heading_deg": 90, "dims": [4.5, 1.9, 1.5]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "partial_top_edge",
+      "category": "partial_top",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, 20, 7.5], "heading_deg": 0, "dims": [4.0, 2.0, 3.0]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "partial_bottom_edge",
+      "category": "partial_bottom",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, 20, -6.5], "heading_deg": 0, "dims": [4.0, 2.0, 3.0]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "covers_entire_viewport",
+      "category": "full_viewport_containment",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, 4, -5], "heading_deg": 0, "dims": [2.0, 20.0, 14.0]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": [0.0, 0.0, 1280.0, 720.0],
+      "oracle_method": "hand_derived_full_containment"
+    },
+    {
+      "id": "viewport_corner_contained",
+      "category": "viewport_corner_inside_polygon",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [-6.0, 8.0, 2.0], "heading_deg": 0, "dims": [2.0, 8.0, 6.0]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "center_outside_viewport_partial_visible",
+      "category": "no_center_rejection_viewport",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [13.5, 20.0, 1.0], "heading_deg": 90, "dims": [6.0, 2.0, 2.0]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "center_behind_near_partial_visible",
+      "category": "no_center_rejection_near",
+      "camera": {"pos": [0, 0, 1.5], "ori": [0, 0, 0], "fov_h": 72, "near": 1.0, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, 0.2, 0.5], "heading_deg": 0, "dims": [4.5, 1.9, 1.5]},
+      "expect_visible": true,
+      "expect_near_clipped": true,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "partial_near_plane_intersection",
+      "category": "near_plane_intersection",
+      "camera": {"pos": [0, 0, 1.5], "ori": [0, 0, 0], "fov_h": 72, "near": 1.0, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, 1.5, 0.5], "heading_deg": 0, "dims": [4.5, 1.9, 1.5]},
+      "expect_visible": true,
+      "expect_near_clipped": true,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "fully_behind_near_plane",
+      "category": "behind_near_plane",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 72, "near": 1.0, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, -5, 0.5], "heading_deg": 0, "dims": [4.5, 1.9, 1.5]},
+      "expect_visible": false,
+      "expect_near_clipped": null,
+      "expect_viewport_clipped": null,
+      "oracle_bbox_px": null,
+      "oracle_method": "hand_derived_behind_camera"
+    },
+    {
+      "id": "camera_inside_bounding_volume",
+      "category": "camera_inside_box",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, 0, 0], "heading_deg": 0, "dims": [10.0, 10.0, 6.0]},
+      "expect_visible": true,
+      "expect_near_clipped": true,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": [0.0, 0.0, 1280.0, 720.0],
+      "oracle_method": "hand_derived_camera_inside"
+    },
+    {
+      "id": "degenerate_point_box_visible",
+      "category": "degenerate_point",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 60, "near": 0.5, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, 15, 2], "heading_deg": 0, "dims": [0, 0, 0]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": false,
+      "oracle_bbox_px": [640.0, 360.0, 640.0, 360.0],
+      "oracle_method": "hand_derived_optical_center"
+    },
+    {
+      "id": "near_plane_boundary_touch",
+      "category": "boundary_near_plane",
+      "camera": {"pos": [0, 0, 2], "ori": [0, 0, 0], "fov_h": 72, "near": 1.0, "far": 120, "width": 1280, "height": 720},
+      "box": {"base": [0, 0.9, 1.25], "heading_deg": 0, "dims": [0.2, 0.4, 0.4]},
+      "expect_visible": true,
+      "expect_near_clipped": true,
+      "expect_viewport_clipped": true,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "rotated_hpr_4_3_aspect",
+      "category": "rotated_hpr",
+      "camera": {"pos": [10, -5, 8], "ori": [35, -18, 5], "fov_h": 68, "near": 0.5, "far": 150, "width": 800, "height": 600},
+      "box": {"base": [22, 14, 0], "heading_deg": 125, "dims": [7.5, 2.4, 2.9]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": false,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    },
+    {
+      "id": "tall_bus_rotated_square_aspect",
+      "category": "multi_fov_aspect",
+      "camera": {"pos": [0, 0, 6], "ori": [15, -10, -4], "fov_h": 80, "near": 0.5, "far": 180, "width": 640, "height": 640},
+      "box": {"base": [5, 25, 0], "heading_deg": 45, "dims": [11.5, 2.5, 3.1]},
+      "expect_visible": true,
+      "expect_near_clipped": false,
+      "expect_viewport_clipped": false,
+      "oracle_bbox_px": null,
+      "oracle_method": "ray_obb_slab"
+    }
+  ]
+}

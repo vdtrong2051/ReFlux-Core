@@ -14,21 +14,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SignalStateV2, UavStateV2, VehiclePoseV2 } from '../../../../shared/contracts/session_v1';
 import {
+  computeObservationFreshnessS,
   decodeBlockerTile,
   evaluateVirtualCamera,
-  geoDeltaToEnu,
+  mergeObservationPacket,
   resolveVirtualCameraPose,
   type CameraMode,
   type CandidateVehicleInput,
+  type ObservationStatus,
+  type PoseSource,
   type SceneBlockerTile,
+  type SelectedObservationRecord,
   type Tuple3,
+  type VirtualCamSelectedDevice,
   type VirtualCameraEvaluation,
   type VirtualCameraPose,
 } from '../../../../shared/camera/virtual_camera';
-import type { VirtualCamSelectedDevice } from './virtual_camera_viewer';
 
 export type WallLayout = 1 | 4 | 9;
 export type StreamLifecycle = 'UNAVAILABLE' | 'INITIALIZING' | 'ACTIVE' | 'PAUSED' | 'DISPOSED';
+
+const QA_HOOKS_ENABLED = Boolean(import.meta.env.DEV || import.meta.env.VITE_REFLUX_QA === '1');
 
 const TILE_COLORS: Record<string, string> = {
   roads: '#374151',
@@ -85,8 +91,15 @@ export interface StreamRuntimeStats {
   renderCount: number;
   effectiveFps: number;
   lastRenderedWallMs: number;
+  lastReceivedAtMs: number | null;
   lastFrameSimMs: number | null;
   lastTelemetrySimMs: number | null;
+  observationSampleSimMs: number | null;
+  deviceStateSimMs: number | null;
+  uavPoseSimMs: number | null;
+  observationStatus: ObservationStatus;
+  observationReason: string | null;
+  poseSource: PoseSource;
   freshnessS: number | null;
   maxFreezeMs: number;
   intervalsMs: number[];
@@ -144,10 +157,16 @@ export function CameraWall({
   vehicles,
   uavs,
   signals,
+  observations,
+  connectionState,
+  lastReceivedAtMs,
   runId,
   mapId,
   mapRevision,
   simulationMs,
+  preferredCameraId,
+  preferredMode,
+  showCoverageMinimap,
   onSelectForMap,
 }: {
   devices: VirtualCamSelectedDevice[];
@@ -156,10 +175,16 @@ export function CameraWall({
   vehicles: Map<string, VehiclePoseV2>;
   uavs: Map<string, UavStateV2>;
   signals: Map<string, SignalStateV2>;
+  observations?: Array<Record<string, unknown>>;
+  connectionState?: string;
+  lastReceivedAtMs?: number | null;
   runId: string | null;
   mapId: string | null;
   mapRevision: string | null;
   simulationMs: number | null;
+  preferredCameraId?: string | null;
+  preferredMode?: CameraMode | null;
+  showCoverageMinimap?: boolean;
   onSelectForMap?: (cameraId: string) => void;
 }) {
   const [slots, setSlots] = useState<WallSlotConfig[]>([]);
@@ -186,18 +211,18 @@ export function CameraWall({
   const lastVehMapRef = useRef<Map<string, VehiclePoseV2> | null>(null);
   const lastUavMapRef = useRef<Map<string, UavStateV2> | null>(null);
 
-  // Per-stream stats & scheduler state
+  // Per-stream stats, latest-valid observation cache & scheduler state
   const streamsRef = useRef<Map<number, StreamRuntimeStats>>(new Map());
+  const latestObsRef = useRef<Map<string, SelectedObservationRecord>>(new Map());
   const rrCursorRef = useRef(0);
-  const faultOverridesRef = useRef<Map<string, string>>(new Map());
   const webglContextCountRef = useRef(0);
   const totalBlitsRef = useRef(0);
   const renderDimsRef = useRef<[number, number]>([960, 540]);
   const lastOverlayResizeCheckRef = useRef(0);
 
   // Live props mirrored into refs for the rAF render scheduler
-  const propsRef = useRef({ devices, layout, focusedSlot, vehicles, uavs, signals, runId, mapId, mapRevision, simulationMs, slots });
-  propsRef.current = { devices, layout, focusedSlot, vehicles, uavs, signals, runId, mapId, mapRevision, simulationMs, slots };
+  const propsRef = useRef({ devices, layout, focusedSlot, vehicles, uavs, signals, observations: observations ?? [], connectionState: connectionState ?? 'disconnected', lastReceivedAtMs: lastReceivedAtMs ?? null, runId, mapId, mapRevision, simulationMs, slots });
+  propsRef.current = { devices, layout, focusedSlot, vehicles, uavs, signals, observations: observations ?? [], connectionState: connectionState ?? 'disconnected', lastReceivedAtMs: lastReceivedAtMs ?? null, runId, mapId, mapRevision, simulationMs, slots };
 
   const deviceById = useMemo(() => {
     const m = new Map<string, VirtualCamSelectedDevice>();
@@ -205,7 +230,8 @@ export function CameraWall({
     return m;
   }, [devices]);
 
-  // Populate/update default distinct camera slots when mapRevision or devices list changes
+  // Populate/update default distinct camera slots when mapRevision or devices list changes.
+  // Preserve explicit user slot selections (including viewing FPV + Nadir of the same UAV in two slots!).
   useEffect(() => {
     if (!devices.length) return;
     setSlots((prev) => {
@@ -216,7 +242,7 @@ export function CameraWall({
       const used = new Set<string>();
       for (let i = 0; i < 9; i++) {
         const existing = prev[i];
-        if (existing && validIds.has(existing.cameraId) && !used.has(existing.cameraId)) {
+        if (existing && validIds.has(existing.cameraId)) {
           next.push(existing);
           used.add(existing.cameraId);
           continue;
@@ -232,10 +258,30 @@ export function CameraWall({
     });
   }, [devices, mapRevision]);
 
-  // Clear focused slot & stale stream stats on map/run switch
+  // Sync slot 0 ONLY when preferredCameraId/preferredMode/layout actually changes (never overwrite on poll refreshes!)
+  const lastPreferredKeyRef = useRef<string>('');
+  useEffect(() => {
+    const key = `${layout}|${preferredCameraId ?? ''}|${preferredMode ?? ''}`;
+    if (!preferredCameraId || layout !== 1 || key === lastPreferredKeyRef.current) return;
+    const dev = deviceById.get(preferredCameraId);
+    if (!dev) return;
+    lastPreferredKeyRef.current = key;
+    const mode: CameraMode = dev.device_type === 'FIXED_CAMERA'
+      ? 'FIXED_CCTV'
+      : (preferredMode && preferredMode !== 'FIXED_CCTV' ? preferredMode : 'UAV_FPV');
+    setSlots((prev) => {
+      const next = prev.length ? [...prev] : [{ cameraId: preferredCameraId, mode }];
+      if (next[0]?.cameraId === preferredCameraId && next[0]?.mode === mode) return prev;
+      next[0] = { cameraId: preferredCameraId, mode };
+      return next;
+    });
+  }, [preferredCameraId, preferredMode, layout, deviceById]);
+
+  // Clear focused slot, stale stream stats & cross-run observation cache on map/run switch
   useEffect(() => {
     setFocusedSlot(null);
     streamsRef.current.clear();
+    latestObsRef.current.clear();
     rrCursorRef.current = 0;
   }, [mapRevision, runId]);
 
@@ -299,7 +345,7 @@ export function CameraWall({
       vehEntitiesRef.current.clear();
       uavEntitiesRef.current.clear();
       webglContextCountRef.current = 0;
-      delete (window as any).__refluxCameraWall;
+      if (QA_HOOKS_ENABLED) delete (window as any).__refluxCameraWall;
     };
   }, []);
 
@@ -552,28 +598,58 @@ export function CameraWall({
         });
       }
 
-      // Resolve poses for all visible slots
-      const activePoses: Array<{ idx: number; pose: VirtualCameraPose; dev: VirtualCamSelectedDevice; mode: CameraMode }> = [];
+      // Merge incoming observation packets monotonically (never overwrite newer with older; validate run_id!)
+      for (const o of pr.observations) {
+        mergeObservationPacket(latestObsRef.current, o, pr.runId, pr.mapRevision, pr.lastReceivedAtMs ?? Date.now());
+      }
+
+      // Resolve poses for all visible slots (zero fabricated coordinates, orientation, timestamps, or default ONLINE)
+      const activePoses: Array<{
+        idx: number;
+        pose: VirtualCameraPose;
+        dev: VirtualCamSelectedDevice;
+        mode: CameraMode;
+        obsRec: SelectedObservationRecord | null;
+        uavPoseSimMs: number | null;
+        deviceStateSimMs: number | null;
+        poseSource: PoseSource;
+      }> = [];
       for (const idx of visibleIndices) {
         const slot = pr.slots[idx];
         const dev = slot ? pr.devices.find((d) => d.device_id === slot.cameraId) : undefined;
         if (!slot || !dev) continue;
         const mode: CameraMode = dev.device_type === 'FIXED_CAMERA' ? 'FIXED_CCTV' : (slot.mode === 'FIXED_CCTV' ? 'UAV_FPV' : slot.mode);
         const liveUav = dev.parent_device_id ? pr.uavs.get(dev.parent_device_id) : undefined;
+        const uavPoseSimMs = liveUav && typeof (liveUav as any).last_sim_ms === 'number' ? Number((liveUav as any).last_sim_ms) : null;
         const parentUav = liveUav && liveUav.position && liveUav.position.length >= 3
           ? {
               uav_id: dev.parent_device_id!,
               geo: [liveUav.position[0], liveUav.position[1], liveUav.position[2]] as Tuple3,
               heading_deg: Number((liveUav as any).heading_deg ?? 0),
-              state: String(liveUav.state ?? 'READY'),
-              connectivity_state: String((liveUav as any).connectivity_state ?? 'ONLINE'),
-              last_sim_ms: (liveUav as any).last_sim_ms ?? pr.simulationMs,
+              state: String(liveUav.state ?? 'UNKNOWN'),
+              connectivity_state: (liveUav as any).connectivity_state ? String((liveUav as any).connectivity_state) : 'UNKNOWN',
+              last_sim_ms: uavPoseSimMs,
             }
           : null;
-        const cfgGeo: Tuple3 = dev.geo && dev.geo.length >= 2 ? [dev.geo[0], dev.geo[1], dev.geo[2] ?? 10] : [108.2208, 16.0678, 10];
-        const cfgOri: Tuple3 = dev.orientation_deg && dev.orientation_deg.length >= 2
-          ? [dev.orientation_deg[0], dev.orientation_deg[1], dev.orientation_deg[2] ?? 0]
-          : [0, mode === 'UAV_NADIR' ? -89 : -15, 0];
+        const cfgGeo: Tuple3 | null =
+          dev.geo && dev.geo.length >= 3 && Number.isFinite(dev.geo[0]) && Number.isFinite(dev.geo[1]) && Number.isFinite(dev.geo[2])
+            ? [dev.geo[0], dev.geo[1], dev.geo[2]]
+            : null;
+        const cfgOri: Tuple3 | null =
+          dev.orientation_deg && dev.orientation_deg.length >= 2 && Number.isFinite(dev.orientation_deg[0]) && Number.isFinite(dev.orientation_deg[1])
+            ? [dev.orientation_deg[0], dev.orientation_deg[1], Number.isFinite(dev.orientation_deg[2]) ? dev.orientation_deg[2] : 0]
+            : null;
+        const poseSource: PoseSource = mode !== 'FIXED_CCTV'
+          ? (parentUav ? 'RUNTIME_UAV' : 'UNAVAILABLE')
+          : (cfgGeo && cfgOri ? (dev.pose_source ?? 'CONFIGURED') : 'UNAVAILABLE');
+
+        const obsRec = latestObsRef.current.get(dev.device_id) ?? null;
+        // Strict timestamp separation: NEVER substitute UAV pose timestamp or device heartbeat for observation timestamp!
+        const authObsSampleSimMs = obsRec ? obsRec.sample_sim_ms : null;
+        const deviceStateSimMs = typeof dev.timestamp_sim_ms === 'number' && Number.isFinite(dev.timestamp_sim_ms) ? dev.timestamp_sim_ms : null;
+
+        // Effective connectivity: respect live device connectivity; a newer UNAVAILABLE observation also signals OFFLINE/UNAVAILABLE
+        const effConn = dev.connectivity_state ?? 'UNKNOWN';
 
         const pose = resolveVirtualCameraPose({
           camera_id: dev.device_id,
@@ -588,12 +664,12 @@ export function CameraWall({
           fov_h_deg: dev.fov_h_deg,
           range_m: dev.range_m,
           aspect: rw / rh,
-          connectivity_state: faultOverridesRef.current.get(dev.device_id) ?? dev.connectivity_state ?? 'ONLINE',
+          connectivity_state: effConn,
           now_sim_ms: pr.simulationMs,
-          sample_sim_ms: pr.simulationMs,
+          sample_sim_ms: authObsSampleSimMs,
           parent_uav: parentUav,
         });
-        activePoses.push({ idx, pose, dev, mode });
+        activePoses.push({ idx, pose, dev, mode, obsRec, uavPoseSimMs, deviceStateSimMs, poseSource });
       }
 
       // Periodically ensure shared scene tiles & blocker meshes are loaded for all active cameras
@@ -615,7 +691,10 @@ export function CameraWall({
         if (renderedThisTick > 0 && performance.now() - tStart > budgetMs) break;
         const cursorIdx = (rrCursorRef.current + step) % activePoses.length;
         const item = activePoses[cursorIdx];
-        const { idx, pose, mode } = item;
+        const { idx, pose, mode, obsRec, uavPoseSimMs, deviceStateSimMs, poseSource } = item;
+        const obsFreshnessS = computeObservationFreshnessS(pr.simulationMs, obsRec?.sample_sim_ms ?? null);
+        const obsStatus: ObservationStatus = obsRec?.status ?? 'UNKNOWN';
+        const obsReason = obsRec?.reason ?? null;
         const streamKey = `${pr.runId ?? 'none'}|${pr.mapRevision ?? 'none'}|${pose.camera_id}|${mode}`;
 
         let rec = streamsRef.current.get(idx);
@@ -633,9 +712,16 @@ export function CameraWall({
             renderCount: 0,
             effectiveFps: 0,
             lastRenderedWallMs: 0,
+            lastReceivedAtMs: pr.lastReceivedAtMs,
             lastFrameSimMs: null,
-            lastTelemetrySimMs: pose.timestamp_sim_ms,
-            freshnessS: pose.freshness_s,
+            lastTelemetrySimMs: obsRec?.sample_sim_ms ?? null,
+            observationSampleSimMs: obsRec?.sample_sim_ms ?? null,
+            deviceStateSimMs,
+            uavPoseSimMs,
+            observationStatus: obsStatus,
+            observationReason: obsReason,
+            poseSource,
+            freshnessS: obsFreshnessS,
             maxFreezeMs: 0,
             intervalsMs: [],
             frameTimestampsWallMs: [],
@@ -650,8 +736,14 @@ export function CameraWall({
         rec.availability = pose.availability;
         rec.reason = pose.reason;
         rec.pose = pose;
-        rec.lastTelemetrySimMs = pose.timestamp_sim_ms;
-        rec.freshnessS = pose.freshness_s;
+        rec.lastTelemetrySimMs = obsRec?.sample_sim_ms ?? null;
+        rec.observationSampleSimMs = obsRec?.sample_sim_ms ?? null;
+        rec.deviceStateSimMs = deviceStateSimMs;
+        rec.uavPoseSimMs = uavPoseSimMs;
+        rec.observationStatus = obsStatus;
+        rec.observationReason = obsReason;
+        rec.poseSource = poseSource;
+        rec.freshnessS = obsFreshnessS;
         rec.renderWidth = rw;
         rec.renderHeight = rh;
 
@@ -710,6 +802,7 @@ export function CameraWall({
           rec.effectiveFps = avgDt > 0 ? Number((1000 / avgDt).toFixed(2)) : 0;
         }
         rec.lastRenderedWallMs = tNow;
+        rec.lastReceivedAtMs = pr.lastReceivedAtMs;
         rec.lastFrameSimMs = pr.simulationMs;
         rec.frameTimestampsWallMs.push(Number(tNow.toFixed(2)));
         if (rec.frameTimestampsWallMs.length > INTERVAL_RING_SIZE) rec.frameTimestampsWallMs.shift();
@@ -741,155 +834,162 @@ export function CameraWall({
         setHudTick((x) => x + 1);
       }
 
-      // Read-only verification hook for Task E benchmarks & assertions
-      (window as any).__refluxCameraWall = {
-        getState: () => {
-          const curP = propsRef.current;
-          const activeList = (curP.focusedSlot !== null ? [curP.focusedSlot] : Array.from({ length: curP.layout }, (_, i) => i))
-            .map((i) => streamsRef.current.get(i))
-            .filter((s): s is StreamRuntimeStats => Boolean(s))
-            .map((s) => ({
-              slotIndex: s.slotIndex,
-              streamKey: s.streamKey,
-              cameraId: s.cameraId,
-              mode: s.mode,
-              lifecycle: s.lifecycle,
-              availability: s.availability,
-              renderWidth: s.renderWidth,
-              renderHeight: s.renderHeight,
-              renderCount: s.renderCount,
-              effectiveFps: s.effectiveFps,
-              intervalP50Ms: percentile(s.intervalsMs, 50),
-              intervalP95Ms: percentile(s.intervalsMs, 95),
-              intervalMaxMs: percentile(s.intervalsMs, 100),
-              maxFreezeMs: Number(s.maxFreezeMs.toFixed(1)),
-              freshnessS: s.freshnessS,
-              lastFrameSimMs: s.lastFrameSimMs,
-              lastTelemetrySimMs: s.lastTelemetrySimMs,
-              isFrozen: s.isFrozen,
-              pose: s.pose,
-              counts: s.evaluation?.counts ?? null,
-              detections: s.evaluation?.detections ?? [],
-              coverage: s.evaluation?.coverage ?? null,
+      // QA verification hook — strictly gated off in production builds (zero mutable fault overrides)
+      if (QA_HOOKS_ENABLED) {
+        (window as any).__refluxCameraWall = {
+          getState: () => {
+            const curP = propsRef.current;
+            const activeList = (curP.focusedSlot !== null ? [curP.focusedSlot] : Array.from({ length: curP.layout }, (_, i) => i))
+              .map((i) => streamsRef.current.get(i))
+              .filter((s): s is StreamRuntimeStats => Boolean(s))
+              .map((s) => ({
+                slotIndex: s.slotIndex,
+                streamKey: s.streamKey,
+                cameraId: s.cameraId,
+                mode: s.mode,
+                lifecycle: s.lifecycle,
+                availability: s.availability,
+                renderWidth: s.renderWidth,
+                renderHeight: s.renderHeight,
+                renderCount: s.renderCount,
+                effectiveFps: s.effectiveFps,
+                intervalP50Ms: percentile(s.intervalsMs, 50),
+                intervalP95Ms: percentile(s.intervalsMs, 95),
+                intervalMaxMs: percentile(s.intervalsMs, 100),
+                maxFreezeMs: Number(s.maxFreezeMs.toFixed(1)),
+                freshnessS: s.freshnessS,
+                lastFrameSimMs: s.lastFrameSimMs,
+                lastTelemetrySimMs: s.lastTelemetrySimMs,
+                observationSampleSimMs: s.observationSampleSimMs,
+                deviceStateSimMs: s.deviceStateSimMs,
+                uavPoseSimMs: s.uavPoseSimMs,
+                observationStatus: s.observationStatus,
+                observationReason: s.observationReason,
+                poseSource: s.poseSource,
+                lastReceivedAtMs: s.lastReceivedAtMs,
+                lastRenderedWallMs: Number(s.lastRenderedWallMs.toFixed(2)),
+                isFrozen: s.isFrozen,
+                pose: s.pose,
+                counts: s.evaluation?.counts ?? null,
+                detections: s.evaluation?.detections ?? [],
+                coverage: s.evaluation?.coverage ?? null,
+              }));
+            const gl = viewer.scene?.canvas?.getContext?.('webgl2') || viewer.scene?.canvas?.getContext?.('webgl');
+            const dbg = gl?.getExtension?.('WEBGL_debug_renderer_info');
+            const renderer = dbg && gl ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : 'UNAVAILABLE';
+            return {
+              runId: curP.runId,
+              mapId: curP.mapId,
+              mapRevision: curP.mapRevision,
+              layout: curP.layout,
+              focusedSlot: curP.focusedSlot,
+              connectionState: curP.connectionState,
+              webglContexts: webglContextCountRef.current,
+              webglLost,
+              webglRenderer: renderer,
+              sharedSceneTiles: sceneTilesRef.current.size,
+              sharedBlockerTiles: blockerTilesRef.current.size,
+              sharedVehicleEntities: vehEntitiesRef.current.size,
+              sharedUavEntities: uavEntitiesRef.current.size,
+              totalBlits: totalBlitsRef.current,
+              streams: activeList,
+            };
+          },
+          resetCounters: () => {
+            for (const rec of streamsRef.current.values()) {
+              rec.renderCount = 0;
+              rec.intervalsMs = [];
+              rec.frameTimestampsWallMs = [];
+              rec.freshnessSamples = [];
+              rec.maxFreezeMs = 0;
+              rec.effectiveFps = 0;
+              rec.lastRenderedWallMs = 0;
+            }
+            totalBlitsRef.current = 0;
+          },
+          getRawStreamHistory: (idx: number) => {
+            const rec = streamsRef.current.get(idx);
+            if (!rec) return null;
+            return {
+              slotIndex: rec.slotIndex,
+              cameraId: rec.cameraId,
+              renderCount: rec.renderCount,
+              intervalsMs: [...rec.intervalsMs],
+              frameTimestampsWallMs: [...rec.frameTimestampsWallMs],
+              freshnessSamples: [...rec.freshnessSamples],
+              freshnessP95: percentile(rec.freshnessSamples, 95),
+            };
+          },
+          getLiveVehiclePose: (vehicleId: string) => {
+            const curP = propsRef.current;
+            const v = curP.vehicles.get(vehicleId);
+            if (!v || !v.position || v.position.length < 2) return null;
+            return {
+              id: vehicleId,
+              type_id: String(v.type_id ?? 'passenger'),
+              geo: [v.position[0], v.position[1], v.position[2] ?? 0],
+              heading_deg: Number(v.heading_deg ?? 0),
+              speed_mps: Number(v.speed_mps ?? 0),
+              simulation_ms: curP.simulationMs,
+            };
+          },
+          getAllLiveVehicles: () => {
+            const curP = propsRef.current;
+            const out: Array<{ id: string; type_id: string; geo: number[]; heading_deg: number; speed_mps: number }> = [];
+            for (const [id, v] of curP.vehicles) {
+              if (!v.position || v.position.length < 2) continue;
+              out.push({ id, type_id: String(v.type_id ?? 'passenger'), geo: [v.position[0], v.position[1], v.position[2] ?? 0], heading_deg: Number(v.heading_deg ?? 0), speed_mps: Number(v.speed_mps ?? 0) });
+            }
+            return { simulation_ms: curP.simulationMs, vehicles: out };
+          },
+          getAllConfiguredCameras: () => {
+            return propsRef.current.devices.map((d) => ({
+              device_id: d.device_id,
+              device_type: d.device_type,
+              geo: d.geo,
+              orientation_deg: d.orientation_deg,
+              fov_h_deg: d.fov_h_deg,
+              range_m: d.range_m,
+              connectivity_state: d.connectivity_state ?? 'UNKNOWN',
             }));
-          const gl = viewer.scene?.canvas?.getContext?.('webgl2') || viewer.scene?.canvas?.getContext?.('webgl');
-          const dbg = gl?.getExtension?.('WEBGL_debug_renderer_info');
-          const renderer = dbg && gl ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : 'UNAVAILABLE';
-          return {
-            runId: curP.runId,
-            mapId: curP.mapId,
-            mapRevision: curP.mapRevision,
-            layout: curP.layout,
-            focusedSlot: curP.focusedSlot,
-            webglContexts: webglContextCountRef.current,
-            webglLost,
-            webglRenderer: renderer,
-            sharedSceneTiles: sceneTilesRef.current.size,
-            sharedBlockerTiles: blockerTilesRef.current.size,
-            sharedVehicleEntities: vehEntitiesRef.current.size,
-            sharedUavEntities: uavEntitiesRef.current.size,
-            totalBlits: totalBlitsRef.current,
-            streams: activeList,
-          };
-        },
-        resetCounters: () => {
-          for (const rec of streamsRef.current.values()) {
-            rec.renderCount = 0;
-            rec.intervalsMs = [];
-            rec.frameTimestampsWallMs = [];
-            rec.freshnessSamples = [];
-            rec.maxFreezeMs = 0;
-            rec.effectiveFps = 0;
-            rec.lastRenderedWallMs = 0;
-          }
-          totalBlitsRef.current = 0;
-        },
-        getRawStreamHistory: (idx: number) => {
-          const rec = streamsRef.current.get(idx);
-          if (!rec) return null;
-          return {
-            slotIndex: rec.slotIndex,
-            cameraId: rec.cameraId,
-            renderCount: rec.renderCount,
-            intervalsMs: [...rec.intervalsMs],
-            frameTimestampsWallMs: [...rec.frameTimestampsWallMs],
-            freshnessSamples: [...rec.freshnessSamples],
-            freshnessP95: percentile(rec.freshnessSamples, 95),
-          };
-        },
-        getLiveVehiclePose: (vehicleId: string) => {
-          const curP = propsRef.current;
-          const v = curP.vehicles.get(vehicleId);
-          if (!v || !v.position || v.position.length < 2) return null;
-          return {
-            id: vehicleId,
-            type_id: String(v.type_id ?? 'passenger'),
-            geo: [v.position[0], v.position[1], v.position[2] ?? 0],
-            heading_deg: Number(v.heading_deg ?? 0),
-            speed_mps: Number(v.speed_mps ?? 0),
-            simulation_ms: curP.simulationMs,
-          };
-        },
-        getAllLiveVehicles: () => {
-          const curP = propsRef.current;
-          const out: Array<{ id: string; type_id: string; geo: number[]; heading_deg: number; speed_mps: number }> = [];
-          for (const [id, v] of curP.vehicles) {
-            if (!v.position || v.position.length < 2) continue;
-            out.push({ id, type_id: String(v.type_id ?? 'passenger'), geo: [v.position[0], v.position[1], v.position[2] ?? 0], heading_deg: Number(v.heading_deg ?? 0), speed_mps: Number(v.speed_mps ?? 0) });
-          }
-          return { simulation_ms: curP.simulationMs, vehicles: out };
-        },
-        getAllConfiguredCameras: () => {
-          return propsRef.current.devices.map((d) => ({
-            device_id: d.device_id,
-            device_type: d.device_type,
-            geo: d.geo,
-            orientation_deg: d.orientation_deg,
-            fov_h_deg: d.fov_h_deg,
-            range_m: d.range_m,
-            connectivity_state: faultOverridesRef.current.get(d.device_id) ?? d.connectivity_state ?? 'ONLINE',
-          }));
-        },
-        setDeviceFaultOverride: (deviceId: string, state: string | null) => {
-          if (state === null) faultOverridesRef.current.delete(deviceId);
-          else faultOverridesRef.current.set(deviceId, state);
-        },
-        getResourceStats: () => {
-          const perfMem = (performance as any).memory;
-          const ctx = viewer.scene?.context;
-          return {
-            primitives_count: viewer.scene?.primitives?.length ?? 0,
-            shared_primitive_collection_count: primitivesRef.current?.length ?? 0,
-            entities_count: viewer.entities?.values?.length ?? 0,
-            scene_tiles_cached: sceneTilesRef.current.size,
-            blocker_tiles_cached: blockerTilesRef.current.size,
-            webgl_contexts: webglContextCountRef.current,
-            gl_texture_cache_count: ctx?._textureCache?.numberOfItems ?? null,
-            js_heap_used_mb: perfMem ? Number((perfMem.usedJSHeapSize / (1024 * 1024)).toFixed(2)) : null,
-            js_heap_total_mb: perfMem ? Number((perfMem.totalJSHeapSize / (1024 * 1024)).toFixed(2)) : null,
-          };
-        },
-        setSlotCamera: (idx: number, cameraId: string, mode?: CameraMode) => {
-          setSlots((prev) => {
-            const copy = [...prev];
-            if (copy[idx]) copy[idx] = { cameraId, mode: mode ?? copy[idx].mode };
-            return copy;
-          });
-        },
-        getStreamOverlaySvgBoxes: (idx: number) => {
-          const el = document.querySelector(`[data-wall-slot="${idx}"] svg[data-overlay="1"]`);
-          if (!el) return [];
-          return Array.from(el.querySelectorAll('rect[data-det-id]')).map((r) => ({
-            id: r.getAttribute('data-det-id'),
-            x: Number(r.getAttribute('x')),
-            y: Number(r.getAttribute('y')),
-            w: Number(r.getAttribute('width')),
-            h: Number(r.getAttribute('height')),
-          }));
-        },
-        evaluateSynthetic: (testPose: VirtualCameraPose, testVehicles: CandidateVehicleInput[], testBlockers: SceneBlockerTile[] | null, geomAvail: boolean, w = 1280, h = 720) =>
-          evaluateVirtualCamera(testPose, testVehicles, testBlockers, { geometryAvailable: geomAvail, width: w, height: h }),
-      };
+          },
+          getResourceStats: () => {
+            const perfMem = (performance as any).memory;
+            const ctx = viewer.scene?.context;
+            return {
+              primitives_count: viewer.scene?.primitives?.length ?? 0,
+              shared_primitive_collection_count: primitivesRef.current?.length ?? 0,
+              entities_count: viewer.entities?.values?.length ?? 0,
+              scene_tiles_cached: sceneTilesRef.current.size,
+              blocker_tiles_cached: blockerTilesRef.current.size,
+              webgl_contexts: webglContextCountRef.current,
+              gl_texture_cache_count: ctx?._textureCache?.numberOfItems ?? null,
+              js_heap_used_mb: perfMem ? Number((perfMem.usedJSHeapSize / (1024 * 1024)).toFixed(2)) : null,
+              js_heap_total_mb: perfMem ? Number((perfMem.totalJSHeapSize / (1024 * 1024)).toFixed(2)) : null,
+            };
+          },
+          setSlotCamera: (idx: number, cameraId: string, mode?: CameraMode) => {
+            setSlots((prev) => {
+              const copy = [...prev];
+              if (copy[idx]) copy[idx] = { cameraId, mode: mode ?? copy[idx].mode };
+              return copy;
+            });
+          },
+          getStreamOverlaySvgBoxes: (idx: number) => {
+            const el = document.querySelector(`[data-wall-slot="${idx}"] svg[data-overlay="1"]`);
+            if (!el) return [];
+            return Array.from(el.querySelectorAll('rect[data-det-id]')).map((r) => ({
+              id: r.getAttribute('data-det-id'),
+              x: Number(r.getAttribute('x')),
+              y: Number(r.getAttribute('y')),
+              w: Number(r.getAttribute('width')),
+              h: Number(r.getAttribute('height')),
+            }));
+          },
+          evaluateSynthetic: (testPose: VirtualCameraPose, testVehicles: CandidateVehicleInput[], testBlockers: SceneBlockerTile[] | null, geomAvail: boolean, w = 1280, h = 720) =>
+            evaluateVirtualCamera(testPose, testVehicles, testBlockers, { geometryAvailable: geomAvail, width: w, height: h }),
+        };
+      }
 
       rafId = window.requestAnimationFrame(tick);
     };
@@ -937,7 +1037,7 @@ export function CameraWall({
           <span>Tiles chung: <strong>{sceneTilesRef.current.size}</strong></span>
           <span>Blocker: <strong>{blockerTilesRef.current.size}</strong></span>
           <span>Luồng: <strong>{visibleIndices.length}</strong></span>
-          <span>WS: <strong>1</strong></span>
+          <span>WS: <strong>{connectionState === 'connected' ? '1 (kết nối)' : connectionState === 'reconnecting' ? 'nối lại' : connectionState === 'stale' ? 'cũ' : '0 (ngắt)'}</strong></span>
         </div>
       </div>
 
@@ -1071,7 +1171,7 @@ export function CameraWall({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '3px 6px', background: '#0f172a', color: '#cbd5e1', fontSize: 10 }}>
                 <span>{rec?.effectiveFps?.toFixed(1) ?? '0.0'} FPS · {rec?.renderWidth ?? rw}×{rec?.renderHeight ?? rh}</span>
                 <span>{ev?.counts.visible ?? 0} thấy · {ev?.counts.occluded ?? 0} khuất</span>
-                <span>{rec?.lastFrameSimMs != null ? `sim ${(rec.lastFrameSimMs / 1000).toFixed(1)}s` : '—'}</span>
+                <span>{rec?.freshnessS != null ? `trễ ${rec.freshnessS.toFixed(1)}s` : '—'} · {rec?.lastFrameSimMs != null ? `sim ${(rec.lastFrameSimMs / 1000).toFixed(1)}s` : '—'}</span>
                 {onSelectForMap && dev && (
                   <button
                     type="button"
@@ -1086,6 +1186,30 @@ export function CameraWall({
           );
         })}
       </div>
+
+      {showCoverageMinimap && layout === 1 && focusedSlot === null && (() => {
+        const s0 = streamsRef.current.get(0);
+        const cov = s0?.evaluation?.coverage;
+        const range = Math.max(20, s0?.pose?.far_m ?? 110);
+        if (!cov || cov.nominal_polygon_enu.length < 3) return null;
+        const toPt = (p: [number, number]) => `${(90 + (p[0] / range) * 75).toFixed(1)},${(90 - (p[1] / range) * 75).toFixed(1)}`;
+        return (
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 10, paddingTop: 8, borderTop: '1px solid #e2e8f0', fontSize: 11.5, color: '#475569' }}>
+            <svg width={180} height={180} viewBox="0 0 180 180" style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 6 }} aria-label="Sơ đồ vùng phủ camera">
+              <circle cx={90} cy={90} r={75} fill="none" stroke="#e2e8f0" strokeDasharray="3 3" />
+              <polygon points={cov.nominal_polygon_enu.map(toPt).join(' ')} fill="rgba(59,130,246,0.16)" stroke="#2563eb" strokeWidth={1.2} />
+              <polygon points={cov.visible_polygon_enu.map(toPt).join(' ')} fill="rgba(34,197,94,0.28)" stroke="#16a34a" strokeWidth={1.4} />
+              <circle cx={90} cy={90} r={3.5} fill="#0f172a" />
+            </svg>
+            <div>
+              <div><strong>Vùng phủ hình học:</strong> {cov.nominal_area_m2.toFixed(0)} m²</div>
+              <div><strong>Vùng phủ khả kiến:</strong> {cov.visible_area_m2.toFixed(0)} m²</div>
+              <div><strong>Tỷ lệ che khuất:</strong> {cov.occluded_fraction == null ? 'Không rõ' : `${(cov.occluded_fraction * 100).toFixed(1)}%`}</div>
+              <div style={{ color: '#64748b', marginTop: 4 }}>Nguồn: <code>SIMULATED_CAMERA_PROJECTION</code></div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

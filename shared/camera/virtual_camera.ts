@@ -37,6 +37,116 @@ export interface LocalAttachment {
   heading_offset_deg: number;
 }
 
+export type PoseSource = 'CONFIGURED' | 'RUNTIME_UAV' | 'ESTIMATED' | 'UNAVAILABLE';
+export type ObservationStatus = 'AVAILABLE' | 'UNAVAILABLE' | 'UNKNOWN';
+
+export interface SelectedObservationRecord {
+  device_id: string;
+  run_id: string | null;
+  map_revision: string | null;
+  kind: string | null;
+  status: ObservationStatus;
+  reason: string | null;
+  sample_sim_ms: number | null;
+  seq: number | null;
+  received_at_ms: number;
+  raw: Record<string, unknown>;
+}
+
+/** Compute exact signed observation age in seconds without clamping negative values. */
+export function computeObservationFreshnessS(nowSimMs: number | null, sampleSimMs: number | null): number | null {
+  if (typeof nowSimMs !== 'number' || !Number.isFinite(nowSimMs)) return null;
+  if (typeof sampleSimMs !== 'number' || !Number.isFinite(sampleSimMs)) return null;
+  return (nowSimMs - sampleSimMs) / 1000;
+}
+
+/**
+ * Identity-validated, monotonic latest-valid observation selector (OC-06G.0-Fix01 B2).
+ * - Rejects packets from a different run_id or missing device_id.
+ * - Compares by (sample_sim_ms, seq) so older/out-of-order packets NEVER overwrite newer ones.
+ * - A newer UNAVAILABLE packet DOES invalidate an older AVAILABLE packet.
+ */
+export function mergeObservationPacket(
+  cache: Map<string, SelectedObservationRecord>,
+  packet: Record<string, unknown>,
+  activeRunId: string | null,
+  activeMapRevision: string | null,
+  receivedAtMs: number = Date.now(),
+): { accepted: boolean; reason: string; record: SelectedObservationRecord | null } {
+  const deviceId = String(packet.device_id ?? packet.sensor_id ?? '').trim();
+  if (!deviceId) return { accepted: false, reason: 'MISSING_DEVICE_ID', record: null };
+
+  const pktRunId = typeof packet.run_id === 'string' && packet.run_id.length > 0 ? packet.run_id : null;
+  if (activeRunId && pktRunId && pktRunId !== activeRunId) {
+    return { accepted: false, reason: 'RUN_ID_MISMATCH', record: null };
+  }
+  const pktMapRev = typeof packet.map_revision === 'string' && packet.map_revision.length > 0 ? packet.map_revision : null;
+  if (activeMapRevision && pktMapRev && pktMapRev !== activeMapRevision) {
+    return { accepted: false, reason: 'MAP_REVISION_MISMATCH', record: null };
+  }
+
+  const rawSample = packet.sample_sim_ms ?? packet.timestamp_sim_ms;
+  const sampleSimMs = typeof rawSample === 'number' && Number.isFinite(rawSample) ? rawSample : null;
+  if (sampleSimMs === null) {
+    return { accepted: false, reason: 'MISSING_SAMPLE_TIMESTAMP', record: null };
+  }
+  const seq = typeof packet.seq === 'number' && Number.isFinite(packet.seq) ? packet.seq : null;
+  const rawStatus = String(packet.status ?? 'UNKNOWN').toUpperCase();
+  const status: ObservationStatus = rawStatus === 'AVAILABLE' ? 'AVAILABLE' : rawStatus === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'UNKNOWN';
+  const kind = typeof packet.device_kind === 'string' ? packet.device_kind : (typeof packet.kind === 'string' ? packet.kind : null);
+  const reason = typeof packet.reason === 'string' ? packet.reason : null;
+
+  const existing = cache.get(deviceId);
+  if (existing && existing.sample_sim_ms !== null) {
+    if (sampleSimMs < existing.sample_sim_ms) {
+      return { accepted: false, reason: 'STALE_SAMPLE_SIM_MS', record: existing };
+    }
+    if (sampleSimMs === existing.sample_sim_ms) {
+      if (seq !== null && existing.seq !== null && seq < existing.seq) {
+        return { accepted: false, reason: 'STALE_SEQ', record: existing };
+      }
+      if (seq !== null && existing.seq !== null && seq === existing.seq) {
+        // Prefer UNAVAILABLE on exact tie to fail closed; otherwise keep existing duplicate
+        if (!(status === 'UNAVAILABLE' && existing.status === 'AVAILABLE')) {
+          return { accepted: false, reason: 'DUPLICATE_SAMPLE', record: existing };
+        }
+      } else if (seq === null && existing.seq === null && !(status === 'UNAVAILABLE' && existing.status === 'AVAILABLE')) {
+        return { accepted: false, reason: 'DUPLICATE_TIMESTAMP', record: existing };
+      }
+    }
+  }
+
+  const rec: SelectedObservationRecord = {
+    device_id: deviceId,
+    run_id: pktRunId ?? activeRunId,
+    map_revision: pktMapRev ?? activeMapRevision,
+    kind,
+    status,
+    reason,
+    sample_sim_ms: sampleSimMs,
+    seq,
+    received_at_ms: receivedAtMs,
+    raw: packet,
+  };
+  cache.set(deviceId, rec);
+  return { accepted: true, reason: 'ACCEPTED', record: rec };
+}
+
+export interface VirtualCamSelectedDevice {
+  device_id: string;
+  device_type: 'FIXED_CAMERA' | 'UAV_CAMERA' | string;
+  parent_station_id?: string | null;
+  parent_device_id?: string | null;
+  geo?: Tuple3 | null;
+  orientation_deg?: Tuple3 | null;
+  fov_h_deg?: number;
+  range_m?: number;
+  connectivity_state?: string;
+  operational_state?: string;
+  timestamp_sim_ms?: number | null;
+  pose_source?: PoseSource;
+}
+
 export interface VirtualCameraSpecInput {
   camera_id: string;
   device_type: 'FIXED_CAMERA' | 'UAV_CAMERA' | string;
@@ -45,8 +155,8 @@ export interface VirtualCameraSpecInput {
   map_id: string | null;
   map_revision: string | null;
   parent_uav_id: string | null;
-  configured_geo: Tuple3; // [lon, lat, alt]
-  configured_orientation_deg: Tuple3; // [heading, pitch, roll]
+  configured_geo: Tuple3 | null; // [lon, lat, alt] or null when missing/invalid
+  configured_orientation_deg: Tuple3 | null; // [heading, pitch, roll]
   fov_h_deg?: number;
   range_m?: number;
   near_m?: number;
@@ -288,6 +398,250 @@ export function cameraBasisEnu(headingDeg: number, pitchDeg: number, rollDeg = 0
   return { right: right0, up: up0, fwd };
 }
 
+function isValidGeo(geo: Tuple3 | null | undefined): geo is Tuple3 {
+  if (!geo || geo.length < 2) return false;
+  const [lon, lat, alt] = geo;
+  return (
+    Number.isFinite(lon) &&
+    Number.isFinite(lat) &&
+    Math.abs(lon) <= 180 &&
+    Math.abs(lat) <= 90 &&
+    (alt === undefined || Number.isFinite(alt))
+  );
+}
+
+const BOX_EDGES: ReadonlyArray<[number, number]> = [
+  [0, 1], [2, 3], [4, 5], [6, 7],
+  [0, 2], [1, 3], [4, 6], [5, 7],
+  [0, 4], [1, 5], [2, 6], [3, 7],
+];
+
+function liangBarskyClip01(u0: number, v0: number, u1: number, v1: number): [number, number, number, number] | null {
+  const du = u1 - u0;
+  const dv = v1 - v0;
+  let t0 = 0;
+  let t1 = 1;
+  const edges: Array<[number, number]> = [[-du, u0], [du, 1 - u0], [-dv, v0], [dv, 1 - v0]];
+  for (const [p, q] of edges) {
+    if (Math.abs(p) < EPS) {
+      if (q < 0) return null;
+    } else {
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return null;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return null;
+        if (r < t1) t1 = r;
+      }
+    }
+  }
+  return [u0 + t0 * du, v0 + t0 * dv, u0 + t1 * du, v0 + t1 * dv];
+}
+
+export interface ClippedBboxResult {
+  bbox_uv: [number, number, number, number];
+  bbox_px: [number, number, number, number];
+  near_clipped: boolean;
+  viewport_clipped: boolean;
+  clipped_vertices: number;
+}
+
+function cross2(o: [number, number], a: [number, number], b: [number, number]): number {
+  return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+}
+
+function convexHull2d(pts: Array<[number, number]>): Array<[number, number]> {
+  const seen = new Set<string>();
+  const uniq: Array<[number, number]> = [];
+  for (const [x, y] of pts) {
+    const k = `${x.toFixed(10)},${y.toFixed(10)}`;
+    if (!seen.has(k)) { seen.add(k); uniq.push([x, y]); }
+  }
+  uniq.sort((a, b) => (a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]));
+  if (uniq.length <= 2) return uniq;
+  const lower: Array<[number, number]> = [];
+  for (const p of uniq) {
+    while (lower.length >= 2 && cross2(lower[lower.length - 2], lower[lower.length - 1], p) <= 1e-12) lower.pop();
+    lower.push(p);
+  }
+  const upper: Array<[number, number]> = [];
+  for (let i = uniq.length - 1; i >= 0; i--) {
+    const p = uniq[i];
+    while (upper.length >= 2 && cross2(upper[upper.length - 2], upper[upper.length - 1], p) <= 1e-12) upper.pop();
+    upper.push(p);
+  }
+  lower.pop();
+  upper.pop();
+  const hull = lower.concat(upper);
+  return hull.length ? hull : uniq;
+}
+
+function sutherlandHodgmanClip01(poly: Array<[number, number]>): Array<[number, number]> {
+  if (!poly.length) return [];
+  const clipEdge = (
+    pts: Array<[number, number]>,
+    inside: (p: [number, number]) => boolean,
+    intersect: (a: [number, number], b: [number, number]) => [number, number],
+  ): Array<[number, number]> => {
+    if (!pts.length) return [];
+    const out: Array<[number, number]> = [];
+    let prev = pts[pts.length - 1];
+    let prevIn = inside(prev);
+    for (const cur of pts) {
+      const curIn = inside(cur);
+      if (curIn) {
+        if (!prevIn) out.push(intersect(prev, cur));
+        out.push(cur);
+      } else if (prevIn) {
+        out.push(intersect(prev, cur));
+      }
+      prev = cur;
+      prevIn = curIn;
+    }
+    return out;
+  };
+  const ixU = (a: [number, number], b: [number, number], u: number): [number, number] => {
+    const du = b[0] - a[0];
+    const t = Math.abs(du) < EPS ? 0 : (u - a[0]) / du;
+    return [u, a[1] + t * (b[1] - a[1])];
+  };
+  const ixV = (a: [number, number], b: [number, number], v: number): [number, number] => {
+    const dv = b[1] - a[1];
+    const t = Math.abs(dv) < EPS ? 0 : (v - a[1]) / dv;
+    return [a[0] + t * (b[0] - a[0]), v];
+  };
+  let pts = poly;
+  pts = clipEdge(pts, (p) => p[0] >= -EPS, (a, b) => ixU(a, b, 0));
+  pts = clipEdge(pts, (p) => p[0] <= 1 + EPS, (a, b) => ixU(a, b, 1));
+  pts = clipEdge(pts, (p) => p[1] >= -EPS, (a, b) => ixV(a, b, 0));
+  pts = clipEdge(pts, (p) => p[1] <= 1 + EPS, (a, b) => ixV(a, b, 1));
+  return pts;
+}
+
+function boxCornersEnuAndCam(
+  cam: VirtualCameraPose,
+  baseEnu: Tuple3,
+  headingDeg: number,
+  dimsLwh: Tuple3,
+): { enuPts: Tuple3[]; camPts: Tuple3[] } {
+  const [lenM, widM, hgtM] = dimsLwh;
+  const { right, up, fwd } = cameraBasisEnu(cam.orientation_deg[0], cam.orientation_deg[1], cam.orientation_deg[2]);
+  const hr = headingDeg * DEG2RAD;
+  const fx = Math.sin(hr), fy = Math.cos(hr);
+  const sideX = Math.cos(hr), sideY = -Math.sin(hr);
+  const enuPts: Tuple3[] = [];
+  const camPts: Tuple3[] = [];
+  for (const sl of [-0.5, 0.5]) {
+    for (const sw of [-0.5, 0.5]) {
+      for (const sz of [0, 1]) {
+        const rx = baseEnu[0] + fx * sl * lenM + sideX * sw * widM;
+        const ry = baseEnu[1] + fy * sl * lenM + sideY * sw * widM;
+        const rz = baseEnu[2] + sz * hgtM;
+        enuPts.push([rx, ry, rz]);
+        camPts.push([
+          rx * right[0] + ry * right[1] + rz * right[2],
+          rx * up[0] + ry * up[1] + rz * up[2],
+          rx * fwd[0] + ry * fwd[1] + rz * fwd[2],
+        ]);
+      }
+    }
+  }
+  return { enuPts, camPts };
+}
+
+/**
+ * Project an oriented 3D bounding box (in camera-relative ENU coordinates) via
+ * convex 3D near-plane clipping (zc = cam.near_m) -> 2D monotonic-chain convex hull
+ * -> Sutherland-Hodgman clip against [0,1]x[0,1]. Matches
+ * `core/perception/virtual_camera.py:project_clipped_bbox_enu`.
+ */
+export function projectClippedBboxEnu(
+  cam: VirtualCameraPose,
+  baseEnu: Tuple3,
+  headingDeg: number,
+  dimsLwh: Tuple3,
+  width = 1280,
+  height = 720,
+): ClippedBboxResult | null {
+  const [lenM, widM, hgtM] = dimsLwh;
+  if (lenM < 0 || widM < 0 || hgtM < 0 || width <= 0 || height <= 0) return null;
+  if (![...baseEnu, headingDeg, lenM, widM, hgtM].every(Number.isFinite)) return null;
+  const { camPts: cornersCam } = boxCornersEnuAndCam(cam, baseEnu, headingDeg, dimsLwh);
+  const tanH = Math.tan((cam.fov_h_deg * DEG2RAD) / 2);
+  const tanV = Math.tan((cam.fov_v_deg * DEG2RAD) / 2);
+  const nearZ = cam.near_m;
+
+  const valid3d: Tuple3[] = [];
+  let nearClipped = false;
+  for (const pt of cornersCam) {
+    if (pt[2] >= nearZ - EPS) {
+      valid3d.push([pt[0], pt[1], Math.max(nearZ, pt[2])]);
+    } else {
+      nearClipped = true;
+    }
+  }
+  if (!valid3d.length) return null;
+
+  for (const [i0, i1] of BOX_EDGES) {
+    const p0 = cornersCam[i0];
+    const p1 = cornersCam[i1];
+    const in0 = p0[2] >= nearZ - EPS;
+    const in1 = p1[2] >= nearZ - EPS;
+    if (in0 !== in1) {
+      const dz = p1[2] - p0[2];
+      if (Math.abs(dz) > EPS) {
+        const t = Math.max(0, Math.min(1, (nearZ - p0[2]) / dz));
+        valid3d.push([
+          p0[0] + t * (p1[0] - p0[0]),
+          p0[1] + t * (p1[1] - p0[1]),
+          nearZ,
+        ]);
+      }
+    }
+  }
+
+  const projUv: Array<[number, number]> = [];
+  let viewportClipped = false;
+  for (const pt of valid3d) {
+    const u = 0.5 * (pt[0] / pt[2] / tanH + 1);
+    const v = 0.5 * (1 - pt[1] / pt[2] / tanV);
+    if (!Number.isFinite(u) || !Number.isFinite(v)) continue;
+    if (u < -EPS || u > 1 + EPS || v < -EPS || v > 1 + EPS) viewportClipped = true;
+    projUv.push([u, v]);
+  }
+  if (!projUv.length) return null;
+
+  const hull = convexHull2d(projUv);
+  let clippedPoly: Array<[number, number]>;
+  if (hull.length === 1) {
+    const [u, v] = hull[0];
+    if (u < -EPS || u > 1 + EPS || v < -EPS || v > 1 + EPS) return null;
+    clippedPoly = [[Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v))]];
+  } else if (hull.length === 2) {
+    const seg = liangBarskyClip01(hull[0][0], hull[0][1], hull[1][0], hull[1][1]);
+    if (!seg) return null;
+    clippedPoly = [[seg[0], seg[1]], [seg[2], seg[3]]];
+  } else {
+    clippedPoly = sutherlandHodgmanClip01(hull);
+  }
+  if (!clippedPoly.length) return null;
+
+  const us = clippedPoly.map((p) => Math.max(0, Math.min(1, p[0]))).filter(Number.isFinite);
+  const vs = clippedPoly.map((p) => Math.max(0, Math.min(1, p[1]))).filter(Number.isFinite);
+  if (!us.length || !vs.length) return null;
+
+  const u0 = Math.min(...us), u1 = Math.max(...us);
+  const v0 = Math.min(...vs), v1 = Math.max(...vs);
+  return {
+    bbox_uv: [Number(u0.toFixed(4)), Number(v0.toFixed(4)), Number(u1.toFixed(4)), Number(v1.toFixed(4))],
+    bbox_px: [Number((u0 * width).toFixed(2)), Number((v0 * height).toFixed(2)), Number((u1 * width).toFixed(2)), Number((v1 * height).toFixed(2))],
+    near_clipped: nearClipped,
+    viewport_clipped: viewportClipped,
+    clipped_vertices: clippedPoly.length,
+  };
+}
+
 export function resolveVirtualCameraPose(input: VirtualCameraSpecInput): VirtualCameraPose {
   const prof = DEFAULT_PROFILES[input.mode];
   const fovH = input.fov_h_deg && input.fov_h_deg > 0 ? input.fov_h_deg : prof.fov_h_deg;
@@ -297,7 +651,9 @@ export function resolveVirtualCameraPose(input: VirtualCameraSpecInput): Virtual
   const fovV = computeFovVDeg(fovH, aspect);
   const lt = LOCAL_ATTACHMENTS[input.mode];
   const maxAgeS = input.max_age_s ?? 5.0;
-  const conn = (input.connectivity_state || 'ONLINE').toUpperCase();
+  const conn = (input.connectivity_state || 'UNKNOWN').toUpperCase();
+  const safeGeo: Tuple3 = isValidGeo(input.configured_geo) ? input.configured_geo : [0, 0, 0];
+  const safeOri: Tuple3 = input.configured_orientation_deg ?? [0, lt.pitch_deg, lt.roll_deg];
 
   const makeUnavailable = (availability: CameraAvailability, reason: string, geo: Tuple3, ori: Tuple3, ts: number | null, fresh: number | null): VirtualCameraPose => ({
     camera_id: input.camera_id,
@@ -328,20 +684,20 @@ export function resolveVirtualCameraPose(input: VirtualCameraSpecInput): Virtual
   });
 
   if (conn === 'OFFLINE' || conn === 'UNKNOWN') {
-    return makeUnavailable('OFFLINE', `CONNECTIVITY_${conn}`, input.configured_geo, input.configured_orientation_deg, input.sample_sim_ms, null);
+    return makeUnavailable(conn === 'OFFLINE' ? 'OFFLINE' : 'UNAVAILABLE', `CONNECTIVITY_${conn}`, safeGeo, safeOri, input.sample_sim_ms, null);
   }
 
   const isUavMode = input.device_type === 'UAV_CAMERA' || input.mode === 'UAV_FPV' || input.mode === 'UAV_NADIR';
   if (isUavMode) {
     const uav = input.parent_uav;
-    if (!uav) {
-      return makeUnavailable('NO_PARENT', 'PARENT_UAV_MISSING', input.configured_geo, input.configured_orientation_deg, null, null);
+    if (!uav || !isValidGeo(uav.geo)) {
+      return makeUnavailable('NO_PARENT', 'PARENT_UAV_MISSING', safeGeo, safeOri, null, null);
     }
-    const uavConn = (uav.connectivity_state || 'ONLINE').toUpperCase();
+    const uavConn = (uav.connectivity_state || 'UNKNOWN').toUpperCase();
     if (uavConn === 'OFFLINE' || uavConn === 'UNKNOWN') {
-      return makeUnavailable('OFFLINE', `PARENT_UAV_${uavConn}`, uav.geo, [uav.heading_deg, lt.pitch_deg, lt.roll_deg], uav.last_sim_ms ?? input.sample_sim_ms, null);
+      return makeUnavailable(uavConn === 'OFFLINE' ? 'OFFLINE' : 'UNAVAILABLE', `PARENT_UAV_${uavConn}`, uav.geo, [uav.heading_deg, lt.pitch_deg, lt.roll_deg], uav.last_sim_ms ?? input.sample_sim_ms, null);
     }
-    const ts = uav.last_sim_ms ?? input.sample_sim_ms ?? input.now_sim_ms;
+    const ts = uav.last_sim_ms ?? input.sample_sim_ms ?? null;
     const fresh = input.now_sim_ms != null && ts != null ? (input.now_sim_ms - ts) / 1000 : null;
     if (fresh != null && fresh > maxAgeS) {
       return makeUnavailable('STALE', 'TELEMETRY_STALE', uav.geo, [uav.heading_deg, lt.pitch_deg, lt.roll_deg], ts, fresh);
@@ -378,18 +734,24 @@ export function resolveVirtualCameraPose(input: VirtualCameraSpecInput): Virtual
     };
   }
 
-  // FIXED_CCTV
-  const ts = input.sample_sim_ms ?? input.now_sim_ms;
-  const fresh = input.now_sim_ms != null && ts != null ? (input.now_sim_ms - ts) / 1000 : null;
+  // FIXED_CCTV — never fabricate coordinates or orientation if missing/invalid
+  if (!isValidGeo(input.configured_geo) || input.configured_geo.length < 3 || !Number.isFinite(input.configured_geo[2])) {
+    return makeUnavailable('UNAVAILABLE', 'INVALID_OR_MISSING_POSE', [0, 0, 0], safeOri, input.sample_sim_ms, null);
+  }
+  if (!input.configured_orientation_deg || input.configured_orientation_deg.length < 2 || !Number.isFinite(input.configured_orientation_deg[0]) || !Number.isFinite(input.configured_orientation_deg[1])) {
+    return makeUnavailable('UNAVAILABLE', 'INVALID_OR_MISSING_ORIENTATION', input.configured_geo, [0, 0, 0], input.sample_sim_ms, null);
+  }
+  const ts = input.sample_sim_ms ?? null;
+  const fresh = computeObservationFreshnessS(input.now_sim_ms, ts);
   if (fresh != null && fresh > maxAgeS) {
-    return makeUnavailable('STALE', 'TELEMETRY_STALE', input.configured_geo, input.configured_orientation_deg, ts, fresh);
+    return makeUnavailable('STALE', 'TELEMETRY_STALE', input.configured_geo, safeOri, ts, fresh);
   }
   // FIXED_CCTV — ReFlux GD2 configs store positive downward tilt (e.g. +25° = look 25° down).
-  const rawPitch = input.configured_orientation_deg[1] ?? -15;
+  const rawPitch = input.configured_orientation_deg[1];
   const signedPitch = rawPitch > 0 ? -rawPitch : rawPitch;
-  const h = ((input.configured_orientation_deg[0] ?? 0) % 360 + 360) % 360;
+  const h = ((input.configured_orientation_deg[0] % 360) + 360) % 360;
   const p = Math.max(-89.9, Math.min(89.9, signedPitch));
-  const r = input.configured_orientation_deg[2] ?? 0;
+  const r = Number.isFinite(input.configured_orientation_deg[2]) ? input.configured_orientation_deg[2] : 0;
   return {
     camera_id: input.camera_id,
     device_type: input.device_type,
@@ -398,7 +760,7 @@ export function resolveVirtualCameraPose(input: VirtualCameraSpecInput): Virtual
     map_id: input.map_id,
     map_revision: input.map_revision,
     parent_uav_id: null,
-    position_wgs84: [input.configured_geo[0], input.configured_geo[1], Math.max(2.0, input.configured_geo[2] || 8.0)],
+    position_wgs84: [input.configured_geo[0], input.configured_geo[1], input.configured_geo[2]],
     orientation_deg: [h, p, r],
     fov_h_deg: fovH,
     fov_v_deg: fovV,
@@ -666,20 +1028,27 @@ export function evaluateVirtualCamera(
     const centerGeo: Tuple3 = [v.geo[0], v.geo[1], (v.geo[2] || 0) + Math.min(1.2, hgtM * 0.6)];
     const relEnu = geoDeltaToEnu(cam.position_wgs84, centerGeo);
     const dist = Math.hypot(relEnu[0], relEnu[1], relEnu[2]);
-    if (dist > cam.far_m) {
+    const boundingRadius = 0.5 * Math.hypot(lenM, widM, hgtM);
+
+    // Conservative bounding-sphere broad-phase range check (never center-only rejection!)
+    if (dist - boundingRadius > cam.far_m) {
       counts.out_of_range += 1;
       results.push({ id: v.id, type_id: v.type_id, visibility: 'OUT_OF_RANGE', distance_m: Number(dist.toFixed(2)) });
       continue;
     }
+
     const proj = projectEnuPoint(cam, relEnu, width, height);
-    if (proj.classification === 'BEHIND_CAMERA') {
-      counts.behind += 1;
-      results.push({ id: v.id, type_id: v.type_id, visibility: 'BEHIND_CAMERA', distance_m: Number(dist.toFixed(2)), depth_m: Number(proj.depth_m.toFixed(2)) });
-      continue;
-    }
-    if (proj.classification === 'OUTSIDE_FRUSTUM') {
-      counts.outside_frustum += 1;
-      results.push({ id: v.id, type_id: v.type_id, visibility: 'OUTSIDE_FRUSTUM', distance_m: Number(dist.toFixed(2)), depth_m: Number(proj.depth_m.toFixed(2)) });
+    const baseEnu = geoDeltaToEnu(cam.position_wgs84, [v.geo[0], v.geo[1], v.geo[2] || 0]);
+    const clipped = projectClippedBboxEnu(cam, baseEnu, v.heading_deg, [lenM, widM, hgtM], width, height);
+    if (!clipped) {
+      const { camPts } = boxCornersEnuAndCam(cam, baseEnu, v.heading_deg, [lenM, widM, hgtM]);
+      if (camPts.every((p) => p[2] <= cam.near_m)) {
+        counts.behind += 1;
+        results.push({ id: v.id, type_id: v.type_id, visibility: 'BEHIND_CAMERA', distance_m: Number(dist.toFixed(2)), depth_m: Number(proj.depth_m.toFixed(2)) });
+      } else {
+        counts.outside_frustum += 1;
+        results.push({ id: v.id, type_id: v.type_id, visibility: 'OUTSIDE_FRUSTUM', distance_m: Number(dist.toFixed(2)), depth_m: Number(proj.depth_m.toFixed(2)) });
+      }
       continue;
     }
     if (!geometryAvailable || blockerTiles === null) {
@@ -688,13 +1057,22 @@ export function evaluateVirtualCamera(
       continue;
     }
 
-    // Ray-triangle occlusion test in ECEF
-    const tgtEcef = wgs84ToEcef(centerGeo);
-    const rx = tgtEcef[0] - camEcef[0];
-    const ry = tgtEcef[1] - camEcef[1];
-    const rz = tgtEcef[2] - camEcef[2];
-    const rLen = Math.hypot(rx, ry, rz);
-    const dirEcef: Tuple3 = [rx / Math.max(EPS, rLen), ry / Math.max(EPS, rLen), rz / Math.max(EPS, rLen)];
+    // Ray-triangle occlusion test in ECEF (use visible centroid if center is behind near_m)
+    let rayEnu: Tuple3 = relEnu;
+    if (proj.depth_m <= cam.near_m) {
+      const { enuPts, camPts } = boxCornersEnuAndCam(cam, baseEnu, v.heading_deg, [lenM, widM, hgtM]);
+      const front = enuPts.filter((_, i) => camPts[i][2] > cam.near_m);
+      if (front.length) {
+        rayEnu = [
+          front.reduce((s, p) => s + p[0], 0) / front.length,
+          front.reduce((s, p) => s + p[1], 0) / front.length,
+          front.reduce((s, p) => s + p[2], 0) / front.length,
+        ];
+      }
+    }
+    const rayDirEcef = enuVecToEcef(cam.position_wgs84, rayEnu);
+    const rLen = Math.hypot(rayDirEcef[0], rayDirEcef[1], rayDirEcef[2]);
+    const dirEcef: Tuple3 = [rayDirEcef[0] / Math.max(EPS, rLen), rayDirEcef[1] / Math.max(EPS, rLen), rayDirEcef[2] / Math.max(EPS, rLen)];
     const hit = raycastBlockerTiles(camEcef, dirEcef, cam.near_m, Math.max(cam.near_m, rLen - 0.6), relevantTiles);
     if (hit) {
       counts.occluded += 1;
@@ -710,52 +1088,17 @@ export function evaluateVirtualCamera(
       continue;
     }
 
-    // Project 8 oriented bounding box corners
-    const hr = v.heading_deg * DEG2RAD;
-    const fx = Math.sin(hr), fy = Math.cos(hr);
-    const sideX = Math.cos(hr), sideY = -Math.sin(hr);
-    const baseEnu = geoDeltaToEnu(cam.position_wgs84, [v.geo[0], v.geo[1], v.geo[2] || 0]);
-    const us: number[] = [];
-    const vs: number[] = [];
-    for (const sl of [-0.5, 0.5]) {
-      for (const sw of [-0.5, 0.5]) {
-        for (const sz of [0, 1]) {
-          const corner: Tuple3 = [
-            baseEnu[0] + fx * sl * lenM + sideX * sw * widM,
-            baseEnu[1] + fy * sl * lenM + sideY * sw * widM,
-            baseEnu[2] + sz * hgtM,
-          ];
-          const cp = projectEnuPoint(cam, corner, width, height);
-          if (cp.uv) {
-            us.push(Math.max(0, Math.min(1, cp.uv[0])));
-            vs.push(Math.max(0, Math.min(1, cp.uv[1])));
-          } else if (cp.classification === 'OUTSIDE_FRUSTUM' && cp.depth_m > cam.near_m) {
-            // Retain corners in front of near plane that exit image edges for accurate viewport clipping
-            const { right, up, fwd } = cameraBasisEnu(cam.orientation_deg[0], cam.orientation_deg[1], cam.orientation_deg[2]);
-            const xc = corner[0] * right[0] + corner[1] * right[1] + corner[2] * right[2];
-            const yc = corner[0] * up[0] + corner[1] * up[1] + corner[2] * up[2];
-            const zc = corner[0] * fwd[0] + corner[1] * fwd[1] + corner[2] * fwd[2];
-            const tanH = Math.tan((cam.fov_h_deg * DEG2RAD) / 2);
-            const tanV = Math.tan((cam.fov_v_deg * DEG2RAD) / 2);
-            us.push(Math.max(0, Math.min(1, 0.5 * (xc / zc / tanH + 1))));
-            vs.push(Math.max(0, Math.min(1, 0.5 * (1 - yc / zc / tanV))));
-          }
-        }
-      }
-    }
-    if (!us.length && proj.uv) {
-      us.push(Math.max(0, Math.min(1, proj.uv[0])));
-      vs.push(Math.max(0, Math.min(1, proj.uv[1])));
-    }
-    const u0 = Math.min(...us), v0 = Math.min(...vs), u1 = Math.max(...us), v1 = Math.max(...vs);
+    const [u0, v0, u1, v1] = clipped.bbox_uv;
     const det: TargetVisibilityResult = {
       id: v.id,
       type_id: v.type_id,
       visibility: 'VISIBLE',
       distance_m: Number(dist.toFixed(2)),
       depth_m: Number(proj.depth_m.toFixed(2)),
-      center_uv: proj.uv ? [Number(proj.uv[0].toFixed(4)), Number(proj.uv[1].toFixed(4))] : undefined,
-      bbox_uv: [Number(u0.toFixed(4)), Number(v0.toFixed(4)), Number(u1.toFixed(4)), Number(v1.toFixed(4))],
+      center_uv: proj.uv
+        ? [Number(proj.uv[0].toFixed(4)), Number(proj.uv[1].toFixed(4))]
+        : [Number(((u0 + u1) * 0.5).toFixed(4)), Number(((v0 + v1) * 0.5).toFixed(4))],
+      bbox_uv: [u0, v0, u1, v1],
       bbox_px: [Number((u0 * width).toFixed(1)), Number((v0 * height).toFixed(1)), Number((u1 * width).toFixed(1)), Number((v1 * height).toFixed(1))],
       perception_source: 'SIMULATED_CAMERA_PROJECTION',
     };

@@ -17,6 +17,6 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build --base ./",
-    "test": "node --test --test-reporter=tap tests/contracts.test.mjs tests/feed.test.mjs"
+    "test": "node --test --test-reporter=tap tests/contracts.test.mjs tests/feed.test.mjs tests/d2.test.mjs tests/virtual_camera_parity.test.mjs tests/observation_integrity.test.mjs"
   }
 }

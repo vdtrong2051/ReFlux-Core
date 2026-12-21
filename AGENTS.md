@@ -97,7 +97,7 @@ Không tuyên bố đã tái sử dụng nếu thiếu thay đổi implementatio
 
 ## 8. Workspace-First — Bắt buộc tra cứu và báo cáo tài nguyên workspace
 
-Chính sách đầy đủ 12 quy tắc vòng đời: `E:\1_BigProject\_setup_ReFlux\WORKSPACE_POLICY.md`; registry máy đọc: `E:\1_BigProject\_setup_ReFlux\WORKSPACE_REGISTRY.json`; công cụ tra cứu/cập nhật: `E:\1_BigProject\_setup_ReFlux\Tools\workspace_registry.py` (dùng Python chung trong `Environment\python`).
+Chính sách đầy đủ 12 quy tắc vòng đời: `E:\1_BigProject\_setup_ReFlux\WORKSPACE_POLICY.md`; registry máy đọc: `E:\1_BigProject\_setup_ReFlux\WORKSPACE_REGISTRY.json`; công cụ canonical trong Git: `E:\1_BigProject\ReFlux\scripts\s1\workspace_tools\workspace_registry.py` (wrapper tương thích tại `_setup_ReFlux\Tools\workspace_registry.py`).
 
 Trước khi tạo, tái sử dụng, sửa hoặc dọn tài nguyên trong `_setup_ReFlux`:
 

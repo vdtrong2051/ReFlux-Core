@@ -505,8 +505,12 @@ def create_app(
         return await invoke("clusters_summary")
 
     @app.get("/api/v1/infrastructure/reconciliation")
-    async def infrastructure_reconciliation(request: Request):
+    async def infrastructure_reconciliation(request: Request, profile: str | None = None):
         _auth(request, Role.OBSERVER)
+        if profile is not None:
+            norm_p = profile.strip()
+            if not norm_p or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for ch in norm_p):
+                raise HTTPException(400, "INVALID_PROFILE")
         if reconciliation_provider is not None:
             return reconciliation_provider()
         try:
